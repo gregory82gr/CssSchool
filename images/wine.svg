@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <title>A bottle and a glass of red wine</title>
+  <rect width="800" height="600" fill="#f3e6d3"/>
+  <rect y="430" width="800" height="170" fill="#8a5a36"/>
+  <rect x="250" y="160" width="110" height="290" rx="30" fill="#2e5d34"/>
+  <rect x="285" y="70" width="40" height="120" rx="10" fill="#2e5d34"/>
+  <rect x="265" y="260" width="80" height="90" rx="6" fill="#f7f1e6"/>
+  <rect x="280" y="285" width="50" height="10" fill="#8e2c3a"/>
+  <path d="M450 200 h140 q0 120 -70 140 q-70 -20 -70 -140 Z" fill="#ffffff" opacity="0.8"/>
+  <path d="M458 250 h124 q-8 78 -62 88 q-54 -10 -62 -88 Z" fill="#8e2c3a"/>
+  <rect x="514" y="338" width="12" height="90" fill="#ffffff" opacity="0.9"/>
+  <ellipse cx="520" cy="432" rx="50" ry="10" fill="#ffffff" opacity="0.9"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <title>A grilled fish with lemon on a white plate</title>
+  <rect width="800" height="600" fill="#2f6f8f"/>
+  <rect y="0" width="800" height="600" fill="#3b7fa0" opacity="0.5"/>
+  <ellipse cx="400" cy="320" rx="330" ry="210" fill="#e9eef2"/>
+  <ellipse cx="400" cy="320" rx="280" ry="170" fill="#ffffff"/>
+  <path d="M190 320 Q330 190 520 300 L610 230 L590 320 L610 410 L520 340 Q330 450 190 320 Z" fill="#c98b4e"/>
+  <path d="M260 300 l40 40 M320 280 l40 50 M380 280 l40 50 M440 290 l40 40" stroke="#7a4a22" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="240" cy="305" r="9" fill="#2b2b2b"/>
+  <circle cx="470" cy="430" r="42" fill="#f6d743"/>
+  <circle cx="470" cy="430" r="30" fill="#fbe98a"/>
+  <path d="M300 440 q20 -30 40 0 q20 -30 40 0" stroke="#4f8a3a" stroke-width="10" fill="none" stroke-linecap="round"/>
+</svg>

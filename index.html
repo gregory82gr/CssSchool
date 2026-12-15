@@ -578,12 +578,12 @@ const COURSE = [
       { id: 'ch28', n: 28, title: 'Media queries in depth', min: 40, ready: true },
       { id: 'ch29', n: 29, title: 'Responsive typography', min: 35, ready: true },
       { id: 'ch30', n: 30, title: 'Responsive images and video', min: 40, ready: true },
-      { id: 'ch31', n: 31, title: 'Responsive navigation', min: 35 },
-      { id: 'ch32', n: 32, title: 'Layout patterns', min: 40 },
-      { id: 'ch33', n: 33, title: 'Container queries', min: 30 },
-      { id: 'ch34', n: 34, title: 'Responsive tables and forms', min: 30 },
-      { id: 'ch35', n: 35, title: 'Testing and fixing', min: 30 },
-      { id: 'p2', n: 'P2', title: 'Project 2 · Responsive small business site', min: 150, project: true },
+      { id: 'ch31', n: 31, title: 'Responsive navigation', min: 35, ready: true },
+      { id: 'ch32', n: 32, title: 'Layout patterns', min: 40, ready: true },
+      { id: 'ch33', n: 33, title: 'Container queries', min: 30, ready: true },
+      { id: 'ch34', n: 34, title: 'Responsive tables and forms', min: 30, ready: true },
+      { id: 'ch35', n: 35, title: 'Testing and fixing', min: 30, ready: true },
+      { id: 'p2', n: 'P2', title: 'Project 2 · Responsive small business site', min: 150, project: true, ready: true },
     ]},
   ]},
   { id: 'L3', name: 'Level 3 · Advanced', goal: 'Write modern, accessible and tidy code.', parts: [
@@ -639,7 +639,400 @@ const CK = {
   },
   isColor: (el, prop, c) => !!el && CK.cs(el, prop) === CK.color(el.ownerDocument, c),
   width: (el) => (el ? el.getBoundingClientRect().width : 0),
+  /* all the CSS text of the page, for checks that look at what was written */
+  css: (d) => [...d.querySelectorAll('style')].map((s) => s.textContent).join('\n'),
 };
+
+/* Project 2 is built in six steps. Each step starts from the solution of the
+   step before, so the pages and styles are put together here, piece by piece. */
+const P2 = (() => {
+  const headPlain =
+`<header class="site">
+  <a class="logo" href="#">Taverna Thalassa</a>
+  <nav class="menu" aria-label="Main">
+    <a href="#food">Food</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#prices">Prices</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>`;
+  const headPopover =
+`<header class="site">
+  <a class="logo" href="#">Taverna Thalassa</a>
+  <button type="button" class="menu-btn" popovertarget="menu">☰ Menu</button>
+  <nav id="menu" class="menu" popover aria-label="Main">
+    <a href="#food">Food</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#prices">Prices</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>`;
+  const hero =
+`  <section class="hero">
+    <h1>Fresh fish and Cretan food by the old harbour</h1>
+    <p>A family taverna in Chania since 1982. Open every day from 12 to midnight.</p>
+    <a class="button" href="#contact">Book a table</a>
+  </section>`;
+  const food =
+`  <section id="food">
+    <h2>Our food</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>Fish of the day</h3>
+        <p>Caught this morning, grilled with olive oil and lemon.</p>
+      </article>
+      <article class="card">
+        <h3>Cretan dishes</h3>
+        <p>Dakos, kalitsounia and slow-cooked lamb from family recipes.</p>
+      </article>
+      <article class="card">
+        <h3>Local wine</h3>
+        <p>White and red wine from small vineyards near Chania.</p>
+      </article>
+    </div>
+  </section>`;
+  const galleryEmpty =
+`  <section id="gallery">
+    <h2>Gallery</h2>
+  </section>`;
+  const galleryFull =
+`  <section id="gallery">
+    <h2>Gallery</h2>
+    <ul class="gallery">
+      <li><img src="images/fish.svg" alt="Grilled fish with lemon on a white plate" width="800" height="600"></li>
+      <li><img src="images/terrace.svg" alt="A table on our terrace above the sea" width="800" height="600"></li>
+      <li><img src="images/bread.svg" alt="Our bread, fresh from the oven" width="800" height="600"></li>
+      <li><img src="images/wine.svg" alt="A bottle and a glass of local red wine" width="800" height="600"></li>
+    </ul>
+  </section>`;
+  const pricesEmpty =
+`  <section id="prices">
+    <h2>Set menus</h2>
+  </section>`;
+  const pricesFull =
+`  <section id="prices">
+    <h2>Set menus</h2>
+    <table class="prices">
+      <caption>Set menus for two people</caption>
+      <thead>
+        <tr><th scope="col">Menu</th><th scope="col">What you get</th><th scope="col">Price</th></tr>
+      </thead>
+      <tbody>
+        <tr><td data-label="Menu">Harbour</td><td data-label="What you get">Salad, fish of the day, dessert</td><td data-label="Price">48 €</td></tr>
+        <tr><td data-label="Menu">Cretan</td><td data-label="What you get">Dakos, lamb, kalitsounia, raki</td><td data-label="Price">42 €</td></tr>
+        <tr><td data-label="Menu">Vegetarian</td><td data-label="What you get">Dakos, gemista, fava, dessert</td><td data-label="Price">36 €</td></tr>
+      </tbody>
+    </table>
+  </section>`;
+  const contactShort =
+`  <section id="contact">
+    <h2>Book a table</h2>
+    <p>Call us on <a href="tel:+302821000000">28210 00000</a> or send the form.</p>
+  </section>`;
+  const contactFull =
+`  <section id="contact">
+    <h2>Book a table</h2>
+    <p>Call us on <a href="tel:+302821000000">28210 00000</a> or send the form.</p>
+    <form class="booking">
+      <div class="field"><label for="name">Name</label><input id="name" autocomplete="name"></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="date">Date</label><input id="date" type="date"></div>
+      <div class="field"><label for="people">People</label><select id="people"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5 or more</option></select></div>
+      <div class="field wide"><label for="notes">Notes</label><textarea id="notes" rows="3"></textarea></div>
+      <button type="submit" class="button">Send booking</button>
+    </form>
+  </section>`;
+  const footer =
+`<footer class="site-footer">
+  <p>Taverna Thalassa · Akti Koundourioti 10, Chania</p>
+  <p>Open every day, 12:00 to 00:00 · <a href="tel:+302821000000">28210 00000</a></p>
+</footer>`;
+  const page = (head, gallery, prices, contact) => [head, '<main>', hero, food, gallery, prices, contact, '</main>', footer].join('\n');
+
+  const html1 = page(headPlain, galleryEmpty, pricesEmpty, contactShort);
+  const html3 = page(headPopover, galleryEmpty, pricesEmpty, contactShort);
+  const html5 = page(headPopover, galleryFull, pricesFull, contactShort);
+  const html6 = page(headPopover, galleryFull, pricesFull, contactFull);
+
+  const cssBase =
+`/* 1. Base */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #1f2a33;
+  background-color: #fffaf3;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3 {
+  line-height: 1.2;
+}
+h1 {
+  font-size: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);
+}
+h2 {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+}
+
+/* 2. The wrapper: content at most 64rem wide, centred */
+.site, section, .site-footer {
+  padding-inline: max(1rem, (100% - 64rem) / 2);
+}
+section {
+  padding-block: 3rem;
+}
+`;
+  const cssHeader =
+`
+/* 3. Header and menu */
+.site {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.5rem;
+  background-color: #0b3954;
+}
+.site a {
+  color: white;
+  text-decoration: none;
+}
+.logo {
+  font-weight: bold;
+  font-size: 1.25rem;
+}
+.menu-btn {
+  font: inherit;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 2px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+}
+.menu {
+  inset: 3.75rem 0.5rem auto auto;
+  margin: 0;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 10px;
+  background-color: #0b3954;
+}
+.menu:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+.menu a {
+  padding: 0.75rem 1rem;
+}
+@media (min-width: 768px) {
+  .menu-btn {
+    display: none;
+  }
+  .menu {
+    display: flex;
+    position: static;
+    inset: auto;
+    padding: 0;
+    background: none;
+  }
+}
+`;
+  const cssHero =
+`
+/* 4. Hero and food cards */
+.hero {
+  min-height: 70vh;
+  min-height: 70svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  color: white;
+  background: linear-gradient(rgb(0 0 0 / 45%), rgb(0 0 0 / 45%)), url("images/sea.svg") center / cover;
+}
+.hero h1 {
+  max-width: 20ch;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  background-color: #f4a259;
+  color: #1f2a33;
+  font-weight: bold;
+  text-decoration: none;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem;
+}
+.card {
+  padding: 1.5rem;
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 8%);
+}
+`;
+  const cssGallery =
+`
+/* 5. Gallery and price table */
+.gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem;
+}
+.gallery img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.prices {
+  width: 100%;
+  border-collapse: collapse;
+}
+.prices caption {
+  text-align: left;
+  font-weight: bold;
+  padding-bottom: 0.5rem;
+}
+.prices th, .prices td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+@media (max-width: 599px) {
+  .prices thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .prices tr, .prices td {
+    display: block;
+  }
+  .prices tr {
+    margin-bottom: 0.75rem;
+    background-color: white;
+    border-radius: 8px;
+  }
+  .prices td::before {
+    content: attr(data-label) ": ";
+    font-weight: bold;
+  }
+}
+`;
+  const cssForm =
+`
+/* 6. Booking form and footer */
+.booking {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+label {
+  font-weight: bold;
+}
+input, select, textarea {
+  font: inherit;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid #9aa2b4;
+  border-radius: 8px;
+}
+.booking .button {
+  border: 0;
+  font: inherit;
+  font-weight: bold;
+}
+@media (min-width: 640px) {
+  .booking {
+    grid-template-columns: 1fr 1fr;
+  }
+  .wide {
+    grid-column: 1 / -1;
+  }
+  .booking .button {
+    justify-self: start;
+  }
+}
+.site-footer {
+  padding-block: 1.5rem;
+  background-color: #0b3954;
+  color: white;
+}
+.site-footer a {
+  color: white;
+}
+@media (min-width: 768px) {
+  .site-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+}
+`;
+  const css2 = cssBase;
+  const css3 = css2 + cssHeader;
+  const css4 = css3 + cssHero;
+  const css5 = css4 + cssGallery;
+  const css6 = css5 + cssForm;
+
+  const start =
+`<!--
+  Taverna Thalassa: the text for your page.
+
+  Logo: Taverna Thalassa
+  Menu: Food, Gallery, Prices, Contact (links to #food, #gallery, #prices, #contact)
+
+  Hero
+    Heading: Fresh fish and Cretan food by the old harbour
+    Text: A family taverna in Chania since 1982. Open every day from 12 to midnight.
+    Button link: Book a table (to #contact)
+
+  Our food (three cards, each with a heading and a sentence)
+    Fish of the day: Caught this morning, grilled with olive oil and lemon.
+    Cretan dishes: Dakos, kalitsounia and slow-cooked lamb from family recipes.
+    Local wine: White and red wine from small vineyards near Chania.
+
+  Gallery: only the heading for now
+  Set menus: only the heading for now
+  Book a table: Call us on 28210 00000 (a tel: link) or send the form.
+
+  Footer
+    Taverna Thalassa · Akti Koundourioti 10, Chania
+    Open every day, 12:00 to 00:00 · 28210 00000
+-->
+`;
+
+  /* checks used by every step */
+  const noScroll = [360, 768, 1280].map((w) => ({ w, t: CK.noSideScroll, msg: `No sideways scroll at ${w}px.` }));
+  return { start, html1, html3, html5, html6, css2, css3, css4, css5, css6, noScroll };
+})();
 
 const CHAPTERS = {
   ch01: {
@@ -6061,6 +6454,685 @@ th, td {
       ] },
     ],
   },
+  ch31: {
+    sub: 'Menus that work with a thumb and a mouse: wrapping, scrolling and a real Menu button, without heavy JavaScript',
+    blocks: [
+      { type: 'lead', html: 'The main menu is the part of a site that breaks most often on phones: six links that sit nicely in a desktop header do not fit in 360px. There is no single right answer. Depending on how many links you have, you can let them <b>wrap</b>, let them <b>scroll</b> sideways, or hide them behind a <b>Menu button</b>. This chapter shows all three, and how to keep each one accessible.' },
+
+      { type: 'h', text: 'Three patterns' },
+      { type: 'table', head: ['Pattern', 'Good for', 'Watch out for'], rows: [
+        ['<b>Wrap</b>: links flow onto two lines', '3 to 5 short links', 'Two lines take space; keep the links short.'],
+        ['<b>Scroll</b>: one line that scrolls sideways', 'Many categories, like a shop or news site', 'Show that there is more: let the last link be cut in half.'],
+        ['<b>Toggle</b>: a Menu button opens the list', 'Any number of links', 'One extra tap; the button must be easy to find and accessible.'],
+      ] },
+      { type: 'p', html: 'Before hiding links, ask whether you really need so many. A phone menu with four links that are always visible is easier to use than a hidden menu with twelve.' },
+
+      { type: 'h', text: 'Pattern 1: wrap' },
+      { type: 'example', title: 'links that wrap', height: 130, code: '<nav class="wrap-nav">\n  <a href="#">Home</a> <a href="#">Rooms</a> <a href="#">Restaurant</a> <a href="#">Spa</a> <a href="#">Contact</a>\n</nav>', css: '.wrap-nav {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.25rem 0.5rem;\n}\n.wrap-nav a {\n  padding: 0.6rem 0.75rem;\n  background: #e6ebfc;\n  border-radius: 6px;\n}' },
+
+      { type: 'h', text: 'Pattern 2: scroll' },
+      { type: 'example', title: 'a scrolling category bar', height: 110, code: '<nav class="scroll-nav" aria-label="Categories">\n  <a href="#">Olive oil</a><a href="#">Honey</a><a href="#">Cheese</a><a href="#">Wine</a><a href="#">Herbs</a><a href="#">Sweets</a><a href="#">Gifts</a>\n</nav>', css: '.scroll-nav {\n  display: flex;\n  gap: 0.5rem;\n  overflow-x: auto;\n  padding-bottom: 0.5rem;\n}\n.scroll-nav a {\n  flex: none;\n  padding: 0.6rem 0.9rem;\n  background: #fdf0d5;\n  border-radius: 999px;\n  white-space: nowrap;\n}' },
+      { type: 'tip', html: '<code>flex: none</code> stops the links from shrinking, <code>white-space: nowrap</code> keeps each label on one line, and <code>overflow-x: auto</code> on the nav makes only the bar scroll, never the page.' },
+
+      { type: 'h', text: 'Pattern 3: a Menu button' },
+      { type: 'p', html: 'The classic “hamburger” (☰) hides the links and shows a button. It must be a <b>real button</b>, keyboard and screen-reader friendly, and its label should say what it does: the word <b>Menu</b> next to the icon is understood by everyone.' },
+      { type: 'p', html: 'Modern HTML can open and close a panel <b>without any JavaScript</b>, with the <code>popover</code> attribute. The button names the panel with <code>popovertarget</code>, and the browser handles the rest: open, close, close with Escape or a tap outside, and tell screen readers whether it is open.' },
+      { type: 'code', lang: 'html', code: '<button type="button" class="menu-btn" popovertarget="site-menu">☰ Menu</button>\n<nav id="site-menu" popover>\n  <a href="#">Rooms</a>\n  <a href="#">Restaurant</a>\n  <a href="#">Contact</a>\n</nav>' },
+      { type: 'p', html: 'Then CSS does the responsive part. A closed popover is hidden by the browser (<code>display: none</code>). On wide screens we hide the button and show the nav as a normal row: our <code>display: flex</code> beats the browser’s default, and the nav sits in the page instead of floating on top.' },
+      { type: 'playground', title: 'a Menu button on phones, a row on desktops', tab: 'css', height: 320,
+        html: '<header class="site">\n  <a class="logo" href="#">🏝 Island Tours</a>\n  <button type="button" class="menu-btn" popovertarget="site-menu">☰ Menu</button>\n  <nav id="site-menu" class="menu" popover>\n    <a href="#">Tours</a>\n    <a href="#">Prices</a>\n    <a href="#">About us</a>\n    <a href="#">Contact</a>\n  </nav>\n</header>\n<p>Try the button on Phone, then switch to Desktop.</p>',
+        css: '.site {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 1rem;\n  padding: 0.5rem 1rem;\n  background: #0b3954;\n}\n.site a {\n  color: white;\n  text-decoration: none;\n}\n.menu-btn {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n  border: 2px solid white;\n  border-radius: 8px;\n  background: transparent;\n  color: white;\n}\n/* The open panel on phones */\n.menu {\n  inset: 3.5rem 0.5rem auto auto;\n  margin: 0;\n  padding: 0.5rem;\n  border: 0;\n  border-radius: 10px;\n  background: #0b3954;\n  box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);\n}\n.menu:popover-open {\n  display: flex;\n  flex-direction: column;\n}\n.menu a {\n  padding: 0.75rem 1rem;\n}\n/* Wide screens: no button, a normal row */\n@media (min-width: 768px) {\n  .menu-btn {\n    display: none;\n  }\n  .menu {\n    display: flex;\n    position: static;\n    inset: auto;\n    padding: 0;\n    background: none;\n    box-shadow: none;\n  }\n}',
+      },
+      { type: 'tip', title: 'With JavaScript', html: 'Before <code>popover</code>, menus were toggled with a few lines of JavaScript: a click on the button adds a class to the nav and switches <code>aria-expanded="true"</code> on the button, so screen readers hear “Menu, expanded”. You will still see this everywhere, and it is a fine pattern. Whatever you use, the rules are the same: a real <code>&lt;button&gt;</code>, a clear label, and the state announced.' },
+      { type: 'trap', title: 'Common mistake: a menu that only opens on hover', html: 'A dropdown that opens with <code>:hover</code> cannot be opened on a phone and is hard to use with a keyboard. Sub-menus need a button that opens them, just like the main menu.' },
+
+      { type: 'h', text: 'Touch targets and the current page' },
+      { type: 'phone', title: 'Make every link easy to hit', html: 'Each menu link should be at least <b>44 × 44px</b>: give links padding, not just text. Put a little space between links so a thumb does not hit two at once. And mark the page you are on with <code>aria-current="page"</code> on its link: screen readers announce it, and CSS can style it with <code>[aria-current="page"]</code>.' },
+      { type: 'code', lang: 'css', code: '.menu a[aria-current="page"] {\n  font-weight: bold;\n  text-decoration: underline;\n  text-underline-offset: 0.3em;\n}' },
+
+      { type: 'buildalong', title: 'A header with logo and menu', cssMode: true, height: 300,
+        html: '<header class="top">\n  <a class="logo" href="#">Kafeneio Lemoni</a>\n  <button type="button" class="menu-btn" popovertarget="nav">☰ Menu</button>\n  <nav id="nav" class="nav" popover>\n    <a href="#" aria-current="page">Home</a>\n    <a href="#">Menu</a>\n    <a href="#">Events</a>\n    <a href="#">Find us</a>\n  </nav>\n</header>',
+        steps: [
+          { title: 'Logo and button', text: 'The header is a flex row with the logo left and the button right. The nav is a closed popover, so the browser hides it.', css: '.top {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 0.5rem 1rem;\n  background: #4a2c2a;\n}\n.top a {\n  color: white;\n  text-decoration: none;\n}\n.logo {\n  font-weight: bold;\n}\n.menu-btn {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n  background: #f4d35e;\n  border: 0;\n  border-radius: 8px;\n}' },
+          { title: 'The open panel', text: 'When open, the nav is a column of big links, placed under the header on the right. Press the button in the preview to try it.', css: '.top {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 0.5rem 1rem;\n  background: #4a2c2a;\n}\n.top a {\n  color: white;\n  text-decoration: none;\n}\n.logo {\n  font-weight: bold;\n}\n.menu-btn {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n  background: #f4d35e;\n  border: 0;\n  border-radius: 8px;\n}\n.nav {\n  inset: 3.75rem 0.5rem auto auto;\n  margin: 0;\n  padding: 0.5rem;\n  border: 0;\n  border-radius: 10px;\n  background: #4a2c2a;\n}\n.nav:popover-open {\n  display: flex;\n  flex-direction: column;\n}\n.nav a {\n  padding: 0.75rem 1.25rem;\n}' },
+          { title: 'Mark the current page', text: '<code>aria-current="page"</code> is already in the HTML; CSS makes it visible.', css: '.top {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 0.5rem 1rem;\n  background: #4a2c2a;\n}\n.top a {\n  color: white;\n  text-decoration: none;\n}\n.logo {\n  font-weight: bold;\n}\n.menu-btn {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n  background: #f4d35e;\n  border: 0;\n  border-radius: 8px;\n}\n.nav {\n  inset: 3.75rem 0.5rem auto auto;\n  margin: 0;\n  padding: 0.5rem;\n  border: 0;\n  border-radius: 10px;\n  background: #4a2c2a;\n}\n.nav:popover-open {\n  display: flex;\n  flex-direction: column;\n}\n.nav a {\n  padding: 0.75rem 1.25rem;\n}\n.nav a[aria-current="page"] {\n  text-decoration: underline;\n  text-underline-offset: 0.3em;\n}' },
+          { title: 'A row on wide screens', text: 'From 768px: no button, and the nav is a normal row in the header. Compare Phone and Desktop.', css: '.top {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 0.5rem 1rem;\n  background: #4a2c2a;\n}\n.top a {\n  color: white;\n  text-decoration: none;\n}\n.logo {\n  font-weight: bold;\n}\n.menu-btn {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n  background: #f4d35e;\n  border: 0;\n  border-radius: 8px;\n}\n.nav {\n  inset: 3.75rem 0.5rem auto auto;\n  margin: 0;\n  padding: 0.5rem;\n  border: 0;\n  border-radius: 10px;\n  background: #4a2c2a;\n}\n.nav:popover-open {\n  display: flex;\n  flex-direction: column;\n}\n.nav a {\n  padding: 0.75rem 1.25rem;\n}\n.nav a[aria-current="page"] {\n  text-decoration: underline;\n  text-underline-offset: 0.3em;\n}\n@media (min-width: 768px) {\n  .menu-btn {\n    display: none;\n  }\n  .nav {\n    display: flex;\n    position: static;\n    inset: auto;\n    padding: 0;\n    background: none;\n  }\n  .nav a {\n    padding: 0.75rem;\n  }\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch31-e1', kind: 'practice', title: 'A category bar that scrolls', tab: 'css', height: 200,
+        task: '<p>The category links squash into a mess on a phone. Turn the nav into a single row that <b>scrolls sideways on its own</b>:</p><ul><li><code>.cats</code>: flex, a <code>0.5rem</code> gap, <code>overflow-x: auto</code>;</li><li><code>.cats a</code>: <code>flex: none</code> and <code>white-space: nowrap</code>.</li></ul>',
+        html: '<nav class="cats" aria-label="Categories">\n  <a href="#">Beaches</a><a href="#">Mountains</a><a href="#">Old towns</a><a href="#">Museums</a><a href="#">Food and wine</a><a href="#">Boat trips</a>\n</nav>\n<p>The page itself must not scroll sideways.</p>',
+        css: '.cats a {\n  padding: 0.6rem 0.9rem;\n  background: #fdf0d5;\n  border-radius: 999px;\n}',
+        hint: '<code>.cats { display: flex; gap: 0.5rem; overflow-x: auto; }</code> and add <code>flex: none; white-space: nowrap;</code> to <code>.cats a</code>.',
+        solution: { css: '.cats {\n  display: flex;\n  gap: 0.5rem;\n  overflow-x: auto;\n}\n.cats a {\n  flex: none;\n  white-space: nowrap;\n  padding: 0.6rem 0.9rem;\n  background: #fdf0d5;\n  border-radius: 999px;\n}' },
+        checks: [
+          { t: (d) => { const a = [...d.querySelectorAll('.cats a')].map((x) => x.getBoundingClientRect()); return a.every((r) => Math.abs(r.top - a[0].top) < 1); }, msg: 'All the links are in one row.' },
+          { t: (d) => { const c = d.querySelector('.cats'); return /auto|scroll/.test(CK.cs(c, 'overflow-x')) && c.scrollWidth > c.clientWidth; }, msg: 'The bar scrolls sideways on its own.' },
+          { t: CK.noSideScroll, msg: 'The page does not scroll sideways.' },
+          { t: (d) => [...d.querySelectorAll('.cats a')].every((a) => a.getBoundingClientRect().height < 50), msg: 'Every label stays on one line.' },
+        ] },
+      { type: 'exercise', id: 'ch31-e2', kind: 'target', title: 'Menu button on phones, row on desktops', tab: 'css', height: 320,
+        task: '<p>The HTML already has a popover menu. Write the responsive CSS:</p><ul><li>when the menu is open (<code>.menu:popover-open</code>), it is a flex <b>column</b>;</li><li>from <code>768px</code>: hide <code>.menu-btn</code>, and show <code>.menu</code> as a flex <b>row</b> in the page (<code>display: flex; position: static;</code>) with a <code>1rem</code> gap.</li></ul>',
+        html: '<header class="site">\n  <strong>Paros Diving</strong>\n  <button type="button" class="menu-btn" popovertarget="menu">☰ Menu</button>\n  <nav id="menu" class="menu" popover>\n    <a href="#">Courses</a>\n    <a href="#">Dive sites</a>\n    <a href="#">Contact</a>\n  </nav>\n</header>',
+        css: '.site {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 1rem;\n}\n.menu-btn {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n}\n.menu a {\n  padding: 0.75rem;\n}\n',
+        hint: '<code>.menu:popover-open { display: flex; flex-direction: column; }</code> and <code>@media (min-width: 768px) { .menu-btn { display: none; } .menu { display: flex; position: static; gap: 1rem; } }</code>.',
+        solution: { css: '.site {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 1rem;\n}\n.menu-btn {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n}\n.menu a {\n  padding: 0.75rem;\n}\n.menu:popover-open {\n  display: flex;\n  flex-direction: column;\n}\n@media (min-width: 768px) {\n  .menu-btn {\n    display: none;\n  }\n  .menu {\n    display: flex;\n    position: static;\n    gap: 1rem;\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => CK.cs(d.querySelector('.menu-btn'), 'display') !== 'none' && CK.cs(d.querySelector('.menu'), 'display') === 'none', msg: 'On a phone: the Menu button shows and the closed menu is hidden.' },
+          { w: 360, t: (d) => { const sh = [...d.styleSheets].pop(); const r = [...sh.cssRules].find((x) => /\.menu:popover-open/.test(x.selectorText || '')); return !!r && r.style.display === 'flex' && r.style.flexDirection === 'column'; }, msg: 'The open menu is a flex column.' },
+          { w: 1280, t: (d) => CK.cs(d.querySelector('.menu-btn'), 'display') === 'none', msg: 'On a desktop the button is hidden.' },
+          { w: 1280, t: (d) => { const m = d.querySelector('.menu'), a = [...m.querySelectorAll('a')].map((x) => x.getBoundingClientRect()); return CK.cs(m, 'display') === 'flex' && CK.cs(m, 'position') === 'static' && Math.abs(a[0].top - a[2].top) < 1 && Math.abs(a[1].left - a[0].right - 16) < 1; }, msg: 'On a desktop the menu is a row in the page, with a 1rem gap.' },
+        ] },
+      { type: 'exercise', id: 'ch31-e3', kind: 'fix', title: 'A menu nobody can open', tab: 'html', height: 300,
+        task: '<p>This phone menu “button” is a <code>&lt;div&gt;</code> that opens the menu on <code>:hover</code>: impossible on a touch screen, and unreachable with a keyboard. Rebuild it in the HTML with the popover pattern:</p><ul><li>replace the div with <code>&lt;button type="button" class="menu-btn" popovertarget="menu"&gt;☰ Menu&lt;/button&gt;</code>;</li><li>give the nav <code>id="menu"</code> and the <code>popover</code> attribute.</li></ul><p>The CSS is already updated for you.</p>',
+        html: '<header class="site">\n  <strong>Nafplio Walks</strong>\n  <div class="menu-btn">☰ Menu</div>\n  <nav class="menu">\n    <a href="#">Walks</a>\n    <a href="#">Prices</a>\n    <a href="#">Contact</a>\n  </nav>\n</header>',
+        css: '.site {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\n.menu-btn {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n}\n.menu:popover-open {\n  display: flex;\n  flex-direction: column;\n}\n.menu a {\n  padding: 0.75rem;\n}\n@media (min-width: 768px) {\n  .menu-btn {\n    display: none;\n  }\n  .menu {\n    display: flex;\n    position: static;\n    gap: 1rem;\n  }\n}',
+        hint: 'Change the div line to the button from the task. Then change <code>&lt;nav class="menu"&gt;</code> to <code>&lt;nav id="menu" class="menu" popover&gt;</code>.',
+        solution: { html: '<header class="site">\n  <strong>Nafplio Walks</strong>\n  <button type="button" class="menu-btn" popovertarget="menu">☰ Menu</button>\n  <nav id="menu" class="menu" popover>\n    <a href="#">Walks</a>\n    <a href="#">Prices</a>\n    <a href="#">Contact</a>\n  </nav>\n</header>' },
+        checks: [
+          { w: 360, t: (d) => { const b = d.querySelector('button.menu-btn'); return !!b && b.getAttribute('popovertarget') === 'menu' && !d.querySelector('div.menu-btn'); }, msg: 'The Menu control is a real button with <code>popovertarget="menu"</code>.' },
+          { w: 360, t: (d) => { const n = d.querySelector('nav#menu'); return !!n && n.hasAttribute('popover'); }, msg: 'The nav has <code>id="menu"</code> and the <code>popover</code> attribute.' },
+          { w: 360, t: (d) => CK.cs(d.querySelector('nav'), 'display') === 'none', msg: 'On a phone the closed menu is hidden.' },
+          { w: 1280, t: (d) => CK.cs(d.querySelector('nav'), 'display') === 'flex', msg: 'On a desktop the menu is a visible row.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Few links: let them wrap. Many categories: one scrolling row. Otherwise: a Menu button.',
+        'The Menu button is a real <code>&lt;button&gt;</code> with a clear label, such as “☰ Menu”.',
+        '<code>popover</code> + <code>popovertarget</code> opens and closes a panel with no JavaScript, accessibly.',
+        'From a breakpoint, hide the button and show the nav as a normal row (<code>display: flex; position: static</code>).',
+        'Never open menus only on hover. Links at least 44px tall, and <code>aria-current="page"</code> for the current page.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'A shop has 15 categories. Which phone pattern fits best?', options: ['Wrap them onto 5 lines', 'A single row that scrolls sideways, or a Menu button', 'Make the text tiny'], a: 1,
+          why: 'Wrapping 15 links eats the screen; scrolling or a toggle keeps it compact.' },
+        { q: 'What does <code>popovertarget="menu"</code> on a button do?', options: ['Links to a page called menu', 'Opens and closes the element with id="menu" that has the popover attribute', 'Nothing without JavaScript'], a: 1,
+          why: 'It is built into HTML: no script needed.' },
+        { q: 'Why is a <code>&lt;div&gt;</code> a bad Menu button?', options: ['It cannot have a background', 'It is not focusable or pressable with the keyboard, and not announced as a button', 'It is slower'], a: 1,
+          why: 'A real button gives keyboard, focus and screen-reader support for free.' },
+        { q: 'Which attribute tells screen readers which link is the current page?', options: ['<code>aria-current="page"</code>', '<code>class="active"</code>', '<code>current</code>'], a: 0,
+          why: 'A class only changes the look; aria-current is announced.' },
+        { q: 'In a scrolling category bar, why add <code>flex: none</code> to the links?', options: ['So they do not shrink and squash', 'To hide them', 'To make them wrap'], a: 0,
+          why: 'Without it, flex items shrink to fit the row instead of overflowing into the scroll area.' },
+      ] },
+    ],
+  },
+  ch32: {
+    sub: 'Five recipes that solve most layouts: stack, sidebar, switcher, card grid and holy grail',
+    blocks: [
+      { type: 'lead', html: 'Look at a hundred websites and you will see the same few layouts again and again. Learn them as <b>recipes</b>, each a few lines of Flexbox or Grid, and most pages become a matter of putting recipes together. The best recipes are <b>intrinsic</b>: they adapt to the space they get, so they need few or no media queries and work anywhere, even inside a narrow column.' },
+
+      { type: 'h', text: '1. The stack' },
+      { type: 'p', html: 'Vertical space between items, with none above the first or below the last. Use it in articles, cards, forms: almost everywhere.' },
+      { type: 'code', lang: 'css', code: '.stack {\n  display: flex;\n  flex-direction: column;\n  gap: 1rem;\n}' },
+      { type: 'p', html: 'Because <code>gap</code> only goes <i>between</i> items, you no longer need to remove the margin of the last child. Change the gap and the whole rhythm changes.' },
+
+      { type: 'h', text: '2. The sidebar' },
+      { type: 'p', html: 'A narrow column beside a wide one, which <b>stacks by itself</b> when there is not enough room. No media query: the wrap happens when the main column would get narrower than half the space.' },
+      { type: 'code', lang: 'css', code: '.with-sidebar {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.with-sidebar > :first-child {   /* the sidebar */\n  flex: 1 1 15rem;\n}\n.with-sidebar > :last-child {    /* the main content */\n  flex: 999 1 0;\n  min-width: 50%;\n}' },
+      { type: 'p', html: 'The trick is <code>flex-grow: 999</code>: the main column takes almost all the free space, so the sidebar stays near its 15rem. When the main column cannot be at least 50% wide, it wraps onto its own line, and both become full width.' },
+
+      { type: 'h', text: '3. The switcher' },
+      { type: 'p', html: 'A row of equal items that switches to a column <b>all at once</b> (never 2 + 1) when the container is narrower than a threshold, here 40rem:' },
+      { type: 'code', lang: 'css', code: '.switcher {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.switcher > * {\n  flex-grow: 1;\n  flex-basis: calc((40rem - 100%) * 999);\n}' },
+      { type: 'p', html: 'It looks like magic, but the maths is simple: when the container is wider than 40rem, <code>40rem - 100%</code> is negative, the basis becomes 0 and the items share one row. When it is narrower, the basis becomes huge, and every item takes a full line.' },
+
+      { type: 'h', text: '4. The card grid' },
+      { type: 'p', html: 'You know this one from chapter 25:' },
+      { type: 'code', lang: 'css', code: '.grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));\n  gap: 1rem;\n}' },
+
+      { type: 'h', text: '5. The holy grail' },
+      { type: 'p', html: 'Header, footer, a main column and one or two side columns: the whole page. Named grid areas, redrawn at each breakpoint (chapter 25). This is the one recipe that usually needs media queries, because it changes the order and shape of the whole page.' },
+
+      { type: 'h', text: 'See them all at work' },
+      { type: 'playground', title: 'sidebar + stack + switcher', tab: 'css', height: 420, width: 768,
+        html: '<div class="with-sidebar">\n  <aside class="box stack">\n    <strong>Filters</strong>\n    <span>Price</span>\n    <span>Island</span>\n  </aside>\n  <main class="stack">\n    <div class="box">12 hotels found</div>\n    <div class="switcher">\n      <div class="box">Map</div>\n      <div class="box">List</div>\n      <div class="box">Photos</div>\n    </div>\n  </main>\n</div>',
+        css: '.stack {\n  display: flex;\n  flex-direction: column;\n  gap: 0.75rem;\n}\n.with-sidebar {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.with-sidebar > :first-child {\n  flex: 1 1 12rem;\n}\n.with-sidebar > :last-child {\n  flex: 999 1 0;\n  min-width: 50%;\n}\n.switcher {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.75rem;\n}\n.switcher > * {\n  flex-grow: 1;\n  flex-basis: calc((25rem - 100%) * 999);\n}\n.box {\n  padding: 0.75rem;\n  background: #e6ebfc;\n  border-radius: 6px;\n}',
+      },
+      { type: 'tip', title: 'Try this', html: 'Drag the slider slowly from 1440px down to 280px. First the three switcher boxes jump from a row to a column together (around 25rem of space). Then the sidebar drops above the main content. Not one media query.' },
+      { type: 'phone', title: 'Why intrinsic recipes matter on phones', html: 'A media query only knows the <b>screen</b>. A recipe like the sidebar or the switcher reacts to the <b>space it actually has</b>. Put the same component in a narrow column on a desktop, or in a split-screen window on a tablet, and it still does the right thing. In chapter 33 you will meet container queries, which bring the same idea to any CSS.' },
+
+      { type: 'buildalong', title: 'A blog layout from recipes', cssMode: true, height: 440,
+        html: '<div class="wrapper stack">\n  <header class="box">Island Notes</header>\n  <div class="with-sidebar">\n    <main class="stack">\n      <article class="box stack">\n        <h2>Three days in Milos</h2>\n        <p>White rocks, turquoise water and the best sunsets in the Aegean.</p>\n      </article>\n      <div class="grid">\n        <div class="box">Naxos</div><div class="box">Paros</div><div class="box">Sifnos</div>\n      </div>\n    </main>\n    <aside class="box">About the author</aside>\n  </div>\n  <footer class="box">© 2026</footer>\n</div>',
+        steps: [
+          { title: 'The stack', text: 'A wrapper with the stack recipe: header, content and footer with even space between them.', css: '.box {\n  padding: 0.75rem;\n  background: #f0f2f8;\n  border-radius: 6px;\n}\n.box h2, .box p {\n  margin: 0;\n}\n.wrapper {\n  width: min(100%, 64rem);\n  margin-inline: auto;\n}\n.stack {\n  display: flex;\n  flex-direction: column;\n  gap: 1rem;\n}' },
+          { title: 'The sidebar', text: 'Main content and the author box with the sidebar recipe. Here the sidebar is the <b>last</b> child, so the selectors are swapped: main grows, the aside stays near 14rem. On Phone it wraps under the main content.', css: '.box {\n  padding: 0.75rem;\n  background: #f0f2f8;\n  border-radius: 6px;\n}\n.box h2, .box p {\n  margin: 0;\n}\n.wrapper {\n  width: min(100%, 64rem);\n  margin-inline: auto;\n}\n.stack {\n  display: flex;\n  flex-direction: column;\n  gap: 1rem;\n}\n.with-sidebar {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.with-sidebar > :first-child {\n  flex: 999 1 0;\n  min-width: 60%;\n}\n.with-sidebar > :last-child {\n  flex: 1 1 14rem;\n}' },
+          { title: 'The card grid', text: 'The three island boxes use the card grid recipe: one, two or three per row, depending on the space in the main column.', css: '.box {\n  padding: 0.75rem;\n  background: #f0f2f8;\n  border-radius: 6px;\n}\n.box h2, .box p {\n  margin: 0;\n}\n.wrapper {\n  width: min(100%, 64rem);\n  margin-inline: auto;\n}\n.stack {\n  display: flex;\n  flex-direction: column;\n  gap: 1rem;\n}\n.with-sidebar {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.with-sidebar > :first-child {\n  flex: 999 1 0;\n  min-width: 60%;\n}\n.with-sidebar > :last-child {\n  flex: 1 1 14rem;\n}\n.grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));\n  gap: 1rem;\n}' },
+          { title: 'A tighter stack inside the article', text: 'Stacks can nest with different gaps: the article’s heading and text sit closer together than the big blocks. Drag the slider through every width: no media query anywhere.', css: '.box {\n  padding: 0.75rem;\n  background: #f0f2f8;\n  border-radius: 6px;\n}\n.box h2, .box p {\n  margin: 0;\n}\n.wrapper {\n  width: min(100%, 64rem);\n  margin-inline: auto;\n}\n.stack {\n  display: flex;\n  flex-direction: column;\n  gap: 1rem;\n}\narticle.stack {\n  gap: 0.4rem;\n}\n.with-sidebar {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.with-sidebar > :first-child {\n  flex: 999 1 0;\n  min-width: 60%;\n}\n.with-sidebar > :last-child {\n  flex: 1 1 14rem;\n}\n.grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));\n  gap: 1rem;\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch32-e1', kind: 'practice', title: 'A stack', tab: 'css', height: 260,
+        task: '<p>Turn <code>.stack</code> into the stack recipe with a <code>1.5rem</code> gap. The paragraphs have no margins, so all the space must come from the gap.</p>',
+        html: '<div class="stack">\n  <h2>Opening hours</h2>\n  <p>Monday to Friday: 9 to 5</p>\n  <p>Saturday: 10 to 2</p>\n  <p>Sunday: closed</p>\n</div>',
+        css: '.stack > * {\n  margin: 0;\n}',
+        hint: '<code>.stack { display: flex; flex-direction: column; gap: 1.5rem; }</code>',
+        solution: { css: '.stack > * {\n  margin: 0;\n}\n.stack {\n  display: flex;\n  flex-direction: column;\n  gap: 1.5rem;\n}' },
+        checks: [
+          { t: (d) => { const k = [...d.querySelectorAll('.stack > *')].map((x) => x.getBoundingClientRect()); return k.slice(1).every((r, i) => Math.abs(r.top - k[i].bottom - 24) < 1); }, msg: 'There is exactly 1.5rem between every two items.' },
+          { t: (d) => Math.abs(d.querySelector('.stack > *').getBoundingClientRect().top - d.querySelector('.stack').getBoundingClientRect().top) < 1, msg: 'No space above the first item.' },
+        ] },
+      { type: 'exercise', id: 'ch32-e2', kind: 'target', title: 'The sidebar recipe', tab: 'css', height: 300,
+        task: '<p>Use the sidebar recipe, with <b>no media query</b>:</p><ul><li><code>.with-sidebar</code>: flex, wrap, a <code>1rem</code> gap;</li><li>the first child (the sidebar): <code>flex: 1 1 15rem</code>;</li><li>the last child (main): <code>flex: 999 1 0</code> and <code>min-width: 50%</code>.</li></ul><p>On a phone they stack; on a desktop the sidebar is about 15rem beside the main column.</p>',
+        html: '<div class="with-sidebar">\n  <nav class="side">Categories: Beaches · Mountains · Towns</nav>\n  <main class="main">Our 20 favourite places in the Peloponnese, with maps and tips.</main>\n</div>',
+        css: '.side, .main {\n  padding: 1rem;\n  background: #f0f2f8;\n  border-radius: 6px;\n  box-sizing: border-box;\n}\n',
+        hint: '<code>.with-sidebar { display: flex; flex-wrap: wrap; gap: 1rem; }</code>, <code>.with-sidebar &gt; :first-child { flex: 1 1 15rem; }</code>, <code>.with-sidebar &gt; :last-child { flex: 999 1 0; min-width: 50%; }</code>.',
+        solution: { css: '.side, .main {\n  padding: 1rem;\n  background: #f0f2f8;\n  border-radius: 6px;\n  box-sizing: border-box;\n}\n.with-sidebar {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.with-sidebar > :first-child {\n  flex: 1 1 15rem;\n}\n.with-sidebar > :last-child {\n  flex: 999 1 0;\n  min-width: 50%;\n}' },
+        checks: [
+          { w: 360, t: (d) => { const s = d.querySelector('.side').getBoundingClientRect(), m = d.querySelector('.main').getBoundingClientRect(); return m.top >= s.bottom + 15 && Math.abs(s.width - CK.width(d.body)) < 2 && Math.abs(m.width - CK.width(d.body)) < 2; }, msg: 'On a phone: the sidebar above the main content, both full width, 1rem apart.' },
+          { w: 1280, t: (d) => { const s = d.querySelector('.side').getBoundingClientRect(), m = d.querySelector('.main').getBoundingClientRect(); return Math.abs(s.top - m.top) < 1 && Math.abs(s.width - 240) < 3 && Math.abs(m.left - s.right - 16) < 1; }, msg: 'On a desktop: a 15rem sidebar beside the main column, 1rem gap.' },
+          { w: 360, t: (d) => !/@media/.test([...d.querySelectorAll('style')].pop().textContent), msg: 'No media query is used.' },
+        ] },
+      { type: 'exercise', id: 'ch32-e3', kind: 'fix', title: 'Three buttons, never two plus one', tab: 'css', height: 260,
+        task: '<p>These three choices should be <b>all in one row</b> or <b>all in one column</b>, never two on one line and one alone. With plain wrapping they break as 2 + 1 at some widths. Use the switcher recipe with a <code>30rem</code> threshold on the children: <code>flex-grow: 1</code> and <code>flex-basis: calc((30rem - 100%) * 999)</code>.</p>',
+        html: '<div class="choices">\n  <a href="#">Book a room</a>\n  <a href="#">Book a table</a>\n  <a href="#">Book a boat trip</a>\n</div>',
+        css: '.choices {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.5rem;\n}\n.choices a {\n  padding: 0.75rem 1rem;\n  background: #3a5bd9;\n  color: white;\n  text-align: center;\n  border-radius: 8px;\n}',
+        hint: 'Add <code>flex-grow: 1;</code> and <code>flex-basis: calc((30rem - 100%) * 999);</code> to <code>.choices a</code>.',
+        solution: { css: '.choices {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.5rem;\n}\n.choices a {\n  flex-grow: 1;\n  flex-basis: calc((30rem - 100%) * 999);\n  padding: 0.75rem 1rem;\n  background: #3a5bd9;\n  color: white;\n  text-align: center;\n  border-radius: 8px;\n}' },
+        checks: [
+          { w: 360, t: (d) => { const a = [...d.querySelectorAll('.choices a')].map((x) => x.getBoundingClientRect()); return a.every((r) => Math.abs(r.width - CK.width(d.body)) < 2) && a[1].top > a[0].bottom && a[2].top > a[1].bottom; }, msg: 'On a phone: one column, every button full width.' },
+          { w: 768, t: (d) => { const a = [...d.querySelectorAll('.choices a')].map((x) => x.getBoundingClientRect()); return Math.abs(a[0].top - a[2].top) < 1 && Math.abs(a[0].width - a[2].width) < 2; }, msg: 'On a tablet: one row of three equal buttons.' },
+          { w: 1280, t: (d) => { const a = [...d.querySelectorAll('.choices a')].map((x) => x.getBoundingClientRect()); return Math.abs(a[0].top - a[2].top) < 1 && Math.abs(a[2].right - 16 - CK.width(d.body)) < 2; }, msg: 'On a desktop: one row that fills the width.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        '<b>Stack</b>: flex column + gap, for vertical rhythm.',
+        '<b>Sidebar</b>: wrap, a sidebar with a basis, main with <code>flex-grow: 999</code> and <code>min-width: 50%</code>. Stacks by itself.',
+        '<b>Switcher</b>: <code>flex-basis: calc((threshold - 100%) * 999)</code>: all in a row, or all in a column.',
+        '<b>Card grid</b>: <code>repeat(auto-fit, minmax(min(16rem, 100%), 1fr))</code>.',
+        '<b>Holy grail</b>: named grid areas, redrawn in media queries.',
+        'Intrinsic recipes react to the space they have, not to the screen.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Why does the stack use <code>gap</code> rather than margins?', options: ['Gap is faster', 'Gap only adds space between items, never at the ends', 'Margins do not work in flex'], a: 1,
+          why: 'No more removing the margin of the first or last child.' },
+        { q: 'In the sidebar recipe, what does <code>flex-grow: 999</code> on main do?', options: ['Makes it 999px', 'Main takes almost all the free space, so the sidebar stays near its basis', 'Puts main first'], a: 1,
+          why: 'Both can grow, but main grows 999 times more.' },
+        { q: 'When does the sidebar layout stack?', options: ['Below 768px', 'When main would be narrower than its min-width of 50%', 'Never'], a: 1,
+          why: 'It is the content and space that decide, not a breakpoint.' },
+        { q: 'What is special about the switcher?', options: ['It switches colours', 'Items go from one row to one column all together, never 2 + 1', 'It needs JavaScript'], a: 1,
+          why: 'The basis is either 0 or huge, so all items behave the same.' },
+        { q: 'Which recipe usually still needs media queries?', options: ['The stack', 'The card grid', 'The holy grail page layout'], a: 2,
+          why: 'Changing the shape of a whole page with areas is done per breakpoint.' },
+      ] },
+    ],
+  },
+  ch33: {
+    sub: 'Components that adapt to the box they are in, not to the screen',
+    blocks: [
+      { type: 'lead', html: 'A media query asks “how wide is the <b>screen</b>?”. But a product card does not care about the screen. It cares about the <b>space it has</b>: in a narrow sidebar it should be a small stacked card, in a wide main column a wide card with the photo beside the text, even on the same desktop page. <b>Container queries</b> let a component ask about its <b>container</b>. They work in all modern browsers.' },
+
+      { type: 'h', text: 'Two steps' },
+      { type: 'flow', items: [
+        '<b>Make a container.</b> On the parent box, write <code>container-type: inline-size</code>. Now its children can ask about its width (“inline size” means width in horizontal languages).',
+        '<b>Ask the question.</b> <code>@container (min-width: 30rem) { … }</code> works like a media query, but the width is the width of the nearest container, not of the screen.',
+      ] },
+      { type: 'code', lang: 'css', code: '.card-slot {\n  container-type: inline-size;\n}\n\n/* the card itself: stacked by default */\n.card {\n  display: grid;\n  gap: 0.75rem;\n}\n\n/* side by side when its container has room */\n@container (min-width: 30rem) {\n  .card {\n    grid-template-columns: 10rem 1fr;\n  }\n}' },
+      { type: 'trap', title: 'Common mistake: querying the box itself', html: 'A container query styles the <b>children</b> of a container, never the container itself (its size would depend on its own styles, an endless loop). So <code>container-type</code> goes on a <b>wrapper</b> around the card, and the <code>@container</code> rules style the card and what is inside it.' },
+
+      { type: 'h', text: 'The same card in two places' },
+      { type: 'playground', title: 'one card, two containers', tab: 'css', height: 420, width: 1280,
+        html: '<div class="page">\n  <main class="slot">\n    <article class="card">\n      <img src="images/bread.svg" alt="Bread" width="800" height="600">\n      <div><h3>Village sourdough</h3><p>Baked in a wood oven every morning. 4.50 €</p></div>\n    </article>\n  </main>\n  <aside class="slot">\n    <article class="card">\n      <img src="images/bread.svg" alt="Bread" width="800" height="600">\n      <div><h3>Village sourdough</h3><p>Baked in a wood oven every morning. 4.50 €</p></div>\n    </article>\n  </aside>\n</div>',
+        css: '.page {\n  display: grid;\n  gap: 1rem;\n}\n@media (min-width: 900px) {\n  .page {\n    grid-template-columns: 1fr 16rem;\n  }\n}\n.slot {\n  container-type: inline-size;\n}\n.card {\n  display: grid;\n  gap: 0.75rem;\n  padding: 0.75rem;\n  border: 1px solid #ddd;\n  border-radius: 10px;\n}\n.card img {\n  width: 100%;\n  height: auto;\n  border-radius: 6px;\n}\n.card h3, .card p {\n  margin: 0 0 0.25rem;\n}\n@container (min-width: 28rem) {\n  .card {\n    grid-template-columns: 10rem 1fr;\n    align-items: center;\n  }\n}',
+      },
+      { type: 'tip', title: 'Try this', html: 'On Desktop the main column is wide, so its card is horizontal; the sidebar is 16rem, so the same card is stacked. On Phone, both are stacked. Now drag the slider: each card changes at its own moment, when <b>its</b> container passes 28rem.' },
+
+      { type: 'h', text: 'Names and units' },
+      { type: 'table', head: ['Feature', 'What it does'], rows: [
+        ['<code>container-name: sidebar</code>', 'Gives a container a name. Then <code>@container sidebar (min-width: 20rem)</code> asks only that one, not simply the nearest.'],
+        ['<code>container: sidebar / inline-size</code>', 'The shorthand for name and type together.'],
+        ['<code>cqi</code>', 'A unit: 1cqi is 1% of the container’s width. Like <code>vw</code>, but for the container.'],
+        ['<code>font-size: clamp(1rem, 4cqi, 1.5rem)</code>', 'A heading that grows with its <b>card</b>, not the screen.'],
+      ] },
+      { type: 'phone', title: 'Media queries or container queries?', html: 'Use <b>media queries</b> for the page: how many columns, where the sidebar goes, the menu button. Use <b>container queries</b> for components that appear in different places: cards, teasers, widgets, forms in a sidebar. Together they make a layout that is correct on phones, tablets and desktops, and in every column of each one.' },
+
+      { type: 'buildalong', title: 'A product card that fits any slot', cssMode: true, height: 420,
+        html: '<div class="layout">\n  <section class="slot wide">\n    <article class="product">\n      <img src="images/sea-480.jpg" alt="Boat on the sea" width="480" height="320">\n      <div class="info">\n        <h3>Sunset sailing</h3>\n        <p>Three hours on a classic wooden boat, with drinks.</p>\n        <a class="btn" href="#">Book · 55 €</a>\n      </div>\n    </article>\n  </section>\n  <aside class="slot narrow">\n    <article class="product">\n      <img src="images/sea-480.jpg" alt="Boat on the sea" width="480" height="320">\n      <div class="info">\n        <h3>Sunset sailing</h3>\n        <p>Three hours on a classic wooden boat, with drinks.</p>\n        <a class="btn" href="#">Book · 55 €</a>\n      </div>\n    </article>\n  </aside>\n</div>',
+        steps: [
+          { title: 'The page layout', text: 'A media query for the <b>page</b>: one column on phones, main + 18rem sidebar from 900px. The two cards are identical.', css: '.layout {\n  display: grid;\n  gap: 1rem;\n}\n@media (min-width: 900px) {\n  .layout {\n    grid-template-columns: 1fr 18rem;\n  }\n}\n.product {\n  border: 1px solid #ddd;\n  border-radius: 10px;\n  overflow: hidden;\n}\n.product img {\n  display: block;\n  width: 100%;\n  height: auto;\n}\n.info {\n  padding: 0.75rem;\n}\n.info h3, .info p {\n  margin: 0 0 0.5rem;\n}\n.btn {\n  display: inline-block;\n  padding: 0.6rem 1rem;\n  background: #3a5bd9;\n  color: white;\n  border-radius: 8px;\n  text-decoration: none;\n}' },
+          { title: 'Make the slots containers', text: 'Both slots get <code>container-type: inline-size</code>. Nothing visible changes yet.', css: '.layout {\n  display: grid;\n  gap: 1rem;\n}\n@media (min-width: 900px) {\n  .layout {\n    grid-template-columns: 1fr 18rem;\n  }\n}\n.slot {\n  container-type: inline-size;\n}\n.product {\n  border: 1px solid #ddd;\n  border-radius: 10px;\n  overflow: hidden;\n}\n.product img {\n  display: block;\n  width: 100%;\n  height: auto;\n}\n.info {\n  padding: 0.75rem;\n}\n.info h3, .info p {\n  margin: 0 0 0.5rem;\n}\n.btn {\n  display: inline-block;\n  padding: 0.6rem 1rem;\n  background: #3a5bd9;\n  color: white;\n  border-radius: 8px;\n  text-decoration: none;\n}' },
+          { title: 'A wide version', text: 'When its container is at least 30rem, the card puts the photo beside the text. On Desktop, only the card in the wide main slot changes; on Tablet, both do.', css: '.layout {\n  display: grid;\n  gap: 1rem;\n}\n@media (min-width: 900px) {\n  .layout {\n    grid-template-columns: 1fr 18rem;\n  }\n}\n.slot {\n  container-type: inline-size;\n}\n.product {\n  border: 1px solid #ddd;\n  border-radius: 10px;\n  overflow: hidden;\n}\n.product img {\n  display: block;\n  width: 100%;\n  height: auto;\n}\n.info {\n  padding: 0.75rem;\n}\n.info h3, .info p {\n  margin: 0 0 0.5rem;\n}\n.btn {\n  display: inline-block;\n  padding: 0.6rem 1rem;\n  background: #3a5bd9;\n  color: white;\n  border-radius: 8px;\n  text-decoration: none;\n}\n@container (min-width: 30rem) {\n  .product {\n    display: grid;\n    grid-template-columns: 2fr 3fr;\n    align-items: center;\n  }\n  .product img {\n    height: 100%;\n    object-fit: cover;\n  }\n}' },
+          { title: 'A heading that follows its card', text: '<code>cqi</code> makes the title grow with the card’s container: bigger in the main slot, smaller in the sidebar.', css: '.layout {\n  display: grid;\n  gap: 1rem;\n}\n@media (min-width: 900px) {\n  .layout {\n    grid-template-columns: 1fr 18rem;\n  }\n}\n.slot {\n  container-type: inline-size;\n}\n.product {\n  border: 1px solid #ddd;\n  border-radius: 10px;\n  overflow: hidden;\n}\n.product img {\n  display: block;\n  width: 100%;\n  height: auto;\n}\n.info {\n  padding: 0.75rem;\n}\n.info h3, .info p {\n  margin: 0 0 0.5rem;\n}\n.info h3 {\n  font-size: clamp(1.1rem, 4cqi, 1.75rem);\n}\n.btn {\n  display: inline-block;\n  padding: 0.6rem 1rem;\n  background: #3a5bd9;\n  color: white;\n  border-radius: 8px;\n  text-decoration: none;\n}\n@container (min-width: 30rem) {\n  .product {\n    display: grid;\n    grid-template-columns: 2fr 3fr;\n    align-items: center;\n  }\n  .product img {\n    height: 100%;\n    object-fit: cover;\n  }\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch33-e1', kind: 'practice', title: 'Your first container query', tab: 'css', height: 260, width: 768,
+        task: '<p>Make <code>.slot</code> a container (<code>container-type: inline-size</code>). Then add a container query: when the container is at least <code>25rem</code>, <code>.teaser</code> becomes a flex row with a <code>1rem</code> gap. (Checked at 768px.)</p>',
+        html: '<div class="slot">\n  <div class="teaser">\n    <img src="images/avatar.svg" alt="" width="96" height="96">\n    <p>Meet Eleni, our guide in the Zagori villages for twelve years.</p>\n  </div>\n</div>',
+        css: '.teaser img {\n  width: 6rem;\n  height: 6rem;\n  flex: none;\n}\n',
+        hint: '<code>.slot { container-type: inline-size; }</code> and <code>@container (min-width: 25rem) { .teaser { display: flex; gap: 1rem; } }</code>.',
+        solution: { css: '.teaser img {\n  width: 6rem;\n  height: 6rem;\n  flex: none;\n}\n.slot {\n  container-type: inline-size;\n}\n@container (min-width: 25rem) {\n  .teaser {\n    display: flex;\n    gap: 1rem;\n  }\n}' },
+        checks: [
+          { w: 768, t: (d) => CK.cs(d.querySelector('.slot'), 'container-type') === 'inline-size', msg: '<code>.slot</code> is a container.' },
+          { w: 768, t: (d) => { const i = d.querySelector('.teaser img').getBoundingClientRect(), p = d.querySelector('.teaser p').getBoundingClientRect(); return CK.cs(d.querySelector('.teaser'), 'display') === 'flex' && Math.abs(p.left - i.right - 16) < 1; }, msg: 'In a wide container the teaser is a row, with a 1rem gap.' },
+          { w: 768, t: (d) => { const sh = [...d.styleSheets].pop(); return [...sh.cssRules].some((r) => r.constructor.name === 'CSSContainerRule'); }, msg: 'The CSS uses an <code>@container</code> rule.' },
+        ] },
+      { type: 'exercise', id: 'ch33-e2', kind: 'target', title: 'A card for the main column and the sidebar', tab: 'css', height: 400,
+        task: '<p>The page layout is ready: from 900px, a main column and a 16rem sidebar. Make the <b>event card</b> adapt to its slot:</p><ul><li>both <code>.slot</code> elements are containers;</li><li>by default the card is stacked (nothing to do);</li><li>when the container is at least <code>28rem</code>, <code>.event</code> is a grid with columns <code>8rem 1fr</code> and a <code>1rem</code> gap.</li></ul><p>On a desktop, the main card is wide and the sidebar card stays stacked.</p>',
+        html: '<div class="page">\n  <main class="slot">\n    <article class="event"><p class="date">12 AUG</p><div><h3>Full moon concert</h3><p>Music at the ancient theatre.</p></div></article>\n  </main>\n  <aside class="slot">\n    <article class="event"><p class="date">12 AUG</p><div><h3>Full moon concert</h3><p>Music at the ancient theatre.</p></div></article>\n  </aside>\n</div>',
+        css: '.page {\n  display: grid;\n  gap: 1rem;\n}\n@media (min-width: 900px) {\n  .page {\n    grid-template-columns: 1fr 16rem;\n  }\n}\n.event {\n  padding: 0.75rem;\n  border: 1px solid #ddd;\n  border-radius: 10px;\n}\n.event h3, .event p {\n  margin: 0;\n}\n.date {\n  padding: 1rem;\n  background: #3a5bd9;\n  color: white;\n  font-weight: bold;\n  text-align: center;\n  border-radius: 6px;\n}\n',
+        hint: '<code>.slot { container-type: inline-size; }</code> and <code>@container (min-width: 28rem) { .event { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; } }</code>.',
+        solution: { css: '.page {\n  display: grid;\n  gap: 1rem;\n}\n@media (min-width: 900px) {\n  .page {\n    grid-template-columns: 1fr 16rem;\n  }\n}\n.event {\n  padding: 0.75rem;\n  border: 1px solid #ddd;\n  border-radius: 10px;\n}\n.event h3, .event p {\n  margin: 0;\n}\n.date {\n  padding: 1rem;\n  background: #3a5bd9;\n  color: white;\n  font-weight: bold;\n  text-align: center;\n  border-radius: 6px;\n}\n.slot {\n  container-type: inline-size;\n}\n@container (min-width: 28rem) {\n  .event {\n    display: grid;\n    grid-template-columns: 8rem 1fr;\n    gap: 1rem;\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => [...d.querySelectorAll('.event')].every((e) => { const a = e.querySelector('.date').getBoundingClientRect(), b = e.querySelector('h3').getBoundingClientRect(); return b.top >= a.bottom - 1; }), msg: 'On a phone both cards are stacked (date above the title).' },
+          { w: 1280, t: (d) => { const e = d.querySelector('main .event'), a = e.querySelector('.date').getBoundingClientRect(), b = e.querySelector('h3').getBoundingClientRect(); return Math.abs(a.width - 128) < 1 && Math.abs(b.left - a.right - 16) < 1; }, msg: 'On a desktop the main card is wide: an 8rem date beside the text, 1rem gap.' },
+          { w: 1280, t: (d) => { const e = d.querySelector('aside .event'), a = e.querySelector('.date').getBoundingClientRect(), b = e.querySelector('h3').getBoundingClientRect(); return b.top >= a.bottom - 1; }, msg: 'On a desktop the sidebar card is still stacked.' },
+          { w: 768, t: (d) => [...d.querySelectorAll('.event')].every((e) => { const a = e.querySelector('.date').getBoundingClientRect(), b = e.querySelector('h3').getBoundingClientRect(); return Math.abs(b.left - a.right - 16) < 1; }), msg: 'On a tablet (one column, both slots wide) both cards are wide.' },
+        ] },
+      { type: 'exercise', id: 'ch33-e3', kind: 'fix', title: 'The card that asks the wrong question', tab: 'css', height: 400,
+        task: '<p>This card uses a <b>media query</b>, so on a desktop the copy in the narrow 15rem sidebar also turns horizontal and gets squashed. Make it ask its <b>container</b> instead:</p><ul><li>make <code>.slot</code> a container;</li><li>change <code>@media (min-width: 768px)</code> to <code>@container (min-width: 26rem)</code>.</li></ul>',
+        html: '<div class="page">\n  <main class="slot">\n    <article class="tip"><span class="icon">💡</span><p>Book ferries early in August: they sell out.</p></article>\n  </main>\n  <aside class="slot">\n    <article class="tip"><span class="icon">💡</span><p>Book ferries early in August: they sell out.</p></article>\n  </aside>\n</div>',
+        css: '.page {\n  display: grid;\n  gap: 1rem;\n}\n@media (min-width: 900px) {\n  .page {\n    grid-template-columns: 1fr 15rem;\n  }\n}\n.tip {\n  padding: 1rem;\n  background: #fdf0d5;\n  border-radius: 10px;\n}\n.tip p {\n  margin: 0;\n}\n.icon {\n  display: block;\n  font-size: 3rem;\n}\n@media (min-width: 768px) {\n  .tip {\n    display: grid;\n    grid-template-columns: 6rem 1fr;\n    align-items: center;\n  }\n}',
+        hint: 'Add <code>.slot { container-type: inline-size; }</code> and replace the last <code>@media (min-width: 768px)</code> with <code>@container (min-width: 26rem)</code>. Leave the page media query as it is: it is about the page.',
+        solution: { css: '.page {\n  display: grid;\n  gap: 1rem;\n}\n@media (min-width: 900px) {\n  .page {\n    grid-template-columns: 1fr 15rem;\n  }\n}\n.slot {\n  container-type: inline-size;\n}\n.tip {\n  padding: 1rem;\n  background: #fdf0d5;\n  border-radius: 10px;\n}\n.tip p {\n  margin: 0;\n}\n.icon {\n  display: block;\n  font-size: 3rem;\n}\n@container (min-width: 26rem) {\n  .tip {\n    display: grid;\n    grid-template-columns: 6rem 1fr;\n    align-items: center;\n  }\n}' },
+        checks: [
+          { w: 1280, t: (d) => { const t = d.querySelector('aside .tip'), i = t.querySelector('.icon').getBoundingClientRect(), p = t.querySelector('p').getBoundingClientRect(); return p.top >= i.bottom - 1; }, msg: 'On a desktop the sidebar tip is stacked (icon above the text).' },
+          { w: 1280, t: (d) => { const t = d.querySelector('main .tip'), i = t.querySelector('.icon').getBoundingClientRect(), p = t.querySelector('p').getBoundingClientRect(); return p.left >= i.right - 1 && Math.abs(p.top - i.top) < 60; }, msg: 'On a desktop the main tip is horizontal.' },
+          { w: 768, t: (d) => [...d.querySelectorAll('.tip')].every((t) => t.querySelector('p').getBoundingClientRect().left >= t.querySelector('.icon').getBoundingClientRect().right - 1), msg: 'On a tablet both tips are horizontal (both slots are wide).' },
+          { w: 360, t: (d) => !/@media\s*\(min-width:\s*768px\)/.test([...d.querySelectorAll('style')].pop().textContent), msg: 'The card no longer uses the 768px media query.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Container queries let a component adapt to its container, not to the screen.',
+        'Step 1: <code>container-type: inline-size</code> on a wrapper. Step 2: <code>@container (min-width: …)</code> for the children.',
+        'A container cannot query itself: put the type on the parent.',
+        'Name containers with <code>container-name</code>; size things with <code>cqi</code>.',
+        'Media queries for the page layout, container queries for reusable components.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>@container (min-width: 30rem)</code> measure?', options: ['The screen', 'The nearest ancestor with a container-type', 'The element itself'], a: 1,
+          why: 'It asks the nearest container, so the same card can behave differently in different slots.' },
+        { q: 'Where does <code>container-type: inline-size</code> go?', options: ['On the card you want to change', 'On a wrapper around it', 'On html'], a: 1,
+          why: 'Queries style the container’s children, not the container.' },
+        { q: 'A card in a 16rem sidebar on a 1440px desktop. With <code>@media (min-width: 768px)</code> it becomes horizontal. Why is that a problem?', options: ['It is not a problem', 'The screen is wide, but the card only has 16rem, so it gets squashed', 'Media queries do not work on desktops'], a: 1,
+          why: 'The screen width says nothing about the space the card has.' },
+        { q: 'What is <code>1cqi</code>?', options: ['1% of the container’s width', '1% of the screen', '1 character'], a: 0,
+          why: 'Container query units are like vw, but relative to the container.' },
+        { q: 'Which is the best job for a media query rather than a container query?', options: ['A product card used in several places', 'Deciding how many columns the whole page has', 'A widget in a sidebar'], a: 1,
+          why: 'The page layout depends on the screen; components depend on their slot.' },
+      ] },
+    ],
+  },
+  ch34: {
+    sub: 'Wide tables on narrow screens, and forms that are quick to fill in with a thumb',
+    blocks: [
+      { type: 'lead', html: 'Tables and forms are where many “responsive” sites still fail: a price table you have to pinch and zoom, a booking form with tiny boxes and the wrong keyboard. You already know the HTML (chapters 12 to 14). This chapter is about making them work on every screen, with two table strategies and a set of rules for forms.' },
+
+      { type: 'h', text: 'Tables: two strategies' },
+      { type: 'table', head: ['Strategy', 'How', 'Good for'], rows: [
+        ['<b>Scroll</b>', 'Put the table in a box with <code>overflow-x: auto</code>. The table keeps its shape; only the box scrolls.', 'Tables where people compare columns: timetables, results, comparisons.'],
+        ['<b>Cards</b>', 'On small screens, each row becomes a little card, and each cell shows its column name.', 'Tables where each row is one thing: orders, rooms, contacts.'],
+      ] },
+
+      { type: 'h', text: 'The scroll box, done properly' },
+      { type: 'p', html: 'You met the scroll box in chapter 12. Three details make it accessible: keyboard users must be able to scroll it, so it gets <code>tabindex="0"</code>; it needs a name, from <code>role="region"</code> and <code>aria-label</code>; and its focus should be visible.' },
+      { type: 'code', lang: 'html', code: '<div class="table-scroll" tabindex="0" role="region" aria-label="Ferry timetable">\n  <table>…</table>\n</div>' },
+      { type: 'code', lang: 'css', code: '.table-scroll {\n  overflow-x: auto;\n}\n.table-scroll:focus-visible {\n  outline: 3px solid #3a5bd9;\n}' },
+      { type: 'tip', html: 'Keep the first column visible while the rest scrolls with <code>position: sticky; left: 0;</code> on the first cell of each row (and a background, so the other cells slide under it).' },
+
+      { type: 'h', text: 'Rows that become cards' },
+      { type: 'p', html: 'For the cards strategy, CSS changes the table elements to normal blocks below a breakpoint. The column names disappear with the <code>thead</code>, so each cell needs its own label. We write it in the HTML with a <code>data-label</code> attribute and show it with <code>::before</code> and <code>attr()</code>:' },
+      { type: 'playground', title: 'a table that turns into cards', tab: 'css', height: 420,
+        html: '<table class="rooms">\n  <caption>Our rooms</caption>\n  <thead>\n    <tr><th scope="col">Room</th><th scope="col">Guests</th><th scope="col">View</th><th scope="col">Price</th></tr>\n  </thead>\n  <tbody>\n    <tr><td data-label="Room">Single</td><td data-label="Guests">1</td><td data-label="View">Garden</td><td data-label="Price">55 €</td></tr>\n    <tr><td data-label="Room">Double</td><td data-label="Guests">2</td><td data-label="View">Sea</td><td data-label="Price">80 €</td></tr>\n    <tr><td data-label="Room">Family</td><td data-label="Guests">4</td><td data-label="View">Sea</td><td data-label="Price">120 €</td></tr>\n  </tbody>\n</table>',
+        css: '.rooms {\n  width: 100%;\n  border-collapse: collapse;\n}\n.rooms caption {\n  font-weight: bold;\n  text-align: left;\n  padding-bottom: 0.5rem;\n}\n.rooms th, .rooms td {\n  padding: 0.5rem;\n  border-bottom: 1px solid #ddd;\n  text-align: left;\n}\n\n/* Phones: each row is a card */\n@media (max-width: 599px) {\n  .rooms thead {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    overflow: hidden;\n    clip-path: inset(50%);\n  }\n  .rooms tr {\n    display: block;\n    margin-bottom: 0.75rem;\n    border: 1px solid #ddd;\n    border-radius: 8px;\n  }\n  .rooms td {\n    display: flex;\n    justify-content: space-between;\n  }\n  .rooms td::before {\n    content: attr(data-label);\n    font-weight: bold;\n  }\n  .rooms tr td:last-child {\n    border-bottom: 0;\n  }\n}',
+      },
+      { type: 'p', html: 'Two details: the <code>thead</code> is hidden <b>visually only</b> (with the small “visually hidden” pattern), so screen readers still find the headings; and this is one of the rare places where a <code>max-width</code> query is clearer than mobile first, because the normal table is the default and the cards are the special case.' },
+      { type: 'trap', title: 'Common mistake: display: none on the thead', html: 'Hiding the head row with <code>display: none</code> also hides it from screen readers, and the table loses its headings. Use the visually-hidden pattern instead.' },
+
+      { type: 'h', text: 'Forms on every screen' },
+      { type: 'table', head: ['Rule', 'How'], rows: [
+        ['One column on phones', 'Each label above its field, each field full width.'],
+        ['Two columns only where it helps', 'On wide screens, short related fields side by side (first and last name, date and time). Long fields stay full width.'],
+        ['Text at least 16px in fields', '<code>font: inherit</code> on inputs, with a 1rem body. Smaller text makes iPhones zoom in.'],
+        ['Targets at least 44px tall', '<code>min-height: 44px</code> on inputs, selects and buttons; checkboxes inside big labels.'],
+        ['The right keyboard', '<code>type</code> and <code>inputmode</code> (chapter 14), plus <code>autocomplete</code>.'],
+        ['Errors near the field', 'A message right under the field, not only at the top of the form.'],
+      ] },
+      { type: 'phone', title: 'The thumb zone', html: 'On a phone held in one hand, the bottom of the screen is easiest to reach. Put the main button at the end of the form, full width on phones, so it is a big, easy target. On a desktop, a full-width button looks odd: let it size to its text from a breakpoint.' },
+
+      { type: 'buildalong', title: 'A booking form: one column, then two', cssMode: true, height: 470,
+        html: '<form class="booking">\n  <div class="field"><label for="f">First name</label><input id="f" autocomplete="given-name"></div>\n  <div class="field"><label for="l">Last name</label><input id="l" autocomplete="family-name"></div>\n  <div class="field wide"><label for="e">Email</label><input id="e" type="email" autocomplete="email"></div>\n  <div class="field"><label for="d">Date</label><input id="d" type="date"></div>\n  <div class="field"><label for="g">Guests</label><select id="g"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>\n  <div class="field wide"><label for="m">Requests</label><textarea id="m" rows="3"></textarea></div>\n  <button type="submit">Request booking</button>\n</form>',
+        steps: [
+          { title: 'Labels above, full width', text: 'Each field is a small stack: label, then control. All controls fill the width.', css: '.field {\n  display: flex;\n  flex-direction: column;\n  gap: 0.25rem;\n}\nlabel {\n  font-weight: bold;\n}\ninput, select, textarea, button {\n  font: inherit;\n  box-sizing: border-box;\n  width: 100%;\n}' },
+          { title: 'Comfortable to tap', text: 'At least 44px tall, some padding, rounded borders, and space between the fields with a stack.', css: '.booking {\n  display: grid;\n  gap: 1rem;\n}\n.field {\n  display: flex;\n  flex-direction: column;\n  gap: 0.25rem;\n}\nlabel {\n  font-weight: bold;\n}\ninput, select, textarea, button {\n  font: inherit;\n  box-sizing: border-box;\n  width: 100%;\n  min-height: 44px;\n  padding: 0.5rem;\n  border: 1px solid #9aa2b4;\n  border-radius: 8px;\n}\nbutton {\n  background: #1e7b34;\n  color: white;\n  border: 0;\n  font-weight: bold;\n}' },
+          { title: 'Two columns on wide screens', text: 'From 640px the form is a two-column grid. Short fields sit in pairs; <code>.wide</code> fields span both columns.', css: '.booking {\n  display: grid;\n  gap: 1rem;\n}\n.field {\n  display: flex;\n  flex-direction: column;\n  gap: 0.25rem;\n}\nlabel {\n  font-weight: bold;\n}\ninput, select, textarea, button {\n  font: inherit;\n  box-sizing: border-box;\n  width: 100%;\n  min-height: 44px;\n  padding: 0.5rem;\n  border: 1px solid #9aa2b4;\n  border-radius: 8px;\n}\nbutton {\n  background: #1e7b34;\n  color: white;\n  border: 0;\n  font-weight: bold;\n}\n@media (min-width: 640px) {\n  .booking {\n    grid-template-columns: 1fr 1fr;\n  }\n  .wide {\n    grid-column: 1 / -1;\n  }\n}' },
+          { title: 'A button that fits each screen', text: 'Full width on phones (the thumb zone); on wide screens it sizes to its text, and the whole form stops at 40rem.', css: '.booking {\n  display: grid;\n  gap: 1rem;\n  max-width: 40rem;\n}\n.field {\n  display: flex;\n  flex-direction: column;\n  gap: 0.25rem;\n}\nlabel {\n  font-weight: bold;\n}\ninput, select, textarea, button {\n  font: inherit;\n  box-sizing: border-box;\n  width: 100%;\n  min-height: 44px;\n  padding: 0.5rem;\n  border: 1px solid #9aa2b4;\n  border-radius: 8px;\n}\nbutton {\n  background: #1e7b34;\n  color: white;\n  border: 0;\n  font-weight: bold;\n}\n@media (min-width: 640px) {\n  .booking {\n    grid-template-columns: 1fr 1fr;\n  }\n  .wide {\n    grid-column: 1 / -1;\n  }\n  button {\n    width: auto;\n    justify-self: start;\n    padding-inline: 1.5rem;\n  }\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch34-e1', kind: 'practice', title: 'An accessible scroll box', tab: 'html', height: 260,
+        task: '<p>The timetable already scrolls inside <code>.table-scroll</code>, but keyboard users cannot scroll it and screen readers do not know what it is. In the HTML, give the div <code>tabindex="0"</code>, <code>role="region"</code> and <code>aria-label="Bus timetable"</code>.</p>',
+        html: '<div class="table-scroll">\n  <table>\n    <tr><th scope="col">Bus</th><th scope="col">Airport</th><th scope="col">Port</th><th scope="col">Centre</th><th scope="col">Beach</th></tr>\n    <tr><th scope="row">X1</th><td>06:10</td><td>06:40</td><td>06:55</td><td>07:25</td></tr>\n  </table>\n</div>',
+        css: '.table-scroll {\n  overflow-x: auto;\n}\n.table-scroll:focus-visible {\n  outline: 3px solid #3a5bd9;\n}\nth, td {\n  padding: 0.5rem 1rem;\n  white-space: nowrap;\n  border: 1px solid #ddd;\n}\ntable {\n  border-collapse: collapse;\n}',
+        hint: '<code>&lt;div class="table-scroll" tabindex="0" role="region" aria-label="Bus timetable"&gt;</code>',
+        solution: { html: '<div class="table-scroll" tabindex="0" role="region" aria-label="Bus timetable">\n  <table>\n    <tr><th scope="col">Bus</th><th scope="col">Airport</th><th scope="col">Port</th><th scope="col">Centre</th><th scope="col">Beach</th></tr>\n    <tr><th scope="row">X1</th><td>06:10</td><td>06:40</td><td>06:55</td><td>07:25</td></tr>\n  </table>\n</div>' },
+        checks: [
+          { t: (d) => d.querySelector('.table-scroll').getAttribute('tabindex') === '0', msg: 'The box can be reached with the keyboard (<code>tabindex="0"</code>).' },
+          { t: (d) => { const b = d.querySelector('.table-scroll'); return b.getAttribute('role') === 'region' && /timetable/i.test(b.getAttribute('aria-label') || ''); }, msg: 'It is a named region: <code>role="region"</code> and an <code>aria-label</code>.' },
+          { t: CK.noSideScroll, msg: 'The page itself does not scroll sideways.' },
+        ] },
+      { type: 'exercise', id: 'ch34-e2', kind: 'target', title: 'Orders as cards on phones', tab: 'css', height: 400,
+        task: '<p>Make this orders table turn into cards on phones. Below <code>600px</code> (<code>@media (max-width: 599px)</code>):</p><ul><li>hide the <code>thead</code> <b>visually only</b> (position absolute, 1px × 1px, overflow hidden, <code>clip-path: inset(50%)</code>);</li><li>each <code>tr</code> and <code>td</code> is <code>display: block</code>;</li><li>each <code>td::before</code> shows its label: <code>content: attr(data-label) ": "</code>, in bold.</li></ul><p>From 600px it stays a normal table.</p>',
+        html: '<table class="orders">\n  <thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Total</th></tr></thead>\n  <tbody>\n    <tr><td data-label="Order">#1042</td><td data-label="Date">3 May</td><td data-label="Total">38.50 €</td></tr>\n    <tr><td data-label="Order">#1043</td><td data-label="Date">5 May</td><td data-label="Total">12.00 €</td></tr>\n  </tbody>\n</table>',
+        css: '.orders {\n  width: 100%;\n  border-collapse: collapse;\n}\n.orders th, .orders td {\n  padding: 0.5rem;\n  border-bottom: 1px solid #ddd;\n  text-align: left;\n}\n.orders tr {\n  margin-bottom: 0.5rem;\n}\n',
+        hint: 'Inside <code>@media (max-width: 599px) { … }</code>: <code>.orders thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }</code>, <code>.orders tr, .orders td { display: block; }</code> and <code>.orders td::before { content: attr(data-label) ": "; font-weight: bold; }</code>.',
+        solution: { css: '.orders {\n  width: 100%;\n  border-collapse: collapse;\n}\n.orders th, .orders td {\n  padding: 0.5rem;\n  border-bottom: 1px solid #ddd;\n  text-align: left;\n}\n.orders tr {\n  margin-bottom: 0.5rem;\n}\n@media (max-width: 599px) {\n  .orders thead {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    overflow: hidden;\n    clip-path: inset(50%);\n  }\n  .orders tr, .orders td {\n    display: block;\n  }\n  .orders td::before {\n    content: attr(data-label) ": ";\n    font-weight: bold;\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => { const h = d.querySelector('.orders thead'); return CK.cs(h, 'display') !== 'none' && h.getBoundingClientRect().height <= 1; }, msg: 'On a phone the head row is hidden visually, but not with display: none.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('.orders tbody td')].every((td) => CK.cs(td, 'display') === 'block' && Math.abs(CK.width(td) - CK.width(d.body)) < 2), msg: 'On a phone every cell is a full-width block.' },
+          { w: 360, t: (d) => { const td = d.querySelector('.orders td'), s = td.ownerDocument.defaultView.getComputedStyle(td, '::before'); return /Order/.test(s.content) && +s.fontWeight >= 600; }, msg: 'Each cell shows its bold label with <code>::before</code>.' },
+          { w: 1280, t: (d) => CK.cs(d.querySelector('.orders td'), 'display') === 'table-cell' && d.querySelector('.orders thead').getBoundingClientRect().height > 10, msg: 'On a desktop it is a normal table with its head row.' },
+        ] },
+      { type: 'exercise', id: 'ch34-e3', kind: 'fix', title: 'A form that is hard to use on a phone', tab: 'css', height: 360,
+        task: '<p>This contact form has three phone problems. Fix the CSS:</p><ol><li>the fields use a <b>12px</b> font, which makes iPhones zoom in: use <code>font: inherit</code>;</li><li>the fields and the button are only 24px tall: make them at least <b>44px</b> (<code>min-height</code>);</li><li>the form is two columns even on a phone: keep <b>one column</b> by default, and two columns only from <code>640px</code>.</li></ol>',
+        html: '<form class="contact">\n  <div class="field"><label for="n">Name</label><input id="n" autocomplete="name"></div>\n  <div class="field"><label for="p">Phone</label><input id="p" type="tel" autocomplete="tel"></div>\n  <button type="submit">Call me back</button>\n</form>',
+        css: '.contact {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 1rem;\n}\n.field {\n  display: flex;\n  flex-direction: column;\n}\ninput, button {\n  font-size: 12px;\n  height: 24px;\n  box-sizing: border-box;\n}',
+        hint: 'In <code>.contact</code>, delete the columns line and add <code>@media (min-width: 640px) { .contact { grid-template-columns: 1fr 1fr; } }</code>. For <code>input, button</code>: replace the two lines with <code>font: inherit;</code> and <code>min-height: 44px;</code>.',
+        solution: { css: '.contact {\n  display: grid;\n  gap: 1rem;\n}\n@media (min-width: 640px) {\n  .contact {\n    grid-template-columns: 1fr 1fr;\n  }\n}\n.field {\n  display: flex;\n  flex-direction: column;\n}\ninput, button {\n  font: inherit;\n  min-height: 44px;\n  box-sizing: border-box;\n}' },
+        checks: [
+          { w: 360, t: (d) => [...d.querySelectorAll('input, button')].every((x) => parseFloat(CK.cs(x, 'font-size')) >= 16), msg: 'The fields and the button use at least 16px text.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('input, button')].every((x) => x.getBoundingClientRect().height >= 44), msg: 'They are at least 44px tall.' },
+          { w: 360, t: (d) => { const f = [...d.querySelectorAll('.field')].map((x) => x.getBoundingClientRect()); return f[1].top > f[0].bottom && Math.abs(f[0].width - CK.width(d.body)) < 2; }, msg: 'On a phone: one column.' },
+          { w: 1280, t: (d) => { const f = [...d.querySelectorAll('.field')].map((x) => x.getBoundingClientRect()); return Math.abs(f[0].top - f[1].top) < 1; }, msg: 'On a desktop: name and phone side by side.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Tables: <b>scroll</b> when people compare columns; <b>cards</b> when each row is one thing.',
+        'A scroll box needs <code>tabindex="0"</code>, <code>role="region"</code> and an <code>aria-label</code>.',
+        'For cards: <code>display: block</code> on rows and cells, labels from <code>data-label</code> with <code>::before</code> and <code>attr()</code>, and a visually hidden thead.',
+        'Forms: one column on phones, pairs of short fields on wide screens.',
+        'Fields: at least 16px text and 44px tall, with the right type and autocomplete.',
+        'Main button: full width on phones, sized to its text on desktops.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'A train timetable where people compare times across stations. Which strategy?', options: ['Scroll', 'Cards'], a: 0,
+          why: 'Comparing columns needs the table shape; let it scroll in its box.' },
+        { q: 'Why add <code>tabindex="0"</code> to a scrolling table box?', options: ['To make it look focused', 'So keyboard users can focus it and scroll with the arrow keys', 'To hide it'], a: 1,
+          why: 'Without focus, a keyboard user cannot scroll the hidden columns.' },
+        { q: 'What does <code>content: attr(data-label)</code> show?', options: ['The text “data-label”', 'The value of the cell’s data-label attribute', 'Nothing'], a: 1,
+          why: 'attr() reads an attribute of the element, here the column name.' },
+        { q: 'Why not hide the thead with <code>display: none</code> on phones?', options: ['It does not work on tables', 'Screen readers would lose the table headings', 'It is slow'], a: 1,
+          why: 'Visually hidden keeps the headings available to assistive technology.' },
+        { q: 'An input has <code>font-size: 14px</code>. What happens on an iPhone?', options: ['Nothing', 'The page zooms in when the field is tapped', 'The keyboard does not open'], a: 1,
+          why: 'Safari zooms into fields with text smaller than 16px.' },
+      ] },
+    ],
+  },
+  ch35: {
+    sub: 'How to test a page at every width, and the eight bugs you will meet most often',
+    blocks: [
+      { type: 'lead', html: 'A responsive page is not finished when it looks good on <i>your</i> screen. This chapter shows how to test a page quickly at many widths, then walks through the eight responsive bugs that appear again and again, each with its cause and its fix. It ends with a checklist you can use on every project.' },
+
+      { type: 'h', text: 'Testing in the browser' },
+      { type: 'flow', items: [
+        '<b>Open DevTools</b> with <kbd>F12</kbd> (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>, <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>I</kbd> on a Mac).',
+        '<b>Turn on device mode</b> with the phone-and-tablet icon (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>).',
+        '<b>Choose “Responsive”</b> and drag the edge slowly from 320px to 1600px. Watch for the moment something breaks: that is where a breakpoint is needed (chapter 28).',
+        '<b>Try a real device size</b> from the list, and rotate it to landscape.',
+        '<b>Zoom the text</b> to 200% in the browser settings. Nothing should be cut off.',
+        '<b>Use only the keyboard</b>: <kbd>Tab</kbd> through the page. Can you reach and see every link and button?',
+        '<b>Finally, a real phone.</b> Device mode cannot show touch, the real keyboard or the browser bars.',
+      ] },
+      { type: 'tip', html: 'Something scrolls sideways and you cannot see why? Paste this in the Console: <code>document.querySelectorAll(\'*\').forEach(e =&gt; { if (e.getBoundingClientRect().right &gt; innerWidth) console.log(e) })</code>. It lists every element that sticks out past the right edge.' },
+
+      { type: 'h', text: 'The eight common bugs' },
+      { type: 'table', head: ['Bug', 'Cause', 'Fix'], rows: [
+        ['1. The page scrolls sideways', 'A fixed width in px, like <code>width: 800px</code>.', '<code>max-width</code> instead of <code>width</code>, or <code>%</code>/<code>fr</code>/<code>min()</code>.'],
+        ['2. An image is too wide', 'No image rule.', '<code>img { max-width: 100%; height: auto; }</code>'],
+        ['3. A long word or URL sticks out', 'Words cannot break.', '<code>overflow-wrap: anywhere</code> on the text container.'],
+        ['4. The bottom of a “full screen” hero is hidden', '<code>height: 100vh</code> ignores the phone browser bars.', '<code>min-height: 100svh</code> (or <code>100dvh</code>), with <code>100vh</code> before it as a fallback.'],
+        ['5. Text is cut off', 'A fixed <code>height</code> on a box with text.', '<code>min-height</code>, or no height at all.'],
+        ['6. The menu only opens on hover', 'Phones have no hover.', 'A real <code>&lt;button&gt;</code> (chapter 31). Hover effects only inside <code>@media (hover: hover)</code>.'],
+        ['7. Buttons are hard to tap', 'Small links close together.', 'At least 44px tall, with space between.'],
+        ['8. People cannot zoom', '<code>user-scalable=no</code> or <code>maximum-scale=1</code> in the viewport line.', 'Only <code>width=device-width, initial-scale=1</code>.'],
+      ] },
+
+      { type: 'h', text: 'The new viewport units' },
+      { type: 'p', html: 'On a phone, the browser’s address bar appears and disappears as you scroll, so the “height of the screen” changes. <code>vh</code> uses the tallest size, so a <code>100vh</code> box is often taller than what you can see. Three newer units fix this:' },
+      { type: 'table', head: ['Unit', 'Means', 'Use it for'], rows: [
+        ['<code>svh</code>', 'Small: the height with all the browser bars showing.', 'A hero that must always fit. The safe choice.'],
+        ['<code>lvh</code>', 'Large: the height with the bars hidden.', 'Rarely needed.'],
+        ['<code>dvh</code>', 'Dynamic: changes as the bars move.', 'Full-screen app layouts. It can make the page jump while scrolling.'],
+      ] },
+      { type: 'code', lang: 'css', code: '.hero {\n  min-height: 100vh;   /* old browsers */\n  min-height: 100svh;  /* new browsers use this one */\n}' },
+
+      { type: 'h', text: 'Hover, but only where it exists' },
+      { type: 'p', html: 'A media query can ask about the <b>input</b>, not only the size. <code>(hover: hover)</code> is true for a mouse or trackpad; <code>(pointer: coarse)</code> is true for a finger.' },
+      { type: 'code', lang: 'css', code: '@media (hover: hover) {\n  .card:hover {\n    transform: translateY(-4px);\n  }\n}\n@media (pointer: coarse) {\n  .toolbar a {\n    padding: 0.75rem 1rem; /* bigger for fingers */\n  }\n}' },
+      { type: 'trap', title: 'Common mistake: hiding things until hover', html: 'Text, prices or buttons that appear only on <code>:hover</code> are invisible on a phone. Show them always, and use hover only for small extras.' },
+
+      { type: 'buildalong', title: 'Fixing a broken page, one bug at a time', cssMode: true, height: 440,
+        html: '<header class="hero">\n  <h1>Sunset kayak tours</h1>\n  <p>Book at <a href="#">www.chaniasunsetkayaktoursandadventures.example.com</a></p>\n  <a class="book" href="#">Book now</a>\n</header>\n<section class="info">\n  <img src="images/sea.svg" alt="Calm sea at sunset" width="600" height="400">\n  <p>Two hours on calm water, with a guide and all the equipment.</p>\n</section>',
+        steps: [
+          { title: 'The broken page', text: 'Look at it on Phone: it scrolls sideways, the address sticks out and the hero hides the content.', css: 'body {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n}\n.hero {\n  height: 100vh;\n  padding: 2rem;\n  background: #f4a259;\n}\n.info {\n  width: 800px;\n  padding: 1rem;\n}\n.book {\n  font-size: 12px;\n}' },
+          { title: 'Fix 1: no fixed width', text: '<code>width: 800px</code> becomes <code>max-width: 800px</code>, and images get the image rule.', css: 'body {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n}\nimg {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}\n.hero {\n  height: 100vh;\n  padding: 2rem;\n  background: #f4a259;\n}\n.info {\n  max-width: 800px;\n  padding: 1rem;\n}\n.book {\n  font-size: 12px;\n}' },
+          { title: 'Fix 2: long words can break', text: 'The address can now wrap.', css: 'body {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n  overflow-wrap: anywhere;\n}\nimg {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}\n.hero {\n  height: 100vh;\n  padding: 2rem;\n  background: #f4a259;\n}\n.info {\n  max-width: 800px;\n  padding: 1rem;\n}\n.book {\n  font-size: 12px;\n}' },
+          { title: 'Fix 3: a hero that fits', text: 'No fixed height. <code>min-height</code> with <code>svh</code>, and box-sizing so the padding fits inside. Here it is 60svh, so the content below can peek in.', css: '*, *::before, *::after {\n  box-sizing: border-box;\n}\nbody {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n  overflow-wrap: anywhere;\n}\nimg {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}\n.hero {\n  min-height: 60vh;\n  min-height: 60svh;\n  padding: 2rem;\n  background: #f4a259;\n}\n.info {\n  max-width: 800px;\n  padding: 1rem;\n}\n.book {\n  font-size: 12px;\n}' },
+          { title: 'Fix 4: a button you can tap', text: 'Normal text size and at least 44px tall.', css: '*, *::before, *::after {\n  box-sizing: border-box;\n}\nbody {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n  overflow-wrap: anywhere;\n}\nimg {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}\n.hero {\n  min-height: 60vh;\n  min-height: 60svh;\n  padding: 2rem;\n  background: #f4a259;\n}\n.info {\n  max-width: 800px;\n  padding: 1rem;\n}\n.book {\n  display: inline-flex;\n  align-items: center;\n  min-height: 44px;\n  padding: 0 1.25rem;\n  background: #1d3557;\n  color: white;\n  border-radius: 8px;\n  text-decoration: none;\n}' },
+        ] },
+
+      { type: 'h', text: 'The responsive checklist' },
+      { type: 'p', html: 'This is the full version of the list from Project 1. Go through it before you call a page finished:' },
+      { type: 'table', head: ['Check', 'Done when'], rows: [
+        ['No sideways scroll', 'From 320px to 1600px, the page never scrolls sideways.'],
+        ['Readable text', 'At least 16px, line height about 1.5, lines of 45 to 75 characters on wide screens.'],
+        ['Images', 'Never wider than their box; right size files with <code>srcset</code>; width and height set.'],
+        ['Layout', 'Mobile first; breakpoints where the content breaks; no fixed heights on text.'],
+        ['Navigation', 'Works with touch and keyboard, with no hover needed.'],
+        ['Targets', 'Links and buttons at least 44px, with space between.'],
+        ['Forms', 'One column on phones, 16px text, the right keyboards.'],
+        ['Zoom', 'Pinch zoom allowed; 200% text zoom cuts nothing off.'],
+        ['Real phone', 'Tried on at least one real phone.'],
+      ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch35-e1', kind: 'practice', title: 'A hero that fits the phone screen', tab: 'css', height: 340,
+        task: '<p>The hero uses <code>height: 100vh</code>. Replace that line with two lines: <code>min-height: 100vh;</code> and then <code>min-height: 100svh;</code>.</p>',
+        html: '<header class="hero">\n  <h1>Harbour Café</h1>\n  <p>Coffee and breakfast by the sea, every day from 7.</p>\n</header>\n<main><p>Our menu…</p></main>',
+        css: '*, *::before, *::after {\n  box-sizing: border-box;\n}\nbody {\n  margin: 0;\n}\n.hero {\n  height: 100vh;\n  padding: 2rem;\n  background: #a8dadc;\n}',
+        hint: '<code>.hero { min-height: 100vh; min-height: 100svh; padding: 2rem; background: #a8dadc; }</code>',
+        solution: { css: '*, *::before, *::after {\n  box-sizing: border-box;\n}\nbody {\n  margin: 0;\n}\n.hero {\n  min-height: 100vh;\n  min-height: 100svh;\n  padding: 2rem;\n  background: #a8dadc;\n}' },
+        checks: [
+          { t: (d) => !/height\s*:\s*100vh/.test(CK.css(d).replace(/min-height\s*:\s*100vh/g, '')), msg: 'No fixed <code>height: 100vh</code> any more.' },
+          { t: (d) => /min-height\s*:\s*100svh/.test(CK.css(d)), msg: 'The hero uses <code>min-height: 100svh</code>.' },
+          { t: (d) => /min-height\s*:\s*100vh[^]*min-height\s*:\s*100svh/.test(CK.css(d)), msg: 'The <code>100vh</code> fallback comes first, then <code>100svh</code>.' },
+        ] },
+      { type: 'exercise', id: 'ch35-e2', kind: 'target', title: 'Hover only where there is a mouse', tab: 'css', height: 300,
+        task: '<p>The price of each tour is hidden until you hover over the card, so phone users never see it. Make the price <b>always visible</b> (remove the <code>opacity: 0</code> rule), and keep only a small hover effect: the card lifts with <code>transform: translateY(-4px)</code>, <b>inside</b> <code>@media (hover: hover)</code>.</p>',
+        html: '<article class="tour">\n  <h2>Sunset kayak</h2>\n  <p class="price">45 €</p>\n</article>',
+        css: '.tour {\n  padding: 1rem;\n  border: 1px solid #ccc;\n  border-radius: 12px;\n  transition: transform 0.2s;\n}\n.tour .price {\n  opacity: 0;\n  font-weight: bold;\n}\n.tour:hover .price {\n  opacity: 1;\n}',
+        hint: 'Delete the <code>opacity: 0</code> line and the <code>.tour:hover .price</code> rule. Then add <code>@media (hover: hover) { .tour:hover { transform: translateY(-4px); } }</code>.',
+        solution: { css: '.tour {\n  padding: 1rem;\n  border: 1px solid #ccc;\n  border-radius: 12px;\n  transition: transform 0.2s;\n}\n.tour .price {\n  font-weight: bold;\n}\n@media (hover: hover) {\n  .tour:hover {\n    transform: translateY(-4px);\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => CK.cs(d.querySelector('.price'), 'opacity') === '1', msg: 'The price is visible without hover.' },
+          { t: (d) => /@media\s*\(\s*hover\s*:\s*hover\s*\)\s*\{[^]*\.tour:hover[^]*translateY\(\s*-4px\s*\)/.test(CK.css(d)), msg: 'The lift effect is inside <code>@media (hover: hover)</code>.' },
+          { t: (d) => !/\.tour:hover\s+\.price/.test(CK.css(d)), msg: 'Nothing waits for hover to appear.' },
+        ] },
+      { type: 'exercise', id: 'ch35-e3', kind: 'fix', title: 'Find the three bugs', tab: 'css', height: 400,
+        task: '<p>On a 360px phone this page scrolls sideways and its button is hard to tap. Find and fix the three bugs:</p><ol><li>a box with a fixed width;</li><li>an image without the image rule;</li><li>a long email address that cannot break.</li></ol><p>Then make the button at least <b>44px</b> tall.</p>',
+        html: '<main class="page">\n  <img src="images/bay-wide.jpg" alt="A wide bay with blue water" width="1600" height="640">\n  <p>Questions? Write to <a href="#">reservations.and.questions@chaniasunsetkayaktours.example.com</a></p>\n  <a class="button" href="#">Book</a>\n</main>',
+        css: 'body {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n}\n.page {\n  width: 700px;\n  padding: 1rem;\n}\n.button {\n  display: inline-block;\n  padding: 2px 8px;\n  background: #1d3557;\n  color: white;\n}',
+        hint: '<code>.page</code>: <code>max-width: 700px</code> and <code>overflow-wrap: anywhere</code>. Add <code>img { max-width: 100%; height: auto; display: block; }</code>. For the button: <code>display: inline-flex; align-items: center; min-height: 44px;</code>.',
+        solution: { css: '*, *::before, *::after {\n  box-sizing: border-box;\n}\nbody {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n}\nimg {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}\n.page {\n  max-width: 700px;\n  padding: 1rem;\n  overflow-wrap: anywhere;\n}\n.button {\n  display: inline-flex;\n  align-items: center;\n  min-height: 44px;\n  padding: 0 1rem;\n  background: #1d3557;\n  color: white;\n}' },
+        checks: [
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone the page does not scroll sideways.' },
+          { w: 360, t: (d) => d.querySelector('img').getBoundingClientRect().right <= 360, msg: 'The image fits the screen.' },
+          { w: 360, t: (d) => d.querySelector('.button').getBoundingClientRect().height >= 44, msg: 'The button is at least 44px tall.' },
+          { w: 1280, t: (d) => CK.width(d.querySelector('.page')) <= 701, msg: 'On a desktop the page is still at most 700px wide.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Test by dragging slowly from 320px to 1600px in device mode, then on a real phone.',
+        'Most bugs are fixed widths, images without the image rule, long words and fixed heights.',
+        'Use <code>min-height: 100svh</code> (after a <code>100vh</code> fallback) for full-screen sections.',
+        'Never hide content behind hover; put hover effects inside <code>@media (hover: hover)</code>.',
+        'Targets at least 44px. Never block zoom in the viewport line.',
+        'Use the responsive checklist before you call a page finished.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'A hero with <code>height: 100vh</code> hides its bottom on phones. Why?', options: ['vh is the tallest height, without the browser bars', 'Phones do not support vh', 'The padding is too big'], a: 0,
+          why: 'With the address bar showing, the visible area is smaller than 100vh. svh uses the smaller size.' },
+        { q: 'What does <code>@media (hover: hover)</code> test?', options: ['If the mouse is over the page now', 'If the main input can hover, like a mouse', 'If the screen is wide'], a: 1,
+          why: 'It asks about the device’s input, so phones (no hover) skip those rules.' },
+        { q: 'Which viewport line is right?', options: ['width=device-width, initial-scale=1, user-scalable=no', 'width=device-width, initial-scale=1', 'width=1280'], a: 1,
+          why: 'Blocking zoom hurts people who need bigger text.' },
+        { q: 'The page scrolls sideways on a phone. What do you check first?', options: ['Colours', 'Fixed widths, images and long words', 'Font family'], a: 1,
+          why: 'These three cause most sideways scrolling.' },
+        { q: 'Why test on a real phone at the end?', options: ['Device mode is wrong about widths', 'Touch, the real keyboard and the browser bars only show on a real device', 'It is not needed'], a: 1,
+          why: 'Device mode simulates the size, not the whole experience.' },
+      ] },
+    ],
+  },
+  p2: {
+    sub: 'Put Level 2 together: a complete website for a small business, built in six steps and checked at three widths',
+    blocks: [
+      { type: 'lead', html: 'In this project you build the website of <b>Taverna Thalassa</b>, a family restaurant by the harbour in Chania. It has everything a real small business site needs: a header with a menu that folds on phones, a big hero, cards, a photo gallery, a price table and a booking form. You build it in <b>six steps</b>. Each step starts from the finished result of the step before, and each one is checked on a <b>phone (360px)</b>, a <b>tablet (768px)</b> and a <b>desktop (1280px)</b>. Plan about two and a half hours; you can stop after any step, your work is saved.' },
+
+      { type: 'h', text: 'The plan' },
+      { type: 'table', head: ['Step', 'You build', 'Chapters'], rows: [
+        ['1', 'The HTML structure: header, main with five sections, footer', '2 to 5, 15'],
+        ['2', 'The base: border-box, images, fonts, fluid headings and a centred wrapper', '8 to 11, 29'],
+        ['3', 'The header, with a menu that is a button on phones and a row on desktops', '21, 28, 31'],
+        ['4', 'The hero with a photo, and a grid of cards that needs no media query', '22 to 24, 32, 35'],
+        ['5', 'A square photo gallery and a price table that turns into cards', '24, 30, 34'],
+        ['6', 'The booking form and the footer', '14, 34'],
+      ] },
+      { type: 'tip', title: 'Work like a professional', html: 'After every small change, press <b>Phone</b>, <b>Tablet</b> and <b>Desktop</b>, or drag the slider. Fix problems as soon as they appear: a bug found at once takes a minute, a bug found at the end can take an hour.' },
+
+      { type: 'h', text: 'Step 1 · Structure' },
+      { type: 'p', html: 'HTML only, no CSS yet. The text you need is in a comment at the top of the HTML tab. Use <b>landmarks</b> (chapter 15): a <code>&lt;header class="site"&gt;</code> with the logo link and a <code>&lt;nav class="menu"&gt;</code>, a <code>&lt;main&gt;</code>, and a <code>&lt;footer class="site-footer"&gt;</code>. Inside main, five sections: the hero (<code>class="hero"</code>, with the only <code>h1</code>), then sections with the ids <code>food</code>, <code>gallery</code>, <code>prices</code> and <code>contact</code>, each with an <code>h2</code>.' },
+      { type: 'exercise', id: 'p2-s1', kind: 'project', title: 'Step 1 · The structure', tab: 'html', height: 460,
+        task: '<p>Write the HTML for the whole page, as described above. The three food cards are <code>&lt;article class="card"&gt;</code> elements, each with an <code>h3</code> and a paragraph, inside a <code>&lt;div class="cards"&gt;</code>. The hero button is a link with <code>class="button"</code> to <code>#contact</code>.</p>',
+        html: P2.start, css: '/* No CSS in this step */\n',
+        hint: 'Start with the four big boxes: header, main, footer, and the five sections inside main. Then fill them one by one. The nav links are <code>&lt;a href="#food"&gt;Food&lt;/a&gt;</code> and so on.',
+        solution: { html: P2.html1, css: '/* No CSS in this step */\n' },
+        checks: [
+          { t: (d) => !!d.querySelector('header.site a.logo') && d.querySelectorAll('header.site nav.menu a').length === 4, msg: 'The header has the logo link and a nav with four links.' },
+          { t: (d) => ['food', 'gallery', 'prices', 'contact'].every((id) => d.querySelector(`nav a[href="#${id}"]`)), msg: 'The nav links point to #food, #gallery, #prices and #contact.' },
+          { t: (d) => d.querySelectorAll('h1').length === 1 && !!d.querySelector('main section.hero h1') && !!d.querySelector('.hero a.button[href="#contact"]'), msg: 'The hero section has the only h1 and a button link to #contact.' },
+          { t: (d) => ['food', 'gallery', 'prices', 'contact'].every((id) => d.querySelector(`main section#${id} > h2`)), msg: 'Main has sections with the ids food, gallery, prices and contact, each with an h2.' },
+          { t: (d) => d.querySelectorAll('#food .cards > article.card > h3').length === 3, msg: 'The food section has three cards, each with an h3.' },
+          { t: (d) => { const m = d.querySelector('main'), f = d.querySelector('footer.site-footer'); return !!m && !!f && !m.contains(f) && f.querySelectorAll('p').length >= 2; }, msg: 'A footer after main, with the address and opening hours.' },
+          { t: (d) => !!d.querySelector('a[href^="tel:"]'), msg: 'The phone number is a <code>tel:</code> link.' },
+        ] },
+
+      { type: 'h', text: 'Step 2 · The base' },
+      { type: 'p', html: 'Now the CSS foundations that every page needs. Then one new idea, a <b>wrapper without extra HTML</b>: each full-width band (header, sections, footer) gets side padding of at least <code>1rem</code>, or more on wide screens, so its content is never wider than <code>64rem</code>:' },
+      { type: 'code', lang: 'css', code: '.site, section, .site-footer {\n  padding-inline: max(1rem, (100% - 64rem) / 2);\n}' },
+      { type: 'p', html: 'On a phone, <code>(100% - 64rem) / 2</code> is negative, so <code>max()</code> picks <code>1rem</code>. On a 1280px screen it is 128px on each side, which leaves exactly 64rem (1024px) for the content. The bands keep their full-width backgrounds, which a <code>max-width</code> on the band could not do.' },
+      { type: 'exercise', id: 'p2-s2', kind: 'project', title: 'Step 2 · The base', tab: 'css', height: 460,
+        task: '<p>Write the base CSS:</p><ul><li>the border-box rule and the image rule (chapters 10 and 11);</li><li>body: no margin, a system font stack, <code>1rem</code>, line height <code>1.6</code>, text colour <code>#1f2a33</code>, background <code>#fffaf3</code>, and <code>overflow-wrap: anywhere</code>;</li><li>fluid headings: <code>h1</code> <code>clamp(2rem, 1.5rem + 2.5vw, 3.25rem)</code>, <code>h2</code> <code>clamp(1.5rem, 1.25rem + 1vw, 2rem)</code>, line height <code>1.2</code>;</li><li>the wrapper above, and <code>3rem</code> of padding at the top and bottom of each section.</li></ul>',
+        html: P2.html1, css: '',
+        hint: 'Copy the wrapper rule from above. For the sections: <code>section { padding-block: 3rem; }</code>.',
+        solution: { css: P2.css2 },
+        checks: [
+          { t: (d) => CK.cs(d.body, 'box-sizing') === 'border-box' && CK.cs(d.body, 'margin-top') === '0px', msg: 'Border-box everywhere, and no margin on the body.' },
+          { t: (d) => { const f = parseFloat(CK.cs(d.body, 'font-size')), l = parseFloat(CK.cs(d.body, 'line-height')); return f >= 16 && l / f >= 1.5 && l / f <= 1.7; }, msg: 'Body text at least 16px with a line height of about 1.6.' },
+          { t: (d) => CK.isColor(d.body, 'background-color', '#fffaf3') && CK.isColor(d.body, 'color', '#1f2a33'), msg: 'The body has the warm background and dark text.' },
+          { w: 360, t: (d) => parseFloat(CK.cs(d.querySelector('h1'), 'font-size')) <= 34, msg: 'On a phone the h1 is about 2rem.' },
+          { w: 1280, t: (d) => parseFloat(CK.cs(d.querySelector('h1'), 'font-size')) >= 50, msg: 'On a desktop the h1 grows to about 3.25rem.' },
+          { w: 360, t: (d) => Math.round(d.querySelector('#food h2').getBoundingClientRect().left) === 16, msg: 'On a phone the content has 1rem of space at the sides.' },
+          { w: 1280, t: (d) => { const r = d.querySelector('#food h2').getBoundingClientRect(); return Math.abs(r.left - 128) < 2 && Math.abs(r.width - 1024) < 2; }, msg: 'On a desktop the content is 64rem wide and centred.' },
+          { w: 1280, t: (d) => parseFloat(CK.cs(d.querySelector('#food'), 'padding-top')) === 48, msg: 'Each section has 3rem of padding at the top and bottom.' },
+          ...P2.noScroll,
+        ] },
+
+      { type: 'h', text: 'Step 3 · Header and menu' },
+      { type: 'p', html: 'The header uses the popover menu from chapter 31. In the HTML, add the button and turn the nav into a popover. In the CSS, the header is a flex row; on phones the menu opens as a panel, and from <code>768px</code> the button disappears and the links sit in a row.' },
+      { type: 'code', lang: 'html', code: '<button type="button" class="menu-btn" popovertarget="menu">☰ Menu</button>\n<nav id="menu" class="menu" popover aria-label="Main">' },
+      { type: 'exercise', id: 'p2-s3', kind: 'project', title: 'Step 3 · Header and menu', tab: 'css', height: 460,
+        task: '<p><b>HTML:</b> add the menu button after the logo, and give the nav <code>id="menu"</code> and <code>popover</code>, as shown above.</p><p><b>CSS:</b></p><ul><li><code>.site</code>: flex row, space between, centred, <code>gap: 1rem</code>, <code>0.5rem</code> of padding at the top and bottom, background <code>#0b3954</code>; white links without underline; a bold logo;</li><li><code>.menu-btn</code>: at least <code>44px</code> tall, with a white border and white text;</li><li><code>.menu:popover-open</code>: a flex column; links with <code>0.75rem 1rem</code> of padding;</li><li>from <code>768px</code>: hide the button; <code>.menu</code> is <code>display: flex</code>, <code>position: static</code>, with no background.</li></ul>',
+        html: P2.html1, css: P2.css2,
+        hint: 'The full menu CSS is in the build along of chapter 31. Remember <code>inset: auto</code> in the media query, so the nav does not keep the panel position.',
+        solution: { html: P2.html3, css: P2.css3 },
+        checks: [
+          { w: 360, t: (d) => { const b = d.querySelector('header.site button.menu-btn'); return !!b && b.getAttribute('popovertarget') === 'menu' && b.getBoundingClientRect().height >= 44; }, msg: 'On a phone there is a Menu button, at least 44px tall, that opens <code>#menu</code>.' },
+          { w: 360, t: (d) => { const n = d.querySelector('nav#menu'); return !!n && n.hasAttribute('popover') && CK.cs(n, 'display') === 'none'; }, msg: 'On a phone the nav is a closed popover.' },
+          { w: 360, t: (d) => { const l = d.querySelector('.logo').getBoundingClientRect(), b = d.querySelector('.menu-btn').getBoundingClientRect(); return CK.cs(d.querySelector('.site'), 'display') === 'flex' && b.left > l.right && Math.abs((l.top + l.bottom) / 2 - (b.top + b.bottom) / 2) < 4; }, msg: 'The logo and the button share one row.' },
+          { t: (d) => CK.isColor(d.querySelector('.site'), 'background-color', '#0b3954') && CK.isColor(d.querySelector('.logo'), 'color', 'white'), msg: 'A dark blue header with white text.' },
+          { w: 1280, t: (d) => CK.cs(d.querySelector('.menu-btn'), 'display') === 'none', msg: 'On a desktop the button is hidden.' },
+          { w: 1280, t: (d) => { const a = [...d.querySelectorAll('#menu a')].map((x) => x.getBoundingClientRect()), h = d.querySelector('.site').getBoundingClientRect(); return a.length === 4 && a.every((r) => Math.abs(r.top - a[0].top) < 1 && r.height > 0 && r.top >= h.top && r.bottom <= h.bottom + 1); }, msg: 'On a desktop the four links sit in one row inside the header.' },
+          { w: 768, t: (d) => CK.cs(d.querySelector('#menu'), 'display') === 'flex', msg: 'From 768px the menu is a row.' },
+          ...P2.noScroll,
+        ] },
+
+      { type: 'h', text: 'Step 4 · Hero and cards' },
+      { type: 'p', html: 'The hero is the first thing people see: a photo, a big heading and one clear button. Give it <code>min-height: 70svh</code> (with <code>70vh</code> before it as a fallback, chapter 35), not a fixed height. Put the photo and a dark layer in one <code>background</code>, so the white text is readable on any part of the photo:' },
+      { type: 'code', lang: 'css', code: 'background: linear-gradient(rgb(0 0 0 / 45%), rgb(0 0 0 / 45%)),\n            url("images/sea.svg") center / cover;' },
+      { type: 'p', html: 'The cards use the card grid pattern from chapter 32: <code>repeat(auto-fit, minmax(16rem, 1fr))</code>. One column on phones, two on tablets, three on desktops, with no media query.' },
+      { type: 'exercise', id: 'p2-s4', kind: 'project', title: 'Step 4 · Hero and cards', tab: 'css', height: 460,
+        task: '<p>Add to the CSS:</p><ul><li><code>.hero</code>: the min-height, a flex column centred vertically with items at the start, white text and the background above; <code>.hero h1</code> at most <code>20ch</code> wide;</li><li><code>.button</code>: an inline-flex box at least <code>44px</code> tall, padding <code>0 1.5rem</code>, fully rounded, background <code>#f4a259</code>, dark bold text, no underline;</li><li><code>.cards</code>: the card grid with a <code>1.5rem</code> gap; <code>.card</code>: white, padding <code>1.5rem</code>, rounded, with a soft shadow.</li></ul>',
+        html: P2.html3, css: P2.css3,
+        hint: '<code>.hero { min-height: 70vh; min-height: 70svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; color: white; background: …; }</code>. For the button, look at the last step of the build along in chapter 35.',
+        solution: { css: P2.css4 },
+        checks: [
+          { w: 360, t: (d) => d.querySelector('.hero').getBoundingClientRect().height >= 500, msg: 'The hero is tall: about 70% of the screen height.' },
+          { t: (d) => /min-height\s*:\s*70svh/.test(CK.css(d)) && !/[^-]height\s*:\s*70s?vh/.test(CK.css(d)), msg: 'It uses <code>min-height</code> with <code>svh</code>, not a fixed height.' },
+          { t: (d) => /sea\.svg/.test(CK.cs(d.querySelector('.hero'), 'background-image')) && /gradient/.test(CK.cs(d.querySelector('.hero'), 'background-image')) && /cover/.test(CK.cs(d.querySelector('.hero'), 'background-size')), msg: 'The hero has the photo with a dark layer, covering the box.' },
+          { t: (d) => CK.isColor(d.querySelector('.hero h1'), 'color', 'white'), msg: 'The hero text is white.' },
+          { w: 360, t: (d) => { const b = d.querySelector('.hero .button'); return b.getBoundingClientRect().height >= 44 && CK.isColor(b, 'background-color', '#f4a259') && CK.cs(b, 'text-decoration-line') === 'none'; }, msg: 'The button is an orange, 44px tall target with no underline.' },
+          { w: 360, t: (d) => { const c = [...d.querySelectorAll('.card')].map((x) => x.getBoundingClientRect()); return c[1].top > c[0].bottom && c[2].top > c[1].bottom; }, msg: 'On a phone the cards are one column.' },
+          { w: 768, t: (d) => { const c = [...d.querySelectorAll('.card')].map((x) => x.getBoundingClientRect()); return Math.abs(c[0].top - c[1].top) < 1 && c[2].top > c[0].bottom; }, msg: 'On a tablet: two columns.' },
+          { w: 1280, t: (d) => { const c = [...d.querySelectorAll('.card')].map((x) => x.getBoundingClientRect()); return c.every((r) => Math.abs(r.top - c[0].top) < 1); }, msg: 'On a desktop: three cards in a row.' },
+          ...P2.noScroll,
+        ] },
+
+      { type: 'h', text: 'Step 5 · Gallery and price table' },
+      { type: 'p', html: 'To make a neat gallery, every image becomes a square with <code>aspect-ratio: 1</code> and <code>object-fit: cover</code> (chapter 30). The set menus are a real table (chapter 12) that turns into cards on phones (chapter 34).' },
+      { type: 'exercise', id: 'p2-s5', kind: 'project', title: 'Step 5 · Gallery and price table', tab: 'html', height: 460,
+        task: '<p><b>HTML:</b> in <code>#gallery</code>, add a <code>&lt;ul class="gallery"&gt;</code> with four images, each in an <code>li</code>, with good alt text and its width and height: <code>images/fish.svg</code>, <code>images/terrace.svg</code>, <code>images/bread.svg</code> and <code>images/wine.svg</code> (all 800 × 600). In <code>#prices</code>, add a <code>&lt;table class="prices"&gt;</code> with a caption, a head row (Menu, What you get, Price) and three menus, with a <code>data-label</code> on each cell. Example: Harbour, salad, fish of the day and dessert, 48 €.</p><p><b>CSS:</b></p><ul><li><code>.gallery</code>: no bullets or padding, a grid of <code>repeat(auto-fit, minmax(9rem, 1fr))</code> with a <code>0.5rem</code> gap; images square, covering, rounded;</li><li><code>.prices</code>: full width, collapsed borders; below <code>600px</code> the cards pattern from chapter 34, with labels <code>attr(data-label) ": "</code>.</li></ul>',
+        html: P2.html3, css: P2.css4,
+        hint: 'Copy the cards CSS from exercise 2 of chapter 34 and change <code>.orders</code> to <code>.prices</code>. For the images: <code>.gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }</code>.',
+        solution: { html: P2.html5, css: P2.css5 },
+        checks: [
+          { t: (d) => { const i = [...d.querySelectorAll('#gallery ul.gallery > li > img')]; return i.length === 4 && i.every((x) => (x.getAttribute('alt') || '').trim().length > 3 && x.hasAttribute('width') && x.hasAttribute('height')); }, msg: 'The gallery is a list of four images with alt text, width and height.' },
+          { t: (d) => CK.cs(d.querySelector('.gallery'), 'list-style-type') === 'none' && CK.cs(d.querySelector('.gallery'), 'padding-left') === '0px', msg: 'No bullets and no padding on the gallery list.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('.gallery img')].every((x) => { const r = x.getBoundingClientRect(); return r.width > 50 && Math.abs(r.width - r.height) < 2; }), msg: 'Every photo is a square.' },
+          { w: 360, t: (d) => { const i = [...d.querySelectorAll('.gallery img')].map((x) => x.getBoundingClientRect()); return Math.abs(i[0].top - i[1].top) < 1 && i[2].top > i[0].bottom; }, msg: 'On a phone: two photos in a row.' },
+          { w: 1280, t: (d) => { const i = [...d.querySelectorAll('.gallery img')].map((x) => x.getBoundingClientRect()); return i.every((r) => Math.abs(r.top - i[0].top) < 1); }, msg: 'On a desktop: four in a row.' },
+          { t: (d) => { const t = d.querySelector('#prices table.prices'); return !!t && !!t.querySelector('caption') && t.querySelectorAll('thead th[scope="col"]').length === 3 && t.querySelectorAll('tbody tr').length >= 3 && [...t.querySelectorAll('tbody td')].every((td) => td.hasAttribute('data-label')); }, msg: 'A price table with a caption, three column headings and a data-label on every cell.' },
+          { w: 360, t: (d) => { const h = d.querySelector('.prices thead'); return CK.cs(h, 'display') !== 'none' && h.getBoundingClientRect().height <= 1 && CK.cs(d.querySelector('.prices td'), 'display') === 'block'; }, msg: 'On a phone the rows are cards, with the head row visually hidden.' },
+          { w: 360, t: (d) => { const td = d.querySelector('.prices td'); return /\S/.test(td.ownerDocument.defaultView.getComputedStyle(td, '::before').content.replace(/none|normal/, '')); }, msg: 'Each cell shows its label on a phone.' },
+          { w: 1280, t: (d) => CK.cs(d.querySelector('.prices td'), 'display') === 'table-cell', msg: 'On a desktop it is a normal table.' },
+          ...P2.noScroll,
+        ] },
+
+      { type: 'h', text: 'Step 6 · Booking form and footer' },
+      { type: 'p', html: 'The last step is the one that brings customers: the booking form. Follow the form rules of chapter 34. Then finish the footer: a dark band, one column on phones and a row from 768px.' },
+      { type: 'exercise', id: 'p2-s6', kind: 'project', title: 'Step 6 · Booking form and footer', tab: 'html', height: 460,
+        task: '<p><b>HTML:</b> in <code>#contact</code>, after the paragraph, add a <code>&lt;form class="booking"&gt;</code> with five fields, each a <code>&lt;div class="field"&gt;</code> with a label and its control: Name (<code>autocomplete="name"</code>), Phone (<code>type="tel"</code>), Date (<code>type="date"</code>), People (a select), and Notes (a textarea, in a field with the extra class <code>wide</code>). End with <code>&lt;button type="submit" class="button"&gt;Send booking&lt;/button&gt;</code>.</p><p><b>CSS:</b></p><ul><li><code>.booking</code>: a grid with a <code>1rem</code> gap, at most <code>40rem</code> wide; from <code>640px</code> two columns, with <code>.wide</code> spanning both and the button sized to its text;</li><li>labels above their controls; controls with <code>font: inherit</code>, full width, at least <code>44px</code> tall;</li><li><code>.site-footer</code>: background <code>#0b3954</code>, white text and links, <code>1.5rem</code> padding at the top and bottom; from <code>768px</code> a flex row with space between.</li></ul>',
+        html: P2.html5, css: P2.css5,
+        hint: 'The build along in chapter 34 has the whole form pattern. For the button: <code>@media (min-width: 640px) { .booking .button { justify-self: start; } }</code>.',
+        solution: { html: P2.html6, css: P2.css6 },
+        checks: [
+          { t: (d) => { const f = d.querySelector('#contact form.booking'); return !!f && f.querySelectorAll('.field').length === 5 && [...f.querySelectorAll('input, select, textarea')].every((c) => c.id && f.querySelector(`label[for="${c.id}"]`)); }, msg: 'The form has five fields, each with a connected label.' },
+          { t: (d) => !!d.querySelector('.booking input[type="tel"]') && !!d.querySelector('.booking input[type="date"]') && !!d.querySelector('.booking select') && !!d.querySelector('.booking .wide textarea') && !!d.querySelector('.booking button[type="submit"]'), msg: 'Phone and date fields with the right types, a select, a wide textarea and a submit button.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('.booking input, .booking select, .booking button')].every((x) => parseFloat(CK.cs(x, 'font-size')) >= 16 && x.getBoundingClientRect().height >= 44), msg: 'All controls use 16px text and are at least 44px tall.' },
+          { w: 360, t: (d) => { const f = [...d.querySelectorAll('.booking .field')].map((x) => x.getBoundingClientRect()), w = d.querySelector('.booking').getBoundingClientRect().width; return f[1].top > f[0].bottom && Math.abs(f[0].width - w) < 2; }, msg: 'On a phone the form is one column.' },
+          { w: 1280, t: (d) => { const f = [...d.querySelectorAll('.booking .field')].map((x) => x.getBoundingClientRect()), wide = d.querySelector('.booking .wide').getBoundingClientRect(), form = d.querySelector('.booking').getBoundingClientRect(); return Math.abs(f[0].top - f[1].top) < 1 && Math.abs(wide.width - form.width) < 2 && form.width <= 641; }, msg: 'On a desktop: pairs of fields, a full-width Notes field, and a form at most 40rem wide.' },
+          { w: 1280, t: (d) => { const b = d.querySelector('.booking button').getBoundingClientRect(); return b.width < 300; }, msg: 'On a desktop the button is sized to its text.' },
+          { t: (d) => { const f = d.querySelector('.site-footer'); return CK.isColor(f, 'background-color', '#0b3954') && CK.isColor(f, 'color', 'white') && CK.isColor(f.querySelector('a'), 'color', 'white'); }, msg: 'A dark footer with white text and links.' },
+          { w: 1280, t: (d) => { const p = [...d.querySelectorAll('.site-footer p')].map((x) => x.getBoundingClientRect()); return Math.abs(p[0].top - p[1].top) < 1; }, msg: 'On a desktop the footer is a row.' },
+          { w: 360, t: (d) => { const p = [...d.querySelectorAll('.site-footer p')].map((x) => x.getBoundingClientRect()); return p[1].top > p[0].bottom - 1; }, msg: 'On a phone the footer is a column.' },
+          ...P2.noScroll,
+        ] },
+
+      { type: 'h', text: 'Before you call it finished' },
+      { type: 'p', html: 'Go through the responsive checklist from chapter 35 one more time. Then try three extra things in the preview: drag the slider slowly from the smallest to the largest width; open the menu on Phone and choose a link; and press <kbd>Tab</kbd> through the whole page. If everything works, you have built a real, responsive website. Congratulations: <b>Level 2 is complete</b>.' },
+      { type: 'takeaways', items: [
+        'Build a page in layers: structure, base, then one part at a time, checking three widths after each.',
+        'A wrapper can be just padding: <code>padding-inline: max(1rem, (100% - 64rem) / 2)</code>.',
+        'Use patterns that need no media query where you can (card grid, gallery), and media queries where the design really changes (menu, table, form, footer).',
+        'Real buttons, 44px targets, 16px fields and alt text are part of “responsive”, not extras.',
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -6528,6 +7600,7 @@ const EX_KINDS = {
 };
 function mountExercise(el, b) {
   if (b.solution.html === undefined) b.solution.html = b.html; /* CSS-only solutions keep the start HTML */
+  if (b.solution.css === undefined) b.solution.css = b.css; /* HTML-only solutions keep the start CSS */
   const [cls, kindName] = EX_KINDS[b.kind];
   const solved = () => state.ex && state.ex[b.id];
   el.innerHTML = `<div class="ex-head"><span class="ex-kind ${cls}">${kindName}</span><h3>${esc(b.title)}</h3><span class="solved-slot"></span></div>
