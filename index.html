@@ -387,6 +387,9 @@ footer.site { margin-top: 3rem; font-size: 0.82rem; color: var(--muted); text-al
 .ba-text p { margin: 0.3rem 0 0.8rem; }
 .ba pre.code { margin: 0; border-radius: 0; border-left: 0; border-right: 0; max-height: 22rem; }
 .ba-nav { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.8rem; border-top: 1px solid var(--line); }
+.ba-html { border-top: 1px solid var(--line); }
+.ba-html summary { padding: 0.5rem 1rem; cursor: pointer; font-size: 0.85rem; color: var(--muted); }
+.ba-html pre.code { max-height: 16rem; }
 mark.new { background: color-mix(in srgb, var(--good) 22%, transparent); color: inherit; border-radius: 3px; }
 
 /* ---------- Exercises ---------- */
@@ -502,9 +505,9 @@ const COURSE = [
       { id: 'ch05', n: 5, title: 'Semantic structure', min: 35, ready: true },
     ]},
     { name: 'Part B · CSS foundations', items: [
-      { id: 'ch06', n: 6, title: 'What CSS is', min: 15 },
-      { id: 'ch07', n: 7, title: 'Rules and basic selectors', min: 20 },
-      { id: 'ch08', n: 8, title: 'Colours and units', min: 30 },
+      { id: 'ch06', n: 6, title: 'What CSS is', min: 35, ready: true },
+      { id: 'ch07', n: 7, title: 'Rules and basic selectors', min: 35, ready: true },
+      { id: 'ch08', n: 8, title: 'Colours and units', min: 40, ready: true },
       { id: 'ch09', n: 9, title: 'Text and fonts', min: 20 },
       { id: 'ch10', n: 10, title: 'The box model', min: 25 },
       { id: 'ch11', n: 11, title: 'Backgrounds, borders and shadows', min: 20 },
@@ -586,6 +589,19 @@ const findItem = (id) => ITEMS.find((x) => x.id === id);
 const CK = {
   text: (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : ''),
   noSideScroll: (d) => d.documentElement.scrollWidth <= d.documentElement.clientWidth + 1,
+  /* the computed value of a CSS property, as the browser uses it */
+  cs: (el, prop) => (el ? el.ownerDocument.defaultView.getComputedStyle(el).getPropertyValue(prop).trim() : ''),
+  /* any colour written any way (red, #f00, hsl(...)) turned into the browser's rgb() form */
+  color: (d, c) => {
+    const x = d.createElement('i');
+    x.style.color = c;
+    d.body.appendChild(x);
+    const v = d.defaultView.getComputedStyle(x).color;
+    x.remove();
+    return v;
+  },
+  isColor: (el, prop, c) => !!el && CK.cs(el, prop) === CK.color(el.ownerDocument, c),
+  width: (el) => (el ? el.getBoundingClientRect().width : 0),
 };
 
 const CHAPTERS = {
@@ -1806,6 +1822,622 @@ and <strong>strong text</strong>, all in the same line.</p>` },
       ] },
     ],
   },
+  ch06: {
+    sub: 'The language of looks: what it does, where it goes, and how the browser reads it',
+    blocks: [
+      { type: 'lead', html: 'HTML says what things <i>are</i>. CSS says how they <i>look</i>: colours, fonts, sizes, spacing, and where everything sits on the screen. The same HTML can look completely different with different CSS. And CSS is also how a page changes its layout for a phone, a tablet or a desktop.' },
+
+      { type: 'h', text: 'Same HTML, different looks' },
+      { type: 'p', html: 'Here are two results built from exactly the same HTML. Only the CSS is different.' },
+      { type: 'example', title: 'a calm look', height: 230,
+        code: '<h1>Athens Bakery</h1>\n<p>Fresh bread every morning.</p>\n<p><a href="#">See our menu</a></p>',
+        css: 'body {\n  background-color: #f6ead7;\n  font-family: Georgia, serif;\n  text-align: center;\n}\nh1 {\n  color: #8a4b17;\n}\na {\n  color: #8a4b17;\n}' },
+      { type: 'example', title: 'a bold look', height: 230,
+        code: '<h1>Athens Bakery</h1>\n<p>Fresh bread every morning.</p>\n<p><a href="#">See our menu</a></p>',
+        css: 'body {\n  background-color: #1d1f24;\n  color: white;\n  font-family: Arial, sans-serif;\n}\nh1 {\n  color: #ffd54a;\n  text-transform: uppercase;\n}\na {\n  color: #7cc4f2;\n}' },
+      { type: 'p', html: 'This split is powerful. A big site can have thousands of pages that share one CSS file. Change one line in that file, and every page changes.' },
+
+      { type: 'h', text: 'Your first rule' },
+      { type: 'p', html: 'CSS is a list of <b>rules</b>. A rule says: “find these elements, and give them this look.”' },
+      { type: 'code', lang: 'css', code: 'h1 {\n  color: navy;\n}' },
+      { type: 'p', html: 'Read it as: “every <code>h1</code> gets the colour navy.” <code>h1</code> is the <b>selector</b> (which elements), <code>color</code> is the <b>property</b> (what to change), and <code>navy</code> is the <b>value</b> (how). Chapter 7 takes this apart in detail.' },
+      { type: 'tip', title: 'American spelling', html: 'CSS uses American English: <code>color</code>, not <code>colour</code>, and <code>center</code>, not <code>centre</code>. In normal text this course uses British spelling (“colour”), but in code you must write <code>color</code>. A misspelled property is simply ignored.' },
+
+      { type: 'h', text: 'Three places to put CSS' },
+      { type: 'table', head: ['Where', 'Looks like', 'Use it?'], rows: [
+        ['An external file, linked in the head', '<code>&lt;link rel="stylesheet" href="style.css"&gt;</code>', '<b>Yes, almost always.</b> One file styles the whole site, and browsers keep it in memory, so pages load faster.'],
+        ['A <code>&lt;style&gt;</code> element in the head', '<code>&lt;style&gt; h1 { color: navy; } &lt;/style&gt;</code>', 'Fine for one page, a test, or an email. This course’s playground works this way.'],
+        ['A <code>style</code> attribute on an element', '<code>&lt;h1 style="color: navy"&gt;</code>', 'Avoid. It mixes looks into the HTML, it cannot be reused, and it cannot change for different screen sizes.'],
+      ] },
+      { type: 'p', html: 'A real project has a folder like this, with the HTML linking to the CSS:' },
+      { type: 'code', code:
+`<!-- index.html -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Athens Bakery</title>
+  <link rel="stylesheet" href="style.css">
+</head>` },
+      { type: 'phone', title: 'Why inline styles hurt responsive design', html: 'A <code>style="…"</code> attribute applies the same look on every screen. In CSS files you can later write rules that only apply on wide screens, or only on narrow ones (media queries, chapter 28). That is impossible with a style attribute. Keep all your looks in CSS.' },
+
+      { type: 'h', text: 'How the browser reads CSS' },
+      { type: 'flow', items: [
+        'The browser reads the HTML and builds the elements.',
+        'It applies its own <b>default styles</b>: big bold headings, blue links, bullets, a margin around the body. That is why plain HTML already has a look.',
+        'It reads your CSS from top to bottom and applies each rule on top of the defaults.',
+        'If two rules set the same property on the same element, the <b>later</b> one usually wins. This is the “cascade” in <i>Cascading</i> Style Sheets. You will learn the full rules in chapter 16.',
+      ] },
+      { type: 'example', title: 'the later rule wins', height: 120,
+        code: '<p>What colour am I?</p>',
+        css: 'p {\n  color: red;\n}\np {\n  color: green;\n}' },
+      { type: 'p', html: 'Comments in CSS look different from HTML comments: they start with <code>/*</code> and end with <code>*/</code>.' },
+      { type: 'code', lang: 'css', code: '/* Brand colours: brown for headings, cream for the page */\nh1 {\n  color: #8a4b17;\n}' },
+
+      { type: 'h', text: 'When CSS has a mistake' },
+      { type: 'p', html: 'Like HTML, CSS never shows error messages. When the browser does not understand a line, it <b>skips that line</b> and carries on with the next. So a typo does not break the page; it just quietly does nothing. When “my CSS doesn’t work”, check for these, in this order:' },
+      { type: 'flow', items: [
+        'A <b>misspelled</b> property or value: <code>colour</code>, <code>centre</code>, <code>bakground</code>.',
+        'A missing <b>colon</b> <code>:</code> between property and value, or a missing <b>semicolon</b> <code>;</code> at the end.',
+        'A missing <b>closing brace</b> <code>}</code>. This one can break every rule after it.',
+        'The selector does not match: the class name in the CSS is not exactly the one in the HTML.',
+      ] },
+      { type: 'trap', title: 'Common mistake: the missing semicolon', html: '<code>color: red</code> followed on the next line by <code>font-size: 20px;</code> looks fine, but without the semicolon the browser reads <code>color: red font-size: 20px</code>, which is not a colour. Both lines stop working. Always end each declaration with <code>;</code>, even the last one.' },
+
+      { type: 'buildalong', title: 'Styling the bakery page', cssMode: true, height: 360,
+        html: `<header>
+  <h1>Athens Bakery</h1>
+  <p>Fresh bread every morning since 1982.</p>
+</header>
+<main>
+  <h2>Today’s bread</h2>
+  <ul>
+    <li>Olive bread</li>
+    <li>Sourdough</li>
+    <li>Koulouri</li>
+  </ul>
+  <p><a href="#">See the full menu</a></p>
+</main>`,
+        steps: [
+          { title: 'No CSS yet', text: 'This is the page with only the browser’s default styles. Readable, but plain. Look at it as Phone and as Desktop: on a wide screen, the lines become very long.', css: '/* No CSS yet */' },
+          { title: 'A font and a text colour for everything', text: 'A rule for <code>body</code> affects the whole page, because every element is inside the body. A soft dark grey is easier on the eyes than pure black.', css:
+`body {
+  font-family: Georgia, serif;
+  color: #333333;
+}` },
+          { title: 'A background colour', text: '<code>background-color</code> paints the area behind the element. On the body, that is the whole page.', css:
+`body {
+  font-family: Georgia, serif;
+  color: #333333;
+  background-color: #f6ead7;
+}` },
+          { title: 'Brand colour for the headings and the link', text: 'A second and a third rule give the headings and the link the bakery’s brown. Note the grouped selector <code>h1, h2</code>: one rule for both.', css:
+`body {
+  font-family: Georgia, serif;
+  color: #333333;
+  background-color: #f6ead7;
+}
+h1, h2 {
+  color: #8a4b17;
+}
+a {
+  color: #8a4b17;
+}` },
+          { title: 'A readable column on every screen', text: 'Two lines make the page comfortable everywhere: <code>max-width</code> stops the text from getting wider than about 40 characters’ worth of space, and <code>margin: 0 auto</code> centres that column. On a phone nothing changes; on a desktop the lines stop being too long. Try both widths. Your first responsive CSS!', css:
+`body {
+  font-family: Georgia, serif;
+  color: #333333;
+  background-color: #f6ead7;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 16px;
+}
+h1, h2 {
+  color: #8a4b17;
+}
+a {
+  color: #8a4b17;
+}` },
+        ] },
+      { type: 'tip', title: 'New words in the last step', html: '<code>max-width</code>, <code>margin</code>, <code>padding</code> and the unit <code>rem</code> are explained properly in chapters 8 and 10. For now, notice what they do: they work on every screen width without any extra rules.' },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'The playground now has two tabs, <b>HTML</b> and <b>CSS</b>. It opens on CSS. Change the colours, try another font such as <code>Arial, sans-serif</code>, or add a rule for <code>p</code>.' },
+      { type: 'playground', height: 300, tab: 'css', html:
+`<h1>Island Notes</h1>
+<p>Stories and tips from the Greek islands.</p>
+<p><a href="#">Read the latest post</a></p>`,
+        css:
+`body {
+  background-color: #e8f4fb;
+  font-family: Arial, sans-serif;
+}
+h1 {
+  color: #0b4f80;
+}` },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch06-e1', kind: 'practice', title: 'Move the styles into CSS', tab: 'html', height: 220,
+        task: '<p>This page uses <code>style</code> attributes, which you should avoid. Make the page look the same, but with CSS instead:</p><ol><li>in the <b>HTML</b> tab, delete both <code>style="…"</code> attributes;</li><li>in the <b>CSS</b> tab, write a rule that makes the <code>h1</code> <b>darkgreen</b> and a rule that makes the <code>p</code> <b>gray</b>.</li></ol>',
+        html: '<h1 style="color: darkgreen">Olive Grove Farm</h1>\n<p style="color: gray">Organic oil from Messinia.</p>',
+        css: '/* Write your rules here */\n',
+        hint: 'A rule looks like <code>h1 { color: darkgreen; }</code>. Write one for <code>h1</code> and one for <code>p</code>.',
+        solution: { html: '<h1>Olive Grove Farm</h1>\n<p>Organic oil from Messinia.</p>', css: 'h1 {\n  color: darkgreen;\n}\np {\n  color: gray;\n}' },
+        checks: [
+          { t: (d) => !d.body.querySelector('[style]'), msg: 'No element has a <code>style</code> attribute.' },
+          { t: (d) => CK.isColor(d.querySelector('h1'), 'color', 'darkgreen'), msg: 'The heading is darkgreen.' },
+          { t: (d) => CK.isColor(d.querySelector('p'), 'color', 'gray'), msg: 'The paragraph is gray.' },
+        ] },
+      { type: 'exercise', id: 'ch06-e2', kind: 'target', title: 'A night-time theme', tab: 'css', height: 230,
+        task: '<p>Do not change the HTML. Write CSS so the page matches the target:</p><ul><li>the page background is <b>midnightblue</b> and the text is <b>white</b>;</li><li>the font is <b>Arial, sans-serif</b>;</li><li>the heading is <b>gold</b> and centred (<code>text-align: center</code>);</li><li>the link is <b>lightskyblue</b>.</li></ul>',
+        html: '<h1>Star Gazing in Crete</h1>\n<p>The darkest skies in Greece are on the Psiloritis mountain.</p>\n<p><a href="#">Book a night tour</a></p>',
+        css: 'body {\n  \n}\n',
+        hint: 'Three rules: <code>body</code> (background-color, color, font-family), <code>h1</code> (color, text-align) and <code>a</code> (color).',
+        solution: { html: '<h1>Star Gazing in Crete</h1>\n<p>The darkest skies in Greece are on the Psiloritis mountain.</p>\n<p><a href="#">Book a night tour</a></p>',
+          css: 'body {\n  background-color: midnightblue;\n  color: white;\n  font-family: Arial, sans-serif;\n}\nh1 {\n  color: gold;\n  text-align: center;\n}\na {\n  color: lightskyblue;\n}' },
+        checks: [
+          { t: (d) => CK.isColor(d.body, 'background-color', 'midnightblue'), msg: 'The page background is midnightblue.' },
+          { t: (d) => CK.isColor(d.querySelector('p'), 'color', 'white'), msg: 'The text is white.' },
+          { t: (d) => /^arial/i.test(CK.cs(d.body, 'font-family').replace(/["']/g, '')), msg: 'The font is Arial.' },
+          { t: (d) => CK.isColor(d.querySelector('h1'), 'color', 'gold') && CK.cs(d.querySelector('h1'), 'text-align') === 'center', msg: 'The heading is gold and centred.' },
+          { t: (d) => CK.isColor(d.querySelector('a'), 'color', 'lightskyblue'), msg: 'The link is lightskyblue.' },
+        ] },
+      { type: 'exercise', id: 'ch06-e3', kind: 'fix', title: 'Three rules that do nothing', tab: 'css', height: 230,
+        task: '<p>The person who wrote this CSS wanted: a <b>red</b> heading, a <b>yellow</b> background behind the warning, and <b>centred</b> text in the footer. Nothing works. Find the three mistakes.</p>',
+        html: '<h1>Ferry times</h1>\n<p class="warning">Strong winds: some ferries may be cancelled.</p>\n<footer>Port of Piraeus</footer>',
+        css: 'h1 {\n  colour: red;\n}\n.warning {\n  background-color yellow;\n}\nfooter {\n  text-align: centre;\n}',
+        hint: 'Read each line slowly. One property is spelled the British way, one line is missing its colon, and one value is spelled the British way.',
+        solution: { html: '<h1>Ferry times</h1>\n<p class="warning">Strong winds: some ferries may be cancelled.</p>\n<footer>Port of Piraeus</footer>',
+          css: 'h1 {\n  color: red;\n}\n.warning {\n  background-color: yellow;\n}\nfooter {\n  text-align: center;\n}' },
+        explain: '<code>colour</code> and <code>centre</code> are British spellings; CSS only understands <code>color</code> and <code>center</code>. The middle rule was missing the colon after <code>background-color</code>.',
+        checks: [
+          { t: (d) => CK.isColor(d.querySelector('h1'), 'color', 'red'), msg: 'The heading is red.' },
+          { t: (d) => CK.isColor(d.querySelector('.warning'), 'background-color', 'yellow'), msg: 'The warning has a yellow background.' },
+          { t: (d) => CK.cs(d.querySelector('footer'), 'text-align') === 'center', msg: 'The footer text is centred.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'CSS controls how HTML looks: colours, fonts, spacing and layout, including how the layout changes for each screen.',
+        'A rule has a selector, a property and a value: <code>h1 { color: navy; }</code>.',
+        'Put CSS in an external file linked with <code>&lt;link rel="stylesheet" href="style.css"&gt;</code>. Avoid <code>style</code> attributes: they cannot adapt to screen sizes.',
+        'The browser applies its defaults first, then your rules from top to bottom; the later rule usually wins.',
+        'CSS uses American spelling: <code>color</code>, <code>center</code>.',
+        'A mistake makes the browser skip that line silently. Check spelling, colons, semicolons and braces.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which is the best place for the CSS of a 20-page website?', options: ['A <code>style</code> attribute on every element', 'A <code>&lt;style&gt;</code> element in each page', 'One external file, linked from every page'], a: 2,
+          why: 'One file styles every page, is easy to change in one place, and is downloaded only once.' },
+        { q: 'In <code>p { color: gray; }</code>, what is <code>color</code>?', options: ['The selector', 'The property', 'The value'], a: 1,
+          why: '<code>p</code> is the selector, <code>color</code> the property, <code>gray</code> the value.' },
+        { q: 'You write <code>colour: red;</code>. What happens?', options: ['The text turns red', 'The browser shows an error', 'Nothing: the browser skips the line'], a: 2,
+          why: 'CSS only knows <code>color</code>. Unknown properties are ignored silently.' },
+        { q: 'Two rules set <code>h1</code> colours: first blue, then orange. Which colour wins?', options: ['Blue, because it comes first', 'Orange, because it comes later', 'A mix of both'], a: 1,
+          why: 'When two equal rules set the same property, the later one wins. That is the cascade.' },
+        { q: 'Why are <code>style="…"</code> attributes bad for responsive design?', options: ['They are slower to type', 'They apply the same look on every screen and cannot change for phones or desktops', 'Phones do not read them'], a: 1,
+          why: 'Rules that change with the screen size live in CSS. A style attribute is stuck with one look everywhere.' },
+        { q: 'Where does <code>&lt;link rel="stylesheet" href="style.css"&gt;</code> go?', options: ['In the head', 'At the start of the body', 'Inside the CSS file'], a: 0,
+          why: 'It is information about the page, so it goes in the head, next to the meta lines and the title.' },
+      ] },
+    ],
+  },
+  ch07: {
+    sub: 'The parts of a CSS rule, and the selectors you will use every day: type, class, id and groups',
+    blocks: [
+      { type: 'lead', html: 'Every CSS rule answers two questions: <b>which elements?</b> and <b>what should they look like?</b> The first answer is the <b>selector</b>. Choosing good selectors is most of the skill of writing CSS that is easy to change later.' },
+
+      { type: 'h', text: 'The parts of a rule' },
+      { type: 'anatomy', parts: [
+        ['open', 'p', 'selector'],
+        ['content', ' { ', 'opening brace'],
+        ['close', 'color', 'property'],
+        ['content', ': ', 'colon'],
+        ['open', 'gray', 'value'],
+        ['content', '; }', 'semicolon, closing brace'],
+      ], brace: '<code>color: gray;</code> is one <b>declaration</b>; everything between the braces is the <b>declaration block</b>' },
+      { type: 'p', html: 'A rule can hold many declarations. Put each on its own line, indented, so they are easy to read and to change:' },
+      { type: 'code', lang: 'css', code: 'p {\n  color: gray;\n  font-size: 18px;\n  line-height: 1.6;\n}' },
+
+      { type: 'h', text: 'Type selectors: every element of a kind' },
+      { type: 'p', html: 'The simplest selector is an element’s name. <code>p</code> selects <i>every</i> paragraph, <code>a</code> every link, <code>li</code> every list item. Type selectors are perfect for the basic look of a whole site: the font of the body, the colour of all links.' },
+
+      { type: 'h', text: 'Class selectors: the ones you choose' },
+      { type: 'p', html: 'Often you want only <i>some</i> paragraphs to look different. Give them a <code>class</code> attribute in the HTML, and select that class in CSS with a <b>dot</b> in front of its name:' },
+      { type: 'example', title: 'a class', height: 160,
+        code: '<p>Bread: 2&nbsp;€</p>\n<p class="sale">Cheese pie: 1.50&nbsp;€, today only!</p>\n<p>Koulouri: 0.80&nbsp;€</p>',
+        css: '.sale {\n  color: #b00020;\n  font-weight: bold;\n}' },
+      { type: 'p', html: 'A class can be used on as many elements as you like, of any type. One element can also have <b>several classes</b>, separated by spaces: <code>class="card sale"</code> gets the styles of both <code>.card</code> and <code>.sale</code>.' },
+      { type: 'tip', title: 'Name classes by what things are, not how they look', html: 'Call it <code>.warning</code>, not <code>.red-text</code>. Next year the warning may become orange, and <code>.red-text { color: orange; }</code> would be confusing. Good names: <code>.price</code>, <code>.card</code>, <code>.button</code>, <code>.site-header</code>. Use lowercase letters and hyphens.' },
+
+      { type: 'h', text: 'Id selectors: one element only' },
+      { type: 'p', html: 'An <code>id</code> is unique on a page (you used it for <code>#hours</code> links in chapter 4). In CSS you select it with a <b>hash</b>: <code>#hours { … }</code>.' },
+      { type: 'p', html: 'In practice, <b>prefer classes for styling.</b> An id can only be used once, so its styles cannot be reused. Ids are also much “stronger” than classes in the cascade, which makes them hard to override later (chapter 16 explains why). Keep ids for links that jump to a section and for forms.' },
+
+      { type: 'h', text: 'Groups and the universal selector' },
+      { type: 'table', head: ['Selector', 'Selects', 'Example'], rows: [
+        ['<code>p</code>', 'every <code>&lt;p&gt;</code>', '<code>p { line-height: 1.6; }</code>'],
+        ['<code>.price</code>', 'every element with <code>class="price"</code>', '<code>.price { font-weight: bold; }</code>'],
+        ['<code>#hours</code>', 'the one element with <code>id="hours"</code>', '<code>#hours { … }</code> (use sparingly)'],
+        ['<code>h1, h2, h3</code>', 'all of them: a <b>group</b>, separated by commas', '<code>h1, h2, h3 { color: #8a4b17; }</code>'],
+        ['<code>*</code>', 'every element: the <b>universal</b> selector', '<code>* { box-sizing: border-box; }</code> (chapter 10)'],
+        ['<code>p.note</code>', 'only <code>&lt;p&gt;</code> elements that also have the class <code>note</code>', '<code>p.note { font-style: italic; }</code>'],
+      ] },
+      { type: 'trap', title: 'Common mistake: forgetting the dot, or the space', html: '<code>price { … }</code> (no dot) looks for an element called <code>&lt;price&gt;</code>, which does not exist. And <code>p.note</code> (no space) is not the same as <code>p .note</code> (with a space): the space means “inside” (chapter 18). Also, class names are <b>case-sensitive</b>: <code>.Price</code> does not match <code>class="price"</code>.' },
+
+      { type: 'h', text: 'Classes make components' },
+      { type: 'p', html: 'The real power of classes is <b>reuse</b>. Write the look of a “card” once, then use <code>class="card"</code> on every card. Change the rule, and every card changes. Most of a modern site is built from such reusable pieces, often called <b>components</b>: cards, buttons, badges, menus.' },
+      { type: 'phone', title: 'On a phone', html: 'Components are also the unit of responsive design. Later you will write rules like “on wide screens, cards sit three in a row” once, for the <code>.card</code> class, and every card on every page follows. Good class names now make responsive CSS easy later.' },
+
+      { type: 'buildalong', title: 'A product list with reusable classes', cssMode: true, height: 380,
+        html: `<h1>Kalamata Oils</h1>
+<article class="product">
+  <h2>Extra virgin, 1 litre</h2>
+  <p class="price">14 €</p>
+</article>
+<article class="product sale">
+  <h2>Organic, 500 ml</h2>
+  <p class="price">9 € <span class="badge">-20%</span></p>
+</article>
+<article class="product">
+  <h2>Gift box, 3 bottles</h2>
+  <p class="price">32 €</p>
+</article>
+<p id="shipping">Free delivery in Greece for orders over 40 €.</p>`,
+        steps: [
+          { title: 'A base for the whole page', text: 'Type selectors for the basics: font and colour on <code>body</code>, and a grouped rule for both heading levels.', css:
+`body {
+  font-family: Arial, sans-serif;
+  color: #333333;
+}
+h1, h2 {
+  color: #556b2f;
+}` },
+          { title: 'Every product card', text: 'One rule for the class <code>.product</code> styles all three cards at once: a light background and a border.', css:
+`body {
+  font-family: Arial, sans-serif;
+  color: #333333;
+}
+h1, h2 {
+  color: #556b2f;
+}
+.product {
+  background-color: #f7f9ef;
+  border: 1px solid #c5d1a5;
+  padding: 12px;
+  margin-bottom: 12px;
+}` },
+          { title: 'Every price', text: 'The class <code>.price</code> makes all prices bold and larger. The HTML did not change: the classes were already there.', css:
+`body {
+  font-family: Arial, sans-serif;
+  color: #333333;
+}
+h1, h2 {
+  color: #556b2f;
+}
+.product {
+  background-color: #f7f9ef;
+  border: 1px solid #c5d1a5;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.price {
+  font-size: 20px;
+  font-weight: bold;
+}` },
+          { title: 'A second class for the sale', text: 'The middle card has two classes, <code>product sale</code>. It keeps the product look, and the <code>.sale</code> rule adds an orange border on top. The little <code>.badge</code> is a <code>&lt;span&gt;</code> with its own class.', css:
+`body {
+  font-family: Arial, sans-serif;
+  color: #333333;
+}
+h1, h2 {
+  color: #556b2f;
+}
+.product {
+  background-color: #f7f9ef;
+  border: 1px solid #c5d1a5;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.price {
+  font-size: 20px;
+  font-weight: bold;
+}
+.sale {
+  border-color: #e07a00;
+}
+.badge {
+  background-color: #e07a00;
+  color: white;
+  padding: 2px 6px;
+}` },
+          { title: 'One unique element', text: 'The shipping note is a single element with an id. Here an id selector is acceptable, but a class (<code>.shipping-note</code>) would work just as well and could be reused.', css:
+`body {
+  font-family: Arial, sans-serif;
+  color: #333333;
+}
+h1, h2 {
+  color: #556b2f;
+}
+.product {
+  background-color: #f7f9ef;
+  border: 1px solid #c5d1a5;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.price {
+  font-size: 20px;
+  font-weight: bold;
+}
+.sale {
+  border-color: #e07a00;
+}
+.badge {
+  background-color: #e07a00;
+  color: white;
+  padding: 2px 6px;
+}
+#shipping {
+  font-style: italic;
+  color: #556b2f;
+}` },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Add <code>class="sale"</code> to another item in the HTML tab, or write a new class and use it on two different elements.' },
+      { type: 'playground', height: 300, tab: 'css', html:
+`<h1>Today at the market</h1>
+<ul>
+  <li>Tomatoes, 1.80 € per kilo</li>
+  <li class="sale">Peaches, 1.20 € per kilo</li>
+  <li>Figs, 4 € per kilo</li>
+</ul>
+<p class="note">Prices change every Saturday.</p>`,
+        css:
+`body {
+  font-family: Arial, sans-serif;
+}
+.sale {
+  color: #b00020;
+  font-weight: bold;
+}
+.note {
+  color: gray;
+}` },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch07-e1', kind: 'practice', title: 'Style the notes', tab: 'css', height: 230,
+        task: '<p>Two paragraphs have the class <code>tip</code>. Write <b>one</b> rule that makes both of them <b>darkgreen</b> and <b>italic</b> (<code>font-style: italic</code>). The other paragraph must not change.</p>',
+        html: '<h1>Hiking the Samaria Gorge</h1>\n<p>The gorge is 16 kilometres long.</p>\n<p class="tip">Start before 8 am to avoid the heat.</p>\n<p class="tip">Bring at least two litres of water.</p>',
+        css: '',
+        hint: 'A class selector starts with a dot: <code>.tip { … }</code>.',
+        solution: { html: '<h1>Hiking the Samaria Gorge</h1>\n<p>The gorge is 16 kilometres long.</p>\n<p class="tip">Start before 8 am to avoid the heat.</p>\n<p class="tip">Bring at least two litres of water.</p>', css: '.tip {\n  color: darkgreen;\n  font-style: italic;\n}' },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('.tip')].every((p) => CK.isColor(p, 'color', 'darkgreen')), msg: 'Both tips are darkgreen.' },
+          { t: (d) => [...d.querySelectorAll('.tip')].every((p) => CK.cs(p, 'font-style') === 'italic'), msg: 'Both tips are italic.' },
+          { t: (d) => { const p = d.querySelector('p:not(.tip)'); return !CK.isColor(p, 'color', 'darkgreen') && CK.cs(p, 'font-style') === 'normal'; }, msg: 'The first paragraph is unchanged.' },
+        ] },
+      { type: 'exercise', id: 'ch07-e2', kind: 'target', title: 'A timetable with classes', height: 280,
+        task: '<p>Add classes in the HTML and rules in the CSS so the page matches the target:</p><ul><li>both headings (<code>h1</code> and <code>h2</code>) are <b>navy</b>, using <b>one grouped rule</b>;</li><li>give the cancelled ferry <code>class="cancelled"</code>, and make that class <b>gray</b> with a line through it (<code>text-decoration: line-through</code>);</li><li>give both ferry times <code>class="time"</code> and make them <b>bold</b>.</li></ul>',
+        html: '<h1>Ferries to Paros</h1>\n<h2>Tuesday</h2>\n<p>Blue Star: <span>07:25</span></p>\n<p>Seajets: <span>09:00</span> (cancelled)</p>',
+        css: '',
+        hint: 'In the HTML: <code>&lt;p class="cancelled"&gt;</code> on the second ferry, and <code>&lt;span class="time"&gt;</code> on both times. In the CSS: <code>h1, h2 { … }</code>, <code>.cancelled { … }</code> and <code>.time { … }</code>.',
+        solution: { html: '<h1>Ferries to Paros</h1>\n<h2>Tuesday</h2>\n<p>Blue Star: <span class="time">07:25</span></p>\n<p class="cancelled">Seajets: <span class="time">09:00</span> (cancelled)</p>',
+          css: 'h1, h2 {\n  color: navy;\n}\n.cancelled {\n  color: gray;\n  text-decoration: line-through;\n}\n.time {\n  font-weight: bold;\n}' },
+        checks: [
+          { t: (d) => CK.isColor(d.querySelector('h1'), 'color', 'navy') && CK.isColor(d.querySelector('h2'), 'color', 'navy'), msg: 'Both headings are navy.' },
+          { t: (d) => { const p = d.querySelector('p.cancelled'); return p && /Seajets/.test(p.textContent) && CK.isColor(p, 'color', 'gray') && /line-through/.test(CK.cs(p, 'text-decoration-line')); }, msg: 'The Seajets line has <code>class="cancelled"</code>, is gray and crossed out.' },
+          { t: (d) => { const t = d.querySelectorAll('.time'); return t.length === 2 && [...t].every((x) => +CK.cs(x, 'font-weight') >= 600); }, msg: 'Both times have <code>class="time"</code> and are bold.' },
+        ] },
+      { type: 'exercise', id: 'ch07-e3', kind: 'fix', title: 'Selectors that miss', tab: 'css', height: 230,
+        task: '<p>None of these three rules works, because each selector does not match the HTML. Fix the <b>selectors</b> only (do not change the HTML):</p><ol><li>the price should be bold;</li><li>the “new” label should be orange;</li><li>the footer should be gray.</li></ol>',
+        html: '<h1>Cheese pie</h1>\n<p class="price">2.50 €</p>\n<p class="label-new">New recipe!</p>\n<footer>Athens Bakery</footer>',
+        css: 'price {\n  font-weight: bold;\n}\n.Label-New {\n  color: orange;\n}\n#footer {\n  color: gray;\n}',
+        hint: 'Compare each selector with the HTML letter by letter. One is missing its dot, one has the wrong capital letters, and one uses an id that does not exist: the footer is an element, so use its type.',
+        solution: { html: '<h1>Cheese pie</h1>\n<p class="price">2.50 €</p>\n<p class="label-new">New recipe!</p>\n<footer>Athens Bakery</footer>', css: '.price {\n  font-weight: bold;\n}\n.label-new {\n  color: orange;\n}\nfooter {\n  color: gray;\n}' },
+        checks: [
+          { t: (d) => +CK.cs(d.querySelector('.price'), 'font-weight') >= 600, msg: '1. The price is bold.' },
+          { t: (d) => CK.isColor(d.querySelector('.label-new'), 'color', 'orange'), msg: '2. The “new” label is orange.' },
+          { t: (d) => CK.isColor(d.querySelector('footer'), 'color', 'gray'), msg: '3. The footer is gray.' },
+          { t: (d) => d.querySelector('.price') && d.querySelector('.label-new') && !d.querySelector('[id]'), msg: 'The HTML is unchanged.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'A rule is a selector plus a declaration block; each declaration is <code>property: value;</code>.',
+        'Type selectors (<code>p</code>) hit every element of a kind; class selectors (<code>.price</code>) hit the elements you choose.',
+        'Prefer classes for styling. Ids (<code>#hours</code>) are unique and very strong; keep them for jump links and forms.',
+        'Group with commas (<code>h1, h2</code>); <code>*</code> selects everything; <code>p.note</code> means a p that has the class note.',
+        'Name classes by meaning (<code>.warning</code>), in lowercase with hyphens. Class names are case-sensitive.',
+        'Reusable classes make components, and components are what responsive layouts arrange.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which selector matches <code>&lt;p class="intro"&gt;</code>?', options: ['<code>intro</code>', '<code>.intro</code>', '<code>#intro</code>'], a: 1,
+          why: 'A dot selects a class. <code>intro</code> alone looks for an element named intro; <code>#intro</code> looks for an id.' },
+        { q: 'An element has <code>class="card featured"</code>. Which rules apply?', options: ['Only <code>.card</code>', 'Only <code>.featured</code>', 'Both <code>.card</code> and <code>.featured</code>'], a: 2,
+          why: 'Spaces separate classes, so the element has two classes, and gets the styles of both.' },
+        { q: 'What does <code>h1, h2, h3 { color: navy; }</code> do?', options: ['Makes h3 elements inside h2 inside h1 navy', 'Makes all h1, h2 and h3 elements navy', 'Nothing: you cannot list selectors'], a: 1,
+          why: 'Commas make a group: one rule for each selector in the list.' },
+        { q: 'Which class name is the best choice for an error message?', options: ['<code>.red-bold</code>', '<code>.error</code>', '<code>.Text1</code>'], a: 1,
+          why: 'It says what the element is. Its colour can change later without the name becoming a lie.' },
+        { q: 'Why prefer classes over ids for styling?', options: ['Ids do not work in CSS', 'Classes can be reused, and they are easier to override', 'Classes load faster'], a: 1,
+          why: 'An id is unique, so its styles cannot be reused, and its strength in the cascade makes later changes hard.' },
+        { q: 'Your rule <code>.Menu { … }</code> does nothing. The HTML says <code>class="menu"</code>. Why?', options: ['Class names are case-sensitive', 'Menus cannot be styled', 'You need an id'], a: 0,
+          why: '<code>.Menu</code> and <code>.menu</code> are different names. Use lowercase everywhere to avoid this.' },
+      ] },
+    ],
+  },
+  ch08: {
+    sub: 'Five ways to write a colour, and the units that decide whether a page bends or breaks on a phone',
+    blocks: [
+      { type: 'lead', html: 'Two kinds of values appear in almost every CSS rule: <b>colours</b> and <b>lengths</b>. Colours are mostly a question of taste. Lengths are a question of survival: the unit you choose decides whether your page fits a 360 pixel phone or spills off its edge.' },
+
+      { type: 'h', text: 'Writing colours' },
+      { type: 'table', head: ['Way', 'Example', 'Good for'], rows: [
+        ['Name', '<code>tomato</code>, <code>navy</code>, <code>white</code>', 'Quick tests. There are about 140 names; real designs need exact shades.'],
+        ['Hex', '<code>#8a4b17</code>, or short <code>#333</code>', 'The most common way. Designers’ tools give you hex codes.'],
+        ['rgb()', '<code>rgb(138 75 23)</code>', 'Red, green and blue, each from 0 to 255.'],
+        ['hsl()', '<code>hsl(26 71% 32%)</code>', 'Hue, saturation, lightness. The easiest to adjust by hand: “same colour, but lighter”.'],
+        ['With transparency', '<code>rgb(0 0 0 / 50%)</code>', 'See-through colours, such as a shadow or a dark layer over a photo.'],
+      ] },
+      { type: 'p', html: 'A <b>hex</b> code is three pairs of characters: red, green, blue. Each pair goes from <code>00</code> (none) to <code>ff</code> (full). So <code>#ff0000</code> is pure red, <code>#000000</code> black, <code>#ffffff</code> white. When each pair is a double, you can write it short: <code>#336699</code> becomes <code>#369</code>.' },
+      { type: 'p', html: '<b>HSL</b> matches how people think about colour. The <b>hue</b> is a position on the colour wheel, from 0 to 360 (0 red, 120 green, 240 blue). <b>Saturation</b> goes from grey (0%) to strong (100%). <b>Lightness</b> goes from black (0%) through the pure colour (50%) to white (100%). To make a lighter version of your brand colour, change only the last number.' },
+      { type: 'example', title: 'one hue, three lightnesses', height: 190,
+        code: '<p class="dark">hsl(210 70% 25%)</p>\n<p class="middle">hsl(210 70% 50%)</p>\n<p class="light">hsl(210 70% 85%)</p>',
+        css: 'p {\n  padding: 10px;\n  color: white;\n}\n.dark {\n  background-color: hsl(210 70% 25%);\n}\n.middle {\n  background-color: hsl(210 70% 50%);\n}\n.light {\n  background-color: hsl(210 70% 85%);\n  color: #222;\n}' },
+      { type: 'trap', title: 'Common mistake: text you cannot read', html: 'Light grey text on a white background looks elegant on a designer’s big screen and is unreadable on a phone in the sun. Text needs strong <b>contrast</b> with its background. As a simple rule, body text should be at least as dark as <code>#595959</code> on white. Chapter 42 shows how to measure contrast exactly.' },
+
+      { type: 'h', text: 'Absolute length: px' },
+      { type: 'p', html: 'A <b>pixel</b>, <code>px</code>, is a fixed size. <code>width: 500px</code> is 500 pixels on every screen. That is exactly the problem: on a phone 360 pixels wide, a 500 pixel box does not fit. Switch the preview below between Phone and Desktop:' },
+      { type: 'playground', title: 'px versus %', height: 260, tab: 'css',
+        html: '<div class="fixed">width: 500px</div>\n<div class="fluid">width: 90%</div>',
+        css: 'div {\n  background-color: #ffd54a;\n  padding: 10px;\n  margin-bottom: 10px;\n  font-family: monospace;\n}\n.fixed {\n  width: 500px;\n}\n.fluid {\n  width: 90%;\n}' },
+      { type: 'p', html: 'The fixed box sticks out of the phone screen and makes the whole page scroll sideways. The fluid box always takes 90% of the space it has. Pixels are fine for small, fixed things, like a 1 pixel border. For widths, use relative units.' },
+
+      { type: 'h', text: 'Relative lengths' },
+      { type: 'p', html: 'A <b>relative</b> unit is measured against something else. That is what makes a layout bend instead of break:' },
+      { type: 'table', head: ['Unit', 'Relative to', 'Use it for'], rows: [
+        ['<code>%</code>', 'the size of the parent element', 'Widths: <code>width: 50%</code> is half of the container, on any screen.'],
+        ['<code>rem</code>', 'the font size of the root (<code>html</code>) element, normally 16px', 'Font sizes and spacing. <code>1.5rem</code> = 24px by default.'],
+        ['<code>em</code>', 'the font size of the element itself', 'Spacing that should grow with the text, such as the padding of a button.'],
+        ['<code>vw</code>, <code>vh</code>', '1% of the viewport’s width or height', 'Things sized by the screen itself, such as a full-screen banner.'],
+        ['<code>ch</code>', 'the width of the “0” character in the current font', 'Line length: <code>max-width: 65ch</code> keeps lines readable.'],
+      ] },
+      { type: 'h', text: 'Why rem for text' },
+      { type: 'p', html: 'Many people make the text bigger in their browser or phone settings because they cannot read small print. Sizes in <code>rem</code> follow that setting: if someone chooses 20px instead of 16px, <code>1rem</code> becomes 20px and your whole design grows with it. Sizes in <code>px</code> ignore the setting. So <b>use rem for font sizes.</b>' },
+      { type: 'example', title: 'rem and em', height: 190,
+        code: '<h2>Order online</h2>\n<p>Delivery in 30 minutes.</p>\n<a class="button" href="#">Order now</a>',
+        css: 'h2 {\n  font-size: 1.75rem;   /* 28px */\n}\np {\n  font-size: 1rem;      /* 16px */\n}\n.button {\n  font-size: 1.25rem;   /* 20px */\n  padding: 0.5em 1em;   /* grows with the button text */\n  background-color: #1e88c7;\n  color: white;\n}' },
+
+      { type: 'h', text: 'Which unit when?' },
+      { type: 'flow', items: [
+        '<b>Font sizes:</b> <code>rem</code>.',
+        '<b>Widths of boxes:</b> <code>%</code>, often with a <code>max-width</code> so they do not grow too wide on big screens.',
+        '<b>Line length of text:</b> <code>max-width</code> in <code>ch</code> or <code>rem</code>, such as <code>65ch</code> or <code>40rem</code>.',
+        '<b>Padding and gaps:</b> <code>rem</code>, or <code>em</code> when they should follow the element’s own text.',
+        '<b>Borders and small details:</b> <code>px</code> is fine.',
+      ] },
+      { type: 'phone', title: 'The rule of thumb for phones', html: 'Before you type <code>px</code> for a width, ask: “what happens on a 360 pixel screen?” If the answer is “it does not fit”, use a relative unit, or add <code>max-width: 100%</code> so the box can shrink. Chapter 27 turns this into a full method called <b>fluid layout</b>.' },
+
+      { type: 'buildalong', title: 'A price card that fits every screen', cssMode: true, height: 320,
+        html: '<div class="card">\n  <h2>Family Bread Box</h2>\n  <p>Four fresh loaves, delivered every Friday.</p>\n  <p class="price">18 € per month</p>\n</div>',
+        steps: [
+          { title: 'A card with a fixed width', text: 'A designer says “the card is 480 pixels wide”. It looks good on a desktop. Now switch to Phone: the card is wider than the screen.', css:
+`.card {
+  width: 480px;
+  background-color: #fff8e1;
+  border: 2px solid #f0c36d;
+  padding: 16px;
+}` },
+          { title: 'Let it shrink', text: 'Replace <code>width</code> with <code>max-width</code>: the card is 480 pixels at most, but it may be narrower when there is less room. Check Phone and Desktop again: it fits both.', css:
+`.card {
+  max-width: 480px;
+  background-color: #fff8e1;
+  border: 2px solid #f0c36d;
+  padding: 16px;
+}` },
+          { title: 'Text sizes in rem', text: 'Sizes in <code>rem</code> respect the reader’s font settings. The price is a little bigger than normal text.', css:
+`.card {
+  max-width: 480px;
+  background-color: #fff8e1;
+  border: 2px solid #f0c36d;
+  padding: 16px;
+}
+.card h2 {
+  font-size: 1.5rem;
+}
+.price {
+  font-size: 1.25rem;
+}` },
+          { title: 'Colours in hsl', text: 'The brand colour written in hsl makes a family of shades easy: the same hue (40) for the dark price text, the border and the pale background, with different lightness.', css:
+`.card {
+  max-width: 480px;
+  background-color: hsl(40 100% 95%);
+  border: 2px solid hsl(40 80% 65%);
+  padding: 16px;
+}
+.card h2 {
+  font-size: 1.5rem;
+}
+.price {
+  font-size: 1.25rem;
+  color: hsl(40 90% 25%);
+}` },
+          { title: 'Spacing in rem', text: 'Finally, the padding in <code>rem</code> too: <code>1rem</code> is 16px by default, and grows if the reader chooses bigger text. The card is now flexible in every direction.', css:
+`.card {
+  max-width: 480px;
+  background-color: hsl(40 100% 95%);
+  border: 2px solid hsl(40 80% 65%);
+  padding: 1rem;
+}
+.card h2 {
+  font-size: 1.5rem;
+}
+.price {
+  font-size: 1.25rem;
+  color: hsl(40 90% 25%);
+}` },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch08-e1', kind: 'practice', title: 'Three ways to the same colour', tab: 'css', height: 220,
+        task: '<p>All three boxes should be the same orange, <code>#ff8800</code>. The first one is done. Write the same colour as <b>rgb()</b> for the second box, and as a <b>short hex code</b> of 3 characters for the third. (<code>#ff8800</code> has a short form because each pair is a double: ff, 88, 00.)</p>',
+        html: '<p class="one">Hex</p>\n<p class="two">rgb()</p>\n<p class="three">Short hex</p>',
+        css: 'p {\n  padding: 10px;\n}\n.one {\n  background-color: #ff8800;\n}\n.two {\n  background-color: ;\n}\n.three {\n  background-color: ;\n}',
+        hint: 'ff = 255, 88 = 136, 00 = 0. So the rgb form is <code>rgb(255 136 0)</code>. The short hex keeps one character from each pair: <code>#f80</code>.',
+        solution: { html: '<p class="one">Hex</p>\n<p class="two">rgb()</p>\n<p class="three">Short hex</p>', css: 'p {\n  padding: 10px;\n}\n.one {\n  background-color: #ff8800;\n}\n.two {\n  background-color: rgb(255 136 0);\n}\n.three {\n  background-color: #f80;\n}' },
+        checks: [
+          { t: (d) => CK.isColor(d.querySelector('.two'), 'background-color', '#ff8800'), msg: 'The second box is the same orange.' },
+          { t: (d) => CK.isColor(d.querySelector('.three'), 'background-color', '#ff8800'), msg: 'The third box is the same orange.' },
+        ] },
+      { type: 'exercise', id: 'ch08-e2', kind: 'target', title: 'A banner that fits phone and desktop', tab: 'css', height: 230,
+        task: '<p>Style the banner so it matches the target <b>at every width</b> (try Phone and Desktop on both previews):</p><ul><li>its width is <b>80%</b> of the page, at every screen size;</li><li>its background is <code>hsl(160 60% 30%)</code> and the text is white;</li><li>the heading is <b>2rem</b>.</li></ul><p>This exercise is checked on a phone <i>and</i> on a desktop.</p>',
+        html: '<div class="banner">\n  <h2>Summer sale</h2>\n  <p>All island trips 15% off until Sunday.</p>\n</div>',
+        css: '.banner {\n  padding: 1rem;\n}\n',
+        hint: '<code>width: 80%;</code> is relative to the page, so it is 80% on any screen. Add a rule <code>.banner h2 { font-size: 2rem; }</code> for the heading.',
+        solution: { html: '<div class="banner">\n  <h2>Summer sale</h2>\n  <p>All island trips 15% off until Sunday.</p>\n</div>', css: '.banner {\n  padding: 1rem;\n  width: 80%;\n  background-color: hsl(160 60% 30%);\n  color: white;\n}\n.banner h2 {\n  font-size: 2rem;\n}' },
+        checks: [
+          { w: 360, t: (d) => { const b = d.querySelector('.banner'); return Math.abs(parseFloat(CK.cs(b, 'width')) / CK.width(d.body) - 0.8) < 0.02; }, msg: 'The banner is 80% of the page wide.' },
+          { w: 1280, t: (d) => { const b = d.querySelector('.banner'); return Math.abs(parseFloat(CK.cs(b, 'width')) / CK.width(d.body) - 0.8) < 0.02; }, msg: 'The banner is 80% of the page wide.' },
+          { w: 360, t: (d) => CK.isColor(d.querySelector('.banner'), 'background-color', 'hsl(160 60% 30%)') && CK.isColor(d.querySelector('.banner p'), 'color', 'white'), msg: 'The background is hsl(160 60% 30%) and the text is white.' },
+          { w: 360, t: (d) => CK.cs(d.querySelector('.banner h2'), 'font-size') === '32px', msg: 'The heading is 2rem (32px by default).' },
+        ] },
+      { type: 'exercise', id: 'ch08-e3', kind: 'fix', title: 'The box that breaks the phone', tab: 'css', height: 230,
+        task: '<p>On a desktop, this offer box is perfect: 700 pixels wide. On a phone it sticks out and the page scrolls sideways. Fix it so that:</p><ul><li>on a <b>desktop</b> (1280px) it is still exactly <b>700 pixels</b> wide;</li><li>on a <b>phone</b> (360px) it fits, and the page does not scroll sideways.</li></ul><p>Switch the preview to Phone to see the problem first.</p>',
+        html: '<div class="offer">\n  <h2>Book 3 nights, pay 2</h2>\n  <p>At all our hotels on Corfu, until 30 June.</p>\n</div>',
+        css: '.offer {\n  width: 700px;\n  background-color: #e8f4fb;\n  border: 2px solid #1e88c7;\n  padding: 1rem;\n}',
+        hint: 'One word changes everything: <code>max-width</code> instead of <code>width</code>. It means “at most 700 pixels, less if there is not enough room”. (You may also need <code>box-sizing: border-box</code> if the border and padding push it over; chapter 10 explains why.)',
+        solution: { html: '<div class="offer">\n  <h2>Book 3 nights, pay 2</h2>\n  <p>At all our hotels on Corfu, until 30 June.</p>\n</div>', css: '.offer {\n  max-width: 700px;\n  box-sizing: border-box;\n  background-color: #e8f4fb;\n  border: 2px solid #1e88c7;\n  padding: 1rem;\n}' },
+        explain: '<code>max-width</code> sets a limit instead of a fixed size. On a desktop the box reaches its limit, 700 pixels; on a phone it takes the room it has. You will use this pattern constantly.',
+        checks: [
+          { w: 1280, t: (d) => Math.abs(CK.width(d.querySelector('.offer')) - 700) <= 1 || Math.abs(CK.width(d.querySelector('.offer')) - 736) <= 1, msg: 'On a desktop the box is still 700 pixels wide.' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone the page does not scroll sideways.' },
+          { w: 360, t: (d) => CK.width(d.querySelector('.offer')) <= CK.width(d.body) + 1, msg: 'On a phone the box fits inside the page.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Colours can be names, hex (<code>#8a4b17</code>), <code>rgb()</code>, <code>hsl()</code>, and any of them can be see-through: <code>rgb(0 0 0 / 50%)</code>.',
+        'HSL is the easiest to adjust: keep the hue, change the lightness for lighter or darker shades.',
+        'Text needs strong contrast with its background, especially for phones used outdoors.',
+        '<code>px</code> is fixed: a 500px box does not fit a 360px phone. Use relative units for widths.',
+        '<code>%</code> for widths, <code>rem</code> for font sizes and spacing, <code>em</code> for spacing that follows the text, <code>ch</code> for line length, <code>vw</code>/<code>vh</code> for screen-sized things.',
+        '<code>max-width</code> instead of <code>width</code> lets a box shrink on small screens: the first tool of responsive design.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which colour is <code>#000000</code>?', options: ['White', 'Black', 'Red'], a: 1,
+          why: 'All three pairs are 00: no red, no green, no blue. That is black.' },
+        { q: 'You want a lighter version of <code>hsl(200 80% 40%)</code>. What do you change?', options: ['The first number, 200', 'The second number, 80%', 'The last number, 40%'], a: 2,
+          why: 'The last number is lightness. Raise it, for example to 70%, for a lighter shade of the same colour.' },
+        { q: 'A box has <code>width: 600px</code>. What happens on a 360px phone?', options: ['It shrinks to fit', 'It sticks out and the page scrolls sideways', 'It is hidden'], a: 1,
+          why: 'Pixels are fixed. A box wider than the screen makes the page scroll sideways.' },
+        { q: 'Which unit is best for font sizes?', options: ['<code>px</code>', '<code>rem</code>', '<code>vh</code>'], a: 1,
+          why: '<code>rem</code> follows the reader’s font-size setting, so people who need bigger text get it.' },
+        { q: '<code>width: 50%</code> is 50% of what?', options: ['Of the screen, always', 'Of the parent element’s width', 'Of the element’s font size'], a: 1,
+          why: 'Percentages for width are measured against the parent element (the container).' },
+        { q: 'What does <code>max-width: 700px</code> do on a 360px phone?', options: ['The box is 700px and overflows', 'The box takes the space it has, up to 700px', 'The box disappears'], a: 1,
+          why: 'It is a limit, not a size: at most 700px, and less when there is less room.' },
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -1813,6 +2445,37 @@ and <strong>strong text</strong>, all in the same line.</p>` },
    ============================================================ */
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/* A small CSS highlighter: selectors, properties, values and comments. */
+function highlightCSS(src) {
+  const decl = (t) => {
+    let o = '', l = 0, m;
+    const r = /([\w-]+)(\s*:)([^;]*)/g;
+    while ((m = r.exec(t))) {
+      o += esc(t.slice(l, m.index)) + '<span class="tok-attr">' + esc(m[1]) + '</span>' + esc(m[2]) + '<span class="tok-val">' + esc(m[3]) + '</span>';
+      l = r.lastIndex;
+    }
+    return o + esc(t.slice(l));
+  };
+  const part = (t) => t.split(/([{}])/).map((c, i, arr) => {
+    if (c === '{' || c === '}') return esc(c);
+    if (arr[i + 1] === '{') {
+      const m = c.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      return esc(m[1]) + '<span class="tok-tag">' + esc(m[2]) + '</span>' + esc(m[3]);
+    }
+    return decl(c);
+  }).join('');
+  const out = [];
+  const re = /\/\*[\s\S]*?\*\//g;
+  let last = 0, m;
+  while ((m = re.exec(src))) {
+    out.push(part(src.slice(last, m.index)), '<span class="tok-com">' + esc(m[0]) + '</span>');
+    last = re.lastIndex;
+  }
+  out.push(part(src.slice(last)));
+  return out.join('');
+}
+const hl = (code, lang) => (lang === 'css' ? highlightCSS(code) : highlightHTML(code));
 
 /* A small, safe HTML highlighter: works on the escaped text. */
 function highlightHTML(src) {
@@ -1974,12 +2637,14 @@ function renderBlock(b) {
     case 'anatomy': return `<div class="card anatomy" role="img" aria-label="The parts of an element: ${b.parts.map((p) => p[2] + ' ' + p[1]).join(', ')}">
         <div class="anatomy-row">${b.parts.map(([k, t, n]) => `<div class="anatomy-part"><span class="chunk ${k}">${esc(t)}</span><span class="name">${esc(n)}</span></div>`).join('')}</div>
         <div class="anatomy-brace">${b.brace}</div></div>`;
-    case 'code': return `<pre class="code"><code>${highlightHTML(b.code)}</code></pre>`;
+    case 'code': return `<pre class="code"><code>${hl(b.code, b.lang)}</code></pre>`;
     case 'example': return `<figure class="example" style="margin:1.2rem 0">
-        <div class="example-head"><span>HTML · ${esc(b.title)}</span></div>
+        <div class="example-head"><span>${b.css ? 'HTML + CSS' : 'HTML'} · ${esc(b.title)}</span></div>
+        ${b.css ? '<div class="example-result-label">HTML</div>' : ''}
         <pre class="code"><code>${highlightHTML(b.code)}</code></pre>
+        ${b.css ? `<div class="example-result-label">CSS</div><pre class="code"><code>${highlightCSS(b.css)}</code></pre>` : ''}
         <div class="example-result-label">Result in the browser</div>
-        <iframe title="Result: ${esc(b.title)}" style="height:${b.height || 220}px" sandbox="" srcdoc="${esc('<!DOCTYPE html><html><head><meta name=viewport content="width=device-width"><style>body{font-family:system-ui,sans-serif;margin:12px 16px;color:#111;background:#fff}</style></head><body>' + b.code + '</body></html>')}"></iframe>
+        <iframe title="Result: ${esc(b.title)}" style="height:${b.height || 220}px" sandbox="" srcdoc="${esc(buildDoc(b.code, b.css))}"></iframe>
       </figure>`;
     case 'table': return `<div class="table-wrap"><table><thead><tr>${b.head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     case 'trap': return `<aside class="callout trap"><span class="callout-title">⚠️ ${esc(b.title || 'Common mistake')}</span>${b.html.startsWith('<p') ? b.html : `<p>${b.html}</p>`}</aside>`;
@@ -2094,10 +2759,11 @@ function devicePreview(box, opts = {}) {
 /* Code editors: one textarea per language, with tabs when there are two. */
 function makeEditors(box, code, onChange) {
   const langs = code.css !== undefined ? ['html', 'css'] : ['html'];
+  const first = langs.includes(code.tab) ? code.tab : langs[0];
   const tabs = langs.length > 1
-    ? `<div class="pg-tabs" role="tablist">${langs.map((l, i) => `<button type="button" class="pg-tab" role="tab" data-lang="${l}" aria-selected="${i === 0}">${l.toUpperCase()}</button>`).join('')}</div>`
+    ? `<div class="pg-tabs" role="tablist">${langs.map((l) => `<button type="button" class="pg-tab" role="tab" data-lang="${l}" aria-selected="${l === first}">${l.toUpperCase()}</button>`).join('')}</div>`
     : '<span class="pill">HTML</span>';
-  const areas = langs.map((l, i) => `<textarea data-lang="${l}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${l.toUpperCase()} code" ${i ? 'hidden' : ''}></textarea>`).join('');
+  const areas = langs.map((l) => `<textarea data-lang="${l}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${l.toUpperCase()} code" ${l === first ? '' : 'hidden'}></textarea>`).join('');
   box.insertAdjacentHTML('beforeend', areas);
   const ta = {};
   box.querySelectorAll('textarea').forEach((t) => {
@@ -2149,7 +2815,9 @@ function mountBuildAlong(el, b) {
   el.innerHTML = `<div class="ba-top"><div class="eyebrow">🧱 Build along</div><h3 style="margin:0">${esc(b.title)}</h3>
       <div class="ba-steps" role="group" aria-label="Steps">${b.steps.map((s, k) => `<button type="button" data-k="${k}" aria-label="Step ${k + 1}: ${esc(s.title)}">${k + 1}</button>`).join('')}</div>
       <div class="ba-text" aria-live="polite"></div></div>
+    ${b.cssMode ? '<div class="pg-label">CSS</div>' : ''}
     <pre class="code"><code></code></pre>
+    ${b.cssMode ? '<details class="ba-html"><summary>Show the HTML (it stays the same)</summary><pre class="code"><code>' + highlightHTML(b.html) + '</code></pre></details>' : ''}
     <div class="pg-label">Result</div>
     <div class="preview"></div>
     <div class="ba-nav"><button type="button" class="btn ghost prev">← Back</button><button type="button" class="btn next">Next step →</button></div>`;
@@ -2158,14 +2826,15 @@ function mountBuildAlong(el, b) {
   function show(k) {
     i = k; seen.add(k);
     const step = b.steps[k];
-    const before = k ? lineSet(b.steps[k - 1].code) : new Set();
-    const lines = step.code.split('\n').map((l) => {
-      const h = highlightHTML(l);
+    const src = (st) => (b.cssMode ? st.css : st.code);
+    const before = k ? lineSet(src(b.steps[k - 1])) : new Set();
+    const lines = src(step).split('\n').map((l) => {
+      const h = b.cssMode ? highlightCSS(l) : highlightHTML(l);
       return k && l.trim() && !before.has(l.trim()) ? `<mark class="new">${h}</mark>` : h;
     });
-    $('code', el).innerHTML = lines.join('\n');
+    $('pre.code code', el).innerHTML = lines.join('\n');
     $('.ba-text', el).innerHTML = `<h3>Step ${k + 1} of ${b.steps.length}: ${esc(step.title)}</h3><p>${step.text}</p>`;
-    pv.show(buildDoc(step.code, step.css, b.full));
+    pv.show(b.cssMode ? buildDoc(b.html, step.css, b.full) : buildDoc(step.code, step.css, b.full));
     el.querySelectorAll('.ba-steps button').forEach((x) => {
       const n = +x.dataset.k;
       x.classList.toggle('seen', seen.has(n));
@@ -2245,7 +2914,7 @@ function mountExercise(el, b) {
     tv.onWidth((w) => pv.setWidth(w, true));
     pv.onWidth((w) => tv.setWidth(w, true));
   }
-  const start = { html: b.html, css: b.css };
+  const start = { html: b.html, css: b.css, tab: b.tab };
   const ed = makeEditors($('.editors', el), start, () => pv.show(buildDoc(ed.get().html, ed.get().css, b.full)));
   $('.tabs-slot', el).outerHTML = ed.tabs;
   ed.bindTabs(el);
@@ -2272,8 +2941,8 @@ function mountExercise(el, b) {
   }
   $('.sol-btn', el).addEventListener('click', () => {
     report.innerHTML = `<aside class="callout tip ex-hint"><span class="callout-title">One possible solution</span>
-      <pre class="code"><code>${highlightHTML(b.solution.html)}</code></pre>
-      ${b.solution.css ? `<pre class="code"><code>${esc(b.solution.css)}</code></pre>` : ''}
+      ${b.solution.html !== b.html ? `<pre class="code"><code>${highlightHTML(b.solution.html)}</code></pre>` : ''}
+      ${b.solution.css ? `<pre class="code"><code>${highlightCSS(b.solution.css)}</code></pre>` : ''}
       ${b.explain ? `<p>${b.explain}</p>` : ''}
       <p><button type="button" class="small-btn use-sol">Put it in the editor</button></p></aside>`;
     $('.use-sol', report).addEventListener('click', () => ed.set(b.solution));
