@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS School · Learn HTML and CSS, step by step</title>
+<meta name="description" content="A free course that teaches HTML and CSS in clear, simple English, with responsive design at its heart.">
+<style>
+/* ============================================================
+   CSS School · one page, no install
+   Theme: light by default, dark on request or by system setting
+   ============================================================ */
+:root {
+  --bg: #f6f7fb;
+  --panel: #ffffff;
+  --panel-2: #f0f2f8;
+  --text: #1b1f2a;
+  --muted: #5b6273;
+  --line: #dde1ea;
+  --accent: #3a5bd9;
+  --accent-soft: #e6ebfc;
+  --good: #1f8a4c;
+  --good-soft: #e3f5ea;
+  --warn: #b25d00;
+  --warn-soft: #fff2e0;
+  --code-bg: #f3f4f8;
+  --tag: #a3367a;
+  --attr: #2f6f9f;
+  --val: #2c7a3c;
+  --radius: 10px;
+  --sidebar: 290px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #12151c;
+  --panel: #1a1e27;
+  --panel-2: #222734;
+  --text: #e6e8ee;
+  --muted: #9aa2b4;
+  --line: #2e3443;
+  --accent: #8aa4ff;
+  --accent-soft: #232c4a;
+  --good: #5fd08f;
+  --good-soft: #17301f;
+  --warn: #ffb35c;
+  --warn-soft: #33270f;
+  --code-bg: #151922;
+  --tag: #f07cc0;
+  --attr: #7cc0f0;
+  --val: #8ad98f;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+}
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: 0.92em; }
+:not(pre) > code {
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0.05em 0.35em;
+  white-space: nowrap;
+}
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- App layout: mobile first ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  height: 64px;
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; text-decoration: none; color: var(--text); }
+.brand-mark {
+  display: grid; place-items: center;
+  width: 2rem; height: 2rem; border-radius: 8px;
+  background: var(--accent); color: #fff; font-family: var(--mono); font-size: 0.8rem;
+}
+.topbar .spacer { flex: 1; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-width: 44px; min-height: 44px; padding: 0 0.7rem;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--text);
+  font: inherit; font-size: 0.9rem; cursor: pointer;
+}
+.icon-btn:hover { background: var(--panel-2); }
+
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; z-index: 40;
+  width: min(85vw, var(--sidebar));
+  overflow-y: auto;
+  padding: 1rem 0.75rem 2rem;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+}
+.sidebar.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,0.25); }
+.scrim {
+  position: fixed; inset: 0; z-index: 35;
+  background: rgba(0,0,0,0.4);
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.scrim.show { opacity: 1; pointer-events: auto; }
+
+main { padding: 1.25rem 1rem 4rem; }
+.page { max-width: 46rem; margin: 0 auto; }
+
+@media (min-width: 960px) {
+  .menu-btn { display: none; }
+  .sidebar {
+    top: 64px; transform: none; box-shadow: none;
+    width: var(--sidebar);
+  }
+  .scrim { display: none; }
+  main { margin-left: var(--sidebar); padding: 2rem 2.5rem 5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- Sidebar navigation ---------- */
+.nav-link, .nav-level summary {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.45rem 0.6rem; border-radius: 7px;
+  color: var(--text); text-decoration: none; font-size: 0.93rem;
+}
+.nav-link:hover { background: var(--panel-2); }
+.nav-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav-link.soon { color: var(--muted); }
+.nav-link .num {
+  flex: none; width: 1.7rem; text-align: right;
+  font-family: var(--mono); font-size: 0.78rem; color: var(--muted);
+}
+.nav-link .label { flex: 1; min-width: 0; }
+.nav-link .state { flex: none; font-size: 0.75rem; color: var(--muted); }
+.nav-link .state.done { color: var(--good); font-weight: 700; }
+.nav-level { margin-top: 0.6rem; }
+.nav-level summary {
+  cursor: pointer; font-weight: 700; list-style: none;
+}
+.nav-level summary::-webkit-details-marker { display: none; }
+.nav-level summary::before { content: "▸"; color: var(--muted); transition: transform 0.2s; }
+.nav-level[open] summary::before { transform: rotate(90deg); }
+.nav-level summary .count { margin-left: auto; font-weight: 500; font-size: 0.78rem; color: var(--muted); }
+.nav-part {
+  margin: 0.6rem 0 0.2rem 0.6rem;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+}
+.nav-section { margin: 1.2rem 0 0.3rem 0.6rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Shared content pieces ---------- */
+h1 { font-size: clamp(1.7rem, 1.2rem + 2.2vw, 2.4rem); line-height: 1.2; margin: 0.2rem 0 0.4rem; }
+h2 { font-size: 1.35rem; line-height: 1.3; margin: 2.2rem 0 0.6rem; }
+h3 { font-size: 1.08rem; margin: 1.4rem 0 0.4rem; }
+p { margin: 0.6rem 0; }
+.eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.sub { font-size: 1.1rem; color: var(--muted); margin-top: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 1.4rem; }
+.pill {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.15rem 0.65rem; border-radius: 999px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  font-size: 0.8rem; color: var(--muted);
+}
+.pill.good { background: var(--good-soft); color: var(--good); border-color: transparent; }
+.lead { font-size: 1.12rem; }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+}
+.callout {
+  margin: 1.2rem 0; padding: 0.9rem 1.1rem;
+  border-radius: var(--radius); border-left: 4px solid;
+}
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: 0.25rem; }
+.callout.trap { background: var(--warn-soft); border-color: var(--warn); }
+.callout.trap .callout-title { color: var(--warn); }
+.callout.tip { background: var(--accent-soft); border-color: var(--accent); }
+.callout.tip .callout-title { color: var(--accent); }
+.callout.phone { background: var(--good-soft); border-color: var(--good); }
+.callout.phone .callout-title { color: var(--good); }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; background: var(--panel); font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--panel-2); font-size: 0.85rem; }
+
+pre.code {
+  margin: 1rem 0; padding: 0.9rem 1rem;
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow-x: auto; line-height: 1.5;
+}
+.tok-tag { color: var(--tag); }
+.tok-attr { color: var(--attr); }
+.tok-val { color: var(--val); }
+.tok-com { color: var(--muted); font-style: italic; }
+
+/* Example: code on top, the browser's result below it */
+.example { margin: 1.2rem 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+.example-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.45rem 0.9rem; background: var(--panel-2); border-bottom: 1px solid var(--line);
+  font-size: 0.82rem; color: var(--muted);
+}
+.example pre.code { margin: 0; border: 0; border-radius: 0; }
+.example-result-label {
+  padding: 0.35rem 0.9rem; border-top: 1px solid var(--line); background: var(--panel-2);
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted);
+}
+.example iframe { display: block; width: 100%; border: 0; background: #fff; }
+
+/* Anatomy of an element */
+.anatomy { margin: 1.2rem 0; padding: 1.2rem 1rem; text-align: center; overflow-x: auto; }
+.anatomy-row { display: inline-flex; align-items: stretch; gap: 0.25rem; font-family: var(--mono); font-size: clamp(0.95rem, 0.8rem + 1vw, 1.3rem); }
+.anatomy-part { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+.anatomy-part .chunk { padding: 0.3rem 0.5rem; border-radius: 6px; white-space: pre; }
+.anatomy-part .name { font-family: var(--font); font-size: 0.75rem; color: var(--muted); max-width: 9rem; line-height: 1.3; }
+.chunk.open, .chunk.close { background: var(--accent-soft); color: var(--tag); }
+.chunk.content { background: var(--good-soft); color: var(--text); }
+.anatomy-brace { margin-top: 0.8rem; padding-top: 0.4rem; border-top: 2px solid var(--accent); font-size: 0.85rem; color: var(--muted); }
+
+/* A flow of steps that wraps on small screens */
+.flow { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: 0.6rem; counter-reset: flow; }
+.flow li {
+  counter-increment: flow;
+  position: relative; padding: 0.75rem 0.9rem 0.75rem 3rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.flow li::before {
+  content: counter(flow);
+  position: absolute; left: 0.8rem; top: 0.75rem;
+  display: grid; place-items: center; width: 1.6rem; height: 1.6rem;
+  border-radius: 50%; background: var(--accent); color: #fff; font-size: 0.8rem; font-weight: 700;
+}
+@media (min-width: 640px) {
+  .flow.cols { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+  .flow.cols li { padding: 2.8rem 0.9rem 0.9rem; }
+  .flow.cols li::before { left: 0.9rem; top: 0.8rem; }
+}
+
+/* Three jobs: grid of cards that reflows */
+.trio { display: grid; gap: 0.75rem; margin: 1.2rem 0; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.trio .card h3 { margin-top: 0; }
+.trio .card p { margin-bottom: 0; color: var(--muted); }
+.trio .badge { font-family: var(--mono); font-weight: 700; }
+
+.takeaways { margin: 2rem 0 1rem; padding: 1rem 1.2rem; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); }
+.takeaways h2 { margin-top: 0; font-size: 1.1rem; }
+.takeaways ul { margin: 0; padding-left: 1.2rem; }
+.takeaways li { margin: 0.3rem 0; }
+
+.chapter-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+  margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--line);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  min-height: 44px; padding: 0.55rem 1.1rem; border-radius: 8px;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+:root[data-theme="dark"] .btn { color: #0d1020; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.done { background: var(--good); border-color: var(--good); }
+.next-card { display: block; margin-top: 1rem; text-decoration: none; color: inherit; }
+.next-card:hover { border-color: var(--accent); }
+.next-card .eyebrow { color: var(--muted); }
+
+/* ---------- Overview ---------- */
+.hero { padding: 0.5rem 0 0.5rem; }
+.hero .sub { max-width: 38rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; }
+.levels { display: grid; gap: 0.9rem; margin: 1rem 0; }
+@media (min-width: 720px) { .levels { grid-template-columns: repeat(3, 1fr); } }
+.level-card { display: flex; flex-direction: column; gap: 0.4rem; }
+.level-card h3 { margin: 0; }
+.level-card p { margin: 0; color: var(--muted); font-size: 0.93rem; flex: 1; }
+.bar { height: 8px; border-radius: 99px; background: var(--panel-2); overflow: hidden; border: 1px solid var(--line); }
+.bar > span { display: block; height: 100%; background: var(--good); }
+.bar-label { font-size: 0.8rem; color: var(--muted); }
+.tour { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.7rem; }
+@media (min-width: 640px) { .tour { grid-template-columns: repeat(2, 1fr); } }
+.tour li { display: flex; gap: 0.8rem; }
+.tour .ico {
+  flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem;
+  border-radius: 8px; background: var(--accent-soft); font-size: 1.2rem;
+}
+.tour h3 { margin: 0; font-size: 1rem; }
+.tour p { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.93rem; }
+.words { display: grid; gap: 0; margin: 1rem 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+.words div { display: grid; gap: 0.1rem 1rem; padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--line); }
+.words div:last-child { border-bottom: 0; }
+@media (min-width: 560px) { .words div { grid-template-columns: 9rem 1fr; } }
+.words dt { font-weight: 700; font-family: var(--mono); font-size: 0.92rem; }
+.words dd { margin: 0; color: var(--muted); }
+
+.soon-box { text-align: center; padding: 2.5rem 1rem; }
+.soon-box .big { font-size: 2.5rem; }
+footer.site { margin-top: 3rem; font-size: 0.82rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false" aria-label="Open the course menu">☰</button>
+  <a class="brand" href="#overview"><span class="brand-mark">&lt;/&gt;</span><span>CSS School</span></a>
+  <span class="spacer"></span>
+  <button class="icon-btn" id="themeBtn" aria-label="Switch between light and dark theme">◐ <span class="theme-label">Theme</span></button>
+</header>
+
+<nav class="sidebar" id="sidebar" aria-label="Course"></nav>
+<div class="scrim" id="scrim"></div>
+
+<main id="main" tabindex="-1"><div class="page" id="page"></div></main>
+
+<script>
+/* ============================================================
+   1. The course: levels, parts and chapters.
+      ready: true means the chapter is written; the rest show as "soon".
+   ============================================================ */
+const COURSE = [
+  { id: 'L1', name: 'Level 1 · Beginner', goal: 'Build a simple page that reads well on a phone and on a desktop.', parts: [
+    { name: 'Part A · HTML foundations', items: [
+      { id: 'ch01', n: 1, title: 'How a web page works', min: 15, ready: true },
+      { id: 'ch02', n: 2, title: 'The skeleton of a page', min: 15 },
+      { id: 'ch03', n: 3, title: 'Text', min: 20 },
+      { id: 'ch04', n: 4, title: 'Links and images', min: 20 },
+      { id: 'ch05', n: 5, title: 'Semantic structure', min: 20 },
+    ]},
+    { name: 'Part B · CSS foundations', items: [
+      { id: 'ch06', n: 6, title: 'What CSS is', min: 15 },
+      { id: 'ch07', n: 7, title: 'Rules and basic selectors', min: 20 },
+      { id: 'ch08', n: 8, title: 'Colours and units', min: 30 },
+      { id: 'ch09', n: 9, title: 'Text and fonts', min: 20 },
+      { id: 'ch10', n: 10, title: 'The box model', min: 25 },
+      { id: 'ch11', n: 11, title: 'Backgrounds, borders and shadows', min: 20 },
+      { id: 'p1', n: 'P1', title: 'Project 1 · Personal profile page', min: 60, project: true },
+    ]},
+  ]},
+  { id: 'L2', name: 'Level 2 · Intermediate', goal: 'Build a complete site that works on every screen.', parts: [
+    { name: 'Part C · More HTML', items: [
+      { id: 'ch12', n: 12, title: 'Tables', min: 20 },
+      { id: 'ch13', n: 13, title: 'Forms I', min: 25 },
+      { id: 'ch14', n: 14, title: 'Forms II', min: 25 },
+      { id: 'ch15', n: 15, title: 'Media', min: 20 },
+    ]},
+    { name: 'Part D · Who wins: the cascade', items: [
+      { id: 'ch16', n: 16, title: 'The cascade and specificity', min: 25 },
+      { id: 'ch17', n: 17, title: 'Inheritance', min: 15 },
+      { id: 'ch18', n: 18, title: 'More selectors', min: 20 },
+      { id: 'ch19', n: 19, title: 'Pseudo-classes and pseudo-elements', min: 25 },
+    ]},
+    { name: 'Part E · Layout', items: [
+      { id: 'ch20', n: 20, title: 'Display, centring and overflow', min: 20 },
+      { id: 'ch21', n: 21, title: 'Position', min: 25 },
+      { id: 'ch22', n: 22, title: 'Flexbox I: one direction', min: 25 },
+      { id: 'ch23', n: 23, title: 'Flexbox II: wrapping layouts', min: 30 },
+      { id: 'ch24', n: 24, title: 'Grid I: rows and columns', min: 25 },
+      { id: 'ch25', n: 25, title: 'Grid II: areas and auto-fit', min: 30 },
+    ]},
+    { name: 'Part F · Responsive design in depth', items: [
+      { id: 'ch26', n: 26, title: 'Thinking responsive', min: 30 },
+      { id: 'ch27', n: 27, title: 'Fluid layouts', min: 30 },
+      { id: 'ch28', n: 28, title: 'Media queries in depth', min: 35 },
+      { id: 'ch29', n: 29, title: 'Responsive typography', min: 30 },
+      { id: 'ch30', n: 30, title: 'Responsive images and video', min: 35 },
+      { id: 'ch31', n: 31, title: 'Responsive navigation', min: 35 },
+      { id: 'ch32', n: 32, title: 'Layout patterns', min: 40 },
+      { id: 'ch33', n: 33, title: 'Container queries', min: 30 },
+      { id: 'ch34', n: 34, title: 'Responsive tables and forms', min: 30 },
+      { id: 'ch35', n: 35, title: 'Testing and fixing', min: 30 },
+      { id: 'p2', n: 'P2', title: 'Project 2 · Responsive small business site', min: 150, project: true },
+    ]},
+  ]},
+  { id: 'L3', name: 'Level 3 · Advanced', goal: 'Write modern, accessible and tidy code.', parts: [
+    { name: 'Part G · Motion', items: [
+      { id: 'ch36', n: 36, title: 'Transitions and transforms', min: 25 },
+      { id: 'ch37', n: 37, title: 'Animations', min: 20 },
+    ]},
+    { name: 'Part H · Modern CSS', items: [
+      { id: 'ch38', n: 38, title: 'Custom properties and themes', min: 25 },
+      { id: 'ch39', n: 39, title: 'Modern selectors, nesting and layers', min: 25 },
+      { id: 'ch40', n: 40, title: 'Responsive to the user', min: 25 },
+    ]},
+    { name: 'Part I · Quality', items: [
+      { id: 'ch41', n: 41, title: 'Accessible HTML', min: 25 },
+      { id: 'ch42', n: 42, title: 'Accessible CSS', min: 20 },
+      { id: 'ch43', n: 43, title: 'Meta, SEO and sharing', min: 15 },
+      { id: 'ch44', n: 44, title: 'Tidy and debuggable CSS', min: 25 },
+      { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 120, project: true },
+    ]},
+  ]},
+];
+const EXTRA = [
+  { id: 'lab', title: 'Responsive Lab', icon: '📱' },
+  { id: 'glossary', title: 'Glossary', icon: '📖' },
+  { id: 'help', title: 'Help', icon: '❓' },
+  { id: 'about', title: 'About', icon: 'ℹ️' },
+];
+
+/* Flat list of every chapter, in order, with its level and part. */
+const ITEMS = [];
+COURSE.forEach((lv) => lv.parts.forEach((pt) => pt.items.forEach((it) => ITEMS.push({ ...it, level: lv, part: pt.name }))));
+const findItem = (id) => ITEMS.find((x) => x.id === id);
+
+/* ============================================================
+   2. Chapter content. Each chapter is a list of blocks.
+      Block types: lead, h, p, flow, trio, anatomy, code, example,
+      table, trap, tip, phone, takeaways.
+   ============================================================ */
+const CHAPTERS = {
+  ch01: {
+    sub: 'What a browser does with a file, and the words you will use in every lesson',
+    blocks: [
+      { type: 'lead', html: 'A web page is a <b>text file</b>. You write it, and a program called a <b>browser</b> (Chrome, Firefox, Safari, Edge) reads it and draws it on the screen. Every page you have ever seen, from a small blog to a huge shop, starts like this.' },
+
+      { type: 'h', text: 'What happens when you open a page' },
+      { type: 'p', html: 'When you type an address, or tap a link, a short chain of events starts. It takes less than a second:' },
+      { type: 'flow', cols: true, items: [
+        '<b>You ask.</b> You type an address such as <code>example.com</code> or tap a link.',
+        '<b>The server answers.</b> A computer on the internet sends back a text file, usually called <code>index.html</code>.',
+        '<b>The browser reads.</b> It reads the file from top to bottom and asks for anything else it needs, such as images and style files.',
+        '<b>The browser draws.</b> It puts everything on the screen, sized to fit the screen it is on.',
+      ] },
+      { type: 'p', html: 'Step 4 is important for this course. The same file is drawn on a small phone, a tablet and a wide desktop screen. The browser does not know in advance which one it will be. A good page looks right on all of them. This is called <b>responsive design</b>, and you will practise it in every chapter.' },
+
+      { type: 'h', text: 'Three languages, three jobs' },
+      { type: 'p', html: 'A web page is usually made with three languages. Each one has its own job. Think of a house:' },
+      { type: 'trio', items: [
+        { badge: 'HTML', title: 'The structure', text: 'The walls and rooms. HTML says what each part of the page <i>is</i>: a heading, a paragraph, a list, an image, a link.' },
+        { badge: 'CSS', title: 'The look', text: 'The paint and the furniture. CSS says how each part <i>looks</i>: colours, sizes, spacing, and where things sit on the screen.' },
+        { badge: 'JavaScript', title: 'The behaviour', text: 'The electricity. JavaScript makes things <i>happen</i>: a menu that opens, a form that checks your answers.' },
+      ] },
+      { type: 'p', html: 'This course teaches the first two: <b>HTML</b> (HyperText Markup Language) and <b>CSS</b> (Cascading Style Sheets). You do not need JavaScript to build beautiful, responsive pages.' },
+
+      { type: 'h', text: 'Tags and elements' },
+      { type: 'p', html: 'HTML marks up text with <b>tags</b>. A tag is a word inside angle brackets, like <code>&lt;p&gt;</code>. Most tags come in pairs: an <b>opening tag</b> and a <b>closing tag</b>. The closing tag has a slash: <code>&lt;/p&gt;</code>. The text between them is the <b>content</b>.' },
+      { type: 'anatomy', parts: [
+        ['open', '<p>', 'opening tag'],
+        ['content', 'Hello, world!', 'content'],
+        ['close', '</p>', 'closing tag'],
+      ], brace: 'all together: one <b>element</b>, here a paragraph' },
+      { type: 'p', html: 'The opening tag, the content and the closing tag together make an <b>element</b>. The name inside the tag says what kind of element it is. <code>p</code> means paragraph, <code>h1</code> means the main heading, <code>li</code> means a list item.' },
+
+      { type: 'h', text: 'Attributes add extra information' },
+      { type: 'p', html: 'Some elements need more information. A link needs to know <i>where</i> it goes. You give this information with an <b>attribute</b> inside the opening tag. An attribute has a <b>name</b>, an equals sign, and a <b>value</b> in quotes.' },
+      { type: 'code', lang: 'html', code: '<a href="https://example.com">Visit the example site</a>' },
+      { type: 'p', html: 'Here the attribute name is <code>href</code> (hypertext reference) and its value is the address. The words between the tags are what the reader sees and clicks.' },
+
+      { type: 'h', text: 'Elements inside elements' },
+      { type: 'p', html: 'Elements can hold other elements. This is called <b>nesting</b>. A list, for example, holds list items:' },
+      { type: 'code', lang: 'html', code: '<ul>\n  <li>Bread</li>\n  <li>Milk</li>\n  <li>Apples</li>\n</ul>' },
+      { type: 'p', html: 'The rule is simple: <b>close the inner element before the outer one</b>, like boxes inside boxes. The spaces at the start of the lines are not needed by the browser. They are there for people, so that you can see which element is inside which.' },
+      { type: 'trap', title: 'Common mistake: crossed tags', html: '<p><code>&lt;p&gt;This is &lt;b&gt;very&lt;/p&gt; important&lt;/b&gt;</code> is wrong: the <code>b</code> element starts inside the paragraph but ends outside it. Write <code>&lt;p&gt;This is &lt;b&gt;very important&lt;/b&gt;&lt;/p&gt;</code> instead.</p><p>Browsers do not show error messages for HTML. They guess what you meant, and they do not always guess right. So the page may look strange, and nothing tells you why. Careful nesting saves you from hours of searching.</p>' },
+
+      { type: 'h', text: 'Empty elements' },
+      { type: 'p', html: 'A few elements have no content, so they have no closing tag. An image is one of them: all its information is in its attributes.' },
+      { type: 'code', lang: 'html', code: '<img src="cat.jpg" alt="A grey cat asleep on a sofa">' },
+      { type: 'p', html: '<code>src</code> (source) says which image file to show. <code>alt</code> (alternative text) describes the image for people who cannot see it. You will learn more about images in chapter 4.' },
+
+      { type: 'h', text: 'See it in a browser' },
+      { type: 'p', html: 'Here is a tiny but complete piece of HTML, and below it, what a browser draws from it. Look at how each element turns into something on the screen.' },
+      { type: 'example', title: 'my first page', height: 250, code:
+'<h1>My shopping list</h1>\n<p>Things to buy on <b>Saturday</b>:</p>\n<ul>\n  <li>Bread</li>\n  <li>Milk</li>\n  <li>Apples</li>\n</ul>\n<p>Recipe ideas: <a href="https://example.com">example.com</a></p>' },
+      { type: 'p', html: 'Notice that there is no CSS here yet, and the page still has a style: a big bold heading, bullets, a blue underlined link. These are the <b>browser\'s default styles</b>. CSS, from chapter 6, lets you replace them with your own.' },
+      { type: 'phone', title: 'On a phone', html: 'This page already works on a narrow screen: text <b>wraps</b>, which means it moves to the next line when there is no room. HTML is responsive by nature. It is usually CSS that breaks this, for example by giving a box a fixed width that is wider than the phone. Later chapters show you how to keep pages flexible.' },
+
+      { type: 'h', text: 'Where the file lives' },
+      { type: 'p', html: 'A website is a folder of files. The first page is usually called <code>index.html</code>. When you visit an address without a file name, the server sends <code>index.html</code> by default. To make your own page, you need only two things:' },
+      { type: 'table', head: ['You need', 'For example', 'Why'], rows: [
+        ['A text editor', 'VS Code (free), or Notepad', 'To write the file. A word processor such as Word adds hidden formatting, so do not use one.'],
+        ['A browser', 'Chrome, Firefox, Safari, Edge', 'To open the file and see the result. Double-click <code>index.html</code> and it opens.'],
+      ] },
+      { type: 'tip', title: 'Try it yourself', html: 'Create a folder called <code>my-site</code>. Inside it, make a file called <code>index.html</code>, paste the shopping list above into it, and open it in your browser. Change a word, save, and reload the page (F5, or ⌘R on a Mac). You have just edited a web page. From the next chapter on, you can also do this right inside this page, in the Playground.' },
+
+      { type: 'takeaways', items: [
+        'A web page is a text file. The browser reads it from top to bottom and draws it.',
+        'HTML gives a page its structure, CSS its look, and JavaScript its behaviour.',
+        'An element is an opening tag, some content and a closing tag. A few elements, like <code>&lt;img&gt;</code>, are empty and have no closing tag.',
+        'Attributes such as <code>href</code>, <code>src</code> and <code>alt</code> add information. They go inside the opening tag: <code>name="value"</code>.',
+        'Close inner elements before outer ones. Browsers do not report HTML mistakes, they guess.',
+        'The same file is drawn on phones, tablets and desktops. Plain HTML already adapts; your job is to keep it that way.',
+      ] },
+    ],
+  },
+};
+
+/* ============================================================
+   3. Small helpers
+   ============================================================ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/* A small, safe HTML highlighter: works on the escaped text. */
+function highlightHTML(src) {
+  const out = [];
+  const re = /(<!--[\s\S]*?-->)|(<\/?)([a-zA-Z][\w-]*)([^>]*)(\/?>)/g;
+  let last = 0, m;
+  while ((m = re.exec(src))) {
+    out.push(esc(src.slice(last, m.index)));
+    if (m[1]) {
+      out.push('<span class="tok-com">' + esc(m[1]) + '</span>');
+    } else {
+      const attrs = esc(m[4]).replace(/([\w-:]+)(=)(&quot;.*?&quot;)/g,
+        '<span class="tok-attr">$1</span>$2<span class="tok-val">$3</span>');
+      out.push('<span class="tok-tag">' + esc(m[2]) + esc(m[3]) + '</span>' + attrs + '<span class="tok-tag">' + esc(m[5]) + '</span>');
+    }
+    last = re.lastIndex;
+  }
+  out.push(esc(src.slice(last)));
+  return out.join('');
+}
+
+/* ============================================================
+   4. Progress and theme, kept in this browser (localStorage)
+   ============================================================ */
+const STORE = 'cssschool.v1';
+const state = (() => {
+  try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
+})();
+state.done = state.done || {};
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private mode: ignore */ } };
+
+function applyTheme() {
+  const sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const theme = state.theme || sys;
+  document.documentElement.dataset.theme = theme;
+  $('.theme-label').textContent = theme === 'dark' ? 'Light' : 'Dark';
+}
+$('#themeBtn').addEventListener('click', () => {
+  state.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  save(); applyTheme();
+});
+applyTheme();
+
+function levelProgress(lv) {
+  const all = []; lv.parts.forEach((p) => p.items.forEach((i) => all.push(i)));
+  const done = all.filter((i) => state.done[i.id]).length;
+  return { done, total: all.length, pct: Math.round((done / all.length) * 100) };
+}
+
+/* ============================================================
+   5. Sidebar
+   ============================================================ */
+function renderSidebar(active) {
+  const nav = $('#sidebar');
+  const activeItem = findItem(active);
+  let html = `<a class="nav-link ${active === 'overview' ? 'active' : ''}" href="#overview"><span class="num">🏠</span><span class="label">Overview</span></a>`;
+  COURSE.forEach((lv) => {
+    const pr = levelProgress(lv);
+    const open = activeItem ? activeItem.level.id === lv.id : lv.id === 'L1';
+    html += `<details class="nav-level" ${open ? 'open' : ''}><summary>${esc(lv.name)}<span class="count">${pr.done}/${pr.total}</span></summary>`;
+    lv.parts.forEach((pt) => {
+      html += `<div class="nav-part">${esc(pt.name)}</div>`;
+      pt.items.forEach((it) => {
+        const done = state.done[it.id];
+        const st = done ? '<span class="state done" aria-label="done">✓</span>' : it.ready ? '' : '<span class="state">soon</span>';
+        html += `<a class="nav-link ${it.id === active ? 'active' : ''} ${it.ready ? '' : 'soon'}" href="#${it.id}" ${it.id === active ? 'aria-current="page"' : ''}>
+          <span class="num">${it.n}</span><span class="label">${esc(it.project ? it.title.replace(/^Project \d · /, '') : it.title)}</span>${st}</a>`;
+      });
+    });
+    html += '</details>';
+  });
+  html += '<div class="nav-section">More</div>';
+  EXTRA.forEach((x) => {
+    html += `<a class="nav-link soon ${x.id === active ? 'active' : ''}" href="#${x.id}"><span class="num">${x.icon}</span><span class="label">${esc(x.title)}</span><span class="state">soon</span></a>`;
+  });
+  nav.innerHTML = html;
+}
+
+/* Mobile menu: open and close the sidebar */
+const menuBtn = $('#menuBtn'), sidebar = $('#sidebar'), scrim = $('#scrim');
+function setMenu(open) {
+  sidebar.classList.toggle('open', open);
+  scrim.classList.toggle('show', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+}
+menuBtn.addEventListener('click', () => setMenu(!sidebar.classList.contains('open')));
+scrim.addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+sidebar.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+
+/* ============================================================
+   6. Pages
+   ============================================================ */
+function renderOverview() {
+  const firstOpen = ITEMS.find((i) => i.ready && !state.done[i.id]) || ITEMS[0];
+  const started = Object.keys(state.done).length > 0;
+  const levels = COURSE.map((lv) => {
+    const pr = levelProgress(lv);
+    const first = lv.parts[0].items[0];
+    return `<div class="card level-card">
+      <div class="eyebrow">${esc(lv.id.replace('L', 'Level '))}</div>
+      <h3>${esc(lv.name.split('· ')[1])}</h3>
+      <p>${esc(lv.goal)}</p>
+      <div class="bar" role="progressbar" aria-valuenow="${pr.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(lv.name)} progress"><span style="width:${pr.pct}%"></span></div>
+      <div class="bar-label">${pr.done} of ${pr.total} done</div>
+      <a class="btn ghost" href="#${first.id}">Start ${esc(lv.name.split(' · ')[0])}</a>
+    </div>`;
+  }).join('');
+
+  return `
+  <section class="hero">
+    <div class="eyebrow">Free course · HTML and CSS</div>
+    <h1>Learn to build web pages that work on every screen</h1>
+    <p class="sub">CSS School teaches HTML and CSS in clear, simple English, one small step at a time. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#${firstOpen.id}">${started ? 'Continue' : 'Start'}: ${esc(firstOpen.title)}</a>
+      <a class="btn ghost" href="#ch26">Jump to responsive design</a>
+    </div>
+  </section>
+
+  <h2>Three levels</h2>
+  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Every level begins with HTML and then moves on to CSS, and ends with a project.</p>
+  <div class="levels">${levels}</div>
+
+  <h2>Start here: how every chapter works</h2>
+  <ul class="tour">
+    <li><span class="ico">💡</span><div><h3>The idea</h3><p>A short opening that says what the chapter is about, in a few sentences.</p></div></li>
+    <li><span class="ico">🧱</span><div><h3>Build along</h3><p>A real piece of a page, built step by step, with the result on a phone, a tablet and a desktop.</p></div></li>
+    <li><span class="ico">🧪</span><div><h3>Playground</h3><p>Change the code and see the result at once. Switch the preview between Phone, Tablet and Desktop.</p></div></li>
+    <li><span class="ico">⚠️</span><div><h3>Common mistakes</h3><p>The traps most beginners fall into, and how to avoid them.</p></div></li>
+    <li><span class="ico">🎯</span><div><h3>Three exercises</h3><p>Practice, Match the target, and Fix it. The page checks your answer for you.</p></div></li>
+    <li><span class="ico">✅</span><div><h3>Takeaways and quiz</h3><p>What to remember, and a short quiz that explains every answer.</p></div></li>
+  </ul>
+
+  <h2>Words you will meet</h2>
+  <dl class="words">
+    <div><dt>HTML</dt><dd>The language that gives a page its structure: headings, paragraphs, lists, links.</dd></div>
+    <div><dt>CSS</dt><dd>The language that sets how the page looks: colours, sizes, spacing, layout.</dd></div>
+    <div><dt>element</dt><dd>One piece of a page, such as a paragraph: an opening tag, content and a closing tag.</dd></div>
+    <div><dt>attribute</dt><dd>Extra information inside an opening tag, such as the address of a link.</dd></div>
+    <div><dt>browser</dt><dd>The program that reads the files and draws the page: Chrome, Firefox, Safari, Edge.</dd></div>
+    <div><dt>viewport</dt><dd>The part of the screen where the page is drawn. On a phone it is narrow; on a desktop, wide.</dd></div>
+    <div><dt>responsive</dt><dd>A page that changes its layout to fit the viewport, so it is easy to use on any screen.</dd></div>
+    <div><dt>breakpoint</dt><dd>A width at which the layout changes, for example from one column to two.</dd></div>
+  </dl>
+
+  <h2>Your progress</h2>
+  <p>Your progress is saved in this browser only. Nothing is sent anywhere, and you do not need an account. Mark a chapter as done at the end of it, and a ✓ appears in the menu.</p>
+  <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
+}
+
+function renderBlock(b) {
+  switch (b.type) {
+    case 'lead': return `<p class="lead">${b.html}</p>`;
+    case 'h': return `<h2 id="${slug(b.text)}">${esc(b.text)}</h2>`;
+    case 'p': return `<p>${b.html}</p>`;
+    case 'flow': return `<ol class="flow ${b.cols ? 'cols' : ''}">${b.items.map((x) => `<li>${x}</li>`).join('')}</ol>`;
+    case 'trio': return `<div class="trio">${b.items.map((x) => `<div class="card"><div class="badge eyebrow">${esc(x.badge)}</div><h3>${esc(x.title)}</h3><p>${x.text}</p></div>`).join('')}</div>`;
+    case 'anatomy': return `<div class="card anatomy" role="img" aria-label="The parts of an element: ${b.parts.map((p) => p[2] + ' ' + p[1]).join(', ')}">
+        <div class="anatomy-row">${b.parts.map(([k, t, n]) => `<div class="anatomy-part"><span class="chunk ${k}">${esc(t)}</span><span class="name">${esc(n)}</span></div>`).join('')}</div>
+        <div class="anatomy-brace">${b.brace}</div></div>`;
+    case 'code': return `<pre class="code"><code>${highlightHTML(b.code)}</code></pre>`;
+    case 'example': return `<figure class="example" style="margin:1.2rem 0">
+        <div class="example-head"><span>HTML · ${esc(b.title)}</span></div>
+        <pre class="code"><code>${highlightHTML(b.code)}</code></pre>
+        <div class="example-result-label">Result in the browser</div>
+        <iframe title="Result: ${esc(b.title)}" style="height:${b.height || 220}px" sandbox="" srcdoc="${esc('<!DOCTYPE html><html><head><meta name=viewport content="width=device-width"><style>body{font-family:system-ui,sans-serif;margin:12px 16px;color:#111;background:#fff}</style></head><body>' + b.code + '</body></html>')}"></iframe>
+      </figure>`;
+    case 'table': return `<div class="table-wrap"><table><thead><tr>${b.head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    case 'trap': return `<aside class="callout trap"><span class="callout-title">⚠️ ${esc(b.title || 'Common mistake')}</span>${b.html.startsWith('<p') ? b.html : `<p>${b.html}</p>`}</aside>`;
+    case 'tip': return `<aside class="callout tip"><span class="callout-title">💡 ${esc(b.title || 'Tip')}</span><p>${b.html}</p></aside>`;
+    case 'phone': return `<aside class="callout phone"><span class="callout-title">📱 ${esc(b.title || 'On a phone')}</span><p>${b.html}</p></aside>`;
+    case 'takeaways': return `<section class="takeaways"><h2>Takeaways</h2><ul>${b.items.map((x) => `<li>${x}</li>`).join('')}</ul></section>`;
+    default: return '';
+  }
+}
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function renderChapter(it) {
+  const ch = CHAPTERS[it.id];
+  const idx = ITEMS.indexOf(it);
+  const next = ITEMS[idx + 1];
+  const done = !!state.done[it.id];
+  return `
+  <div class="eyebrow">${esc(it.level.name)} · ${esc(it.part)}</div>
+  <h1>${it.project ? '' : `${it.n}. `}${esc(it.title)}</h1>
+  <p class="sub">${esc(ch.sub)}</p>
+  <div class="meta"><span class="pill">⏱ ${it.min} min</span>${done ? '<span class="pill good">✓ Done</span>' : ''}</div>
+  ${ch.blocks.map(renderBlock).join('\n')}
+  <div class="chapter-foot">
+    <button class="btn ${done ? 'done' : ''}" id="doneBtn" aria-pressed="${done}">${done ? '✓ Marked as done' : 'Mark this chapter as done'}</button>
+  </div>
+  ${next ? `<a class="card next-card" href="#${next.id}"><div class="eyebrow">Next${next.ready ? '' : ' · coming soon'}</div><b>${next.project ? '' : `Chapter ${next.n}, `}${esc(next.title)}</b></a>` : ''}
+  <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
+}
+
+function renderSoon(title, extra) {
+  return `<div class="soon-box">
+    <div class="big">🚧</div>
+    <h1>${esc(title)}</h1>
+    <p class="sub">This part of the course is being written and will appear here soon.</p>
+    ${extra ? `<p>${extra}</p>` : ''}
+    <p><a class="btn" href="#overview">Back to the overview</a></p>
+  </div>`;
+}
+
+/* ============================================================
+   7. Router: the part after # in the address picks the page
+   ============================================================ */
+function route() {
+  const id = (location.hash || '#overview').slice(1) || 'overview';
+  const page = $('#page');
+  const it = findItem(id);
+  let title = 'Overview';
+  if (it && it.ready && CHAPTERS[id]) {
+    page.innerHTML = renderChapter(it);
+    title = it.title;
+    $('#doneBtn').addEventListener('click', () => {
+      if (state.done[id]) delete state.done[id]; else state.done[id] = Date.now();
+      save(); route();
+    });
+  } else if (it) {
+    page.innerHTML = renderSoon(`${it.project ? '' : `${it.n}. `}${it.title}`, `${esc(it.level.name)} · ${esc(it.part)}`);
+    title = it.title;
+  } else if (EXTRA.find((x) => x.id === id)) {
+    const x = EXTRA.find((e) => e.id === id);
+    page.innerHTML = renderSoon(x.title);
+    title = x.title;
+  } else {
+    page.innerHTML = renderOverview();
+  }
+  renderSidebar(it || EXTRA.find((x) => x.id === id) ? id : 'overview');
+  document.title = `${title} · CSS School`;
+  window.scrollTo(0, 0);
+  $('#main').focus({ preventScroll: true });
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
