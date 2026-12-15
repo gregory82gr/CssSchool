@@ -527,10 +527,10 @@ const COURSE = [
   ]},
   { id: 'L2', name: 'Level 2 · Intermediate', goal: 'Build a complete site that works on every screen.', parts: [
     { name: 'Part C · More HTML', items: [
-      { id: 'ch12', n: 12, title: 'Tables', min: 20 },
-      { id: 'ch13', n: 13, title: 'Forms I', min: 25 },
-      { id: 'ch14', n: 14, title: 'Forms II', min: 25 },
-      { id: 'ch15', n: 15, title: 'Media', min: 20 },
+      { id: 'ch12', n: 12, title: 'Tables', min: 30, ready: true },
+      { id: 'ch13', n: 13, title: 'Forms I', min: 35, ready: true },
+      { id: 'ch14', n: 14, title: 'Forms II', min: 40, ready: true },
+      { id: 'ch15', n: 15, title: 'Media', min: 35, ready: true },
     ]},
     { name: 'Part D · Who wins: the cascade', items: [
       { id: 'ch16', n: 16, title: 'The cascade and specificity', min: 25 },
@@ -3146,6 +3146,1132 @@ footer {
       { type: 'tip', title: 'Next: Level 2', html: 'Level 2 adds forms, tables and media, explains exactly which CSS rule wins when two disagree, and then spends ten chapters on layout and responsive design: Flexbox, Grid, media queries, fluid sizes and more.' },
     ],
   },
+  ch12: {
+    sub: 'Rows and columns of data: when a table is the right tool, and how to build one that everyone can read',
+    blocks: [
+      { type: 'lead', html: 'A <b>table</b> shows data in rows and columns: a train timetable, prices, results, opening hours. If your data would fit naturally in a spreadsheet, it belongs in an HTML table. If it would not, it does not, and that rule saves you from the most common table mistake.' },
+
+      { type: 'h', text: 'Your first table' },
+      { type: 'p', html: 'A table is built row by row. Each row is a <code>&lt;tr&gt;</code> (table row). Inside a row, each cell is a <code>&lt;td&gt;</code> (table data), or a <code>&lt;th&gt;</code> (table header) when the cell is a heading for its column or row.' },
+      { type: 'example', title: 'a small table', height: 190, code:
+`<table>
+  <tr>
+    <th>Island</th>
+    <th>Ferry time</th>
+  </tr>
+  <tr>
+    <td>Paros</td>
+    <td>4 h</td>
+  </tr>
+  <tr>
+    <td>Naxos</td>
+    <td>5 h</td>
+  </tr>
+</table>` },
+      { type: 'p', html: 'Without CSS a table has no lines at all, and the header cells are only bold and centred. That is fine: first we get the structure right, then we style it.' },
+
+      { type: 'h', text: 'The full set of table elements' },
+      { type: 'table', head: ['Element', 'What it does'], rows: [
+        ['<code>&lt;table&gt;</code>', 'The whole table.'],
+        ['<code>&lt;caption&gt;</code>', 'The title of the table. It must be the <b>first</b> thing inside <code>&lt;table&gt;</code>.'],
+        ['<code>&lt;thead&gt;</code>', 'The group of heading rows at the top.'],
+        ['<code>&lt;tbody&gt;</code>', 'The group of data rows: the body of the table.'],
+        ['<code>&lt;tfoot&gt;</code>', 'A group of summary rows at the bottom, such as a total.'],
+        ['<code>&lt;tr&gt;</code>', 'One row.'],
+        ['<code>&lt;th scope="col"&gt;</code>', 'A heading for the column below it. Use <code>scope="row"</code> for a heading at the start of a row.'],
+        ['<code>&lt;td&gt;</code>', 'One normal data cell.'],
+      ] },
+      { type: 'p', html: 'Why so many elements, if the small table above already works? Because a screen reader reads a table cell by cell. With <code>&lt;th&gt;</code> and <code>scope</code>, it can say “Ferry time, Naxos: 5 h” instead of a lonely “5 h”. The <code>&lt;caption&gt;</code> tells everyone what the table is about before they read a single cell.' },
+
+      { type: 'playground', title: 'a complete table', tab: 'html', height: 300,
+        html:
+`<table>
+  <caption>Ferries from Piraeus, summer 2026</caption>
+  <thead>
+    <tr>
+      <th scope="col">Island</th>
+      <th scope="col">Departure</th>
+      <th scope="col">Time</th>
+      <th scope="col">Price</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Paros</th>
+      <td>07:25</td>
+      <td>4 h</td>
+      <td>45 €</td>
+    </tr>
+    <tr>
+      <th scope="row">Naxos</th>
+      <td>07:25</td>
+      <td>5 h</td>
+      <td>48 €</td>
+    </tr>
+    <tr>
+      <th scope="row">Milos</th>
+      <td>08:00</td>
+      <td>7 h</td>
+      <td>55 €</td>
+    </tr>
+  </tbody>
+</table>`,
+        css:
+`table {
+  border-collapse: collapse;
+}
+caption {
+  font-weight: bold;
+  text-align: left;
+  padding-bottom: 0.5rem;
+}
+th, td {
+  border: 1px solid #ccc;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+thead th {
+  background: #eef3fb;
+}`,
+      },
+      { type: 'tip', title: 'Try this', html: 'Add a fourth island row. Then, in the CSS tab, delete <code>border-collapse: collapse;</code> and see the double lines appear: each cell draws its own border unless you collapse them into one.' },
+
+      { type: 'h', text: 'Cells that span' },
+      { type: 'p', html: 'Sometimes one cell covers two columns or two rows. <code>colspan="2"</code> makes a cell two columns wide; <code>rowspan="2"</code> makes it two rows tall. The row then has one cell fewer in its code.' },
+      { type: 'example', title: 'colspan in a footer row', height: 200, css: 'table { border-collapse: collapse; } th, td { border: 1px solid #ccc; padding: 0.3rem 0.6rem; }', code:
+`<table>
+  <thead>
+    <tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Price</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Coffee</td><td>2</td><td>5.00 €</td></tr>
+    <tr><td>Bougatsa</td><td>1</td><td>3.50 €</td></tr>
+  </tbody>
+  <tfoot>
+    <tr><th scope="row" colspan="2">Total</th><td>8.50 €</td></tr>
+  </tfoot>
+</table>` },
+
+      { type: 'trap', title: 'Common mistake: tables for layout', html: 'Years ago, whole pages were built from tables to put things side by side. Do not do this. A layout table cannot rearrange itself on a phone, and screen readers announce “table, 3 columns” for something that is not data. For layout we have Flexbox and Grid (chapters 22 to 25). <b>Tables are for data only.</b>' },
+
+      { type: 'h', text: 'Tables on a phone' },
+      { type: 'phone', title: 'Wide tables on a phone', html: 'A table cannot wrap its columns onto a new line like text can. A table with many columns is wider than a phone, and the <b>whole page</b> scrolls sideways. The simple fix: put the table in a box that scrolls on its own, with <code>overflow-x: auto</code>. The page stays still and only the table moves. In chapter 34 you will also learn to turn rows into cards.' },
+      { type: 'playground', title: 'a table that scrolls on its own', tab: 'css', height: 280,
+        html:
+`<h1>Weekly timetable</h1>
+<div class="table-scroll">
+  <table>
+    <caption>Swimming pool opening hours</caption>
+    <thead>
+      <tr><th scope="col">Pool</th><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Indoor</th><td>07:00–21:00</td><td>07:00–21:00</td><td>07:00–21:00</td><td>07:00–21:00</td><td>07:00–19:00</td></tr>
+      <tr><th scope="row">Outdoor</th><td>10:00–18:00</td><td>10:00–18:00</td><td>Closed</td><td>10:00–18:00</td><td>10:00–20:00</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The rest of the page does not move.</p>`,
+        css:
+`.table-scroll {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+}
+th, td {
+  border: 1px solid #ccc;
+  padding: 0.4rem 0.6rem;
+  white-space: nowrap;
+}`,
+      },
+      { type: 'tip', html: 'Switch the preview to Phone, then remove the <code>.table-scroll</code> rule. Now the whole page scrolls sideways, heading and all. Put it back, and only the table scrolls.' },
+
+      { type: 'buildalong', title: 'A football results table', height: 300, steps: [
+        { title: 'Table and caption', text: 'Start with the container and its title. The <code>&lt;caption&gt;</code> comes first inside the table.', code:
+`<table>
+  <caption>Group A after 3 games</caption>
+</table>` },
+        { title: 'The header row', text: 'The column headings go in <code>&lt;thead&gt;</code>, one <code>&lt;th scope="col"&gt;</code> each.', code:
+`<table>
+  <caption>Group A after 3 games</caption>
+  <thead>
+    <tr>
+      <th scope="col">Team</th>
+      <th scope="col">Played</th>
+      <th scope="col">Points</th>
+    </tr>
+  </thead>
+</table>` },
+        { title: 'The data rows', text: 'Each team is a row in <code>&lt;tbody&gt;</code>. The team name is the heading of its row, so it is a <code>&lt;th scope="row"&gt;</code>.', code:
+`<table>
+  <caption>Group A after 3 games</caption>
+  <thead>
+    <tr>
+      <th scope="col">Team</th>
+      <th scope="col">Played</th>
+      <th scope="col">Points</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Greece</th><td>3</td><td>7</td></tr>
+    <tr><th scope="row">Portugal</th><td>3</td><td>6</td></tr>
+    <tr><th scope="row">Spain</th><td>3</td><td>4</td></tr>
+  </tbody>
+</table>` },
+        { title: 'A footer row', text: 'A note for the whole table goes in <code>&lt;tfoot&gt;</code>. One cell spans all three columns with <code>colspan="3"</code>.', code:
+`<table>
+  <caption>Group A after 3 games</caption>
+  <thead>
+    <tr>
+      <th scope="col">Team</th>
+      <th scope="col">Played</th>
+      <th scope="col">Points</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Greece</th><td>3</td><td>7</td></tr>
+    <tr><th scope="row">Portugal</th><td>3</td><td>6</td></tr>
+    <tr><th scope="row">Spain</th><td>3</td><td>4</td></tr>
+  </tbody>
+  <tfoot>
+    <tr><td colspan="3">The top two teams go to the next round.</td></tr>
+  </tfoot>
+</table>` },
+        { title: 'A little CSS', text: 'Now the structure is right, a few lines of CSS make it easy to read. Three columns fit on a phone, so this table needs no scroll box.', code:
+`<table>
+  <caption>Group A after 3 games</caption>
+  <thead>
+    <tr>
+      <th scope="col">Team</th>
+      <th scope="col">Played</th>
+      <th scope="col">Points</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Greece</th><td>3</td><td>7</td></tr>
+    <tr><th scope="row">Portugal</th><td>3</td><td>6</td></tr>
+    <tr><th scope="row">Spain</th><td>3</td><td>4</td></tr>
+  </tbody>
+  <tfoot>
+    <tr><td colspan="3">The top two teams go to the next round.</td></tr>
+  </tfoot>
+</table>`,
+          css: 'table { border-collapse: collapse; width: 100%; max-width: 30rem; }\ncaption { font-weight: bold; text-align: left; padding-bottom: 0.4rem; }\nth, td { border-bottom: 1px solid #ccc; padding: 0.5rem; text-align: left; }\ntfoot td { font-size: 0.9rem; color: #555; border-bottom: 0; }' },
+      ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch12-e1', kind: 'practice', title: 'Give the table headings', height: 260,
+        task: '<p>This table of prices has no title and no headings. Make it readable for everyone:</p><ul><li>add a <code>&lt;caption&gt;</code> <b>Coffee prices</b> as the first thing in the table;</li><li>turn the first row into a <code>&lt;thead&gt;</code> with <code>&lt;th scope="col"&gt;</code> cells;</li><li>put the other rows in a <code>&lt;tbody&gt;</code>.</li></ul>',
+        html:
+`<table>
+  <tr>
+    <td>Drink</td>
+    <td>Small</td>
+    <td>Large</td>
+  </tr>
+  <tr>
+    <td>Espresso</td>
+    <td>1.80 €</td>
+    <td>2.50 €</td>
+  </tr>
+  <tr>
+    <td>Freddo cappuccino</td>
+    <td>3.00 €</td>
+    <td>3.80 €</td>
+  </tr>
+</table>`,
+        hint: 'Change <code>&lt;td&gt;Drink&lt;/td&gt;</code> to <code>&lt;th scope="col"&gt;Drink&lt;/th&gt;</code>, and the same for Small and Large. Wrap that row in <code>&lt;thead&gt;…&lt;/thead&gt;</code> and the two others in <code>&lt;tbody&gt;…&lt;/tbody&gt;</code>.',
+        solution: { html:
+`<table>
+  <caption>Coffee prices</caption>
+  <thead>
+    <tr>
+      <th scope="col">Drink</th>
+      <th scope="col">Small</th>
+      <th scope="col">Large</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Espresso</td>
+      <td>1.80 €</td>
+      <td>2.50 €</td>
+    </tr>
+    <tr>
+      <td>Freddo cappuccino</td>
+      <td>3.00 €</td>
+      <td>3.80 €</td>
+    </tr>
+  </tbody>
+</table>` },
+        checks: [
+          { t: (d) => { const c = d.querySelector('table > caption'); return !!c && CK.text(c) === 'Coffee prices' && d.querySelector('table').firstElementChild === c; }, msg: 'The table starts with the caption “Coffee prices”.' },
+          { t: (d) => d.querySelectorAll('thead th').length === 3 && [...d.querySelectorAll('thead th')].every((t) => t.getAttribute('scope') === 'col'), msg: 'The heading row is in <code>&lt;thead&gt;</code>, with 3 <code>&lt;th scope="col"&gt;</code> cells.' },
+          { t: (d) => d.querySelectorAll('tbody tr').length === 2 && !d.querySelector('tbody th[scope="col"]'), msg: 'The two drink rows are in <code>&lt;tbody&gt;</code>.' },
+          { t: (d) => /Freddo/.test(CK.text(d.querySelector('tbody'))) && /3\.80/.test(CK.text(d.querySelector('tbody'))), msg: 'All the prices are still there.' },
+        ] },
+      { type: 'exercise', id: 'ch12-e2', kind: 'target', title: 'Opening hours', height: 300, tab: 'html',
+        task: '<p>Build the opening hours of a pharmacy. The CSS is ready; you write the table:</p><ul><li>a caption <b>Opening hours</b>;</li><li>a <code>&lt;thead&gt;</code> with the headings <b>Day</b> and <b>Hours</b>;</li><li>a <code>&lt;tbody&gt;</code> with <b>3 rows</b>: Monday to Friday, Saturday and Sunday. The day in each row is a <code>&lt;th scope="row"&gt;</code>.</li></ul><p>Check it on Phone and Desktop: the table fills a phone and stops at 30rem on a desktop.</p>',
+        html: '<h1>Lefkada Pharmacy</h1>\n<!-- Your table here -->\n',
+        css: 'table {\n  border-collapse: collapse;\n  width: 100%;\n  max-width: 30rem;\n}\ncaption {\n  font-weight: bold;\n  text-align: left;\n  padding-bottom: 0.4rem;\n}\nth, td {\n  border-bottom: 1px solid #ccc;\n  padding: 0.5rem;\n  text-align: left;\n}',
+        hint: 'The order inside the table is: <code>&lt;caption&gt;</code>, then <code>&lt;thead&gt;</code> with one row, then <code>&lt;tbody&gt;</code> with three rows. Each body row is <code>&lt;tr&gt;&lt;th scope="row"&gt;Saturday&lt;/th&gt;&lt;td&gt;09:00–14:00&lt;/td&gt;&lt;/tr&gt;</code>.',
+        solution: { html:
+`<h1>Lefkada Pharmacy</h1>
+<table>
+  <caption>Opening hours</caption>
+  <thead>
+    <tr>
+      <th scope="col">Day</th>
+      <th scope="col">Hours</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Monday to Friday</th><td>08:00–21:00</td></tr>
+    <tr><th scope="row">Saturday</th><td>09:00–14:00</td></tr>
+    <tr><th scope="row">Sunday</th><td>Closed</td></tr>
+  </tbody>
+</table>`,
+          css: 'table {\n  border-collapse: collapse;\n  width: 100%;\n  max-width: 30rem;\n}\ncaption {\n  font-weight: bold;\n  text-align: left;\n  padding-bottom: 0.4rem;\n}\nth, td {\n  border-bottom: 1px solid #ccc;\n  padding: 0.5rem;\n  text-align: left;\n}' },
+        checks: [
+          { w: 360, t: (d) => CK.text(d.querySelector('table > caption')) === 'Opening hours', msg: 'The table has the caption “Opening hours”.' },
+          { w: 360, t: (d) => { const h = [...d.querySelectorAll('thead th[scope="col"]')].map(CK.text); return h.length === 2 && h[0] === 'Day' && h[1] === 'Hours'; }, msg: 'The <code>&lt;thead&gt;</code> has the column headings Day and Hours.' },
+          { w: 360, t: (d) => { const r = d.querySelectorAll('tbody tr'); return r.length === 3 && [...r].every((x) => x.querySelector('th[scope="row"]') && x.querySelector('td')); }, msg: 'The <code>&lt;tbody&gt;</code> has 3 rows, each with a <code>&lt;th scope="row"&gt;</code> and a <code>&lt;td&gt;</code>.' },
+          { w: 360, t: (d) => /sunday/i.test(CK.text(d.querySelector('tbody'))) && /saturday/i.test(CK.text(d.querySelector('tbody'))), msg: 'The rows include Saturday and Sunday.' },
+          { w: 360, t: (d) => !!d.querySelector('table') && Math.abs(CK.width(d.querySelector('table')) - CK.width(d.body)) < 2 && CK.noSideScroll(d), msg: 'On a phone the table fills the width, with no sideways scroll.' },
+          { w: 1280, t: (d) => !!d.querySelector('table') && Math.abs(CK.width(d.querySelector('table')) - 480) < 2, msg: 'On a desktop the table stops at 30rem (480px).' },
+        ],
+        explain: 'Each day is a <code>&lt;th scope="row"&gt;</code> because it is the heading of its row: a screen reader can say “Saturday, Hours: 09:00–14:00”.' },
+      { type: 'exercise', id: 'ch12-e3', kind: 'fix', title: 'The timetable that breaks the phone', height: 300, tab: 'html',
+        task: '<p>On a phone this bus timetable makes the <b>whole page</b> scroll sideways. The CSS already has a <code>.table-scroll</code> rule, but nothing uses it. Wrap the table in a <code>&lt;div class="table-scroll"&gt;</code> so only the table scrolls. Check it on Phone.</p>',
+        html:
+`<h1>Bus 92: Airport to Centre</h1>
+<table>
+  <caption>Departures from the airport</caption>
+  <thead>
+    <tr><th scope="col">Bus</th><th scope="col">Airport</th><th scope="col">Glyfada</th><th scope="col">Alimos</th><th scope="col">Syntagma</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">First</th><td>06:10</td><td>06:40</td><td>06:55</td><td>07:25</td></tr>
+    <tr><th scope="row">Second</th><td>06:40</td><td>07:10</td><td>07:25</td><td>07:55</td></tr>
+  </tbody>
+</table>
+<p>Tickets cost 5.50 € on the bus.</p>`,
+        css: '.table-scroll {\n  overflow-x: auto;\n}\ntable {\n  border-collapse: collapse;\n}\nth, td {\n  border: 1px solid #ccc;\n  padding: 0.4rem 0.8rem;\n  white-space: nowrap;\n}',
+        hint: 'Type <code>&lt;div class="table-scroll"&gt;</code> on the line before <code>&lt;table&gt;</code>, and <code>&lt;/div&gt;</code> on the line after <code>&lt;/table&gt;</code>.',
+        solution: { html:
+`<h1>Bus 92: Airport to Centre</h1>
+<div class="table-scroll">
+  <table>
+    <caption>Departures from the airport</caption>
+    <thead>
+      <tr><th scope="col">Bus</th><th scope="col">Airport</th><th scope="col">Glyfada</th><th scope="col">Alimos</th><th scope="col">Syntagma</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">First</th><td>06:10</td><td>06:40</td><td>06:55</td><td>07:25</td></tr>
+      <tr><th scope="row">Second</th><td>06:40</td><td>07:10</td><td>07:25</td><td>07:55</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Tickets cost 5.50 € on the bus.</p>`,
+          css: '.table-scroll {\n  overflow-x: auto;\n}\ntable {\n  border-collapse: collapse;\n}\nth, td {\n  border: 1px solid #ccc;\n  padding: 0.4rem 0.8rem;\n  white-space: nowrap;\n}' },
+        checks: [
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone the page does not scroll sideways.' },
+          { w: 360, t: (d) => !!d.querySelector('.table-scroll > table'), msg: 'The table is inside <code>&lt;div class="table-scroll"&gt;</code>.' },
+          { w: 360, t: (d) => d.querySelectorAll('thead th').length === 5 && d.querySelectorAll('tbody tr').length === 2, msg: 'The table still has all 5 columns and both rows.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Use a table only for <b>data</b> in rows and columns, never for page layout.',
+        'A table is built from rows (<code>&lt;tr&gt;</code>) of cells: <code>&lt;th&gt;</code> for headings, <code>&lt;td&gt;</code> for data.',
+        'Give every table a <code>&lt;caption&gt;</code>, and group rows in <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code> and <code>&lt;tfoot&gt;</code>.',
+        '<code>scope="col"</code> and <code>scope="row"</code> tell screen readers which cells a heading belongs to.',
+        '<code>colspan</code> and <code>rowspan</code> make one cell cover several columns or rows.',
+        'On a phone, put a wide table in a box with <code>overflow-x: auto</code>, so only the table scrolls.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which of these belongs in a table?', options: ['A logo beside a menu', 'Train departures with times and platforms', 'A photo with a caption'], a: 1,
+          why: 'Departures are data with rows (trains) and columns (time, platform). The others are layout or media.' },
+        { q: 'Where does <code>&lt;caption&gt;</code> go?', options: ['Anywhere in the table', 'First thing inside <code>&lt;table&gt;</code>', 'Just before <code>&lt;table&gt;</code>'], a: 1,
+          why: 'The caption must be the first child of the table element.' },
+        { q: 'What does <code>scope="col"</code> on a <code>&lt;th&gt;</code> say?', options: ['This heading is for the column below it', 'This cell is two columns wide', 'This column scrolls'], a: 0,
+          why: 'It links the heading to the cells in its column, so screen readers can announce it with each value.' },
+        { q: 'A row has a cell with <code>colspan="2"</code>. In a 3-column table, how many cells does that row have in the code?', options: ['1', '2', '3'], a: 1,
+          why: 'The spanning cell covers two columns, so one more cell completes the three.' },
+        { q: 'A 6-column table makes a phone page scroll sideways. The simple fix is…', options: ['Make the font tiny', 'Put the table in a box with <code>overflow-x: auto</code>', 'Use divs instead of a table'], a: 1,
+          why: 'The box scrolls on its own, and the rest of the page stays still and readable.' },
+        { q: 'Why not build a page layout with a table?', options: ['Tables are slow', 'It cannot rearrange on a phone, and it tells screen readers that layout is data', 'Tables have no borders'], a: 1,
+          why: 'Layout is for CSS (Flexbox and Grid). Tables are for data only.' },
+      ] },
+    ],
+  },
+  ch13: {
+    sub: 'form, input, label and button: how a page asks a question, and why every box needs a label',
+    blocks: [
+      { type: 'lead', html: 'Every time you log in, search, book a table or pay for something, you use a <b>form</b>. A form is a group of <b>fields</b> (boxes to type in, things to tick) and a <b>button</b> that sends the answers. The HTML is short. Getting it <i>right</i>, so that everyone can use it on any device, is what this chapter is about.' },
+
+      { type: 'h', text: 'The four pieces' },
+      { type: 'trio', items: [
+        { badge: 'form', title: 'The container', text: '<code>&lt;form&gt;</code> holds the fields. Its <code>action</code> says where the answers go; <code>method</code> says how (<code>get</code> or <code>post</code>).' },
+        { badge: 'input', title: 'The field', text: '<code>&lt;input&gt;</code> is a box to type in. It has no closing tag. Its <code>name</code> is the label the server sees.' },
+        { badge: 'label', title: 'The question', text: '<code>&lt;label&gt;</code> is the visible text that says what to type. It is linked to its input.' },
+        { badge: 'button', title: 'The send key', text: '<code>&lt;button&gt;</code> inside a form sends it. Its text says what will happen: “Search”, “Book now”.' },
+      ] },
+      { type: 'example', title: 'a search form', height: 140, code:
+`<form action="/search" method="get">
+  <label for="q">Search the shop</label>
+  <input id="q" name="q" type="text">
+  <button type="submit">Search</button>
+</form>` },
+      { type: 'p', html: 'When you press Search, the browser goes to <code>/search?q=</code> followed by what you typed. The <code>name="q"</code> attribute is the part before the <code>=</code>. An input without a <code>name</code> is never sent at all.' },
+
+      { type: 'h', text: 'Linking a label to its input' },
+      { type: 'p', html: 'A label must be <b>connected</b> to its input. There are two ways, and both work:' },
+      { type: 'table', head: ['Way', 'Code', 'When'], rows: [
+        ['<code>for</code> and <code>id</code>', '<code>&lt;label for="email"&gt;Email&lt;/label&gt;</code><br><code>&lt;input id="email" name="email"&gt;</code>', 'The most common. The label and the input can be anywhere. The <code>for</code> value must match the <code>id</code> exactly.'],
+        ['Wrapping', '<code>&lt;label&gt;Email &lt;input name="email"&gt;&lt;/label&gt;</code>', 'Short and needs no id. Handy for checkboxes.'],
+      ] },
+      { type: 'p', html: 'What does the connection give you? Three things:' },
+      { type: 'flow', items: [
+        '<b>A bigger target.</b> Click or tap the label, and the cursor jumps into the box. On a phone, where fingers are big and boxes are small, this really helps.',
+        '<b>Screen readers</b> read the label when the box gets focus: “Email, edit text”. Without it they only say “edit text”, and the user must guess.',
+        '<b>Autofill and voice control</b> use the label to know what the box is for.',
+      ] },
+      { type: 'playground', title: 'click the label', tab: 'html', height: 220,
+        html:
+`<form>
+  <p>
+    <label for="name">Your name</label><br>
+    <input id="name" name="name" type="text">
+  </p>
+  <p>
+    <label>Your town</label><br>
+    <input name="town" type="text">
+  </p>
+  <button type="submit">Send</button>
+</form>`,
+        css: 'input { font-size: 1rem; padding: 0.4rem; }',
+      },
+      { type: 'tip', title: 'Try this', html: 'Click the words “Your name”: the cursor jumps into the box. Now click “Your town”: nothing happens, because that label is not connected. Fix it by adding <code>for="town"</code> to the label and <code>id="town"</code> to the input.' },
+
+      { type: 'trap', title: 'Common mistake: placeholder instead of a label', html: 'It is tempting to write <code>&lt;input placeholder="Email"&gt;</code> and skip the label. Do not. The placeholder <b>disappears</b> as soon as you type, so people forget what the box was for; its grey text is hard to read; and many screen readers ignore it. Use a real label. A placeholder can add an <i>example</i>, such as <code>placeholder="name@example.com"</code>.' },
+
+      { type: 'h', text: 'Buttons' },
+      { type: 'p', html: 'A <code>&lt;button&gt;</code> inside a form has <code>type="submit"</code> by default: it sends the form. For a button that does something else (open a menu, with JavaScript), write <code>type="button"</code>, so it does not send the form by accident.' },
+      { type: 'table', head: ['Button', 'What it does'], rows: [
+        ['<code>&lt;button type="submit"&gt;Book&lt;/button&gt;</code>', 'Sends the form. The default inside a form.'],
+        ['<code>&lt;button type="button"&gt;Menu&lt;/button&gt;</code>', 'Does nothing by itself; JavaScript gives it a job.'],
+        ['<code>&lt;button type="reset"&gt;</code>', 'Empties every field. Rarely a good idea: one wrong tap and all is lost.'],
+      ] },
+      { type: 'trap', title: 'Common mistake: a div that looks like a button', html: 'A <code>&lt;div class="btn"&gt;Send&lt;/div&gt;</code> can look exactly like a button, but you cannot reach it with the Tab key, Enter does not press it, and it never sends a form. A real <code>&lt;button&gt;</code> does all of this for free.' },
+
+      { type: 'h', text: 'Forms on a phone' },
+      { type: 'phone', title: 'Make forms easy to tap', html: 'On a phone, a form is used with a thumb. Three habits help: make inputs <b>as wide as the screen</b> (<code>width: 100%</code>, with <code>box-sizing: border-box</code> from chapter 10); keep the text in inputs at least <b>1rem</b> (16px), or iPhones zoom in when you tap the box; and make buttons and boxes at least <b>44px tall</b>, the size of a fingertip. Put each label <b>above</b> its input, not beside it: there is no room beside it on a phone.' },
+
+      { type: 'buildalong', title: 'A newsletter sign-up form', height: 330, steps: [
+        { title: 'The form', text: 'Start with the container. <code>action</code> is where the answers go, and <code>method="post"</code> is right for anything that is not a search.', code:
+`<form action="/subscribe" method="post">
+</form>` },
+        { title: 'A label and an input', text: 'Add the first field. The label’s <code>for</code> matches the input’s <code>id</code>; the <code>name</code> is what the server receives.', code:
+`<form action="/subscribe" method="post">
+  <label for="first">First name</label>
+  <input id="first" name="first" type="text">
+</form>` },
+        { title: 'A second field', text: 'Each field gets its own label and its own unique id. A <code>&lt;p&gt;</code> around each pair keeps them on separate lines.', code:
+`<form action="/subscribe" method="post">
+  <p>
+    <label for="first">First name</label>
+    <input id="first" name="first" type="text">
+  </p>
+  <p>
+    <label for="mail">Email</label>
+    <input id="mail" name="mail" type="text">
+  </p>
+</form>` },
+        { title: 'The button', text: 'The button text says what happens: “Subscribe”, not just “Submit”.', code:
+`<form action="/subscribe" method="post">
+  <p>
+    <label for="first">First name</label>
+    <input id="first" name="first" type="text">
+  </p>
+  <p>
+    <label for="mail">Email</label>
+    <input id="mail" name="mail" type="text">
+  </p>
+  <button type="submit">Subscribe</button>
+</form>` },
+        { title: 'Phone friendly', text: 'A few lines of CSS: labels above the boxes, full-width inputs, 1rem text and 44px tall targets. Check it on Phone, then on Desktop, where the form stops at a comfortable 24rem.', code:
+`<form action="/subscribe" method="post">
+  <p>
+    <label for="first">First name</label>
+    <input id="first" name="first" type="text">
+  </p>
+  <p>
+    <label for="mail">Email</label>
+    <input id="mail" name="mail" type="text">
+  </p>
+  <button type="submit">Subscribe</button>
+</form>`,
+          css: 'form { max-width: 24rem; }\nlabel { display: block; font-weight: bold; margin-bottom: 0.25rem; }\ninput { box-sizing: border-box; width: 100%; font-size: 1rem; min-height: 44px; padding: 0.5rem; }\nbutton { font-size: 1rem; min-height: 44px; padding: 0 1.25rem; }' },
+      ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch13-e1', kind: 'practice', title: 'Connect the labels', height: 250,
+        task: '<p>This login form has labels, but none of them is connected to its input. Connect each one with <code>for</code> and <code>id</code>, and give each input a <code>name</code>: <b>user</b> and <b>pass</b>.</p>',
+        html:
+`<form action="/login" method="post">
+  <p>
+    <label>Username</label>
+    <input type="text">
+  </p>
+  <p>
+    <label>Password</label>
+    <input type="password">
+  </p>
+  <button type="submit">Log in</button>
+</form>`,
+        hint: 'For the first pair: <code>&lt;label for="user"&gt;Username&lt;/label&gt;</code> and <code>&lt;input id="user" name="user" type="text"&gt;</code>. Do the same with <code>pass</code> for the second.',
+        solution: { html:
+`<form action="/login" method="post">
+  <p>
+    <label for="user">Username</label>
+    <input id="user" name="user" type="text">
+  </p>
+  <p>
+    <label for="pass">Password</label>
+    <input id="pass" name="pass" type="password">
+  </p>
+  <button type="submit">Log in</button>
+</form>` },
+        checks: [
+          { t: (d) => { const i = d.querySelector('input[type="text"]'); return !!i && i.labels.length === 1 && CK.text(i.labels[0]) === 'Username'; }, msg: 'The “Username” label is connected to the text input.' },
+          { t: (d) => { const i = d.querySelector('input[type="password"]'); return !!i && i.labels.length === 1 && CK.text(i.labels[0]) === 'Password'; }, msg: 'The “Password” label is connected to the password input.' },
+          { t: (d) => !!d.querySelector('input[type="text"][name="user"]') && !!d.querySelector('input[type="password"][name="pass"]'), msg: 'The inputs have the names <code>user</code> and <code>pass</code>.' },
+        ] },
+      { type: 'exercise', id: 'ch13-e2', kind: 'target', title: 'A table booking form', height: 380, tab: 'html',
+        task: '<p>Build a booking form for a taverna. The CSS is ready (labels above, full-width inputs); you write the HTML:</p><ul><li>a <code>&lt;form&gt;</code> with <code>action="/book"</code> and <code>method="post"</code>;</li><li>two text inputs, each with a connected label: <b>Your name</b> (name <code>guest</code>) and <b>Phone</b> (name <code>phone</code>);</li><li>a submit <code>&lt;button&gt;</code> that says <b>Book a table</b>.</li></ul><p>Look at it on Phone and Desktop.</p>',
+        html: '<h1>Book a table</h1>\n<!-- Your form here -->\n',
+        css: 'form {\n  max-width: 24rem;\n}\nlabel {\n  display: block;\n  font-weight: bold;\n  margin-bottom: 0.25rem;\n}\ninput {\n  box-sizing: border-box;\n  width: 100%;\n  font-size: 1rem;\n  min-height: 44px;\n  padding: 0.5rem;\n}\nbutton {\n  font-size: 1rem;\n  min-height: 44px;\n  padding: 0 1.25rem;\n}',
+        hint: 'One field looks like this: <code>&lt;p&gt;&lt;label for="guest"&gt;Your name&lt;/label&gt;&lt;input id="guest" name="guest" type="text"&gt;&lt;/p&gt;</code>. The button goes last, still inside the form.',
+        solution: { html:
+`<h1>Book a table</h1>
+<form action="/book" method="post">
+  <p>
+    <label for="guest">Your name</label>
+    <input id="guest" name="guest" type="text">
+  </p>
+  <p>
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone" type="text">
+  </p>
+  <button type="submit">Book a table</button>
+</form>`,
+          css: 'form {\n  max-width: 24rem;\n}\nlabel {\n  display: block;\n  font-weight: bold;\n  margin-bottom: 0.25rem;\n}\ninput {\n  box-sizing: border-box;\n  width: 100%;\n  font-size: 1rem;\n  min-height: 44px;\n  padding: 0.5rem;\n}\nbutton {\n  font-size: 1rem;\n  min-height: 44px;\n  padding: 0 1.25rem;\n}' },
+        checks: [
+          { w: 360, t: (d) => { const f = d.querySelector('form'); return !!f && f.getAttribute('action') === '/book' && (f.getAttribute('method') || '').toLowerCase() === 'post'; }, msg: 'There is a form with <code>action="/book"</code> and <code>method="post"</code>.' },
+          { w: 360, t: (d) => { const i = d.querySelector('form input[name="guest"]'); return !!i && i.labels.length > 0 && /your name/i.test(CK.text(i.labels[0])); }, msg: 'An input named <code>guest</code> has the connected label “Your name”.' },
+          { w: 360, t: (d) => { const i = d.querySelector('form input[name="phone"]'); return !!i && i.labels.length > 0 && /phone/i.test(CK.text(i.labels[0])); }, msg: 'An input named <code>phone</code> has the connected label “Phone”.' },
+          { w: 360, t: (d) => { const b = d.querySelector('form button'); return !!b && CK.text(b) === 'Book a table' && b.type === 'submit'; }, msg: 'A submit button inside the form says “Book a table”.' },
+          { w: 360, t: (d) => { const i = d.querySelector('form input'); return !!i && Math.abs(CK.width(i) - CK.width(d.body)) < 2 && CK.noSideScroll(d); }, msg: 'On a phone the inputs fill the width, with no sideways scroll.' },
+          { w: 1280, t: (d) => { const f = d.querySelector('form'); return !!f && Math.abs(CK.width(f) - 384) < 2; }, msg: 'On a desktop the form stops at 24rem (384px).' },
+        ] },
+      { type: 'exercise', id: 'ch13-e3', kind: 'fix', title: 'The form nobody can use', height: 260,
+        task: '<p>This contact form looks fine, but a screen reader cannot tell what the boxes are, and the “button” is a div that cannot be pressed with the keyboard. Fix it:</p><ul><li>give each input a connected <code>&lt;label&gt;</code> (keep the placeholders if you like);</li><li>replace the div with a real <code>&lt;button type="submit"&gt;</code>.</li></ul>',
+        html:
+`<form action="/contact" method="post">
+  <p><input id="from" name="from" type="text" placeholder="Your email"></p>
+  <p><input id="topic" name="topic" type="text" placeholder="Subject"></p>
+  <div class="btn">Send message</div>
+</form>`,
+        hint: 'Before each input, add a label whose <code>for</code> matches the input’s id: <code>&lt;label for="from"&gt;Your email&lt;/label&gt;</code>. Then change <code>&lt;div class="btn"&gt;…&lt;/div&gt;</code> to <code>&lt;button type="submit"&gt;…&lt;/button&gt;</code>.',
+        solution: { html:
+`<form action="/contact" method="post">
+  <p>
+    <label for="from">Your email</label>
+    <input id="from" name="from" type="text">
+  </p>
+  <p>
+    <label for="topic">Subject</label>
+    <input id="topic" name="topic" type="text">
+  </p>
+  <button type="submit">Send message</button>
+</form>` },
+        checks: [
+          { t: (d) => { const i = d.querySelectorAll('form input'); return i.length === 2 && [...i].every((x) => x.labels.length > 0 && CK.text(x.labels[0]).length > 1); }, msg: 'Both inputs have a connected label with text.' },
+          { t: (d) => { const b = d.querySelector('form button'); return !!b && b.type === 'submit' && /send/i.test(CK.text(b)); }, msg: 'A real submit button says “Send message”.' },
+          { t: (d) => !d.querySelector('div.btn'), msg: 'The fake div button is gone.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'A <code>&lt;form&gt;</code> holds fields and a button. <code>action</code> says where the answers go, <code>method</code> says how.',
+        'Every input needs a <code>name</code>, or it is not sent.',
+        'Every input needs a connected <code>&lt;label&gt;</code>: with <code>for</code> and <code>id</code>, or by wrapping. A placeholder is not a label.',
+        'Use a real <code>&lt;button&gt;</code>. Inside a form it sends the form; use <code>type="button"</code> for other jobs.',
+        'On a phone: labels above inputs, inputs as wide as the screen, text at least 1rem, targets at least 44px tall.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'An input has no <code>name</code> attribute. What happens when the form is sent?', options: ['It is sent with an empty name', 'Its value is not sent at all', 'The form cannot be sent'], a: 1,
+          why: 'The browser only sends fields that have a name. The name is the key the server reads.' },
+        { q: 'How do you connect <code>&lt;label&gt;</code> and <code>&lt;input id="city"&gt;</code>?', options: ['<code>&lt;label name="city"&gt;</code>', '<code>&lt;label for="city"&gt;</code>', '<code>&lt;label id="city"&gt;</code>'], a: 1,
+          why: 'The label’s <code>for</code> must match the input’s <code>id</code> exactly.' },
+        { q: 'Why is a placeholder not enough as a label?', options: ['It disappears when you type and many screen readers skip it', 'It is not allowed in HTML', 'It makes the input smaller'], a: 0,
+          why: 'Once the user types, the hint is gone, and grey placeholder text is also hard to read.' },
+        { q: 'What does clicking a connected label do?', options: ['Nothing', 'It puts the cursor in its input', 'It sends the form'], a: 1,
+          why: 'The label becomes part of the target, which makes small boxes much easier to tap on a phone.' },
+        { q: 'A button inside a form opens a help box with JavaScript. Which type should it have?', options: ['<code>type="submit"</code>', '<code>type="button"</code>', 'No type'], a: 1,
+          why: 'Without a type it is a submit button, and pressing it would send the form.' },
+        { q: 'Why keep input text at least 1rem (16px) on a phone?', options: ['Smaller text breaks the form', 'iPhones zoom in on smaller inputs, and the page jumps', 'It sends faster'], a: 1,
+          why: 'With 16px or more, the browser does not need to zoom, so the layout stays still.' },
+      ] },
+    ],
+  },
+  ch14: {
+    sub: 'The right input for each answer: phone keyboards, choices, long text, and checks the browser does for you',
+    blocks: [
+      { type: 'lead', html: 'In chapter 13 every field was <code>type="text"</code>. HTML has many more types, and choosing the right one is one of the easiest wins in responsive design: on a phone, <b>the type decides which keyboard opens</b>. An email box shows the @ key, a phone box shows big number keys. This chapter also covers choices (checkboxes, radio buttons, lists), long text, and validation.' },
+
+      { type: 'h', text: 'Input types and their keyboards' },
+      { type: 'table', head: ['Type', 'For', 'On a phone'], rows: [
+        ['<code>type="email"</code>', 'An email address', 'A keyboard with <b>@</b> and <b>.</b>; the browser also checks there is an @.'],
+        ['<code>type="tel"</code>', 'A phone number', 'A big <b>number pad</b>, like a phone dialler.'],
+        ['<code>type="number"</code>', 'A quantity: guests, tickets', 'Number keys; <code>min</code>, <code>max</code> and <code>step</code> set the limits.'],
+        ['<code>type="url"</code>', 'A web address', 'Keys for <b>/</b> and <b>.com</b>.'],
+        ['<code>type="search"</code>', 'A search box', 'The Enter key says <b>Search</b> or <b>Go</b>.'],
+        ['<code>type="password"</code>', 'A password', 'The text is hidden as dots.'],
+        ['<code>type="date"</code>', 'A date', 'A date picker (wheel or calendar).'],
+      ] },
+      { type: 'phone', title: 'Try it on your own phone', html: 'Open this page on your phone and tap the boxes in the playground below one by one. Watch the keyboard change: text, email, phone, number. This small change makes forms much faster to fill in with a thumb, and it costs you one word of HTML.' },
+      { type: 'playground', title: 'one form, many keyboards', tab: 'html', height: 360,
+        html:
+`<form>
+  <label for="a">Name (text)</label>
+  <input id="a" name="name" type="text" autocomplete="name">
+
+  <label for="b">Email (email)</label>
+  <input id="b" name="email" type="email" autocomplete="email">
+
+  <label for="c">Mobile (tel)</label>
+  <input id="c" name="mobile" type="tel" autocomplete="tel">
+
+  <label for="d">Guests (number)</label>
+  <input id="d" name="guests" type="number" min="1" max="10" value="2">
+
+  <label for="e">Arrival (date)</label>
+  <input id="e" name="arrival" type="date">
+</form>`,
+        css: 'label { display: block; font-weight: bold; margin-top: 0.75rem; }\ninput { box-sizing: border-box; width: 100%; font-size: 1rem; min-height: 44px; padding: 0.4rem; }',
+      },
+      { type: 'tip', title: 'autocomplete', html: 'The <code>autocomplete</code> attribute tells the browser what the box is for: <code>name</code>, <code>email</code>, <code>tel</code>, <code>street-address</code>, <code>postal-code</code>. The browser can then fill it in with one tap. On a phone this saves a lot of typing.' },
+
+      { type: 'h', text: 'Choices' },
+      { type: 'trio', items: [
+        { badge: 'checkbox', title: 'Yes or no, or many', text: 'Each box is ticked on its own. “Send me news” or “Extras: breakfast, parking, late check-out”.' },
+        { badge: 'radio', title: 'Exactly one', text: 'A group where choosing one un-chooses the others. All radios in a group share the <b>same name</b>.' },
+        { badge: 'select', title: 'One from a long list', text: 'A drop-down with <code>&lt;option&gt;</code> elements. Good for 5 or more choices: countries, sizes.' },
+      ] },
+      { type: 'p', html: 'A group of radio buttons or checkboxes needs a question too, not only a label for each option. That is what <code>&lt;fieldset&gt;</code> and <code>&lt;legend&gt;</code> do: the fieldset groups the options, and the legend is the question.' },
+      { type: 'playground', title: 'checkboxes, radios and a select', tab: 'html', height: 400,
+        html:
+`<form>
+  <fieldset>
+    <legend>Room type</legend>
+    <label><input type="radio" name="room" value="single"> Single</label>
+    <label><input type="radio" name="room" value="double" checked> Double</label>
+    <label><input type="radio" name="room" value="family"> Family</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Extras</legend>
+    <label><input type="checkbox" name="extras" value="breakfast"> Breakfast</label>
+    <label><input type="checkbox" name="extras" value="parking"> Parking</label>
+  </fieldset>
+
+  <label for="island">Island</label>
+  <select id="island" name="island">
+    <option value="">Choose an island</option>
+    <option value="crete">Crete</option>
+    <option value="rhodes">Rhodes</option>
+    <option value="corfu">Corfu</option>
+  </select>
+</form>`,
+        css: 'fieldset { margin: 0 0 1rem; border: 1px solid #ccc; border-radius: 6px; }\nlegend { font-weight: bold; padding: 0 0.3rem; }\nfieldset label { display: block; padding: 0.4rem 0; }\nlabel[for] { display: block; font-weight: bold; }\nselect { font-size: 1rem; min-height: 44px; width: 100%; }',
+      },
+      { type: 'tip', title: 'Try this', html: 'Change the name of the “Family” radio to <code>name="room2"</code>. Now you can choose Double <i>and</i> Family together, which is wrong. Radios only work as a group when they share one name.' },
+      { type: 'p', html: 'The <code>value</code> attribute is what the server receives. The text the user sees can be friendly (“Double room”), and the value short and stable (<code>double</code>). <code>checked</code> chooses an option at the start; on a <code>&lt;select&gt;</code> the same job is done by <code>selected</code> on an option.' },
+
+      { type: 'h', text: 'Long text: textarea' },
+      { type: 'p', html: 'For a message or a comment, use <code>&lt;textarea&gt;</code>: a box with several lines. Unlike <code>&lt;input&gt;</code>, it has a closing tag, and anything between the tags is the starting text. <code>rows="5"</code> sets its height in lines.' },
+      { type: 'example', title: 'a textarea', height: 170, css: 'label { display: block; font-weight: bold; } textarea { box-sizing: border-box; width: 100%; font: inherit; }', code:
+`<label for="msg">Your message</label>
+<textarea id="msg" name="message" rows="4"></textarea>` },
+      { type: 'trap', title: 'Common mistake: a space inside the textarea', html: 'Write <code>&lt;textarea&gt;&lt;/textarea&gt;</code> with nothing between the tags. If you put the closing tag on the next line, the line break and spaces become the starting text, and the cursor does not start at the beginning.' },
+
+      { type: 'h', text: 'Validation: the browser checks for you' },
+      { type: 'p', html: 'Before a form is sent, the browser can check the answers and show a message next to the wrong field. You only add attributes:' },
+      { type: 'table', head: ['Attribute', 'What it checks', 'Example'], rows: [
+        ['<code>required</code>', 'The field is not empty.', '<code>&lt;input name="name" required&gt;</code>'],
+        ['<code>type="email"</code>', 'It looks like an email address.', '<code>anna@example</code> fails; <code>anna@example.gr</code> passes.'],
+        ['<code>min</code>, <code>max</code>', 'A number or date is in range.', '<code>&lt;input type="number" min="1" max="10"&gt;</code>'],
+        ['<code>minlength</code>, <code>maxlength</code>', 'The text length.', '<code>&lt;input type="password" minlength="8"&gt;</code>'],
+        ['<code>pattern</code>', 'The text matches a pattern.', '<code>pattern="[0-9]{5}"</code>: exactly 5 digits, like a Greek postcode.'],
+      ] },
+      { type: 'trap', title: 'The server must check too', html: 'Browser validation helps honest users fix mistakes fast. It does <b>not</b> protect your data: anyone can switch it off or send answers without the form. The server that receives the form must always check everything again.' },
+      { type: 'p', html: 'Tell people which fields are required <i>before</i> they press the button. A common way is to write “(required)” in the label. A red star alone is not always understood, and screen readers may not read it.' },
+
+      { type: 'buildalong', title: 'A room booking form', height: 460, steps: [
+        { title: 'Contact details', text: 'Name, email and phone, each with the type that opens the right keyboard, and <code>autocomplete</code> so the phone can fill them in.', code:
+`<form action="/book" method="post">
+  <label for="n">Full name (required)</label>
+  <input id="n" name="name" type="text" autocomplete="name" required>
+
+  <label for="e">Email (required)</label>
+  <input id="e" name="email" type="email" autocomplete="email" required>
+
+  <label for="t">Mobile</label>
+  <input id="t" name="mobile" type="tel" autocomplete="tel">
+</form>`,
+          css: 'label, legend { display: block; font-weight: bold; margin-top: 0.75rem; }\ninput, select, textarea { box-sizing: border-box; width: 100%; font: inherit; min-height: 44px; padding: 0.4rem; }' },
+        { title: 'Dates and guests', text: 'Two date pickers and a number box with limits: at least 1 guest, at most 6.', code:
+`<form action="/book" method="post">
+  <label for="n">Full name (required)</label>
+  <input id="n" name="name" type="text" autocomplete="name" required>
+
+  <label for="e">Email (required)</label>
+  <input id="e" name="email" type="email" autocomplete="email" required>
+
+  <label for="t">Mobile</label>
+  <input id="t" name="mobile" type="tel" autocomplete="tel">
+
+  <label for="in">Arrival</label>
+  <input id="in" name="arrival" type="date" required>
+
+  <label for="g">Guests</label>
+  <input id="g" name="guests" type="number" min="1" max="6" value="2">
+</form>`,
+          css: 'label, legend { display: block; font-weight: bold; margin-top: 0.75rem; }\ninput, select, textarea { box-sizing: border-box; width: 100%; font: inherit; min-height: 44px; padding: 0.4rem; }' },
+        { title: 'Room type', text: 'Exactly one room type, so radio buttons with one shared name, grouped in a fieldset whose legend asks the question.', code:
+`<form action="/book" method="post">
+  <label for="n">Full name (required)</label>
+  <input id="n" name="name" type="text" autocomplete="name" required>
+
+  <label for="e">Email (required)</label>
+  <input id="e" name="email" type="email" autocomplete="email" required>
+
+  <label for="t">Mobile</label>
+  <input id="t" name="mobile" type="tel" autocomplete="tel">
+
+  <label for="in">Arrival</label>
+  <input id="in" name="arrival" type="date" required>
+
+  <label for="g">Guests</label>
+  <input id="g" name="guests" type="number" min="1" max="6" value="2">
+
+  <fieldset>
+    <legend>Room</legend>
+    <label><input type="radio" name="room" value="sea" checked> Sea view</label>
+    <label><input type="radio" name="room" value="garden"> Garden view</label>
+  </fieldset>
+</form>`,
+          css: 'label, legend { display: block; font-weight: bold; margin-top: 0.75rem; }\ninput, select, textarea { box-sizing: border-box; width: 100%; font: inherit; min-height: 44px; padding: 0.4rem; }\nfieldset { margin-top: 1rem; border: 1px solid #ccc; border-radius: 6px; }\nfieldset label { font-weight: normal; display: flex; align-items: center; gap: 0.5rem; }\nfieldset input { width: auto; min-height: 0; }' },
+        { title: 'A message and the button', text: 'A textarea for special requests, then a clear button. Try pressing it with the name empty: the browser stops you and points at the field.', code:
+`<form action="/book" method="post">
+  <label for="n">Full name (required)</label>
+  <input id="n" name="name" type="text" autocomplete="name" required>
+
+  <label for="e">Email (required)</label>
+  <input id="e" name="email" type="email" autocomplete="email" required>
+
+  <label for="t">Mobile</label>
+  <input id="t" name="mobile" type="tel" autocomplete="tel">
+
+  <label for="in">Arrival</label>
+  <input id="in" name="arrival" type="date" required>
+
+  <label for="g">Guests</label>
+  <input id="g" name="guests" type="number" min="1" max="6" value="2">
+
+  <fieldset>
+    <legend>Room</legend>
+    <label><input type="radio" name="room" value="sea" checked> Sea view</label>
+    <label><input type="radio" name="room" value="garden"> Garden view</label>
+  </fieldset>
+
+  <label for="m">Special requests</label>
+  <textarea id="m" name="message" rows="3"></textarea>
+
+  <p><button type="submit">Request booking</button></p>
+</form>`,
+          css: 'form { max-width: 28rem; }\nlabel, legend { display: block; font-weight: bold; margin-top: 0.75rem; }\ninput, select, textarea { box-sizing: border-box; width: 100%; font: inherit; min-height: 44px; padding: 0.4rem; }\nfieldset { margin-top: 1rem; border: 1px solid #ccc; border-radius: 6px; }\nfieldset label { font-weight: normal; display: flex; align-items: center; gap: 0.5rem; }\nfieldset input { width: auto; min-height: 0; }\nbutton { font: inherit; min-height: 44px; padding: 0 1.25rem; }' },
+      ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch14-e1', kind: 'practice', title: 'The right keyboard', height: 300,
+        task: '<p>Every field here is <code>type="text"</code>, so a phone always shows the letters keyboard. Change the types:</p><ul><li><b>Email</b> → <code>email</code></li><li><b>Mobile</b> → <code>tel</code></li><li><b>Tickets</b> → <code>number</code>, with <code>min="1"</code> and <code>max="8"</code></li></ul><p>Then make the email field <code>required</code>.</p>',
+        html:
+`<form action="/tickets" method="post">
+  <label for="e">Email</label>
+  <input id="e" name="email" type="text">
+
+  <label for="m">Mobile</label>
+  <input id="m" name="mobile" type="text">
+
+  <label for="q">Tickets</label>
+  <input id="q" name="tickets" type="text" value="1">
+
+  <button type="submit">Buy tickets</button>
+</form>`,
+        hint: 'Only the <code>type</code> values change, for example <code>type="email"</code>. Add <code>min="1" max="8"</code> to the tickets input, and the word <code>required</code> to the email input.',
+        solution: { html:
+`<form action="/tickets" method="post">
+  <label for="e">Email</label>
+  <input id="e" name="email" type="email" required>
+
+  <label for="m">Mobile</label>
+  <input id="m" name="mobile" type="tel">
+
+  <label for="q">Tickets</label>
+  <input id="q" name="tickets" type="number" min="1" max="8" value="1">
+
+  <button type="submit">Buy tickets</button>
+</form>` },
+        checks: [
+          { t: (d) => { const i = d.querySelector('input[name="email"]'); return !!i && i.type === 'email'; }, msg: 'The email field has <code>type="email"</code>.' },
+          { t: (d) => { const i = d.querySelector('input[name="mobile"]'); return !!i && i.type === 'tel'; }, msg: 'The mobile field has <code>type="tel"</code>.' },
+          { t: (d) => { const i = d.querySelector('input[name="tickets"]'); return !!i && i.type === 'number' && i.min === '1' && i.max === '8'; }, msg: 'Tickets is a number from 1 to 8.' },
+          { t: (d) => { const i = d.querySelector('input[name="email"]'); return !!i && i.required; }, msg: 'The email field is required.' },
+        ] },
+      { type: 'exercise', id: 'ch14-e2', kind: 'target', title: 'A contact form', height: 440, tab: 'html',
+        task: '<p>Build a contact form for a dive school. The CSS is ready. Every field needs a connected label:</p><ul><li><b>Email</b>: an email input named <code>email</code>, required;</li><li><b>Topic</b>: a <code>&lt;select&gt;</code> named <code>topic</code> with at least 3 options;</li><li><b>Message</b>: a <code>&lt;textarea&gt;</code> named <code>message</code>, required;</li><li>a submit button <b>Send</b>.</li></ul><p>Check it on Phone and Desktop.</p>',
+        html: '<h1>Ask us anything</h1>\n<form action="/contact" method="post">\n  <!-- Your fields here -->\n</form>\n',
+        css: 'form {\n  max-width: 28rem;\n}\nlabel {\n  display: block;\n  font-weight: bold;\n  margin-top: 0.75rem;\n}\ninput, select, textarea {\n  box-sizing: border-box;\n  width: 100%;\n  font: inherit;\n  min-height: 44px;\n  padding: 0.4rem;\n}\nbutton {\n  font: inherit;\n  min-height: 44px;\n  margin-top: 1rem;\n  padding: 0 1.25rem;\n}',
+        hint: 'A select with a label: <code>&lt;label for="topic"&gt;Topic&lt;/label&gt; &lt;select id="topic" name="topic"&gt; &lt;option&gt;Courses&lt;/option&gt; … &lt;/select&gt;</code>. The textarea is written the same way, with <code>&lt;/textarea&gt;</code> right after the opening tag.',
+        solution: { html:
+`<h1>Ask us anything</h1>
+<form action="/contact" method="post">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email" required>
+
+  <label for="topic">Topic</label>
+  <select id="topic" name="topic">
+    <option value="courses">Courses</option>
+    <option value="trips">Dive trips</option>
+    <option value="rental">Equipment rental</option>
+  </select>
+
+  <label for="message">Message</label>
+  <textarea id="message" name="message" rows="4" required></textarea>
+
+  <button type="submit">Send</button>
+</form>`,
+          css: 'form {\n  max-width: 28rem;\n}\nlabel {\n  display: block;\n  font-weight: bold;\n  margin-top: 0.75rem;\n}\ninput, select, textarea {\n  box-sizing: border-box;\n  width: 100%;\n  font: inherit;\n  min-height: 44px;\n  padding: 0.4rem;\n}\nbutton {\n  font: inherit;\n  min-height: 44px;\n  margin-top: 1rem;\n  padding: 0 1.25rem;\n}' },
+        checks: [
+          { w: 360, t: (d) => { const i = d.querySelector('form input[name="email"]'); return !!i && i.type === 'email' && i.required && i.labels.length > 0; }, msg: 'A required email input named <code>email</code>, with a label.' },
+          { w: 360, t: (d) => { const s = d.querySelector('form select[name="topic"]'); return !!s && s.options.length >= 3 && s.labels.length > 0; }, msg: 'A <code>&lt;select&gt;</code> named <code>topic</code> with at least 3 options, with a label.' },
+          { w: 360, t: (d) => { const t = d.querySelector('form textarea[name="message"]'); return !!t && t.required && t.labels.length > 0; }, msg: 'A required <code>&lt;textarea&gt;</code> named <code>message</code>, with a label.' },
+          { w: 360, t: (d) => { const b = d.querySelector('form button'); return !!b && b.type === 'submit' && CK.text(b) === 'Send'; }, msg: 'A submit button that says “Send”.' },
+          { w: 360, t: (d) => { const t = d.querySelector('form textarea'); return !!t && Math.abs(CK.width(t) - CK.width(d.body)) < 2 && CK.noSideScroll(d); }, msg: 'On a phone the fields fill the width, with no sideways scroll.' },
+          { w: 1280, t: (d) => { const f = d.querySelector('form'); return !!f && Math.abs(CK.width(f) - 448) < 2; }, msg: 'On a desktop the form stops at 28rem (448px).' },
+        ] },
+      { type: 'exercise', id: 'ch14-e3', kind: 'fix', title: 'Radio buttons gone wrong', height: 280,
+        task: '<p>In this survey you can choose <b>all three</b> answers at once, and there is no question for screen readers. Fix it:</p><ul><li>give all three radio buttons the <b>same</b> name, <code>visit</code>;</li><li>put them in a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code> that asks <b>How often do you visit?</b> (take the question out of the paragraph).</li></ul>',
+        html:
+`<form action="/survey" method="post">
+  <p>How often do you visit?</p>
+  <label><input type="radio" name="visit1" value="weekly"> Every week</label>
+  <label><input type="radio" name="visit2" value="monthly"> Every month</label>
+  <label><input type="radio" name="visit3" value="rarely"> Rarely</label>
+  <p><button type="submit">Send</button></p>
+</form>`,
+        hint: 'Replace <code>&lt;p&gt;How often do you visit?&lt;/p&gt;</code> with <code>&lt;fieldset&gt;&lt;legend&gt;How often do you visit?&lt;/legend&gt;</code>, and close <code>&lt;/fieldset&gt;</code> after the last label. Then change every name to <code>visit</code>.',
+        solution: { html:
+`<form action="/survey" method="post">
+  <fieldset>
+    <legend>How often do you visit?</legend>
+    <label><input type="radio" name="visit" value="weekly"> Every week</label>
+    <label><input type="radio" name="visit" value="monthly"> Every month</label>
+    <label><input type="radio" name="visit" value="rarely"> Rarely</label>
+  </fieldset>
+  <p><button type="submit">Send</button></p>
+</form>` },
+        checks: [
+          { t: (d) => { const r = d.querySelectorAll('input[type="radio"]'); return r.length === 3 && [...r].every((x) => x.name === 'visit'); }, msg: 'All three radio buttons have <code>name="visit"</code>.' },
+          { t: (d) => d.querySelectorAll('fieldset input[type="radio"]').length === 3, msg: 'The radio buttons are inside a <code>&lt;fieldset&gt;</code>.' },
+          { t: (d) => /how often do you visit/i.test(CK.text(d.querySelector('fieldset > legend'))), msg: 'The fieldset’s <code>&lt;legend&gt;</code> asks “How often do you visit?”.' },
+          { t: (d) => [...d.querySelectorAll('input[type="radio"]')].every((x) => x.labels.length > 0), msg: 'Every radio button still has its label.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Pick the right <code>type</code>: <code>email</code>, <code>tel</code>, <code>number</code>, <code>url</code>, <code>date</code>. On a phone it opens the right keyboard.',
+        '<code>autocomplete</code> lets the browser fill in names, emails and addresses with one tap.',
+        'Checkboxes for many choices; radio buttons (one shared <code>name</code>) for exactly one; <code>&lt;select&gt;</code> for a long list.',
+        'Group radios and checkboxes in a <code>&lt;fieldset&gt;</code> whose <code>&lt;legend&gt;</code> asks the question.',
+        '<code>&lt;textarea&gt;</code> is for long text; keep nothing between its tags.',
+        '<code>required</code>, <code>min</code>, <code>max</code>, <code>minlength</code> and <code>pattern</code> make the browser check answers, but the server must check them again.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which type opens a number pad like a phone dialler?', options: ['<code>type="number"</code>', '<code>type="tel"</code>', '<code>type="text"</code>'], a: 1,
+          why: '<code>tel</code> is made for phone numbers. <code>number</code> is for quantities and may show a different keyboard with arrows.' },
+        { q: 'Three radio buttons can all be selected together. Why?', options: ['They have different <code>name</code> values', 'They have no <code>value</code>', 'They are not in a form'], a: 0,
+          why: 'Radios form a group only when they share one name.' },
+        { q: 'What is <code>&lt;legend&gt;</code> for?', options: ['A footnote under the form', 'The question for a group of options in a fieldset', 'The text of the button'], a: 1,
+          why: 'Screen readers read the legend together with each option, so users hear the question too.' },
+        { q: 'Which choice suits “Choose your country”?', options: ['Radio buttons', 'A <code>&lt;select&gt;</code>', 'Checkboxes'], a: 1,
+          why: 'One answer from a long list fits a drop-down best. Radios are good for a few visible choices.' },
+        { q: 'Does <code>required</code> keep bad data away from your server?', options: ['Yes, always', 'No, the server must check again', 'Only on phones'], a: 1,
+          why: 'Browser checks help users but can be skipped. Never trust data only because the form checked it.' },
+        { q: 'What does <code>autocomplete="email"</code> do?', options: ['Checks that the email exists', 'Lets the browser offer the saved email address', 'Sends an email'], a: 1,
+          why: 'It says what the field is for, so the browser can fill it in from saved details.' },
+      ] },
+    ],
+  },
+  ch15: {
+    sub: 'Pictures with captions, video, sound and embedded pages, and how to keep them inside a phone screen',
+    blocks: [
+      { type: 'lead', html: 'Text and images are only the start. A page can also show a <b>video</b>, play <b>sound</b>, and even show <b>another web page</b> inside itself, such as a map or a YouTube clip. This chapter covers the elements for each, the attributes that matter, and the one CSS rule that keeps every kind of media from breaking a phone layout.' },
+
+      { type: 'h', text: 'figure and figcaption' },
+      { type: 'p', html: 'When an image (or a chart, or a code sample) has a caption, wrap both in a <code>&lt;figure&gt;</code>, and put the caption in a <code>&lt;figcaption&gt;</code>. Now the browser and screen readers know that this text belongs to this picture.' },
+      { type: 'example', title: 'a figure with a caption', height: 300, css: 'figure { margin: 0; } img { max-width: 100%; height: auto; display: block; border-radius: 6px; } figcaption { font-size: 0.9rem; color: #555; margin-top: 0.4rem; }', code:
+`<figure>
+  <img src="images/sea.svg" alt="Calm blue sea under a pale sky" width="1200" height="800">
+  <figcaption>The view from Elafonisi beach, early morning.</figcaption>
+</figure>` },
+      { type: 'table', head: ['', 'alt', 'figcaption'], rows: [
+        ['What it is', 'A <b>replacement</b> for the image, for people who cannot see it.', 'A <b>caption</b> that everyone sees, under or above the image.'],
+        ['Example', '“Calm blue sea under a pale sky”', '“The view from Elafonisi beach, early morning.”'],
+        ['Needed?', 'Always (empty <code>alt=""</code> only for decoration).', 'Only when you want a visible caption.'],
+      ] },
+      { type: 'trap', title: 'Common mistake: the same text twice', html: 'Do not copy the caption into the <code>alt</code>. A screen reader would read the same sentence twice. The alt describes what the picture <i>shows</i>; the caption adds what the picture <i>is about</i>.' },
+
+      { type: 'h', text: 'Video' },
+      { type: 'p', html: 'The <code>&lt;video&gt;</code> element plays a video file. Without attributes it shows only the first frame and no buttons, so you almost always add some:' },
+      { type: 'table', head: ['Attribute', 'What it does'], rows: [
+        ['<code>controls</code>', 'Shows the play button, the time bar and the volume. <b>Almost always needed.</b>'],
+        ['<code>poster="…"</code>', 'An image to show before the video starts. Give it the <b>same shape</b> as the video, or the player changes shape when it starts.'],
+        ['<code>width</code>, <code>height</code>', 'The size of the video, so the browser keeps space for it while it loads (like images in chapter 4).'],
+        ['<code>muted</code>, <code>autoplay</code>, <code>loop</code>', 'Start by itself, without sound, and repeat. Browsers only allow autoplay when the video is muted.'],
+        ['<code>playsinline</code>', 'On iPhones, play inside the page instead of jumping to full screen.'],
+        ['<code>preload="none"</code>', 'Do not download the video until the user presses play: kinder to phone data plans.'],
+      ] },
+      { type: 'playground', title: 'a video with captions', tab: 'html', height: 320,
+        html:
+`<video controls width="640" height="360" poster="media/harbour.jpg" preload="metadata">
+  <source src="media/harbour.mp4" type="video/mp4">
+  <track kind="captions" src="media/harbour.vtt" srclang="en" label="English">
+  <p>Your browser cannot play this video. <a href="media/harbour.mp4">Download it</a>.</p>
+</video>`,
+        css: 'video {\n  max-width: 100%;\n  height: auto;\n}',
+      },
+      { type: 'p', html: 'Three things inside the video are worth knowing:' },
+      { type: 'flow', items: [
+        '<code>&lt;source&gt;</code> gives the file and its <code>type</code>. You can list several sources (for example WebM and MP4); the browser plays the first one it understands.',
+        '<code>&lt;track kind="captions"&gt;</code> adds subtitles from a small text file (a <b>.vtt</b> file). Captions help deaf viewers, and the many people who watch videos on a phone with the sound off. Press the CC button in the player to show them.',
+        'The text inside, here a paragraph with a link, is shown only by very old browsers that cannot play video at all.',
+      ] },
+
+      { type: 'h', text: 'Audio' },
+      { type: 'p', html: '<code>&lt;audio&gt;</code> works just like video, without the picture. With <code>controls</code> it shows a small player. Without <code>controls</code> it is invisible.' },
+      { type: 'example', title: 'an audio player', height: 120, css: 'audio { width: 100%; max-width: 30rem; }', code:
+`<p>Listen to the waves at Falasarna:</p>
+<audio controls src="media/waves.mp3"></audio>` },
+      { type: 'trap', title: 'Common mistake: sound that plays by itself', html: 'Never make sound start on its own. People open pages in quiet offices, on buses and late at night, and screen-reader users cannot hear their reader over your music. Browsers block most autoplaying sound anyway. Let the user press play.' },
+
+      { type: 'h', text: 'iframe: a page inside a page' },
+      { type: 'p', html: 'An <code>&lt;iframe&gt;</code> (inline frame) shows <b>another web page</b> in a rectangle of your page. Maps, YouTube videos, booking widgets and social media posts are all embedded this way: the site gives you an iframe code to paste.' },
+      { type: 'example', title: 'an embedded page', height: 260, css: 'iframe { border: 0; border-radius: 8px; max-width: 100%; }', code:
+`<iframe src="media/weather.html"
+        title="Today's weather in Chania"
+        width="400" height="200"
+        loading="lazy"></iframe>` },
+      { type: 'table', head: ['Attribute', 'Why'], rows: [
+        ['<code>src</code>', 'The address of the page to show.'],
+        ['<code>title</code>', 'Says what the frame contains. Screen readers announce it, so <b>always add one</b>.'],
+        ['<code>width</code>, <code>height</code>', 'The size of the rectangle. An iframe never grows to fit its content.'],
+        ['<code>loading="lazy"</code>', 'Load the frame only when the user scrolls near it. Maps and videos are heavy, so this makes the page faster.'],
+      ] },
+
+      { type: 'h', text: 'Media on a phone' },
+      { type: 'phone', title: 'The one rule for all media', html: 'Video and iframe codes usually come with a fixed width, often <code>width="560"</code> or <code>width="640"</code>. On a 360px phone that is wider than the screen, and the page scrolls sideways. The fix is the same rule you used for images in chapter 11: <code>max-width: 100%</code>, plus <code>height: auto</code> so the video keeps its shape. For an iframe, which has no natural shape, set <code>width: 100%</code> and give it a shape with <code>aspect-ratio</code>.' },
+      { type: 'playground', title: 'a video embed that fits every screen', tab: 'css', height: 340,
+        html:
+`<h1>Our dive centre</h1>
+<p>Watch a short tour before you visit.</p>
+<iframe src="media/weather.html" title="A tour of the dive centre"
+        width="560" height="315" loading="lazy"></iframe>
+<p>Then book your first dive with us.</p>`,
+        css:
+`iframe {
+  border: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}`,
+      },
+      { type: 'tip', title: 'Try this', html: 'Switch to Phone and delete the whole <code>iframe</code> rule. The frame is 560px wide again, and the page scrolls sideways. Put the rule back: the frame fills the width, and <code>aspect-ratio: 16 / 9</code> keeps the shape of a video at every width. You will learn more about <code>aspect-ratio</code> in chapter 30.' },
+
+      { type: 'buildalong', title: 'A media section for a tour page', height: 470, steps: [
+        { title: 'A heading and a figure', text: 'Start with an image and its caption, wrapped in a figure.', code:
+`<section>
+  <h2>See the harbour</h2>
+  <figure>
+    <img src="images/sea.svg" alt="Calm blue sea under a pale sky" width="1200" height="800">
+    <figcaption>The Venetian harbour of Chania.</figcaption>
+  </figure>
+</section>`,
+          css: 'figure { margin: 0 0 1rem; }\nfigcaption { font-size: 0.9rem; color: #555; }' },
+        { title: 'Keep the image inside', text: 'The image is 1200px wide and spills out of the phone. The rule from chapter 11 fixes it.', code:
+`<section>
+  <h2>See the harbour</h2>
+  <figure>
+    <img src="images/sea.svg" alt="Calm blue sea under a pale sky" width="1200" height="800">
+    <figcaption>The Venetian harbour of Chania.</figcaption>
+  </figure>
+</section>`,
+          css: 'figure { margin: 0 0 1rem; }\nfigcaption { font-size: 0.9rem; color: #555; }\nimg, video { max-width: 100%; height: auto; }' },
+        { title: 'Add a video', text: 'A video with controls, a poster and English captions. The same CSS rule already covers it, because the rule lists <code>video</code> too.', code:
+`<section>
+  <h2>See the harbour</h2>
+  <figure>
+    <img src="images/sea.svg" alt="Calm blue sea under a pale sky" width="1200" height="800">
+    <figcaption>The Venetian harbour of Chania.</figcaption>
+  </figure>
+  <figure>
+    <video controls width="640" height="360" poster="media/harbour.jpg" preload="metadata">
+      <source src="media/harbour.mp4" type="video/mp4">
+      <track kind="captions" src="media/harbour.vtt" srclang="en" label="English">
+    </video>
+    <figcaption>Six seconds of sunset (with captions).</figcaption>
+  </figure>
+</section>`,
+          css: 'figure { margin: 0 0 1rem; }\nfigcaption { font-size: 0.9rem; color: #555; }\nimg, video { max-width: 100%; height: auto; }' },
+        { title: 'Add sound', text: 'An audio player for the sound of the sea, at full width on a phone.', code:
+`<section>
+  <h2>See the harbour</h2>
+  <figure>
+    <img src="images/sea.svg" alt="Calm blue sea under a pale sky" width="1200" height="800">
+    <figcaption>The Venetian harbour of Chania.</figcaption>
+  </figure>
+  <figure>
+    <video controls width="640" height="360" poster="media/harbour.jpg" preload="metadata">
+      <source src="media/harbour.mp4" type="video/mp4">
+      <track kind="captions" src="media/harbour.vtt" srclang="en" label="English">
+    </video>
+    <figcaption>Six seconds of sunset (with captions).</figcaption>
+  </figure>
+  <p>Close your eyes and listen:</p>
+  <audio controls src="media/waves.mp3"></audio>
+</section>`,
+          css: 'figure { margin: 0 0 1rem; }\nfigcaption { font-size: 0.9rem; color: #555; }\nimg, video { max-width: 100%; height: auto; }\naudio { width: 100%; }' },
+        { title: 'Limit the size on a desktop', text: 'On a big screen the image and video would be huge. A <code>max-width</code> on the section keeps everything at a comfortable size, centred. Compare Phone and Desktop.', code:
+`<section>
+  <h2>See the harbour</h2>
+  <figure>
+    <img src="images/sea.svg" alt="Calm blue sea under a pale sky" width="1200" height="800">
+    <figcaption>The Venetian harbour of Chania.</figcaption>
+  </figure>
+  <figure>
+    <video controls width="640" height="360" poster="media/harbour.jpg" preload="metadata">
+      <source src="media/harbour.mp4" type="video/mp4">
+      <track kind="captions" src="media/harbour.vtt" srclang="en" label="English">
+    </video>
+    <figcaption>Six seconds of sunset (with captions).</figcaption>
+  </figure>
+  <p>Close your eyes and listen:</p>
+  <audio controls src="media/waves.mp3"></audio>
+</section>`,
+          css: 'section { max-width: 40rem; margin: 0 auto; }\nfigure { margin: 0 0 1rem; }\nfigcaption { font-size: 0.9rem; color: #555; }\nimg, video { max-width: 100%; height: auto; }\naudio { width: 100%; }' },
+      ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch15-e1', kind: 'practice', title: 'Add a caption', height: 300,
+        task: '<p>The sentence under this photo is its caption, but HTML does not know that. Wrap the image and the caption in a <code>&lt;figure&gt;</code>, and change the paragraph into a <code>&lt;figcaption&gt;</code>. Keep the alt text.</p>',
+        html:
+`<h1>Fresh from the oven</h1>
+<img src="images/bread.svg" alt="A round loaf of bread on a wooden board" width="800" height="600">
+<p>Our sourdough, baked every morning at 6.</p>`,
+        css: 'img {\n  max-width: 100%;\n  height: auto;\n}\nfigure {\n  margin: 0;\n}\nfigcaption {\n  font-style: italic;\n}',
+        tab: 'html',
+        hint: 'Put <code>&lt;figure&gt;</code> before the image. Change <code>&lt;p&gt;</code> and <code>&lt;/p&gt;</code> to <code>&lt;figcaption&gt;</code> and <code>&lt;/figcaption&gt;</code>, then close <code>&lt;/figure&gt;</code>.',
+        solution: { html:
+`<h1>Fresh from the oven</h1>
+<figure>
+  <img src="images/bread.svg" alt="A round loaf of bread on a wooden board" width="800" height="600">
+  <figcaption>Our sourdough, baked every morning at 6.</figcaption>
+</figure>`,
+          css: 'img {\n  max-width: 100%;\n  height: auto;\n}\nfigure {\n  margin: 0;\n}\nfigcaption {\n  font-style: italic;\n}' },
+        checks: [
+          { t: (d) => !!d.querySelector('figure > img'), msg: 'The image is inside a <code>&lt;figure&gt;</code>.' },
+          { t: (d) => /sourdough/i.test(CK.text(d.querySelector('figure > figcaption'))), msg: 'The caption is a <code>&lt;figcaption&gt;</code> in the same figure.' },
+          { t: (d) => { const i = d.querySelector('img'); return !!i && /loaf/i.test(i.alt) && !/sourdough/i.test(i.alt); }, msg: 'The image keeps its own alt text, different from the caption.' },
+        ] },
+      { type: 'exercise', id: 'ch15-e2', kind: 'target', title: 'A video for every screen', height: 330, tab: 'html',
+        task: '<p>Add the harbour video under the heading:</p><ul><li>a <code>&lt;video&gt;</code> with <code>controls</code>, <code>width="640"</code>, <code>height="360"</code> and the poster <code>media/harbour.jpg</code>;</li><li>inside it, a <code>&lt;source&gt;</code> for <code>media/harbour.mp4</code> with <code>type="video/mp4"</code>;</li><li>and a captions <code>&lt;track&gt;</code>: <code>kind="captions"</code>, <code>src="media/harbour.vtt"</code>, <code>srclang="en"</code>.</li></ul><p>Then, in the CSS tab, make the video fit a phone. Check it at Phone and Desktop: no wider than the screen, and never wider than 640px.</p>',
+        html: '<h1>Sunset in Chania</h1>\n<!-- Your video here -->\n<p>Filmed from the lighthouse.</p>',
+        css: '/* Make the video fit the screen */\n',
+        hint: 'The video is like the one in the playground above. For the CSS: <code>video { max-width: 100%; height: auto; }</code>. The <code>width="640"</code> attribute already stops it at 640px on a desktop.',
+        solution: { html:
+`<h1>Sunset in Chania</h1>
+<video controls width="640" height="360" poster="media/harbour.jpg">
+  <source src="media/harbour.mp4" type="video/mp4">
+  <track kind="captions" src="media/harbour.vtt" srclang="en" label="English">
+</video>
+<p>Filmed from the lighthouse.</p>`,
+          css: 'video {\n  max-width: 100%;\n  height: auto;\n}' },
+        checks: [
+          { w: 360, t: (d) => { const v = d.querySelector('video'); return !!v && v.hasAttribute('controls') && /media\/harbour\.jpg$/.test(v.getAttribute('poster') || ''); }, msg: 'A <code>&lt;video&gt;</code> with <code>controls</code> and the poster image.' },
+          { w: 360, t: (d) => { const s = d.querySelector('video > source'); return !!s && /media\/harbour\.mp4$/.test(s.getAttribute('src') || '') && s.getAttribute('type') === 'video/mp4'; }, msg: 'A <code>&lt;source&gt;</code> for <code>media/harbour.mp4</code> with <code>type="video/mp4"</code>.' },
+          { w: 360, t: (d) => { const t = d.querySelector('video > track'); return !!t && t.getAttribute('kind') === 'captions' && /media\/harbour\.vtt$/.test(t.getAttribute('src') || '') && t.getAttribute('srclang') === 'en'; }, msg: 'A captions <code>&lt;track&gt;</code> for <code>media/harbour.vtt</code> in English.' },
+          { w: 360, t: (d) => { const v = d.querySelector('video'); return !!v && CK.width(v) <= CK.width(d.body) + 1 && CK.noSideScroll(d); }, msg: 'On a phone the video fits, with no sideways scroll.' },
+          { w: 360, t: (d) => { const v = d.querySelector('video'); return !!v && Math.abs(v.getBoundingClientRect().height / CK.width(v) - 0.5625) < 0.03; }, msg: 'On a phone the video keeps its 16:9 shape (<code>height: auto</code>).' },
+          { w: 1280, t: (d) => { const v = d.querySelector('video'); return !!v && Math.abs(CK.width(v) - 640) < 2; }, msg: 'On a desktop the video is 640px wide.' },
+        ] },
+      { type: 'exercise', id: 'ch15-e3', kind: 'fix', title: 'The embed that breaks the phone', height: 300, tab: 'css',
+        task: '<p>This page embeds a weather widget with an iframe 560px wide. On a phone, the whole page scrolls sideways. Fix it:</p><ul><li>in the CSS, make the iframe as wide as the page, and give it the shape <code>16 / 9</code> with <code>aspect-ratio</code> (and <code>height: auto</code>);</li><li>in the HTML, give the iframe a <code>title</code>, which it is missing.</li></ul>',
+        html:
+`<h1>Plan your day</h1>
+<iframe src="media/weather.html" width="560" height="315" loading="lazy"></iframe>
+<p>The forecast updates every hour.</p>`,
+        css: 'iframe {\n  border: 0;\n}',
+        hint: 'In the CSS add <code>width: 100%;</code>, <code>height: auto;</code> and <code>aspect-ratio: 16 / 9;</code> to the iframe rule. In the HTML add something like <code>title="Weather forecast for Chania"</code> to the iframe.',
+        solution: { html:
+`<h1>Plan your day</h1>
+<iframe src="media/weather.html" title="Weather forecast for Chania" width="560" height="315" loading="lazy"></iframe>
+<p>The forecast updates every hour.</p>`,
+          css: 'iframe {\n  border: 0;\n  width: 100%;\n  height: auto;\n  aspect-ratio: 16 / 9;\n}' },
+        checks: [
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone the page does not scroll sideways.' },
+          { w: 360, t: (d) => { const f = d.querySelector('iframe'); return !!f && Math.abs(CK.width(f) - CK.width(d.body)) < 2; }, msg: 'The iframe is as wide as the page.' },
+          { w: 360, t: (d) => { const f = d.querySelector('iframe'); return !!f && Math.abs(f.getBoundingClientRect().height / CK.width(f) - 0.5625) < 0.03; }, msg: 'The iframe keeps a 16:9 shape.' },
+          { w: 360, t: (d) => { const f = d.querySelector('iframe'); return !!f && (f.getAttribute('title') || '').trim().length > 2; }, msg: 'The iframe has a <code>title</code>.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Wrap an image and its caption in <code>&lt;figure&gt;</code> with <code>&lt;figcaption&gt;</code>. The alt and the caption say different things.',
+        '<code>&lt;video&gt;</code> needs <code>controls</code>; add a <code>poster</code>, a <code>&lt;source&gt;</code> with its <code>type</code>, and a captions <code>&lt;track&gt;</code>.',
+        '<code>&lt;audio controls&gt;</code> plays sound. Never start sound by itself.',
+        '<code>&lt;iframe&gt;</code> embeds another page. Always give it a <code>title</code>, and use <code>loading="lazy"</code> for heavy embeds.',
+        'On a phone: <code>max-width: 100%; height: auto</code> for images and video; for an iframe, <code>width: 100%</code> with <code>aspect-ratio</code>.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Where does the visible caption of a photo go?', options: ['In the <code>alt</code> attribute', 'In a <code>&lt;figcaption&gt;</code> inside a <code>&lt;figure&gt;</code>', 'In the <code>title</code> attribute'], a: 1,
+          why: 'figcaption is the caption everyone sees; alt is the replacement text for people who cannot see the image.' },
+        { q: 'A <code>&lt;video&gt;</code> shows only a still picture and no buttons. What is missing?', options: ['<code>controls</code>', '<code>poster</code>', '<code>loop</code>'], a: 0,
+          why: 'Without <code>controls</code> the browser shows no player buttons.' },
+        { q: 'What does <code>&lt;track kind="captions"&gt;</code> add?', options: ['A second sound track', 'Subtitles from a .vtt file', 'A list of chapters'], a: 1,
+          why: 'Captions help deaf viewers and everyone watching with the sound off.' },
+        { q: 'Why give every iframe a <code>title</code>?', options: ['It shows as a heading', 'Screen readers announce it, so users know what the frame holds', 'It makes the frame load faster'], a: 1,
+          why: 'Without a title, a screen reader can only say “frame”.' },
+        { q: 'An embed is <code>width="560"</code>. What happens on a 360px phone with no CSS?', options: ['It shrinks by itself', 'The page scrolls sideways', 'It is hidden'], a: 1,
+          why: 'The fixed width is wider than the screen. CSS must set <code>width: 100%</code> or <code>max-width: 100%</code>.' },
+        { q: 'You set an iframe to <code>width: 100%</code>. What keeps its video shape?', options: ['<code>height: 100%</code>', '<code>aspect-ratio: 16 / 9</code> with <code>height: auto</code>', 'Nothing is needed'], a: 1,
+          why: 'An iframe has no natural shape, so <code>aspect-ratio</code> gives it one at every width.' },
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -3531,6 +4657,7 @@ function mountBuildAlong(el, b) {
       <div class="ba-text" aria-live="polite"></div></div>
     ${b.cssMode ? '<div class="pg-label">CSS</div>' : ''}
     <pre class="code"><code></code></pre>
+    ${!b.cssMode && b.steps.some((st) => st.css) ? '<div class="ba-css" hidden><div class="pg-label">CSS</div><pre class="code"><code></code></pre></div>' : ''}
     ${b.cssMode ? '<details class="ba-html"><summary>Show the HTML (it stays the same)</summary><pre class="code"><code>' + highlightHTML(b.html) + '</code></pre></details>' : ''}
     <div class="pg-label">Result</div>
     <div class="preview"></div>
@@ -3547,6 +4674,15 @@ function mountBuildAlong(el, b) {
       return k && l.trim() && !before.has(l.trim()) ? `<mark class="new">${h}</mark>` : h;
     });
     $('pre.code code', el).innerHTML = lines.join('\n');
+    const cssBox = $('.ba-css', el);
+    if (cssBox) {
+      cssBox.hidden = !step.css;
+      const prevCss = k && b.steps[k - 1].css ? lineSet(b.steps[k - 1].css) : new Set();
+      $('code', cssBox).innerHTML = (step.css || '').split('\n').map((l) => {
+        const h = highlightCSS(l);
+        return k && l.trim() && !prevCss.has(l.trim()) ? `<mark class="new">${h}</mark>` : h;
+      }).join('\n');
+    }
     $('.ba-text', el).innerHTML = `<h3>Step ${k + 1} of ${b.steps.length}: ${esc(step.title)}</h3><p>${step.text}</p>`;
     pv.show(b.cssMode ? buildDoc(b.html, step.css, b.full) : buildDoc(step.code, step.css, b.full));
     el.querySelectorAll('.ba-steps button').forEach((x) => {
@@ -3605,7 +4741,7 @@ function mountExercise(el, b) {
   el.innerHTML = `<div class="ex-head"><span class="ex-kind ${cls}">${kindName}</span><h3>${esc(b.title)}</h3><span class="solved-slot"></span></div>
     <div class="ex-task">${b.task}</div>
     <div class="ex-views">
-      ${b.kind === 'target' ? `<div><div class="pg-label">🎯 Target · make yours look like this</div><div class="target-view"></div></div>` : ''}
+      ${b.kind === 'target' || b.kind === 'project' ? `<div><div class="pg-label">🎯 Target · make yours look like this</div><div class="target-view"></div></div>` : ''}
       <div><div class="pg-head"><span class="title">Your code</span><span class="tabs-slot"></span></div><div class="editors"></div>
       <div class="pg-label">Your page</div><div class="preview"></div></div>
     </div>
@@ -3623,7 +4759,7 @@ function mountExercise(el, b) {
 
   const pv = devicePreview($('.preview', el), { height: b.height || 260, width: 360, title: 'Your page' });
   let tv = null;
-  if (b.kind === 'target') {
+  if (b.kind === 'target' || b.kind === 'project') {
     tv = devicePreview($('.target-view', el), { height: b.height || 260, width: 360, title: 'Target page' });
     tv.show(buildDoc(b.solution.html, b.solution.css, b.full));
     tv.onWidth((w) => pv.setWidth(w, true));
