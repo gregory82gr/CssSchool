@@ -448,6 +448,17 @@ mark.new { background: color-mix(in srgb, var(--good) 22%, transparent); color: 
 .phone-page h4 { font-size: 28px; margin: 0 0 8px; line-height: 1.2; }
 .phone-page p { margin: 0 0 10px; }
 
+/* ---------- Box model diagram ---------- */
+.bm-fig { margin: 1.2rem 0; }
+.bm-fig figcaption { margin-top: 0.5rem; font-size: 0.9rem; color: var(--muted); text-align: center; }
+.bm { max-width: 26rem; margin: 0 auto; font-family: var(--mono); font-size: 0.8rem; }
+.bm > div, .bm div { position: relative; padding: 1.6rem 1.2rem 1.2rem; border-radius: 6px; }
+.bm-label { position: absolute; top: 0.3rem; left: 0.6rem; font-weight: 700; }
+.bm-margin { background: repeating-linear-gradient(45deg, #fdebd0 0 8px, #fbe1bd 8px 16px); border: 1px dashed #d19a4a; color: #8a5a17; }
+.bm-border { background: #2f3b52; color: #fff; }
+.bm-padding { background: #cfe9d6; color: #1f5f36; }
+.bm-content { background: #a9c6f5; color: #183a73; text-align: center; font-weight: 700; padding: 1rem !important; }
+
 /* ---------- Landmarks wireframe (reflows with the screen) ---------- */
 .wf-fig { margin: 1.2rem 0; }
 .wf-fig figcaption { margin-top: 0.5rem; font-size: 0.9rem; color: var(--muted); }
@@ -508,10 +519,10 @@ const COURSE = [
       { id: 'ch06', n: 6, title: 'What CSS is', min: 35, ready: true },
       { id: 'ch07', n: 7, title: 'Rules and basic selectors', min: 35, ready: true },
       { id: 'ch08', n: 8, title: 'Colours and units', min: 40, ready: true },
-      { id: 'ch09', n: 9, title: 'Text and fonts', min: 20 },
-      { id: 'ch10', n: 10, title: 'The box model', min: 25 },
-      { id: 'ch11', n: 11, title: 'Backgrounds, borders and shadows', min: 20 },
-      { id: 'p1', n: 'P1', title: 'Project 1 · Personal profile page', min: 60, project: true },
+      { id: 'ch09', n: 9, title: 'Text and fonts', min: 40, ready: true },
+      { id: 'ch10', n: 10, title: 'The box model', min: 45, ready: true },
+      { id: 'ch11', n: 11, title: 'Backgrounds, borders and shadows', min: 40, ready: true },
+      { id: 'p1', n: 'P1', title: 'Project 1 · Personal profile page', min: 60, project: true, ready: true },
     ]},
   ]},
   { id: 'L2', name: 'Level 2 · Intermediate', goal: 'Build a complete site that works on every screen.', parts: [
@@ -2438,6 +2449,703 @@ h1, h2 {
       ] },
     ],
   },
+  ch09: {
+    sub: 'Fonts, sizes, weights, line height and line length: making text a pleasure to read on any screen',
+    blocks: [
+      { type: 'lead', html: 'Most of what people do on a web page is read. Good typography is mostly invisible: the reader simply finds the text easy. A few properties decide it: the <b>font</b>, the <b>size</b>, the <b>space between lines</b> and the <b>length of each line</b>. Get these right and a plain page looks professional on a phone and on a desktop.' },
+
+      { type: 'h', text: 'font-family: choosing a font' },
+      { type: 'p', html: 'You cannot be sure which fonts a visitor’s device has. So <code>font-family</code> takes a <b>list</b>, called a <b>font stack</b>. The browser uses the first font it has, and the last item is always a <b>generic family</b>, which every device has:' },
+      { type: 'code', lang: 'css', code: 'body {\n  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;\n}' },
+      { type: 'table', head: ['Generic family', 'Looks like', 'Good for'], rows: [
+        ['<code>sans-serif</code>', '<span style="font-family:sans-serif">Clean letters without feet</span>', 'Most websites: screens, menus, buttons.'],
+        ['<code>serif</code>', '<span style="font-family:serif">Letters with small feet</span>', 'Long articles, a classic or elegant feel.'],
+        ['<code>monospace</code>', '<span style="font-family:monospace">Every letter equally wide</span>', 'Code, like the examples in this course.'],
+        ['<code>system-ui</code>', '<span style="font-family:system-ui">The device’s own font</span>', 'Apps and tools: it looks native and loads instantly.'],
+      ] },
+      { type: 'p', html: 'Font names with spaces need quotes: <code>"Segoe UI"</code>. Generic families never have quotes.' },
+      { type: 'tip', title: 'Web fonts', html: 'You can also download a font with the page, for example from Google Fonts, by adding a <code>&lt;link&gt;</code> they give you to your head, then using its name in <code>font-family</code>. Each font file adds weight to the page, which matters on slow mobile connections: use one or two families at most.' },
+
+      { type: 'h', text: 'Size and weight' },
+      { type: 'p', html: '<code>font-size</code> sets the size; as you learnt in chapter 8, use <code>rem</code>. <code>font-weight</code> sets how thick the letters are, with numbers from 100 (thin) to 900 (black). <code>400</code> is normal and <code>700</code> is bold; the words <code>normal</code> and <code>bold</code> work too.' },
+      { type: 'example', title: 'a type scale', height: 220,
+        code: '<h1>Page title</h1>\n<h2>Section heading</h2>\n<p>Body text at the normal size.</p>\n<p class="small">Small print, such as a date.</p>',
+        css: 'h1 {\n  font-size: 2rem;\n  font-weight: 800;\n}\nh2 {\n  font-size: 1.375rem;\n  font-weight: 600;\n}\np {\n  font-size: 1rem;\n}\n.small {\n  font-size: 0.875rem;\n  color: #555;\n}' },
+      { type: 'phone', title: 'On a phone', html: 'Body text should never be smaller than <code>1rem</code> (16px) on a phone. Smaller text forces people to zoom, and iPhones even zoom in automatically when a form field has text smaller than 16px.' },
+
+      { type: 'h', text: 'line-height: room to breathe' },
+      { type: 'p', html: 'Browsers put lines quite close together by default. For body text, <b>1.5 to 1.7</b> times the font size is much easier to read. Write it <b>without a unit</b>: <code>line-height: 1.6</code>. A number without a unit scales correctly with every font size inside the element; headings usually need less, about 1.2.' },
+      { type: 'playground', title: 'line height', height: 300, tab: 'css',
+        html: '<p class="tight">Tight: the lines touch each other and the eye easily jumps to the wrong line when it goes back to the left edge.</p>\n<p class="comfy">Comfortable: the lines have room to breathe, so the eye finds the start of the next line without effort.</p>',
+        css: 'p {\n  font-size: 1rem;\n}\n.tight {\n  line-height: 1;\n}\n.comfy {\n  line-height: 1.6;\n}' },
+
+      { type: 'h', text: 'Line length: the hidden key to responsive text' },
+      { type: 'p', html: 'On a phone, lines are naturally short. On a wide desktop screen, a paragraph without limits can stretch to 200 characters per line, and reading it is exhausting. Comfortable lines hold about <b>45 to 75 characters</b>. One declaration fixes it on every screen:' },
+      { type: 'code', lang: 'css', code: 'article {\n  max-width: 65ch;\n}' },
+      { type: 'p', html: 'On a phone this changes nothing, because the screen is narrower than 65 characters anyway. On a desktop, the text stops at a readable width. This is responsive design in its simplest form: <b>one rule that is right on every screen</b>, with no special cases.' },
+
+      { type: 'h', text: 'More text properties' },
+      { type: 'table', head: ['Property', 'Example', 'What it does'], rows: [
+        ['<code>text-align</code>', '<code>center</code>', 'Aligns text: <code>left</code>, <code>center</code>, <code>right</code>. Keep long text left-aligned; centred paragraphs are hard to read.'],
+        ['<code>text-decoration</code>', '<code>none</code>', 'Lines on text: <code>underline</code>, <code>line-through</code>, or <code>none</code> to remove a link’s underline.'],
+        ['<code>text-transform</code>', '<code>uppercase</code>', 'Changes the case without changing your HTML.'],
+        ['<code>letter-spacing</code>', '<code>0.05em</code>', 'Space between letters. Small amounts help uppercase labels.'],
+        ['<code>font-style</code>', '<code>italic</code>', 'Italic or normal.'],
+        ['<code>overflow-wrap</code>', '<code>anywhere</code>', 'Lets very long words and links break, so they do not push out of a narrow screen.'],
+      ] },
+      { type: 'trap', title: 'Common mistake: removing link underlines everywhere', html: 'Underlines are how people know that text is a link, especially people who cannot see colours well. Removing them in menus is fine, because menus clearly are links. Inside paragraphs, keep them.' },
+
+      { type: 'buildalong', title: 'A readable blog article', cssMode: true, height: 380,
+        html: `<article>
+  <p class="date">12 May 2026</p>
+  <h1>Why Greek coffee is never stirred</h1>
+  <p>Greek coffee is boiled slowly in a small pot called a briki. As it heats, a thick foam forms on top, and a good cup is judged by that foam, the kaimaki.</p>
+  <p>Once it is poured, you wait. The grounds sink to the bottom of the cup, and stirring would bring them back up. So it is sipped slowly, and the last mouthful is left in the cup.</p>
+  <p>Read more at https://www.example.com/greek-coffee-traditions-and-recipes-from-every-region</p>
+</article>`,
+        steps: [
+          { title: 'A font stack and comfortable size', text: 'Start with the body: a sans-serif stack, a dark grey colour and normal 1rem text. Look at the last paragraph on Phone: the long address sticks out.', css:
+`body {
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  color: #2b2b2b;
+}` },
+          { title: 'Room between the lines', text: 'A unitless <code>line-height: 1.6</code> makes the paragraphs much easier to follow.', css:
+`body {
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  color: #2b2b2b;
+  line-height: 1.6;
+}` },
+          { title: 'A readable line length', text: 'Limit the article to <code>65ch</code> and centre it. Compare Phone and Desktop: on the phone nothing changes; on the desktop, the lines stop growing.', css:
+`body {
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  color: #2b2b2b;
+  line-height: 1.6;
+}
+article {
+  max-width: 65ch;
+  margin: 0 auto;
+}` },
+          { title: 'A clear heading and a small label', text: 'The heading gets a bigger size, a heavy weight and a tighter line height. The date becomes a small uppercase label with a little letter spacing.', css:
+`body {
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  color: #2b2b2b;
+  line-height: 1.6;
+}
+article {
+  max-width: 65ch;
+  margin: 0 auto;
+}
+h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.date {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #777;
+}` },
+          { title: 'Long words that behave', text: '<code>overflow-wrap: anywhere</code> lets the long address break onto several lines. Switch to Phone: nothing sticks out any more.', css:
+`body {
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  color: #2b2b2b;
+  line-height: 1.6;
+}
+article {
+  max-width: 65ch;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.date {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #777;
+}` },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch09-e1', kind: 'practice', title: 'Make the text comfortable', tab: 'css', height: 260,
+        task: '<p>Give the <code>body</code>:</p><ul><li>a font stack that ends with the generic family <code>sans-serif</code>;</li><li>a font size of <code>1.125rem</code>;</li><li>a unitless line height of <code>1.6</code>.</li></ul>',
+        html: '<h1>Ikaria, the island of long life</h1>\n<p>On Ikaria, many people live past ninety. Researchers point to the slow pace, the afternoon naps, the vegetables from the garden and the long walks up and down the hills.</p>',
+        css: 'body {\n  \n}',
+        hint: '<code>font-family: Arial, sans-serif;</code>, <code>font-size: 1.125rem;</code> and <code>line-height: 1.6;</code>.',
+        solution: { html: '<h1>Ikaria, the island of long life</h1>\n<p>On Ikaria, many people live past ninety. Researchers point to the slow pace, the afternoon naps, the vegetables from the garden and the long walks up and down the hills.</p>',
+          css: 'body {\n  font-family: Arial, sans-serif;\n  font-size: 1.125rem;\n  line-height: 1.6;\n}' },
+        checks: [
+          { t: (d) => /sans-serif\s*$/.test(CK.cs(d.body, 'font-family')), msg: 'The font stack ends with <code>sans-serif</code>.' },
+          { t: (d) => CK.cs(d.querySelector('p'), 'font-size') === '18px', msg: 'The text is 1.125rem (18px).' },
+          { t: (d) => { const p = d.querySelector('p'); return Math.abs(parseFloat(CK.cs(p, 'line-height')) - 18 * 1.6) < 0.5; }, msg: 'The line height is 1.6 times the font size.' },
+          { t: (d) => { const h = d.querySelector('h1'); return Math.abs(parseFloat(CK.cs(h, 'line-height')) / parseFloat(CK.cs(h, 'font-size')) - 1.6) < 0.02; }, msg: 'The line height has no unit, so the heading scales it too.' },
+        ] },
+      { type: 'exercise', id: 'ch09-e2', kind: 'target', title: 'A news article on phone and desktop', tab: 'css', height: 300,
+        task: '<p>Style the article to match the target. It is checked on a phone and on a desktop:</p><ul><li>the article is at most <code>60ch</code> wide and centred (<code>margin: 0 auto</code>);</li><li>body text has line height <code>1.6</code>;</li><li>the <code>.label</code> is uppercase, <code>0.8rem</code>, with letter spacing <code>0.1em</code>;</li><li>the heading is <code>1.75rem</code> with line height <code>1.2</code>.</li></ul>',
+        html: '<article>\n  <p class="label">Weather</p>\n  <h1>Meltemi winds return to the Cyclades</h1>\n  <p>Strong northern winds are expected from Thursday. Ferry companies say some evening routes may be delayed, and swimmers should take care on north-facing beaches.</p>\n</article>',
+        css: '',
+        hint: 'Three rules: <code>article { max-width: 60ch; margin: 0 auto; line-height: 1.6; }</code>, <code>.label { … }</code> and <code>h1 { … }</code>.',
+        solution: { html: '<article>\n  <p class="label">Weather</p>\n  <h1>Meltemi winds return to the Cyclades</h1>\n  <p>Strong northern winds are expected from Thursday. Ferry companies say some evening routes may be delayed, and swimmers should take care on north-facing beaches.</p>\n</article>',
+          css: 'article {\n  max-width: 60ch;\n  margin: 0 auto;\n  line-height: 1.6;\n}\n.label {\n  text-transform: uppercase;\n  font-size: 0.8rem;\n  letter-spacing: 0.1em;\n}\nh1 {\n  font-size: 1.75rem;\n  line-height: 1.2;\n}' },
+        checks: [
+          { w: 1280, t: (d) => { const a = d.querySelector('article'); const w = CK.width(a); return w < 700 && w > 350; }, msg: 'On a desktop the article stops at a readable width.' },
+          { w: 1280, t: (d) => { const a = d.querySelector('article').getBoundingClientRect(); const bw = d.documentElement.clientWidth; return Math.abs(a.left - (bw - a.right)) < 3; }, msg: 'On a desktop the article is centred.' },
+          { w: 360, t: (d) => CK.noSideScroll(d) && CK.width(d.querySelector('article')) > 300, msg: 'On a phone the article uses the full width, without scrolling sideways.' },
+          { w: 360, t: (d) => { const p = d.querySelector('article p:last-child'); return Math.abs(parseFloat(CK.cs(p, 'line-height')) / parseFloat(CK.cs(p, 'font-size')) - 1.6) < 0.02; }, msg: 'The body text has line height 1.6.' },
+          { w: 360, t: (d) => { const l = d.querySelector('.label'); return CK.cs(l, 'text-transform') === 'uppercase' && CK.cs(l, 'font-size') === '12.8px' && Math.abs(parseFloat(CK.cs(l, 'letter-spacing')) - 1.28) < 0.05; }, msg: 'The label is uppercase, 0.8rem, with 0.1em letter spacing.' },
+          { w: 360, t: (d) => { const h = d.querySelector('h1'); return CK.cs(h, 'font-size') === '28px' && Math.abs(parseFloat(CK.cs(h, 'line-height')) - 33.6) < 0.5; }, msg: 'The heading is 1.75rem with line height 1.2.' },
+        ] },
+      { type: 'exercise', id: 'ch09-e3', kind: 'fix', title: 'The link that breaks the phone', tab: 'css', height: 260,
+        task: '<p>On a phone, this page scrolls sideways because of the long web address. Add <b>one declaration</b> so the address can break onto several lines. Check it on Phone.</p>',
+        html: '<h1>Booking confirmed</h1>\n<p>Your booking number is 48213. You can see it at any time here:</p>\n<p class="link">https://www.examplehotels.gr/bookings?confirmation=48213CRETECHANIAOLDHARBOURSUITEDOUBLEROOM</p>',
+        css: 'body {\n  font-family: Arial, sans-serif;\n  line-height: 1.5;\n}\n.link {\n  color: #1e66b0;\n}',
+        hint: 'Inside the <code>.link</code> rule, add <code>overflow-wrap: anywhere;</code>.',
+        solution: { html: '<h1>Booking confirmed</h1>\n<p>Your booking number is 48213. You can see it at any time here:</p>\n<p class="link">https://www.examplehotels.gr/bookings?confirmation=48213CRETECHANIAOLDHARBOURSUITEDOUBLEROOM</p>',
+          css: 'body {\n  font-family: Arial, sans-serif;\n  line-height: 1.5;\n}\n.link {\n  color: #1e66b0;\n  overflow-wrap: anywhere;\n}' },
+        checks: [
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone the page does not scroll sideways.' },
+          { w: 360, t: (d) => d.querySelector('.link').scrollWidth <= d.querySelector('.link').clientWidth + 1, msg: 'The address fits inside its paragraph.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        '<code>font-family</code> takes a font stack that ends with a generic family such as <code>sans-serif</code>.',
+        'Use <code>rem</code> for sizes, and never go below <code>1rem</code> for body text on a phone.',
+        '<code>font-weight</code>: 400 normal, 700 bold. <code>line-height</code>: about 1.6 for text, 1.2 for headings, without a unit.',
+        'Keep lines between 45 and 75 characters: <code>max-width: 65ch</code> works on every screen.',
+        '<code>text-align</code>, <code>text-transform</code>, <code>letter-spacing</code> and <code>text-decoration</code> polish the details. Keep link underlines in paragraphs.',
+        '<code>overflow-wrap: anywhere</code> stops long words and links from pushing out of narrow screens.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Why does a font stack end with a generic family like <code>sans-serif</code>?', options: ['It is required by HTML', 'Every device has one, so there is always a fallback', 'It makes the text bold'], a: 1,
+          why: 'If none of the named fonts is installed, the browser still has a sensible font of the right kind.' },
+        { q: 'Which line height is best for body text?', options: ['<code>line-height: 1</code>', '<code>line-height: 1.6</code>', '<code>line-height: 16px</code>'], a: 1,
+          why: 'About 1.5 to 1.7 is comfortable, and a unitless number scales with every font size.' },
+        { q: 'What does <code>max-width: 65ch</code> on an article do on a phone?', options: ['It makes the text overflow', 'Nothing visible: the screen is already narrower than 65 characters', 'It shrinks the font'], a: 1,
+          why: 'It only limits the width when there is more room, which is why it is right on every screen.' },
+        { q: 'What is the smallest sensible size for body text on a phone?', options: ['10px', '12px', '1rem (16px)'], a: 2,
+          why: 'Smaller text forces people to zoom, and phones may zoom in by themselves on small form fields.' },
+        { q: 'A long web address makes a phone page scroll sideways. Which declaration helps?', options: ['<code>text-align: center</code>', '<code>overflow-wrap: anywhere</code>', '<code>font-weight: 300</code>'], a: 1,
+          why: 'It allows the browser to break the long word at any point, so it fits the width.' },
+        { q: 'Which font-weight is normal text?', options: ['100', '400', '900'], a: 1,
+          why: '400 is normal and 700 is bold. The other numbers need fonts that include those weights.' },
+      ] },
+    ],
+  },
+  ch10: {
+    sub: 'Every element is a box: content, padding, border and margin, and the one line that makes their sizes add up',
+    blocks: [
+      { type: 'lead', html: 'Here is the most important idea in CSS layout: <b>every element is a rectangular box</b>. A paragraph, a heading, a link, an image: all boxes. Each box has four layers, from the inside out. Once you can see these boxes, you can control the space on any page.' },
+
+      { type: 'h', text: 'The four layers' },
+      { type: 'boxmodel' },
+      { type: 'table', head: ['Layer', 'What it is', 'Property'], rows: [
+        ['<b>Content</b>', 'The text or image itself.', '<code>width</code>, <code>height</code>'],
+        ['<b>Padding</b>', 'Space <i>inside</i> the box, between the content and the border. It shows the background colour.', '<code>padding</code>'],
+        ['<b>Border</b>', 'A line around the padding.', '<code>border</code>'],
+        ['<b>Margin</b>', 'Space <i>outside</i> the box, pushing other boxes away. It is always transparent.', '<code>margin</code>'],
+      ] },
+      { type: 'example', title: 'the four layers', height: 200,
+        code: '<p class="box">I am the content.</p>\n<p>I am the next paragraph, pushed away by the margin.</p>',
+        css: '.box {\n  background-color: #ffe7a3;   /* fills content + padding */\n  padding: 20px;\n  border: 4px solid #e0a100;\n  margin-bottom: 30px;\n}' },
+      { type: 'tip', title: 'See the boxes yourself', html: 'In Chrome, Firefox or Edge, right-click any element on any website and choose <b>Inspect</b>. The developer tools show the box model of that element as a diagram, with its real padding, border and margin. It is the best way to understand why something sits where it does.' },
+
+      { type: 'h', text: 'Writing padding and margin' },
+      { type: 'p', html: 'Each side can be set on its own: <code>padding-top</code>, <code>padding-right</code>, <code>padding-bottom</code>, <code>padding-left</code> (and the same for margin). The short form takes one to four values. With four, they go <b>clockwise from the top</b>: top, right, bottom, left.' },
+      { type: 'table', head: ['You write', 'Means'], rows: [
+        ['<code>padding: 1rem;</code>', 'all four sides 1rem'],
+        ['<code>padding: 1rem 2rem;</code>', 'top and bottom 1rem, left and right 2rem'],
+        ['<code>padding: 1rem 2rem 3rem;</code>', 'top 1rem, left and right 2rem, bottom 3rem'],
+        ['<code>padding: 1rem 2rem 3rem 4rem;</code>', 'top, right, bottom, left (clockwise, like a clock from 12)'],
+      ] },
+
+      { type: 'h', text: 'The surprise: width does not include padding' },
+      { type: 'p', html: 'By default, <code>width</code> sets only the <b>content</b>. Padding and border are added <i>on top</i>. So a box with <code>width: 300px</code>, <code>padding: 20px</code> and a <code>5px</code> border is really 300 + 20 + 20 + 5 + 5 = <b>350 pixels</b> wide. This default is called <code>content-box</code>, and it causes endless bugs.' },
+      { type: 'p', html: 'The fix is one property. With <code>box-sizing: border-box</code>, <code>width</code> means the whole box, border included; the padding fits inside. Almost every professional stylesheet starts with this rule, and from now on, so will yours:' },
+      { type: 'code', lang: 'css', code: '*, *::before, *::after {\n  box-sizing: border-box;\n}' },
+      { type: 'playground', title: 'content-box versus border-box', height: 230, tab: 'css',
+        html: '<div class="content-box">content-box: 300px + padding + border</div>\n<div class="border-box">border-box: exactly 300px</div>',
+        css: 'div {\n  width: 300px;\n  padding: 20px;\n  border: 5px solid #1e88c7;\n  margin-bottom: 10px;\n  background-color: #e8f4fb;\n}\n.content-box {\n  box-sizing: content-box;\n}\n.border-box {\n  box-sizing: border-box;\n}' },
+      { type: 'phone', title: 'Why this matters on a phone', html: 'A very common pattern is a box with <code>width: 100%</code> and some padding. With the default <code>content-box</code>, it is 100% <i>plus</i> the padding: wider than the screen, so the phone scrolls sideways. With <code>border-box</code>, 100% means 100%.' },
+
+      { type: 'h', text: 'Margins: centring and collapsing' },
+      { type: 'p', html: 'A block with a width (or a max-width) can be centred with <code>margin: 0 auto</code>: no margin at the top and bottom, and the left and right margins share the free space equally. You used this in chapters 6 and 9.' },
+      { type: 'p', html: 'Margins have one strange habit. When two vertical margins meet, they do not add up: the bigger one wins. A paragraph with <code>margin-bottom: 20px</code> followed by one with <code>margin-top: 30px</code> are 30 pixels apart, not 50. This is called <b>margin collapsing</b>. It only happens vertically, and not inside flex and grid layouts (chapters 22 to 25). A simple habit avoids surprises: give elements margin on one side only, usually the bottom.' },
+
+      { type: 'h', text: 'Width, height and overflow' },
+      { type: 'p', html: 'Blocks are as wide as their container by default, so you rarely need <code>width</code>. Prefer <code>max-width</code> (it can shrink) and <code>min-width</code>. Be even more careful with <code>height</code>: text that fits in a 100px high box on a desktop wraps onto more lines on a phone, and spills out.' },
+      { type: 'playground', title: 'a fixed height', height: 250, tab: 'css',
+        html: '<div class="note">Free delivery on all orders over 30 euros. Orders placed before noon arrive the next working day, everywhere in mainland Greece.</div>\n<p>The next paragraph.</p>',
+        css: '.note {\n  height: 60px;\n  background-color: #fff3cd;\n  border: 2px solid #e0a100;\n  padding: 8px;\n}\n/* Try: replace height with min-height */' },
+      { type: 'p', html: 'On Desktop the text fits. On Phone it overflows the box and runs into the next paragraph. Replace <code>height</code> with <code>min-height</code>: the box is at least that tall, but grows with its content. If you ever must limit a height, <code>overflow</code> decides what happens to the extra: <code>visible</code> (the default), <code>hidden</code> (cut off) or <code>auto</code> (a scroll bar when needed).' },
+      { type: 'trap', title: 'Common mistake: fixed heights for text', html: 'Never give a fixed <code>height</code> to a box that contains text. The amount of text per line changes with the screen width and the reader’s font size. Use <code>min-height</code> or no height at all.' },
+
+      { type: 'buildalong', title: 'A centred contact card', cssMode: true, height: 340,
+        html: '<div class="card">\n  <h2>Contact us</h2>\n  <p>We answer every message within one working day.</p>\n  <p>Phone: 210 123 4567</p>\n</div>',
+        steps: [
+          { title: 'Border-box for everything', text: 'Start every stylesheet with the border-box rule. Nothing changes yet, but every width you set from now on will mean what it says.', css:
+`*, *::before, *::after {
+  box-sizing: border-box;
+}
+.card {
+  background-color: #f1f6fb;
+}` },
+          { title: 'Padding inside', text: 'Padding gives the text room inside the card, so it does not touch the edges. The background fills the padding too.', css:
+`*, *::before, *::after {
+  box-sizing: border-box;
+}
+.card {
+  background-color: #f1f6fb;
+  padding: 1.5rem;
+}` },
+          { title: 'A border', text: 'A thin border outlines the card. The short form is width, style and colour: <code>2px solid #1e88c7</code>.', css:
+`*, *::before, *::after {
+  box-sizing: border-box;
+}
+.card {
+  background-color: #f1f6fb;
+  padding: 1.5rem;
+  border: 2px solid #1e88c7;
+}` },
+          { title: 'A maximum width, centred', text: '<code>max-width: 28rem</code> and <code>margin: 2rem auto</code>: space above and below, and centred. On Desktop it is a neat card; on Phone it takes the full width.', css:
+`*, *::before, *::after {
+  box-sizing: border-box;
+}
+.card {
+  background-color: #f1f6fb;
+  padding: 1.5rem;
+  border: 2px solid #1e88c7;
+  max-width: 28rem;
+  margin: 2rem auto;
+}` },
+          { title: 'Tidy inner margins', text: 'The heading’s default top margin adds extra space at the top of the card. Removing it, and keeping only bottom margins on the paragraphs, makes the spacing even.', css:
+`*, *::before, *::after {
+  box-sizing: border-box;
+}
+.card {
+  background-color: #f1f6fb;
+  padding: 1.5rem;
+  border: 2px solid #1e88c7;
+  max-width: 28rem;
+  margin: 2rem auto;
+}
+.card h2 {
+  margin-top: 0;
+}
+.card p {
+  margin: 0 0 0.75rem;
+}` },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch10-e1', kind: 'practice', title: 'Shorthand padding and margin', tab: 'css', height: 230,
+        task: '<p>Give the <code>.tag</code> a padding of <b>0.25rem on top and bottom</b> and <b>0.75rem on left and right</b>, using the two-value short form. Then give the <code>.box</code> a margin of <b>1rem top, 0 right, 2rem bottom, 0 left</b>, using the four-value form.</p>',
+        html: '<div class="box">\n  <span class="tag">New</span>\n  <p>Fresh figs from Kymi are here.</p>\n</div>\n<p>Next section</p>',
+        css: '.tag {\n  background-color: #1f8a4c;\n  color: white;\n}\n.box {\n  background-color: #eef6f0;\n}',
+        hint: 'Two values are vertical then horizontal: <code>padding: 0.25rem 0.75rem;</code>. Four values go clockwise from the top: <code>margin: 1rem 0 2rem 0;</code>.',
+        solution: { html: '<div class="box">\n  <span class="tag">New</span>\n  <p>Fresh figs from Kymi are here.</p>\n</div>\n<p>Next section</p>', css: '.tag {\n  background-color: #1f8a4c;\n  color: white;\n  padding: 0.25rem 0.75rem;\n}\n.box {\n  background-color: #eef6f0;\n  margin: 1rem 0 2rem 0;\n}' },
+        checks: [
+          { t: (d) => { const t = d.querySelector('.tag'); return CK.cs(t, 'padding-top') === '4px' && CK.cs(t, 'padding-bottom') === '4px' && CK.cs(t, 'padding-left') === '12px' && CK.cs(t, 'padding-right') === '12px'; }, msg: 'The tag has 0.25rem padding top and bottom, 0.75rem left and right.' },
+          { t: (d) => { const b = d.querySelector('.box'); return CK.cs(b, 'margin-top') === '16px' && CK.cs(b, 'margin-bottom') === '32px' && CK.cs(b, 'margin-left') === '0px' && CK.cs(b, 'margin-right') === '0px'; }, msg: 'The box has margin 1rem top, 2rem bottom, 0 at the sides.' },
+        ] },
+      { type: 'exercise', id: 'ch10-e2', kind: 'target', title: 'A centred notice', tab: 'css', height: 260,
+        task: '<p>Make the notice match the target, on a phone and on a desktop:</p><ul><li>border-box sizing;</li><li>at most <code>30rem</code> wide, and centred;</li><li><code>1.5rem</code> padding and a <code>3px solid</code> border in <code>#b25d00</code>;</li><li>a background of <code>#fff2e0</code>.</li></ul>',
+        html: '<div class="notice">\n  <h2>Closed on Monday</h2>\n  <p>The shop is closed on Monday 1 June for the holiday. We open again on Tuesday at 8.</p>\n</div>',
+        css: '',
+        hint: '<code>.notice { box-sizing: border-box; max-width: 30rem; margin: 0 auto; padding: 1.5rem; border: 3px solid #b25d00; background-color: #fff2e0; }</code>',
+        solution: { html: '<div class="notice">\n  <h2>Closed on Monday</h2>\n  <p>The shop is closed on Monday 1 June for the holiday. We open again on Tuesday at 8.</p>\n</div>', css: '.notice {\n  box-sizing: border-box;\n  max-width: 30rem;\n  margin: 0 auto;\n  padding: 1.5rem;\n  border: 3px solid #b25d00;\n  background-color: #fff2e0;\n}' },
+        checks: [
+          { w: 1280, t: (d) => Math.abs(CK.width(d.querySelector('.notice')) - 480) <= 1, msg: 'On a desktop the notice is 30rem (480px) wide, border included.' },
+          { w: 1280, t: (d) => { const r = d.querySelector('.notice').getBoundingClientRect(); const bw = d.documentElement.clientWidth; return Math.abs(r.left - (bw - r.right)) < 3; }, msg: 'On a desktop the notice is centred.' },
+          { w: 360, t: (d) => CK.noSideScroll(d) && CK.width(d.querySelector('.notice')) <= CK.width(d.body) + 1, msg: 'On a phone the notice fits the screen.' },
+          { w: 360, t: (d) => { const n = d.querySelector('.notice'); return CK.cs(n, 'padding-top') === '24px' && CK.cs(n, 'border-top-width') === '3px' && CK.cs(n, 'border-top-style') === 'solid' && CK.isColor(n, 'border-top-color', '#b25d00'); }, msg: 'Padding 1.5rem and a 3px solid #b25d00 border.' },
+          { w: 360, t: (d) => CK.isColor(d.querySelector('.notice'), 'background-color', '#fff2e0'), msg: 'The background is #fff2e0.' },
+        ] },
+      { type: 'exercise', id: 'ch10-e3', kind: 'fix', title: 'The search bar that is too wide', tab: 'css', height: 200,
+        task: '<p>The search box should fill exactly the width of the page. But it has <code>width: 100%</code> <i>and</i> padding and a border, so it is wider than the page: on a phone you can scroll sideways. Fix it <b>without removing the padding or the border</b>.</p>',
+        html: '<h2>Find a recipe</h2>\n<div class="search">Type an ingredient…</div>',
+        css: '.search {\n  width: 100%;\n  padding: 0.75rem 1rem;\n  border: 2px solid #777;\n  color: #777;\n}',
+        hint: 'The padding and border are added on top of 100%. Which <code>box-sizing</code> value puts them inside the width?',
+        solution: { html: '<h2>Find a recipe</h2>\n<div class="search">Type an ingredient…</div>', css: '.search {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 0.75rem 1rem;\n  border: 2px solid #777;\n  color: #777;\n}' },
+        checks: [
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone the page does not scroll sideways.' },
+          { w: 360, t: (d) => Math.abs(CK.width(d.querySelector('.search')) - CK.width(d.body)) <= 1, msg: 'The search box is exactly as wide as the page.' },
+          { w: 360, t: (d) => { const s = d.querySelector('.search'); return CK.cs(s, 'padding-left') === '16px' && CK.cs(s, 'border-left-width') === '2px'; }, msg: 'The padding and the border are still there.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Every element is a box: content, then padding, border and margin.',
+        'Padding is inside (it shows the background); margin is outside (always transparent).',
+        'Short forms: one value for all sides, two for vertical/horizontal, four clockwise from the top.',
+        'Start every stylesheet with <code>*, *::before, *::after { box-sizing: border-box; }</code> so that width includes padding and border.',
+        '<code>margin: 0 auto</code> centres a block that has a max-width. Vertical margins collapse: the larger wins.',
+        'Avoid fixed heights for text; use <code>min-height</code>. Prefer <code>max-width</code> to <code>width</code>.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which layer shows the element’s background colour?', options: ['Margin', 'Padding', 'Both'], a: 1,
+          why: 'The background fills the content and the padding. The margin is always transparent.' },
+        { q: '<code>width: 200px; padding: 10px; border: 5px solid;</code> with the default box-sizing. How wide is the box?', options: ['200px', '220px', '230px'], a: 2,
+          why: '200 + 10 + 10 + 5 + 5 = 230. With <code>border-box</code> it would be exactly 200.' },
+        { q: 'What does <code>margin: 1rem 2rem</code> mean?', options: ['Top 1rem, right 2rem, nothing else', 'Top and bottom 1rem, left and right 2rem', 'Left 1rem, right 2rem'], a: 1,
+          why: 'With two values, the first is vertical (top and bottom) and the second horizontal (left and right).' },
+        { q: 'A paragraph has <code>margin-bottom: 20px</code>, the next has <code>margin-top: 30px</code>. How far apart are they?', options: ['50px', '30px', '20px'], a: 1,
+          why: 'Vertical margins collapse: the bigger one wins.' },
+        { q: 'Why is <code>height: 80px</code> risky for a box with text?', options: ['Text wraps onto more lines on a phone and spills out', 'Heights do not work in CSS', 'It makes the text smaller'], a: 0,
+          why: 'Narrow screens and bigger fonts mean more lines. Use <code>min-height</code> so the box can grow.' },
+        { q: 'How do you centre a block of <code>max-width: 40rem</code>?', options: ['<code>text-align: center</code>', '<code>margin: 0 auto</code>', '<code>padding: auto</code>'], a: 1,
+          why: 'Auto margins on the left and right share the free space equally. text-align centres the text inside, not the box.' },
+      ] },
+    ],
+  },
+  ch11: {
+    sub: 'Background colours, images and gradients, borders and rounded corners, shadows, and images that always fit',
+    blocks: [
+      { type: 'lead', html: 'With colours, fonts and the box model you can already build clean pages. This chapter adds depth and polish: <b>backgrounds</b>, <b>borders</b>, <b>rounded corners</b> and <b>shadows</b>. And it keeps a promise from chapter 4: the one rule that makes every image fit every screen.' },
+
+      { type: 'h', text: 'Images that fit: the promise from chapter 4' },
+      { type: 'p', html: 'In chapter 4, a 1200 pixel image made the phone scroll sideways. Here is the fix, a rule you will put in every stylesheet you ever write:' },
+      { type: 'code', lang: 'css', code: 'img {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}' },
+      { type: 'table', head: ['Declaration', 'What it does'], rows: [
+        ['<code>max-width: 100%</code>', 'An image may never be wider than its container. Small images keep their size; big ones shrink.'],
+        ['<code>height: auto</code>', 'The height follows the width, so the image keeps its shape. Without it, the <code>height</code> attribute would squash the picture.'],
+        ['<code>display: block</code>', 'Removes a small gap that browsers leave under images (they are inline, like letters, by default).'],
+      ] },
+      { type: 'playground', title: 'the image rule', height: 320, tab: 'css',
+        html: '<h2>Summer in Naxos</h2>\n<img src="images/sea.svg" alt="A sunny bay with blue sea and a white boat" width="1200" height="800">\n<p>Our favourite beach, ten minutes from the port.</p>',
+        css: '/* Switch to Phone, then delete the comment marks around the rule */\n/*\nimg {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}\n*/' },
+      { type: 'phone', title: 'Responsive images, part 1', html: 'This rule makes images <i>fit</i>. It does not yet make them <i>light</i>: a phone still downloads the big file. Chapter 30 shows how to send smaller files to smaller screens with <code>srcset</code>.' },
+
+      { type: 'h', text: 'Backgrounds' },
+      { type: 'p', html: 'Besides <code>background-color</code>, a box can have a background image. Unlike <code>&lt;img&gt;</code>, a background image is <b>decoration</b>: screen readers ignore it, so never put important information only in a background.' },
+      { type: 'table', head: ['Property', 'Example', 'What it does'], rows: [
+        ['<code>background-image</code>', '<code>url("images/sea.svg")</code>', 'The image to show behind the content.'],
+        ['<code>background-size</code>', '<code>cover</code>', '<code>cover</code> fills the whole box, cutting off edges if needed: perfect for banners at any width.'],
+        ['<code>background-position</code>', '<code>center</code>', 'Which part stays visible when the image is cut.'],
+        ['<code>background-repeat</code>', '<code>no-repeat</code>', 'Images repeat like tiles by default; this stops it.'],
+      ] },
+      { type: 'h', text: 'Gradients' },
+      { type: 'p', html: 'A gradient is a background image made by CSS: a smooth change from one colour to another. No file to download, and it fits any size.' },
+      { type: 'example', title: 'gradients', height: 200,
+        code: '<div class="sunset">linear-gradient</div>\n<div class="sea">to right, two colours</div>',
+        css: 'div {\n  padding: 1.5rem;\n  margin-bottom: 0.5rem;\n  color: white;\n  font-weight: bold;\n}\n.sunset {\n  background-image: linear-gradient(#ff8a00, #e52e71);\n}\n.sea {\n  background-image: linear-gradient(to right, #0b4f80, #1e88c7);\n}' },
+      { type: 'tip', title: 'Text on images', html: 'Text on top of a photo is often hard to read on part of it. Put a see-through dark gradient between them: <code>background-image: linear-gradient(rgb(0 0 0 / 50%), rgb(0 0 0 / 50%)), url("photo.jpg");</code> The first layer darkens the photo evenly.' },
+
+      { type: 'h', text: 'Borders and rounded corners' },
+      { type: 'p', html: 'The <code>border</code> short form takes three values: <b>width</b>, <b>style</b> and <b>colour</b>, as in <code>border: 2px solid #ccc</code>. The style is required: without it, there is no border at all. Styles include <code>solid</code>, <code>dashed</code> and <code>dotted</code>. You can also set one side only: <code>border-bottom: 3px solid gold</code>.' },
+      { type: 'p', html: '<code>border-radius</code> rounds the corners. Small values soften a card or a button; <code>50%</code> on a square makes a circle, the classic profile picture.' },
+      { type: 'example', title: 'radius', height: 170,
+        code: '<div class="soft">8px</div>\n<div class="pill">999px</div>\n<img class="round" src="images/avatar.svg" alt="" width="80" height="80">',
+        css: 'div {\n  display: inline-block;\n  padding: 0.75rem 1.25rem;\n  background-color: #3a5bd9;\n  color: white;\n  margin: 0 0.5rem 0.5rem 0;\n}\n.soft {\n  border-radius: 8px;\n}\n.pill {\n  border-radius: 999px;\n}\n.round {\n  border-radius: 50%;\n}' },
+
+      { type: 'h', text: 'Shadows' },
+      { type: 'p', html: '<code>box-shadow</code> adds a shadow behind a box and makes it look lifted from the page. Its values are: move right, move down, blur, and colour. Soft, see-through shadows look the most natural:' },
+      { type: 'code', lang: 'css', code: '.card {\n  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);\n}' },
+      { type: 'trap', title: 'Common mistake: heavy shadows', html: '<code>box-shadow: 5px 5px 5px black</code> looks like the 1990s. Real shadows are soft and light: little or no sideways offset, a bigger blur, and a colour of 10 to 20% black.' },
+
+      { type: 'buildalong', title: 'A travel card', cssMode: true, height: 420,
+        html: '<article class="card">\n  <img src="images/sea.svg" alt="A sunny bay with a white boat" width="1200" height="800">\n  <div class="card-body">\n    <h2>Naxos in June</h2>\n    <p>Seven nights by the sea, ferry included.</p>\n    <p class="price">from 540 €</p>\n  </div>\n</article>',
+        steps: [
+          { title: 'The image fits', text: 'The basic image rule first, and border-box. On Phone, the picture now fits the screen instead of spilling out.', css:
+`*, *::before, *::after {
+  box-sizing: border-box;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}` },
+          { title: 'A card with a limit', text: 'The card gets a white background, a maximum width and centring. A soft grey page background makes the white card stand out.', css:
+`*, *::before, *::after {
+  box-sizing: border-box;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+body {
+  background-color: #eef1f6;
+}
+.card {
+  max-width: 22rem;
+  margin: 1rem auto;
+  background-color: white;
+}
+.card-body {
+  padding: 1rem 1.25rem;
+}` },
+          { title: 'Rounded corners', text: 'A radius softens the card. <code>overflow: hidden</code> makes the image follow the rounded corners too, instead of sticking out at the top.', css:
+`*, *::before, *::after {
+  box-sizing: border-box;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+body {
+  background-color: #eef1f6;
+}
+.card {
+  max-width: 22rem;
+  margin: 1rem auto;
+  background-color: white;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.card-body {
+  padding: 1rem 1.25rem;
+}` },
+          { title: 'A soft shadow', text: 'A light shadow lifts the card off the page.', css:
+`*, *::before, *::after {
+  box-sizing: border-box;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+body {
+  background-color: #eef1f6;
+}
+.card {
+  max-width: 22rem;
+  margin: 1rem auto;
+  background-color: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+}
+.card-body {
+  padding: 1rem 1.25rem;
+}` },
+          { title: 'A pill-shaped price', text: 'The price becomes a small badge: a gradient background, white bold text, and a very large radius for round ends. Check Phone and Desktop: the card looks right on both.', css:
+`*, *::before, *::after {
+  box-sizing: border-box;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+body {
+  background-color: #eef1f6;
+}
+.card {
+  max-width: 22rem;
+  margin: 1rem auto;
+  background-color: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+}
+.card-body {
+  padding: 1rem 1.25rem;
+}
+.price {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background-image: linear-gradient(to right, #0b4f80, #1e88c7);
+  color: white;
+  font-weight: bold;
+}` },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch11-e1', kind: 'practice', title: 'Make the photos fit', tab: 'css', height: 300,
+        task: '<p>On a phone, both photos are wider than the screen. Write the image rule so every image fits its container and keeps its shape.</p>',
+        html: '<h1>Our bakery</h1>\n<img src="images/bread.svg" alt="A round loaf on a wooden board" width="800" height="600">\n<img src="images/sea.svg" alt="The bay in front of the shop" width="1200" height="800">',
+        css: '',
+        hint: '<code>img { max-width: 100%; height: auto; display: block; }</code>',
+        solution: { html: '<h1>Our bakery</h1>\n<img src="images/bread.svg" alt="A round loaf on a wooden board" width="800" height="600">\n<img src="images/sea.svg" alt="The bay in front of the shop" width="1200" height="800">', css: 'img {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}' },
+        checks: [
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone the page does not scroll sideways.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('img')].every((i) => CK.width(i) <= CK.width(d.body) + 1), msg: 'Every image fits inside the page.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('img')].every((i) => { const r = i.getBoundingClientRect(); const ratio = +i.getAttribute('width') / +i.getAttribute('height'); return Math.abs(r.width / r.height - ratio) < 0.03; }), msg: 'Every image keeps its shape (<code>height: auto</code>).' },
+          { w: 1280, t: (d) => Math.abs(CK.width(d.querySelector('img[src*="bread"]')) - 800) <= 1, msg: 'On a desktop, the 800px image is not stretched or shrunk.' },
+        ] },
+      { type: 'exercise', id: 'ch11-e2', kind: 'target', title: 'A welcome banner', tab: 'css', height: 260,
+        task: '<p>Style the banner to match the target:</p><ul><li>a <b>linear gradient</b> background from <code>#3a5bd9</code> to <code>#7a4fd6</code>, going <b>to right</b>;</li><li>white text, <code>2rem</code> padding;</li><li>corners rounded by <code>16px</code>;</li><li>a soft shadow: <code>0 8px 24px rgb(0 0 0 / 20%)</code>.</li></ul>',
+        html: '<div class="banner">\n  <h1>Welcome to CSS School</h1>\n  <p>Learn to build pages that work on every screen.</p>\n</div>',
+        css: '',
+        hint: '<code>background-image: linear-gradient(to right, #3a5bd9, #7a4fd6);</code> is the gradient. Then <code>color</code>, <code>padding</code>, <code>border-radius</code> and <code>box-shadow</code>.',
+        solution: { html: '<div class="banner">\n  <h1>Welcome to CSS School</h1>\n  <p>Learn to build pages that work on every screen.</p>\n</div>', css: '.banner {\n  background-image: linear-gradient(to right, #3a5bd9, #7a4fd6);\n  color: white;\n  padding: 2rem;\n  border-radius: 16px;\n  box-shadow: 0 8px 24px rgb(0 0 0 / 20%);\n}' },
+        checks: [
+          { t: (d) => { const v = CK.cs(d.querySelector('.banner'), 'background-image'); return /linear-gradient\(to right/.test(v) && v.includes(CK.color(d, '#3a5bd9')) && v.includes(CK.color(d, '#7a4fd6')); }, msg: 'The background is a gradient to the right, from #3a5bd9 to #7a4fd6.' },
+          { t: (d) => CK.isColor(d.querySelector('.banner h1'), 'color', 'white') && CK.cs(d.querySelector('.banner'), 'padding-top') === '32px', msg: 'The text is white, and the padding is 2rem.' },
+          { t: (d) => CK.cs(d.querySelector('.banner'), 'border-top-left-radius') === '16px', msg: 'The corners are rounded by 16px.' },
+          { t: (d) => /0px 8px 24px/.test(CK.cs(d.querySelector('.banner'), 'box-shadow')), msg: 'The banner has the soft shadow.' },
+        ] },
+      { type: 'exercise', id: 'ch11-e3', kind: 'fix', title: 'The button without a border', tab: 'css', height: 200,
+        task: '<p>This button should have a <b>2px solid</b> dark border, corners rounded by <b>8px</b>, and a light shadow. None of the three works. Fix the CSS.</p>',
+        html: '<a class="button" href="#">Book a table</a>',
+        css: '.button {\n  display: inline-block;\n  padding: 0.75rem 1.5rem;\n  color: #1b1f2a;\n  text-decoration: none;\n  border: 2px #1b1f2a;\n  border-radious: 8px;\n  box-shadow: 0, 2px, 6px, rgb(0 0 0 / 20%);\n}',
+        hint: 'The border is missing its style (<code>solid</code>). <code>radious</code> is misspelled. And box-shadow values are separated by spaces, not commas.',
+        solution: { html: '<a class="button" href="#">Book a table</a>', css: '.button {\n  display: inline-block;\n  padding: 0.75rem 1.5rem;\n  color: #1b1f2a;\n  text-decoration: none;\n  border: 2px solid #1b1f2a;\n  border-radius: 8px;\n  box-shadow: 0 2px 6px rgb(0 0 0 / 20%);\n}' },
+        checks: [
+          { t: (d) => { const b = d.querySelector('.button'); return CK.cs(b, 'border-top-style') === 'solid' && CK.cs(b, 'border-top-width') === '2px'; }, msg: 'The button has a 2px solid border.' },
+          { t: (d) => CK.cs(d.querySelector('.button'), 'border-top-left-radius') === '8px', msg: 'The corners are rounded by 8px.' },
+          { t: (d) => CK.cs(d.querySelector('.button'), 'box-shadow') !== 'none', msg: 'The button has a shadow.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Put <code>img { max-width: 100%; height: auto; display: block; }</code> in every stylesheet: images then fit every screen.',
+        'Background images are decoration; <code>background-size: cover</code> fills any box. Important pictures belong in <code>&lt;img&gt;</code>.',
+        'Gradients (<code>linear-gradient()</code>) are backgrounds drawn by CSS: no download, any size.',
+        '<code>border</code> needs width, style and colour; without a style there is no border.',
+        '<code>border-radius</code> rounds corners: <code>50%</code> on a square gives a circle, <code>999px</code> a pill.',
+        'Shadows should be soft: <code>box-shadow: 0 4px 12px rgb(0 0 0 / 15%)</code>.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which declaration stops an image from being wider than its container?', options: ['<code>width: 100%</code>', '<code>max-width: 100%</code>', '<code>overflow: hidden</code>'], a: 1,
+          why: '<code>max-width</code> is a limit: big images shrink, small ones keep their size. <code>width: 100%</code> would also stretch small images.' },
+        { q: 'Why add <code>height: auto</code> to images?', options: ['So they keep their shape when the width shrinks', 'So they load faster', 'It is not needed'], a: 0,
+          why: 'Without it, the height attribute would stay fixed while the width shrinks, squashing the image.' },
+        { q: '<code>border: 3px red;</code> shows no border. Why?', options: ['Red is not allowed', 'The style, such as <code>solid</code>, is missing', 'The width must be in rem'], a: 1,
+          why: 'A border without a style has the style <code>none</code>, so nothing is drawn.' },
+        { q: 'How do you turn a square photo into a circle?', options: ['<code>border-radius: 50%</code>', '<code>shape: circle</code>', '<code>border: round</code>'], a: 0,
+          why: 'Rounding each corner by half the size meets in the middle of each side, which makes a circle.' },
+        { q: 'Which shadow looks most natural?', options: ['<code>10px 10px 0 black</code>', '<code>0 4px 12px rgb(0 0 0 / 15%)</code>', '<code>0 0 2px red</code>'], a: 1,
+          why: 'Small offset, big blur, light see-through colour: like a real soft shadow.' },
+        { q: 'A banner has important text only inside its background image. What is the problem?', options: ['Nothing', 'Screen readers cannot read it, and it may be cut off on a phone', 'Background images do not work on phones'], a: 1,
+          why: 'Background images are decoration. Text belongs in the HTML, where everyone can read it at any width.' },
+      ] },
+    ],
+  },
+  p1: {
+    sub: 'Put Level 1 together: a complete, responsive profile page, built by you from an empty file',
+    blocks: [
+      { type: 'lead', html: 'Time to use everything from Level 1 at once. You will build a <b>personal profile page</b>: a photo, a name, a short introduction, a list of skills and ways to get in touch. It must be well structured, comfortable to read, and look right on a phone <i>and</i> on a desktop. Plan about an hour.' },
+
+      { type: 'h', text: 'What you will build' },
+      { type: 'p', html: 'On a phone, everything sits in one column that uses the whole width. On a desktop, the content is a centred card of a readable width, on a soft background. The photo is a circle. Look at the target below with the Phone and Desktop buttons before you start.' },
+
+      { type: 'h', text: 'The plan, step by step' },
+      { type: 'flow', items: [
+        '<b>Structure first (chapters 2 to 5).</b> Inside the body: a <code>&lt;main&gt;</code> holding an <code>&lt;article class="profile"&gt;</code>, and a <code>&lt;footer&gt;</code> after main. Inside the article: the photo, the <code>&lt;h1&gt;</code> with the name, a short paragraph, an <code>&lt;h2&gt;</code> “Skills” with a list, and an <code>&lt;h2&gt;</code> “Contact” with an email link.',
+        '<b>The photo (chapter 4).</b> Use <code>images/avatar.svg</code>, with alt text, <code>width="400"</code> and <code>height="400"</code>.',
+        '<b>The base (chapters 8 to 10).</b> The border-box rule, a font stack, a body text size of <code>1rem</code> or more and a line height around 1.6.',
+        '<b>Images that fit (chapter 11).</b> The image rule, then make the profile photo a circle about 8rem wide.',
+        '<b>The card (chapters 10 and 11).</b> The article gets a white background, padding, rounded corners and a soft shadow, a <code>max-width</code> of about 36rem and <code>margin: 0 auto</code>.',
+        '<b>Check on every width.</b> Use the Phone, Tablet and Desktop buttons, and the slider, then press Check my answer.',
+      ] },
+
+      { type: 'h', text: 'The responsive checklist' },
+      { type: 'p', html: 'Use this list on every project from now on. Each item is something you learnt in Level 1:' },
+      { type: 'table', head: ['Check', 'How'], rows: [
+        ['The page does not scroll sideways on a 360px phone', 'No fixed widths in <code>px</code>; <code>max-width</code> instead of <code>width</code>; the image rule; <code>overflow-wrap</code> for long words.'],
+        ['Text is readable without zooming', 'At least <code>1rem</code>, line height about 1.6, strong contrast.'],
+        ['Lines are not too long on a desktop', '<code>max-width</code> in <code>ch</code> or <code>rem</code> on the text container.'],
+        ['Sizes add up', '<code>box-sizing: border-box</code> on everything.'],
+        ['Nothing is cut off', 'No fixed <code>height</code> on boxes with text.'],
+        ['The viewport line is in the head', 'For a real page file; the previews here add it for you.'],
+      ] },
+
+      { type: 'exercise', id: 'p1-build', kind: 'project', title: 'Your profile page', height: 480,
+        task: '<p>Build the page in the HTML and CSS tabs. You can write about yourself, or use the example text in the HTML tab. When you press <b>Check my answer</b>, your page is tested on a <b>360px phone</b> and on a <b>1280px desktop</b>.</p><p>Stuck? Open the hint, or go back to the chapter named in each step above. The solution is there if you need it, but try first: this is where you learn the most.</p>',
+        html: '<!--\n  Example text you can use:\n  Name: Eleni Georgiou\n  About: I am a primary school teacher in Thessaloniki. I am learning to build web pages so I can make a site for my class.\n  Skills: Teaching, Drawing, HTML and CSS, Speaking English and French\n  Email: eleni@example.com\n-->\n',
+        css: '/* Your CSS here */\n',
+        hint: 'Write the HTML structure first, with no CSS: main, article, footer. Check it on Phone: it should already be readable. Then add CSS one rule at a time, starting with border-box and the image rule. For the circle: <code>.profile img { width: 8rem; height: 8rem; border-radius: 50%; }</code>.',
+        solution: { html:
+`<main>
+  <article class="profile">
+    <img src="images/avatar.svg" alt="Eleni smiling, with short dark hair" width="400" height="400">
+    <h1>Eleni Georgiou</h1>
+    <p>I am a primary school teacher in Thessaloniki. I am learning to build web pages so I can make a site for my class.</p>
+    <h2>Skills</h2>
+    <ul>
+      <li>Teaching</li>
+      <li>Drawing</li>
+      <li>HTML and CSS</li>
+      <li>Speaking English and French</li>
+    </ul>
+    <h2>Contact</h2>
+    <p>Write to me at <a href="mailto:eleni@example.com">eleni@example.com</a>.</p>
+  </article>
+</main>
+<footer>
+  <p>&copy; 2026 Eleni Georgiou</p>
+</footer>`,
+          css:
+`*, *::before, *::after {
+  box-sizing: border-box;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+body {
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #2b2b2b;
+  background-color: #eef1f6;
+}
+.profile {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 10%);
+}
+.profile img {
+  width: 8rem;
+  height: 8rem;
+  border-radius: 50%;
+}
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
+}
+h2 {
+  font-size: 1.25rem;
+  color: #3a5bd9;
+}
+a {
+  color: #3a5bd9;
+}
+footer {
+  text-align: center;
+  font-size: 0.875rem;
+  color: #666;
+}` },
+        explain: 'Notice how little CSS is about the phone: the page is mobile first. Everything is fluid by default, and only <code>max-width</code> and <code>margin: 0 auto</code> handle wide screens.',
+        checks: [
+          { w: 360, t: (d) => !!d.querySelector('main article.profile') && !!d.querySelector('footer') && !d.querySelector('main footer'), msg: 'Structure: <code>main</code> holds <code>article.profile</code>, and a <code>footer</code> comes after main.' },
+          { w: 360, t: (d) => d.querySelectorAll('h1').length === 1 && d.querySelectorAll('.profile h2').length >= 2, msg: 'One <code>h1</code> with the name, and at least two <code>h2</code> headings.' },
+          { w: 360, t: (d) => !!d.querySelector('.profile ul li') && !!d.querySelector('.profile a[href^="mailto:"]'), msg: 'A list of skills and an email link (<code>mailto:</code>).' },
+          { w: 360, t: (d) => { const i = d.querySelector('.profile img'); return i && /avatar\.svg$/.test(i.getAttribute('src') || '') && i.alt.trim().length > 3 && i.getAttribute('width') && i.getAttribute('height'); }, msg: 'The photo has alt text, a width and a height.' },
+          { w: 360, t: (d) => { const i = d.querySelector('.profile img'); return i && CK.cs(i, 'border-top-left-radius') === '50%' || (i && parseFloat(CK.cs(i, 'border-top-left-radius')) >= CK.width(i) / 2 - 1); }, msg: 'The photo is a circle.' },
+          { w: 360, t: (d) => { const i = d.querySelector('.profile img'); if (!i) return false; const r = i.getBoundingClientRect(); return Math.abs(r.width - r.height) < 2 && r.width >= 64 && r.width <= 240; }, msg: 'The photo is square and a sensible size (between 4rem and 15rem).' },
+          { w: 360, t: (d) => CK.cs(d.querySelector('.profile'), 'box-sizing') === 'border-box', msg: 'Border-box sizing is on.' },
+          { w: 360, t: (d) => { const p = d.querySelector('.profile p'); return p && parseFloat(CK.cs(p, 'font-size')) >= 16 && parseFloat(CK.cs(p, 'line-height')) / parseFloat(CK.cs(p, 'font-size')) >= 1.4; }, msg: 'Body text is at least 1rem with a line height of 1.4 or more.' },
+          { w: 360, t: (d) => { const a = d.querySelector('.profile'); return CK.cs(a, 'box-shadow') !== 'none' && parseFloat(CK.cs(a, 'border-top-left-radius')) > 0 && parseFloat(CK.cs(a, 'padding-top')) >= 8; }, msg: 'The card has padding, rounded corners and a shadow.' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone, nothing scrolls sideways.' },
+          { w: 360, t: (d) => CK.width(d.querySelector('.profile')) >= CK.width(d.body) - 2, msg: 'On a phone, the card uses the full width.' },
+          { w: 1280, t: (d) => { const w = CK.width(d.querySelector('.profile')); return w >= 400 && w <= 800; }, msg: 'On a desktop, the card has a readable width (between 25rem and 50rem).' },
+          { w: 1280, t: (d) => { const r = d.querySelector('.profile').getBoundingClientRect(); const bw = d.documentElement.clientWidth; return Math.abs(r.left - (bw - r.right)) < 3; }, msg: 'On a desktop, the card is centred.' },
+        ] },
+
+      { type: 'h', text: 'When you are done' },
+      { type: 'p', html: 'Copy your HTML into a file called <code>index.html</code> (inside a full skeleton from chapter 2, with the viewport line), your CSS into <code>style.css</code>, link them, and open the page on your own phone. Seeing your page on a real device is the best reward of Level 1.' },
+      { type: 'tip', title: 'Next: Level 2', html: 'Level 2 adds forms, tables and media, explains exactly which CSS rule wins when two disagree, and then spends ten chapters on layout and responsive design: Flexbox, Grid, media queries, fluid sizes and more.' },
+    ],
+  },
 };
 
 /* ============================================================
@@ -2656,6 +3364,12 @@ function renderBlock(b) {
     case 'exercise': return `<div class="ex" data-rt="${rt(b)}"></div>`;
     case 'quiz': return `<section class="quiz" data-rt="${rt(b)}"></section>`;
     case 'phones': return renderPhones(b);
+    case 'boxmodel': return `<figure class="bm-fig"><div class="bm" role="img" aria-label="The box model: margin outside, then border, then padding, then the content in the middle.">
+        <div class="bm-margin"><span class="bm-label">margin</span>
+          <div class="bm-border"><span class="bm-label">border</span>
+            <div class="bm-padding"><span class="bm-label">padding</span>
+              <div class="bm-content">content</div></div></div></div></div>
+        <figcaption>From the inside out: content, padding, border, margin.</figcaption></figure>`;
     case 'landmarks': return `<figure class="wf-fig">
         <div class="wf" role="img" aria-label="A page made of landmarks: header, nav, main with an article and a section, aside, and footer.">
           <div class="wf-header">&lt;header&gt;<small>logo and site name</small></div>
@@ -2883,6 +3597,7 @@ const EX_KINDS = {
   practice: ['practice', 'Practice'],
   target: ['target', 'Match the target'],
   fix: ['fix', 'Fix it'],
+  project: ['target', 'Project'],
 };
 function mountExercise(el, b) {
   const [cls, kindName] = EX_KINDS[b.kind];
