@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <title>A sunny bay with blue sea, a white boat and hills</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4f2"/><stop offset="1" stop-color="#d9f0ff"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e88c7"/><stop offset="1" stop-color="#0b4f80"/></linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="950" cy="170" r="80" fill="#ffd54a"/>
+  <path d="M0 470 C200 360 380 380 560 450 C720 390 900 360 1200 440 L1200 520 L0 520 Z" fill="#8fb36b"/>
+  <path d="M0 500 C250 430 500 470 700 500 C900 460 1050 470 1200 500 L1200 540 L0 540 Z" fill="#6f9550"/>
+  <rect y="520" width="1200" height="280" fill="url(#sea)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round">
+    <path d="M80 600 q30 -14 60 0 t60 0"/><path d="M420 660 q30 -14 60 0 t60 0"/><path d="M820 620 q30 -14 60 0 t60 0"/><path d="M1000 720 q30 -14 60 0 t60 0"/><path d="M220 740 q30 -14 60 0 t60 0"/>
+  </g>
+  <path d="M560 600 L700 600 L680 630 L580 630 Z" fill="#ffffff"/>
+  <path d="M628 598 L628 520 L676 590 Z" fill="#ffffff"/>
+  <path d="M624 598 L624 535 L592 590 Z" fill="#f3e6c8"/>
+</svg>

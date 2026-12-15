@@ -444,6 +444,32 @@ mark.new { background: color-mix(in srgb, var(--good) 22%, transparent); color: 
 .phone-page { position: absolute; top: 0; left: 0; transform-origin: top left; color: #111; font-family: system-ui, sans-serif; font-size: 16px; line-height: 1.5; padding: 16px; }
 .phone-page h4 { font-size: 28px; margin: 0 0 8px; line-height: 1.2; }
 .phone-page p { margin: 0 0 10px; }
+
+/* ---------- Landmarks wireframe (reflows with the screen) ---------- */
+.wf-fig { margin: 1.2rem 0; }
+.wf-fig figcaption { margin-top: 0.5rem; font-size: 0.9rem; color: var(--muted); }
+.wf {
+  display: grid; gap: 0.5rem; padding: 0.6rem;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
+  font-family: var(--mono); font-size: 0.85rem; font-weight: 700;
+  grid-template-areas: "header" "nav" "main" "aside" "footer";
+}
+.wf > div, .wf-main > div { padding: 0.6rem 0.75rem; border-radius: 8px; border: 2px dashed; }
+.wf small { display: block; font-family: var(--font); font-weight: 400; font-size: 0.78rem; color: var(--muted); }
+.wf-header { grid-area: header; border-color: #3a5bd9 !important; background: color-mix(in srgb, #3a5bd9 10%, transparent); }
+.wf-nav { grid-area: nav; border-color: #7a4fd6 !important; background: color-mix(in srgb, #7a4fd6 10%, transparent); }
+.wf-main { grid-area: main; border-color: #1f8a4c !important; background: color-mix(in srgb, #1f8a4c 8%, transparent); display: grid; gap: 0.5rem; }
+.wf-main > div { margin-top: 0.1rem; }
+.wf-article { border-color: #1f8a4c !important; }
+.wf-section { border-color: #1f8a4c !important; }
+.wf-aside { grid-area: aside; border-color: #b25d00 !important; background: color-mix(in srgb, #b25d00 10%, transparent); }
+.wf-footer { grid-area: footer; border-color: #6b7280 !important; background: color-mix(in srgb, #6b7280 10%, transparent); }
+@media (min-width: 1200px) {
+  .wf { grid-template-columns: 2fr 1fr; grid-template-areas: "header header" "nav nav" "main aside" "footer footer"; }
+}
+@media (min-width: 640px) and (max-width: 959px) {
+  .wf { grid-template-columns: 2fr 1fr; grid-template-areas: "header header" "nav nav" "main aside" "footer footer"; }
+}
 </style>
 </head>
 <body>
@@ -471,9 +497,9 @@ const COURSE = [
     { name: 'Part A · HTML foundations', items: [
       { id: 'ch01', n: 1, title: 'How a web page works', min: 25, ready: true },
       { id: 'ch02', n: 2, title: 'The skeleton of a page', min: 25, ready: true },
-      { id: 'ch03', n: 3, title: 'Text', min: 20 },
-      { id: 'ch04', n: 4, title: 'Links and images', min: 20 },
-      { id: 'ch05', n: 5, title: 'Semantic structure', min: 20 },
+      { id: 'ch03', n: 3, title: 'Text', min: 35, ready: true },
+      { id: 'ch04', n: 4, title: 'Links and images', min: 35, ready: true },
+      { id: 'ch05', n: 5, title: 'Semantic structure', min: 35, ready: true },
     ]},
     { name: 'Part B · CSS foundations', items: [
       { id: 'ch06', n: 6, title: 'What CSS is', min: 15 },
@@ -1014,6 +1040,772 @@ const CHAPTERS = {
       ] },
     ],
   },
+  ch03: {
+    sub: 'Headings, paragraphs, lists and emphasis: giving words their meaning',
+    blocks: [
+      { type: 'lead', html: 'Most of the web is text. HTML does not make text pretty; that is the job of CSS. HTML says what each piece of text <b>is</b>: a heading, a paragraph, an item in a list, a word that matters. Browsers, search engines and screen readers all use this meaning, and so will your CSS later.' },
+
+      { type: 'h', text: 'Headings: the outline of your page' },
+      { type: 'p', html: 'HTML has six levels of headings, from <code>&lt;h1&gt;</code>, the most important, to <code>&lt;h6&gt;</code>, the least. Together they make an <b>outline</b>, like the table of contents of a book:' },
+      { type: 'code', code:
+`<h1>Athens Bakery</h1>
+  <h2>Our bread</h2>
+    <h3>Olive bread</h3>
+    <h3>Sourdough</h3>
+  <h2>Opening hours</h2>` },
+      { type: 'p', html: 'The spaces at the start of the lines are only there so that you can see the outline. Three rules make headings work well:' },
+      { type: 'flow', items: [
+        '<b>One <code>&lt;h1&gt;</code> per page.</b> It says what the whole page is about, like the title of a book.',
+        '<b>Do not skip levels.</b> After an <code>&lt;h2&gt;</code> comes an <code>&lt;h3&gt;</code>, not an <code>&lt;h4&gt;</code>. A skipped level looks like a missing chapter.',
+        '<b>Choose by meaning, not by size.</b> If a heading looks too big, change its size with CSS. Never pick <code>&lt;h4&gt;</code> just because it is smaller.',
+      ] },
+      { type: 'tip', title: 'Why it matters', html: 'Many people who use screen readers jump from heading to heading to find what they need, the way you skim a page with your eyes. Search engines also read headings to understand what a page is about.' },
+
+      { type: 'h', text: 'Paragraphs and white space' },
+      { type: 'p', html: 'Every block of ordinary text goes in a <code>&lt;p&gt;</code>. Here is something that surprises everybody at first: <b>the browser ignores extra spaces and line breaks in your code.</b> Many spaces become one space. A new line in your code becomes a space too.' },
+      { type: 'example', title: 'white space', height: 170, code:
+`<p>This     has     many     spaces.</p>
+<p>This line
+continues here,
+and here.</p>` },
+      { type: 'p', html: 'This is good news for responsive design. The browser decides where lines break, based on the width of the screen. You write the text once, and it fits a phone and a desktop.' },
+      { type: 'p', html: 'When a line break is part of the content itself, as in an address or a poem, use <code>&lt;br&gt;</code>. It is an empty element, like <code>&lt;img&gt;</code>:' },
+      { type: 'code', code:
+`<p>Athens Bakery<br>
+12 Market Street<br>
+Athens 105 52</p>` },
+      { type: 'trap', title: 'Common mistake: br for spacing', html: 'Do not use several <code>&lt;br&gt;</code> elements to make space between paragraphs. Spacing is a question of looks, so it belongs to CSS. Use one <code>&lt;p&gt;</code> per paragraph, and let CSS decide the gaps.' },
+
+      { type: 'h', text: 'Emphasis: strong and em' },
+      { type: 'p', html: 'In chapter 1 you used <code>&lt;b&gt;</code> for bold. HTML has two elements that carry <b>meaning</b> as well as a look:' },
+      { type: 'table', head: ['Element', 'Meaning', 'Looks like (by default)'], rows: [
+        ['<code>&lt;strong&gt;</code>', 'This is important: a warning, a key fact.', '<strong>bold</strong>'],
+        ['<code>&lt;em&gt;</code>', 'Stress, the way you would say a word more strongly.', '<em>italic</em>'],
+        ['<code>&lt;b&gt;</code>', 'Draw attention, but no extra importance: a product name, a keyword.', '<b>bold</b>'],
+        ['<code>&lt;i&gt;</code>', 'A different voice: a foreign word, a thought, a ship’s name.', '<i>italic</i>'],
+      ] },
+      { type: 'p', html: 'Screen readers may say <code>&lt;strong&gt;</code> and <code>&lt;em&gt;</code> differently. Compare “I <em>never</em> said that” with “I never said <em>that</em>”: the stress changes the meaning. Use <code>&lt;strong&gt;</code> and <code>&lt;em&gt;</code> when the emphasis matters to the meaning.' },
+
+      { type: 'h', text: 'Lists' },
+      { type: 'p', html: 'There are two main kinds of list. Both hold <code>&lt;li&gt;</code> items, and nothing else may sit directly inside them.' },
+      { type: 'trio', items: [
+        { badge: '<ul>', title: 'Unordered list', text: 'Bullets. Use it when the order does not matter: ingredients, features, links in a menu.' },
+        { badge: '<ol>', title: 'Ordered list', text: 'Numbers. Use it when the order matters: the steps of a recipe, a top 10, directions.' },
+      ] },
+      { type: 'p', html: 'A list item can hold another whole list. This is a <b>nested list</b>. The inner list goes <i>inside</i> the <code>&lt;li&gt;</code>, before its closing tag:' },
+      { type: 'example', title: 'a nested list', height: 230, code:
+`<ol>
+  <li>Make the dough
+    <ul>
+      <li>500 g flour</li>
+      <li>300 ml warm water</li>
+    </ul>
+  </li>
+  <li>Let it rise for 2 hours</li>
+  <li>Bake for 40 minutes</li>
+</ol>` },
+      { type: 'trap', title: 'Common mistake: a list inside a list, but outside the item', html: '<code>&lt;ul&gt;&lt;li&gt;Dough&lt;/li&gt;&lt;ul&gt;…&lt;/ul&gt;&lt;/ul&gt;</code> is wrong: an <code>&lt;ul&gt;</code> may only hold <code>&lt;li&gt;</code> items. Put the inner list inside the item it belongs to.' },
+
+      { type: 'h', text: 'Quotes and special characters' },
+      { type: 'p', html: 'A long quote from someone else goes in a <code>&lt;blockquote&gt;</code>. Browsers indent it by default.' },
+      { type: 'p', html: 'Some characters have a special job in HTML. To show a <code>&lt;</code> on the page, you cannot just type it, because the browser would think a tag is starting. You write an <b>entity</b> instead: a code that starts with <code>&amp;</code> and ends with <code>;</code>.' },
+      { type: 'table', head: ['You write', 'You see', 'Used for'], rows: [
+        ['<code>&amp;lt;</code> and <code>&amp;gt;</code>', '&lt; and &gt;', 'Showing tags as text, for example in a lesson like this one.'],
+        ['<code>&amp;amp;</code>', '&amp;', 'An ampersand, as in “Salt &amp; Pepper”.'],
+        ['<code>&amp;nbsp;</code>', 'a space that never breaks', 'Keeping words together on one line: <code>10&amp;nbsp;km</code>, <code>Mr&amp;nbsp;Papadakis</code>.'],
+        ['<code>&amp;copy;</code>', '©', 'Copyright notices.'],
+      ] },
+      { type: 'phone', title: 'On a phone', html: 'On a narrow screen, a line can break anywhere there is a space. “10 km” could end up as “10” at the end of one line and “km” at the start of the next. A non-breaking space, <code>&amp;nbsp;</code>, keeps the two together. Use it between numbers and their units, and in short names.' },
+
+      { type: 'buildalong', title: 'A recipe page', height: 360, steps: [
+        { title: 'The title and an introduction', text: 'Start with the one main heading, and a paragraph that says what the page is about.', code:
+`<h1>Spanakopita</h1>
+<p>A Greek spinach pie with crispy pastry. It serves 6 people.</p>` },
+        { title: 'Sections with h2', text: 'The recipe has two parts, so each gets an <code>&lt;h2&gt;</code>. The outline is now: one h1, two h2s under it.', code:
+`<h1>Spanakopita</h1>
+<p>A Greek spinach pie with crispy pastry. It serves 6 people.</p>
+<h2>Ingredients</h2>
+<h2>Method</h2>` },
+        { title: 'A list where order does not matter', text: 'Ingredients can be bought in any order, so they go in an unordered list. Notice <code>&amp;nbsp;</code> between each number and its unit: on a phone, “500 g” never breaks in two.', code:
+`<h1>Spanakopita</h1>
+<p>A Greek spinach pie with crispy pastry. It serves 6 people.</p>
+<h2>Ingredients</h2>
+<ul>
+  <li>1&nbsp;kg spinach</li>
+  <li>300&nbsp;g feta cheese</li>
+  <li>2 eggs</li>
+  <li>10 sheets of filo pastry</li>
+</ul>
+<h2>Method</h2>` },
+        { title: 'A list where order matters', text: 'The steps must happen in order, so they go in an ordered list. The browser numbers them for you; if you add a step in the middle, the numbers update by themselves.', code:
+`<h1>Spanakopita</h1>
+<p>A Greek spinach pie with crispy pastry. It serves 6 people.</p>
+<h2>Ingredients</h2>
+<ul>
+  <li>1&nbsp;kg spinach</li>
+  <li>300&nbsp;g feta cheese</li>
+  <li>2 eggs</li>
+  <li>10 sheets of filo pastry</li>
+</ul>
+<h2>Method</h2>
+<ol>
+  <li>Wash and chop the spinach.</li>
+  <li>Mix it with the feta and the eggs.</li>
+  <li>Layer the filo and the filling in a tray.</li>
+  <li>Bake for 45 minutes at 180&nbsp;°C.</li>
+</ol>` },
+        { title: 'Emphasis that carries meaning', text: 'One fact is a real warning, so it gets <code>&lt;strong&gt;</code>. One word is stressed, so it gets <code>&lt;em&gt;</code>. Switch between Phone and Desktop: the text wraps, and the numbers stay with their units.', code:
+`<h1>Spanakopita</h1>
+<p>A Greek spinach pie with crispy pastry. It serves 6 people.</p>
+<h2>Ingredients</h2>
+<ul>
+  <li>1&nbsp;kg spinach</li>
+  <li>300&nbsp;g feta cheese</li>
+  <li>2 eggs</li>
+  <li>10 sheets of filo pastry</li>
+</ul>
+<h2>Method</h2>
+<ol>
+  <li>Wash and chop the spinach.</li>
+  <li>Squeeze out <em>all</em> the water.</li>
+  <li>Mix it with the feta and the eggs.</li>
+  <li>Layer the filo and the filling in a tray.</li>
+  <li>Bake for 45 minutes at 180&nbsp;°C.</li>
+</ol>
+<p><strong>Keep the filo covered with a damp towel, or it dries out and breaks.</strong></p>` },
+      ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Try adding an <code>&lt;h3&gt;</code> under “Method”, nesting a list, or replacing <code>&amp;nbsp;</code> with a normal space and narrowing the preview with the slider until the line breaks.' },
+      { type: 'playground', height: 340, html:
+`<h1>Weekend in Nafplio</h1>
+<p>Two days by the sea, <em>two hours</em> from Athens.</p>
+<h2>Day 1</h2>
+<ul>
+  <li>Walk the old town</li>
+  <li>Climb the 999 steps to the castle</li>
+</ul>
+<h2>Day 2</h2>
+<p>Swim at Arvanitia beach, 15&nbsp;minutes on foot.</p>
+<p><strong>Book the hotel early in summer.</strong></p>` },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch03-e1', kind: 'practice', title: 'Turn a list into steps',
+        task: '<p>These are the steps of a recipe, so their order matters. Change the bullet list into a <b>numbered</b> list, and add a fourth step at the end: <b>Serve warm.</b></p>',
+        html:
+`<h1>Greek coffee</h1>
+<ul>
+  <li>Put water and coffee in the pot.</li>
+  <li>Heat it slowly.</li>
+  <li>Stop just before it boils.</li>
+</ul>`,
+        hint: 'Change both the opening <code>&lt;ul&gt;</code> and the closing <code>&lt;/ul&gt;</code> to <code>ol</code>. Then copy a <code>&lt;li&gt;</code> line for the new step.',
+        solution: { html:
+`<h1>Greek coffee</h1>
+<ol>
+  <li>Put water and coffee in the pot.</li>
+  <li>Heat it slowly.</li>
+  <li>Stop just before it boils.</li>
+  <li>Serve warm.</li>
+</ol>` },
+        checks: [
+          { t: (d) => !d.querySelector('ul') && !!d.querySelector('ol'), msg: 'The steps are in an <code>&lt;ol&gt;</code>, not a <code>&lt;ul&gt;</code>.' },
+          { t: (d) => d.querySelectorAll('ol > li').length === 4, msg: 'The list has 4 steps.' },
+          { t: (d) => /^serve warm\.?$/i.test(CK.text(d.querySelector('ol > li:last-child'))), msg: 'The last step is “Serve warm.”' },
+        ] },
+      { type: 'exercise', id: 'ch03-e2', kind: 'target', title: 'A museum visit', height: 380,
+        task: '<p>Write HTML that matches the target. You need:</p><ul><li>one <code>&lt;h1&gt;</code> and two <code>&lt;h2&gt;</code> sections, <b>Opening hours</b> and <b>Tickets</b>;</li><li>an address with line breaks (<code>&lt;br&gt;</code>), inside one paragraph;</li><li>a ticket list where the <b>Under 18: free</b> item has its word <b>free</b> in <code>&lt;strong&gt;</code>;</li><li>a <code>&amp;nbsp;</code> in “12&nbsp;€” and “6&nbsp;€”, so price and sign stay together.</li></ul>',
+        html: '<h1>Acropolis Museum</h1>\n',
+        hint: 'Write it top to bottom: the address paragraph, then <code>&lt;h2&gt;Opening hours&lt;/h2&gt;</code> and its paragraph, then <code>&lt;h2&gt;Tickets&lt;/h2&gt;</code> and a <code>&lt;ul&gt;</code>. Inside the last item: <code>&lt;strong&gt;free&lt;/strong&gt;</code>.',
+        solution: { html:
+`<h1>Acropolis Museum</h1>
+<p>15 Dionysiou Areopagitou<br>
+Athens 117 42</p>
+<h2>Opening hours</h2>
+<p>Every day, 9 am to 5 pm.</p>
+<h2>Tickets</h2>
+<ul>
+  <li>Adults: 12&nbsp;€</li>
+  <li>Students: 6&nbsp;€</li>
+  <li>Under 18: <strong>free</strong></li>
+</ul>` },
+        checks: [
+          { t: (d) => d.querySelectorAll('h1').length === 1, msg: 'There is exactly one <code>&lt;h1&gt;</code>.' },
+          { t: (d) => { const h = [...d.querySelectorAll('h2')].map(CK.text); return h.includes('Opening hours') && h.includes('Tickets'); }, msg: 'There are two <code>&lt;h2&gt;</code> headings: “Opening hours” and “Tickets”.' },
+          { t: (d) => [...d.querySelectorAll('p')].some((p) => p.querySelectorAll('br').length >= 1), msg: 'The address is one paragraph with <code>&lt;br&gt;</code> line breaks.' },
+          { t: (d) => [...d.querySelectorAll('li strong')].some((s) => CK.text(s).toLowerCase() === 'free'), msg: 'In the ticket list, the word “free” is in <code>&lt;strong&gt;</code>.' },
+          { t: (d) => { const t = d.body.textContent; return /12 €/.test(t) && /6 €/.test(t); }, msg: 'The prices use <code>&amp;nbsp;</code>: “12&nbsp;€” and “6&nbsp;€”.' },
+          { w: 360, t: CK.noSideScroll, msg: 'The page fits a phone without scrolling sideways.' },
+        ] },
+      { type: 'exercise', id: 'ch03-e3', kind: 'fix', title: 'Repair the heading outline', height: 300,
+        task: '<p>This page looks fine, but its outline is broken in three ways. Fix them:</p><ol><li>there are two <code>&lt;h1&gt;</code> headings; keep only the first as h1;</li><li>“Ferries” jumps from h2 to h4; it should be an h3;</li><li>the space between the paragraphs is made with <code>&lt;br&gt;</code> elements. Remove them: two separate paragraphs are enough.</li></ol>',
+        html:
+`<h1>Travel to Santorini</h1>
+<h1>Getting there</h1>
+<h4>Ferries</h4>
+<p>Ferries leave from Piraeus every morning.</p>
+<br><br><br>
+<p>The trip takes 5 to 8 hours.</p>`,
+        hint: 'Change the second <code>h1</code> to <code>h2</code> (both tags!), the <code>h4</code> to <code>h3</code>, and delete the line with the <code>&lt;br&gt;</code> elements.',
+        solution: { html:
+`<h1>Travel to Santorini</h1>
+<h2>Getting there</h2>
+<h3>Ferries</h3>
+<p>Ferries leave from Piraeus every morning.</p>
+<p>The trip takes 5 to 8 hours.</p>` },
+        checks: [
+          { t: (d) => d.querySelectorAll('h1').length === 1, msg: '1. There is only one <code>&lt;h1&gt;</code>.' },
+          { t: (d) => CK.text(d.querySelector('h2')) === 'Getting there', msg: '1. “Getting there” is an <code>&lt;h2&gt;</code>.' },
+          { t: (d) => CK.text(d.querySelector('h3')) === 'Ferries' && !d.querySelector('h4'), msg: '2. “Ferries” is an <code>&lt;h3&gt;</code>, and no level is skipped.' },
+          { t: (d) => !d.querySelector('br'), msg: '3. There are no <code>&lt;br&gt;</code> elements used for spacing.' },
+          { t: (d) => d.querySelectorAll('p').length === 2, msg: 'Both paragraphs are still there.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Headings <code>&lt;h1&gt;</code> to <code>&lt;h6&gt;</code> make the outline of a page: one h1, no skipped levels, chosen by meaning, not by size.',
+        'Text goes in <code>&lt;p&gt;</code>. Extra spaces and new lines in your code are ignored; the browser breaks lines to fit the screen.',
+        'Use <code>&lt;br&gt;</code> only when a line break is part of the content, such as an address. Never for spacing.',
+        '<code>&lt;strong&gt;</code> means important, <code>&lt;em&gt;</code> means stressed. <code>&lt;b&gt;</code> and <code>&lt;i&gt;</code> only change the look.',
+        '<code>&lt;ul&gt;</code> for bullets, <code>&lt;ol&gt;</code> for numbered steps; both hold only <code>&lt;li&gt;</code>. Nested lists go inside an item.',
+        'Entities such as <code>&amp;lt;</code>, <code>&amp;amp;</code> and <code>&amp;nbsp;</code> write special characters. <code>&amp;nbsp;</code> keeps “10&nbsp;km” together on a phone.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'A heading looks too big. What should you do?', options: ['Change it from <code>&lt;h2&gt;</code> to <code>&lt;h5&gt;</code>', 'Keep the right level and make it smaller with CSS', 'Use a <code>&lt;p&gt;</code> with <code>&lt;b&gt;</code> instead'], a: 1,
+          why: 'The level says how important the heading is in the outline. Its size is a question of looks, and looks belong to CSS.' },
+        { q: 'You type five spaces between two words. What does the browser show?', options: ['Five spaces', 'One space', 'No space'], a: 1,
+          why: 'The browser collapses any run of spaces and line breaks in your code into a single space.' },
+        { q: 'Which list fits the steps to assemble a bookshelf?', options: ['<code>&lt;ul&gt;</code>', '<code>&lt;ol&gt;</code>', 'Paragraphs with <code>&lt;br&gt;</code>'], a: 1,
+          why: 'The order of the steps matters, so it is an ordered list. The browser numbers it for you.' },
+        { q: 'Where does a nested list go?', options: ['Inside an <code>&lt;li&gt;</code>, before its closing tag', 'Directly inside the outer <code>&lt;ul&gt;</code>, between two items', 'After the outer list'], a: 0,
+          why: 'A <code>&lt;ul&gt;</code> or <code>&lt;ol&gt;</code> may only hold <code>&lt;li&gt;</code> items, so the inner list must live inside one of them.' },
+        { q: '“Do <em>not</em> touch the oven door.” Which element fits the stressed word?', options: ['<code>&lt;i&gt;</code>', '<code>&lt;em&gt;</code>', '<code>&lt;h3&gt;</code>'], a: 1,
+          why: '<code>&lt;em&gt;</code> means stress, the way you would say the word. <code>&lt;i&gt;</code> only changes the look.' },
+        { q: 'On a phone, “25 km” breaks into “25” on one line and “km” on the next. What fixes it?', options: ['<code>25&amp;nbsp;km</code>', '<code>25&lt;br&gt;km</code>', 'Making the font smaller'], a: 0,
+          why: 'A non-breaking space joins the number and the unit, so the browser moves them to the next line together.' },
+      ] },
+    ],
+  },
+  ch04: {
+    sub: 'How pages connect to each other, how to show pictures, and how to describe them for everyone',
+    blocks: [
+      { type: 'lead', html: 'Links are what make the web a <i>web</i>: every page can point to any other page. Images make pages easier to understand and nicer to look at. Both depend on one idea, the <b>path</b>: the address of the thing you want.' },
+
+      { type: 'h', text: 'Links: the a element' },
+      { type: 'p', html: 'A link is an <code>&lt;a&gt;</code> element (a for <i>anchor</i>). Its <code>href</code> attribute says where it goes; its content is what people see and click.' },
+      { type: 'code', code: '<a href="https://www.visitgreece.gr">Plan your trip to Greece</a>' },
+      { type: 'p', html: 'The words of the link matter. Many people, and all screen-reader users, scan a page for its links. “Click here” or “more” tells them nothing out of context. <b>The link text should say where the link goes.</b>' },
+      { type: 'table', head: ['Instead of', 'Write'], rows: [
+        ['To see our menu, <u>click here</u>.', 'See <u>our menu</u>.'],
+        ['Opening hours: <u>more</u>', '<u>Opening hours and holidays</u>'],
+      ] },
+
+      { type: 'h', text: 'Paths: absolute and relative' },
+      { type: 'p', html: 'An <b>absolute</b> path is a full address, starting with <code>https://</code>. Use it for other websites. A <b>relative</b> path is written <i>from the file you are in</i>. Use it for pages and images in your own site. Imagine this folder:' },
+      { type: 'code', code:
+`my-site/
+├── index.html
+├── menu.html
+├── images/
+│   └── bread.svg
+└── shop/
+    └── order.html` },
+      { type: 'table', head: ['From', 'To', 'Relative path'], rows: [
+        ['<code>index.html</code>', '<code>menu.html</code> (same folder)', '<code>menu.html</code>'],
+        ['<code>index.html</code>', '<code>bread.svg</code> (in a folder below)', '<code>images/bread.svg</code>'],
+        ['<code>shop/order.html</code>', '<code>index.html</code> (one folder up)', '<code>../index.html</code>'],
+        ['<code>shop/order.html</code>', '<code>bread.svg</code>', '<code>../images/bread.svg</code>'],
+      ] },
+      { type: 'p', html: '<code>/</code> goes into a folder, and <code>..</code> means “the folder above”. Relative paths keep working when you move the whole site to another computer or address, which is why we use them for our own files.' },
+      { type: 'trap', title: 'Common mistake: paths from your own computer', html: '<code>href="C:\\Users\\Maria\\Desktop\\my-site\\menu.html"</code> works on Maria’s computer and nowhere else. Always use relative paths for your own files.' },
+
+      { type: 'h', text: 'Other kinds of links' },
+      { type: 'table', head: ['href', 'What it does'], rows: [
+        ['<code>#contact</code>', 'Jumps to the element with <code>id="contact"</code> on the same page. Good for long pages and “Back to top” links.'],
+        ['<code>mailto:info@example.com</code>', 'Opens a new email to that address.'],
+        ['<code>tel:+302101234567</code>', 'On a phone, calls the number with one tap.'],
+      ] },
+      { type: 'p', html: 'An <code>id</code> is an attribute that gives an element a unique name. Only one element on a page may have each id:' },
+      { type: 'code', code:
+`<a href="#contact">Contact us</a>
+…
+<h2 id="contact">Contact</h2>` },
+      { type: 'p', html: 'You can also open a link in a new tab with <code>target="_blank"</code>. Do it rarely: people can choose to open a new tab themselves, and an unexpected new tab confuses many users, especially on phones, where the back button suddenly stops working.' },
+      { type: 'phone', title: 'On a phone', html: 'Fingers are bigger than mouse pointers. Links that are single short words, packed close together, are hard to tap. Longer, descriptive link text is easier to read <i>and</i> easier to hit. You will make links bigger and easier to tap with CSS later.' },
+
+      { type: 'h', text: 'Images: the img element' },
+      { type: 'p', html: 'You met <code>&lt;img&gt;</code> in chapter 1. It needs two attributes, and it should have two more:' },
+      { type: 'table', head: ['Attribute', 'What it does', ''], rows: [
+        ['<code>src</code>', 'The path to the image file.', 'required'],
+        ['<code>alt</code>', 'Text that replaces the image for people who cannot see it, and when the image fails to load.', 'required'],
+        ['<code>width</code>, <code>height</code>', 'The image’s size in pixels, without <code>px</code>. The browser keeps the right amount of space while the image loads, so the text below does not jump.', 'recommended'],
+      ] },
+      { type: 'example', title: 'an image', height: 330, code:
+`<h2>Fresh from the oven</h2>
+<img src="images/bread.svg" alt="A round loaf of bread on a wooden board" width="300" height="225">
+<p>Our sourdough is baked every morning at 6.</p>` },
+
+      { type: 'h', text: 'Writing good alt text' },
+      { type: 'p', html: 'Alt text is read aloud by screen readers. Write what someone would need to know if they could not see the picture. Ask yourself: <i>why is this image here?</i>' },
+      { type: 'table', head: ['Image', 'Good alt text'], rows: [
+        ['A photo of your product', 'Describe it: <code>alt="Olive bread, sliced, with a dark crust"</code>'],
+        ['A logo that is also a link home', 'Say what it does: <code>alt="Athens Bakery, home page"</code>'],
+        ['A chart', 'Give its message: <code>alt="Sales doubled between 2022 and 2024"</code>'],
+        ['A decoration with no meaning', 'Empty, but present: <code>alt=""</code>. Screen readers then skip it.'],
+      ] },
+      { type: 'trap', title: 'Common mistake: “image of…”', html: 'Do not start with “image of” or “picture of”: screen readers already announce that it is an image. And never leave <code>alt</code> out completely: some screen readers then read the file name, such as “IMG underscore 4 0 5 7 dot jpg”.' },
+
+      { type: 'h', text: 'Big images and small screens' },
+      { type: 'p', html: 'Here is the first real responsive problem in this course. The image below is 1200 pixels wide. Switch the preview to <b>Phone</b>: the image is far wider than the screen, and the page scrolls sideways.' },
+      { type: 'playground', title: 'a wide image', height: 320, html:
+`<h2>Summer in Naxos</h2>
+<img src="images/sea.svg" alt="A sunny bay with blue sea and a white boat" width="1200" height="800">
+<p>Our favourite beach, ten minutes from the port.</p>` },
+      { type: 'phone', title: 'The fix comes with CSS', html: 'HTML alone cannot make an image shrink to fit. One short CSS rule fixes every image on the page: <code>img { max-width: 100%; height: auto; }</code>. You will learn it in chapter 11, and from then on you will use it in every project. Keep the <code>width</code> and <code>height</code> attributes anyway: the browser uses them to know the image’s shape before it loads.' },
+
+      { type: 'h', text: 'Images that are links' },
+      { type: 'p', html: 'An image can be the content of a link. A logo that leads to the home page is the classic example. Then the alt text describes where the link goes:' },
+      { type: 'example', title: 'a linked logo', height: 170, code:
+`<a href="index.html">
+  <img src="images/logo.svg" alt="Athens Bakery, home page" width="80" height="80">
+</a>` },
+
+      { type: 'buildalong', title: 'The bakery’s home page, connected', height: 400, steps: [
+        { title: 'A logo that goes home', text: 'Start with the logo as a link to <code>index.html</code>, and the main heading.', code:
+`<a href="index.html"><img src="images/logo.svg" alt="Athens Bakery, home page" width="64" height="64"></a>
+<h1>Athens Bakery</h1>` },
+        { title: 'A small menu of links', text: 'Add links to other pages of the site, with relative paths. The link text says exactly where each one goes. The <code>#hours</code> link jumps down the same page.', code:
+`<a href="index.html"><img src="images/logo.svg" alt="Athens Bakery, home page" width="64" height="64"></a>
+<h1>Athens Bakery</h1>
+<ul>
+  <li><a href="menu.html">Our menu</a></li>
+  <li><a href="order.html">Order a cake</a></li>
+  <li><a href="#hours">Opening hours</a></li>
+</ul>` },
+        { title: 'A picture of the product', text: 'Add an image with a path into the <code>images</code> folder, alt text that describes it, and its width and height.', code:
+`<a href="index.html"><img src="images/logo.svg" alt="Athens Bakery, home page" width="64" height="64"></a>
+<h1>Athens Bakery</h1>
+<ul>
+  <li><a href="menu.html">Our menu</a></li>
+  <li><a href="order.html">Order a cake</a></li>
+  <li><a href="#hours">Opening hours</a></li>
+</ul>
+<img src="images/bread.svg" alt="Our round sourdough loaf on a wooden board" width="320" height="240">
+<p>Sourdough, baked every morning at 6.</p>` },
+        { title: 'The section the link jumps to', text: 'Give the opening hours heading <code>id="hours"</code>, so the “Opening hours” link has a target.', code:
+`<a href="index.html"><img src="images/logo.svg" alt="Athens Bakery, home page" width="64" height="64"></a>
+<h1>Athens Bakery</h1>
+<ul>
+  <li><a href="menu.html">Our menu</a></li>
+  <li><a href="order.html">Order a cake</a></li>
+  <li><a href="#hours">Opening hours</a></li>
+</ul>
+<img src="images/bread.svg" alt="Our round sourdough loaf on a wooden board" width="320" height="240">
+<p>Sourdough, baked every morning at 6.</p>
+<h2 id="hours">Opening hours</h2>
+<p>Monday to Saturday, 7 am to 3 pm.</p>` },
+        { title: 'Ways to get in touch', text: 'Finish with an email link and a phone link. On a phone, people can call you with one tap.', code:
+`<a href="index.html"><img src="images/logo.svg" alt="Athens Bakery, home page" width="64" height="64"></a>
+<h1>Athens Bakery</h1>
+<ul>
+  <li><a href="menu.html">Our menu</a></li>
+  <li><a href="order.html">Order a cake</a></li>
+  <li><a href="#hours">Opening hours</a></li>
+</ul>
+<img src="images/bread.svg" alt="Our round sourdough loaf on a wooden board" width="320" height="240">
+<p>Sourdough, baked every morning at 6.</p>
+<h2 id="hours">Opening hours</h2>
+<p>Monday to Saturday, 7 am to 3 pm.</p>
+<p>Email <a href="mailto:hello@athensbakery.example">hello@athensbakery.example</a>
+or call <a href="tel:+302101234567">210 123 4567</a>.</p>` },
+      ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch04-e1', kind: 'practice', title: 'Give every image alt text', height: 320,
+        task: '<p>Both images on this page are missing their <code>alt</code> attribute. Add good alt text to each: describe the bread, and say what the logo link does.</p>',
+        html:
+`<a href="index.html"><img src="images/logo.svg" width="64" height="64"></a>
+<h1>Our bread</h1>
+<img src="images/bread.svg" width="240" height="180">`,
+        hint: 'Add <code>alt="…"</code> inside each <code>&lt;img&gt;</code> tag. For the logo, something like “Athens Bakery, home page”.',
+        solution: { html:
+`<a href="index.html"><img src="images/logo.svg" alt="Athens Bakery, home page" width="64" height="64"></a>
+<h1>Our bread</h1>
+<img src="images/bread.svg" alt="A round loaf of bread on a wooden board" width="240" height="180">` },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('img')].every((i) => i.hasAttribute('alt')), msg: 'Every image has an <code>alt</code> attribute.' },
+          { t: (d) => { const i = d.querySelector('img[src*="bread"]'); return i && i.alt.trim().length >= 5 && !/^(image|picture|photo) of/i.test(i.alt.trim()); }, msg: 'The bread image has a real description (and does not start with “image of”).' },
+          { t: (d) => { const i = d.querySelector('a img[src*="logo"]'); return i && /home/i.test(i.alt); }, msg: 'The logo’s alt text says it leads to the home page.' },
+        ] },
+      { type: 'exercise', id: 'ch04-e2', kind: 'target', title: 'A small travel page', height: 380,
+        task: '<p>Build a page that matches the target:</p><ul><li>a heading <b>Visit Meteora</b>;</li><li>the image <code>images/sea.svg</code> shown <b>300 wide and 200 high</b>, with alt text;</li><li>a link to <code>https://www.visitgreece.gr</code> whose text is <b>the official tourism site</b>;</li><li>a link to <code>#tips</code> that says <b>Travel tips</b>, and an <code>&lt;h2&gt;</code> <b>Travel tips</b> with <code>id="tips"</code> lower down.</li></ul>',
+        html: '<h1>Visit Meteora</h1>\n',
+        hint: 'The image is <code>&lt;img src="images/sea.svg" alt="…" width="300" height="200"&gt;</code>. The heading the link jumps to is <code>&lt;h2 id="tips"&gt;Travel tips&lt;/h2&gt;</code>.',
+        solution: { html:
+`<h1>Visit Meteora</h1>
+<img src="images/sea.svg" alt="Hills above a blue bay on a sunny day" width="300" height="200">
+<p>Read more on <a href="https://www.visitgreece.gr">the official tourism site</a>,
+or jump to our <a href="#tips">Travel tips</a>.</p>
+<h2 id="tips">Travel tips</h2>
+<p>Go early in the morning, before the buses arrive.</p>` },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('h1')) === 'Visit Meteora', msg: 'The heading says “Visit Meteora”.' },
+          { t: (d) => { const i = d.querySelector('img'); return i && /images\/sea\.svg$/.test(i.getAttribute('src') || '') && i.getAttribute('width') === '300' && i.getAttribute('height') === '200'; }, msg: 'The image <code>images/sea.svg</code> has <code>width="300"</code> and <code>height="200"</code>.' },
+          { t: (d) => { const i = d.querySelector('img'); return i && i.alt.trim().length >= 5; }, msg: 'The image has alt text.' },
+          { t: (d) => [...d.querySelectorAll('a')].some((a) => /^https:\/\/www\.visitgreece\.gr\/?$/.test(a.getAttribute('href') || '') && CK.text(a) === 'the official tourism site'), msg: 'A link to <code>https://www.visitgreece.gr</code> says “the official tourism site”.' },
+          { t: (d) => [...d.querySelectorAll('a')].some((a) => a.getAttribute('href') === '#tips' && CK.text(a) === 'Travel tips'), msg: 'A link to <code>#tips</code> says “Travel tips”.' },
+          { t: (d) => { const h = d.getElementById('tips'); return h && h.tagName === 'H2' && CK.text(h) === 'Travel tips'; }, msg: 'An <code>&lt;h2 id="tips"&gt;</code> says “Travel tips”.' },
+          { w: 360, t: CK.noSideScroll, msg: 'The page fits a phone without scrolling sideways.' },
+        ] },
+      { type: 'exercise', id: 'ch04-e3', kind: 'fix', title: 'Fix the broken links and image', height: 300,
+        task: '<p>This page is in the folder <code>shop/</code>, so <code>index.html</code> and the <code>images</code> folder are <b>one folder up</b>. Fix three problems:</p><ol><li>the logo does not appear: its path is wrong;</li><li>the home link points to a file on someone’s computer;</li><li>the link text “click here” does not say where it goes. Make the link say <b>our cake menu</b> instead.</li></ol><p>(The preview shows the page as if it were in the main folder, so test your paths by reading them, not by looking.)</p>',
+        html:
+`<a href="C:/Users/Maria/Desktop/site/index.html">
+  <img src="images/logo.svg" alt="Athens Bakery, home page" width="64" height="64">
+</a>
+<h1>Order a cake</h1>
+<p>To see what we bake, <a href="menu.html">click here</a>.</p>`,
+        hint: 'From <code>shop/</code>, “one folder up” is <code>../</code>. So the logo is <code>../images/logo.svg</code> and home is <code>../index.html</code>. For the last link, the words between <code>&lt;a&gt;</code> and <code>&lt;/a&gt;</code> become “our cake menu”.',
+        solution: { html:
+`<a href="../index.html">
+  <img src="../images/logo.svg" alt="Athens Bakery, home page" width="64" height="64">
+</a>
+<h1>Order a cake</h1>
+<p>See <a href="menu.html">our cake menu</a>.</p>` },
+        checks: [
+          { t: (d) => (d.querySelector('img') || {}).getAttribute?.('src') === '../images/logo.svg', msg: '1. The logo path goes one folder up: <code>../images/logo.svg</code>.' },
+          { t: (d) => { const a = d.querySelector('a'); const h = a && a.getAttribute('href'); return h === '../index.html'; }, msg: '2. The home link is relative: <code>../index.html</code>.' },
+          { t: (d) => [...d.querySelectorAll('a')].some((a) => CK.text(a).toLowerCase() === 'our cake menu') && ![...d.querySelectorAll('a')].some((a) => /click here/i.test(CK.text(a))), msg: '3. The link says “our cake menu”, and no link says “click here”.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'A link is <code>&lt;a href="…"&gt;words&lt;/a&gt;</code>. The words should say where it goes; avoid “click here”.',
+        'Absolute paths (<code>https://…</code>) for other sites; relative paths (<code>menu.html</code>, <code>images/bread.svg</code>, <code>../index.html</code>) for your own files.',
+        '<code>#id</code> jumps within a page; <code>mailto:</code> starts an email; <code>tel:</code> calls from a phone.',
+        'Every <code>&lt;img&gt;</code> needs <code>src</code> and <code>alt</code>, and should have <code>width</code> and <code>height</code>.',
+        'Good alt text says why the image is there. Decorations get <code>alt=""</code>. Never leave alt out.',
+        'A large image is wider than a phone and makes the page scroll sideways. CSS fixes it in chapter 11 with <code>max-width: 100%</code>.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which link text is best?', options: ['Click here', 'More', 'Download the 2025 price list (PDF)'], a: 2,
+          why: 'It says exactly where the link goes and what you get, even when read on its own, as screen-reader users often do.' },
+        { q: 'You are in <code>blog/post.html</code>. What is the path to <code>images/cat.jpg</code> in the main folder?', options: ['<code>images/cat.jpg</code>', '<code>../images/cat.jpg</code>', '<code>/blog/images/cat.jpg</code>'], a: 1,
+          why: '<code>..</code> goes up from <code>blog/</code> to the main folder, and then into <code>images/</code>.' },
+        { q: 'What should the alt text of a purely decorative swirl be?', options: ['<code>alt=""</code> (empty)', '<code>alt="swirl.png"</code>', 'Leave alt out'], a: 0,
+          why: 'An empty alt tells screen readers to skip the image. Leaving alt out may make them read the file name.' },
+        { q: 'Why give an image <code>width</code> and <code>height</code> attributes?', options: ['To make it responsive', 'So the browser keeps its space while it loads, and the text does not jump', 'They are needed for the alt text'], a: 1,
+          why: 'The browser learns the image’s shape before it arrives. Making it responsive is a job for CSS.' },
+        { q: 'What does <code>href="#menu"</code> do?', options: ['Opens menu.html', 'Jumps to the element with <code>id="menu"</code> on the same page', 'Opens a new tab'], a: 1,
+          why: 'A hash followed by a name points to the element with that id on the current page.' },
+        { q: 'A 1200 px wide image is shown on a 360 px phone. What happens without CSS?', options: ['It shrinks to fit', 'It is cut off neatly', 'It is wider than the screen and the page scrolls sideways'], a: 2,
+          why: 'An image keeps its size unless CSS tells it otherwise. <code>max-width: 100%</code> is the fix you will meet in chapter 11.' },
+      ] },
+    ],
+  },
+  ch05: {
+    sub: 'Header, nav, main, footer and friends: the big blocks that every page is built from',
+    blocks: [
+      { type: 'lead', html: 'Look at almost any website and you will see the same big blocks: a top bar with a logo, a menu, the main content, perhaps a side column, and a footer at the bottom. HTML has an element for each of these blocks. Using them is called <b>semantic HTML</b>: HTML that says what things <i>mean</i>, not only what they contain.' },
+
+      { type: 'h', text: 'The page landmarks' },
+      { type: 'landmarks' },
+      { type: 'table', head: ['Element', 'What goes in it'], rows: [
+        ['<code>&lt;header&gt;</code>', 'The introduction: usually the logo, the site name and often the menu.'],
+        ['<code>&lt;nav&gt;</code>', 'The main links for moving around the site.'],
+        ['<code>&lt;main&gt;</code>', 'The main content of this page, the reason it exists. <b>Only one per page.</b>'],
+        ['<code>&lt;article&gt;</code>', 'A piece that makes sense on its own: a blog post, a news story, a product card, a review.'],
+        ['<code>&lt;section&gt;</code>', 'A part of something bigger, with its own heading: “Opening hours”, “Our team”.'],
+        ['<code>&lt;aside&gt;</code>', 'Content that is related but not essential: a box of tips, related links, an advert.'],
+        ['<code>&lt;footer&gt;</code>', 'The closing part: contact details, copyright, small links.'],
+      ] },
+
+      { type: 'h', text: 'Why not just use div?' },
+      { type: 'p', html: 'HTML also has <code>&lt;div&gt;</code>, a box with no meaning at all. You could build a whole page out of divs, and it might look exactly the same. So why bother? Because people and programs read your HTML, not only your design:' },
+      { type: 'flow', items: [
+        '<b>Screen readers</b> list the landmarks, so a blind user can jump straight to the <code>&lt;main&gt;</code> content or the <code>&lt;nav&gt;</code>, instead of listening to the whole page.',
+        '<b>Search engines</b> understand which part is the real content and which is the menu or the footer.',
+        '<b>You</b>, six months later, read <code>&lt;nav&gt;</code> and know what it is. A page of forty <code>&lt;div&gt;</code> elements is much harder to follow.',
+        '<b>Responsive layouts</b> are planned around these blocks. On a phone they usually sit one under another; on a desktop, the <code>&lt;aside&gt;</code> may move beside the <code>&lt;main&gt;</code>. You will build exactly that with CSS Grid in chapter 25.',
+      ] },
+      { type: 'p', html: '<code>&lt;div&gt;</code> and its small inline cousin <code>&lt;span&gt;</code> are still useful: they are boxes for <b>styling</b> when no meaningful element fits. The rule is simple: <b>use a meaningful element if one fits, and div or span only if none does.</b>' },
+
+      { type: 'h', text: 'Block and inline' },
+      { type: 'p', html: 'Elements come in two kinds of behaviour, which matter a lot when we start CSS:' },
+      { type: 'trio', items: [
+        { badge: 'block', title: 'Take a whole line', text: '<code>&lt;p&gt;</code>, <code>&lt;h1&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;div&gt;</code> and all the landmarks start on a new line and stretch as wide as their container.' },
+        { badge: 'inline', title: 'Flow inside text', text: '<code>&lt;a&gt;</code>, <code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code>, <code>&lt;span&gt;</code> and <code>&lt;img&gt;</code> sit inside a line of text, like words.' },
+      ] },
+      { type: 'example', title: 'block and inline', height: 200, code:
+`<div>A div is a block.</div>
+<div>So it starts a new line.</div>
+<p>A paragraph with <span>a span</span>, <a href="#">a link</a>
+and <strong>strong text</strong>, all in the same line.</p>` },
+      { type: 'phone', title: 'On a phone', html: 'Block elements stretch to the width of the screen, whatever it is. That is why a page of simple blocks is already readable on a phone: everything stacks from top to bottom. Responsive CSS starts from this stack and only changes things on wider screens. This way of thinking is called <b>mobile first</b>.' },
+
+      { type: 'h', text: 'Article or section?' },
+      { type: 'p', html: 'These two confuse everyone. One question decides it: <b>could this piece be shared on its own, out of the page, and still make sense?</b>' },
+      { type: 'table', head: ['Content', 'Element', 'Why'], rows: [
+        ['A blog post', '<code>&lt;article&gt;</code>', 'It makes sense on its own; you could send it to a friend.'],
+        ['A product card in a shop', '<code>&lt;article&gt;</code>', 'Each card stands alone: picture, name, price.'],
+        ['“Opening hours” on a home page', '<code>&lt;section&gt;</code>', 'It is one part of the page, with its own heading.'],
+        ['The comments under a post', '<code>&lt;section&gt;</code> holding one <code>&lt;article&gt;</code> per comment', 'The group is a part of the page; each comment stands alone.'],
+      ] },
+      { type: 'trap', title: 'Common mistake: a section without a heading', html: 'A <code>&lt;section&gt;</code> should almost always start with a heading. If you cannot think of a heading for it, you probably need a <code>&lt;div&gt;</code> instead: a box only for styling.' },
+
+      { type: 'buildalong', title: 'A blog page, block by block', height: 420, steps: [
+        { title: 'The header', text: 'The site name and the menu go in the <code>&lt;header&gt;</code>. The menu is a list of links, inside a <code>&lt;nav&gt;</code>.', code:
+`<header>
+  <p><strong>Island Notes</strong></p>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="islands.html">Islands</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+</header>` },
+        { title: 'The main content', text: 'Everything special to this page goes in <code>&lt;main&gt;</code>. Here it is one blog post, so an <code>&lt;article&gt;</code> with the page’s only <code>&lt;h1&gt;</code>.', code:
+`<header>
+  <p><strong>Island Notes</strong></p>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="islands.html">Islands</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+  <article>
+    <h1>Three days in Milos</h1>
+    <p>White rocks, turquoise water and the best sunsets in the Aegean.</p>
+  </article>
+</main>` },
+        { title: 'Sections inside the article', text: 'The post has parts, each with its own heading, so each is a <code>&lt;section&gt;</code> with an <code>&lt;h2&gt;</code>.', code:
+`<header>
+  <p><strong>Island Notes</strong></p>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="islands.html">Islands</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+  <article>
+    <h1>Three days in Milos</h1>
+    <p>White rocks, turquoise water and the best sunsets in the Aegean.</p>
+    <section>
+      <h2>Where to swim</h2>
+      <p>Sarakiniko in the morning, Firiplaka in the afternoon.</p>
+    </section>
+    <section>
+      <h2>Where to eat</h2>
+      <p>Fresh fish in Pollonia, by the harbour.</p>
+    </section>
+  </article>
+</main>` },
+        { title: 'Something on the side', text: 'A box of quick tips is related to the post but not essential, so it is an <code>&lt;aside&gt;</code>. On a phone it sits below the post; on a desktop, CSS could later put it beside the post.', code:
+`<header>
+  <p><strong>Island Notes</strong></p>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="islands.html">Islands</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+  <article>
+    <h1>Three days in Milos</h1>
+    <p>White rocks, turquoise water and the best sunsets in the Aegean.</p>
+    <section>
+      <h2>Where to swim</h2>
+      <p>Sarakiniko in the morning, Firiplaka in the afternoon.</p>
+    </section>
+    <section>
+      <h2>Where to eat</h2>
+      <p>Fresh fish in Pollonia, by the harbour.</p>
+    </section>
+  </article>
+  <aside>
+    <h2>Quick tips</h2>
+    <ul>
+      <li>Rent a car or a quad bike.</li>
+      <li>Book the boat trip a day ahead.</li>
+    </ul>
+  </aside>
+</main>` },
+        { title: 'The footer', text: 'Finish with the <code>&lt;footer&gt;</code>. The page now has every landmark, and the outline still has one h1. Without any CSS it reads well on every width.', code:
+`<header>
+  <p><strong>Island Notes</strong></p>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="islands.html">Islands</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+  <article>
+    <h1>Three days in Milos</h1>
+    <p>White rocks, turquoise water and the best sunsets in the Aegean.</p>
+    <section>
+      <h2>Where to swim</h2>
+      <p>Sarakiniko in the morning, Firiplaka in the afternoon.</p>
+    </section>
+    <section>
+      <h2>Where to eat</h2>
+      <p>Fresh fish in Pollonia, by the harbour.</p>
+    </section>
+  </article>
+  <aside>
+    <h2>Quick tips</h2>
+    <ul>
+      <li>Rent a car or a quad bike.</li>
+      <li>Book the boat trip a day ahead.</li>
+    </ul>
+  </aside>
+</main>
+<footer>
+  <p>&copy; 2026 Island Notes · <a href="mailto:hello@islandnotes.example">Write to us</a></p>
+</footer>` },
+      ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch05-e1', kind: 'practice', title: 'Wrap the menu in nav', height: 260,
+        task: '<p>The links at the top are the site’s main menu, but nothing says so. Wrap the list in a <code>&lt;nav&gt;</code>, and wrap the logo text and the nav together in a <code>&lt;header&gt;</code>.</p>',
+        html:
+`<p><strong>Athens Bakery</strong></p>
+<ul>
+  <li><a href="index.html">Home</a></li>
+  <li><a href="menu.html">Menu</a></li>
+  <li><a href="contact.html">Contact</a></li>
+</ul>
+<main>
+  <h1>Welcome</h1>
+  <p>Fresh bread every morning.</p>
+</main>`,
+        hint: 'Put <code>&lt;nav&gt;</code> just before <code>&lt;ul&gt;</code> and <code>&lt;/nav&gt;</code> just after <code>&lt;/ul&gt;</code>. Then put <code>&lt;header&gt;</code> before the first line and <code>&lt;/header&gt;</code> after <code>&lt;/nav&gt;</code>.',
+        solution: { html:
+`<header>
+  <p><strong>Athens Bakery</strong></p>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+  <h1>Welcome</h1>
+  <p>Fresh bread every morning.</p>
+</main>` },
+        checks: [
+          { t: (d) => !!d.querySelector('nav > ul') && d.querySelectorAll('nav a').length === 3, msg: 'The list of 3 links is inside a <code>&lt;nav&gt;</code>.' },
+          { t: (d) => !!d.querySelector('header nav') && CK.text(d.querySelector('header strong')) === 'Athens Bakery', msg: 'The <code>&lt;header&gt;</code> holds the bakery name and the nav.' },
+          { t: (d) => !d.querySelector('main nav') && !d.querySelector('main header'), msg: 'The header and nav are outside <code>&lt;main&gt;</code>.' },
+        ] },
+      { type: 'exercise', id: 'ch05-e2', kind: 'target', title: 'A shop page with landmarks', height: 400,
+        task: '<p>Build the structure of a small shop page. It looks plain, but the checks look at the structure:</p><ul><li>a <code>&lt;header&gt;</code> with the shop name and a <code>&lt;nav&gt;</code> of at least 2 links;</li><li>a <code>&lt;main&gt;</code> with one <code>&lt;h1&gt;</code> <b>Our olive oils</b> and <b>two</b> product cards, each an <code>&lt;article&gt;</code> with an <code>&lt;h2&gt;</code> and a price;</li><li>a <code>&lt;footer&gt;</code> after main.</li></ul>',
+        html: '<!-- Build the page structure here -->\n',
+        hint: 'Write the three big blocks first, empty: <code>&lt;header&gt;&lt;/header&gt;</code>, <code>&lt;main&gt;&lt;/main&gt;</code>, <code>&lt;footer&gt;&lt;/footer&gt;</code>. Then fill each one.',
+        solution: { html:
+`<header>
+  <p><strong>Kalamata Oils</strong></p>
+  <nav>
+    <ul>
+      <li><a href="index.html">Shop</a></li>
+      <li><a href="about.html">Our farm</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+  <h1>Our olive oils</h1>
+  <article>
+    <h2>Extra virgin, 1 litre</h2>
+    <p>Cold pressed in November. 14&nbsp;€</p>
+  </article>
+  <article>
+    <h2>Organic, 500 ml</h2>
+    <p>From our oldest trees. 11&nbsp;€</p>
+  </article>
+</main>
+<footer>
+  <p>&copy; 2026 Kalamata Oils</p>
+</footer>` },
+        checks: [
+          { t: (d) => !!d.querySelector('header') && d.querySelectorAll('header nav a').length >= 2, msg: 'A <code>&lt;header&gt;</code> holds a <code>&lt;nav&gt;</code> with at least 2 links.' },
+          { t: (d) => d.querySelectorAll('main').length === 1, msg: 'There is exactly one <code>&lt;main&gt;</code>.' },
+          { t: (d) => d.querySelectorAll('h1').length === 1 && CK.text(d.querySelector('main h1')) === 'Our olive oils', msg: 'The only <code>&lt;h1&gt;</code>, inside main, says “Our olive oils”.' },
+          { t: (d) => { const a = d.querySelectorAll('main article'); return a.length === 2 && [...a].every((x) => x.querySelector('h2')); }, msg: 'Main holds two <code>&lt;article&gt;</code> cards, each with an <code>&lt;h2&gt;</code>.' },
+          { t: (d) => [...d.querySelectorAll('main article')].every((x) => /\d/.test(x.textContent.replace(CK.text(x.querySelector('h2')), ''))), msg: 'Each card shows a price.' },
+          { t: (d) => { const m = d.querySelector('main'), f = d.querySelector('footer'); return m && f && !m.contains(f) && (m.compareDocumentPosition(f) & 4); }, msg: 'A <code>&lt;footer&gt;</code> comes after main.' },
+        ],
+        explain: 'Each product is an <code>&lt;article&gt;</code> because it makes sense on its own: you could share one card alone. Later, CSS Grid will put these cards side by side on wide screens.' },
+      { type: 'exercise', id: 'ch05-e3', kind: 'fix', title: 'Replace the div soup', height: 300,
+        task: '<p>This page is made only of <code>&lt;div&gt;</code> elements. The classes describe what each one is. Replace each div with the right meaningful element, closing tags included:</p><ul><li><code>class="top"</code> → header</li><li><code>class="menu"</code> → nav</li><li><code>class="content"</code> → main</li><li><code>class="post"</code> → article</li><li><code>class="bottom"</code> → footer</li></ul><p>You can remove the class attributes too.</p>',
+        html:
+`<div class="top">
+  <div class="menu"><a href="index.html">Home</a> · <a href="blog.html">Blog</a></div>
+</div>
+<div class="content">
+  <div class="post">
+    <h1>My first marathon</h1>
+    <p>42 kilometres from Marathon to Athens.</p>
+  </div>
+</div>
+<div class="bottom">Written by Eleni</div>`,
+        hint: 'Change one pair at a time: the opening <code>&lt;div class="top"&gt;</code> becomes <code>&lt;header&gt;</code>, and its matching <code>&lt;/div&gt;</code> becomes <code>&lt;/header&gt;</code>. Indentation shows you which closing tag matches.',
+        solution: { html:
+`<header>
+  <nav><a href="index.html">Home</a> · <a href="blog.html">Blog</a></nav>
+</header>
+<main>
+  <article>
+    <h1>My first marathon</h1>
+    <p>42 kilometres from Marathon to Athens.</p>
+  </article>
+</main>
+<footer>Written by Eleni</footer>` },
+        checks: [
+          { t: (d) => !!d.querySelector('header > nav'), msg: 'The top is a <code>&lt;header&gt;</code> with a <code>&lt;nav&gt;</code> inside.' },
+          { t: (d) => d.querySelectorAll('nav a').length === 2, msg: 'Both menu links are in the nav.' },
+          { t: (d) => !!d.querySelector('main > article > h1'), msg: 'The post is an <code>&lt;article&gt;</code> inside <code>&lt;main&gt;</code>.' },
+          { t: (d) => /Eleni/.test(CK.text(d.querySelector('footer'))), msg: 'The bottom line is a <code>&lt;footer&gt;</code>.' },
+          { t: (d) => !d.querySelector('div'), msg: 'No <code>&lt;div&gt;</code> elements are left.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Semantic HTML says what each part <i>means</i>. The page landmarks are <code>header</code>, <code>nav</code>, <code>main</code>, <code>aside</code> and <code>footer</code>.',
+        'One <code>&lt;main&gt;</code> per page, holding the content that makes this page unique.',
+        '<code>&lt;article&gt;</code> stands on its own (a post, a product card); <code>&lt;section&gt;</code> is a part with its own heading.',
+        'Use <code>&lt;div&gt;</code> and <code>&lt;span&gt;</code> only when no meaningful element fits; they are boxes for styling.',
+        'Block elements start a new line and fill the width; inline elements flow inside text.',
+        'On a phone, blocks stack from top to bottom. Responsive CSS starts from this stack: <b>mobile first</b>.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which element holds the site’s main menu of links?', options: ['<code>&lt;menu&gt;</code>', '<code>&lt;nav&gt;</code>', '<code>&lt;header&gt;</code> on its own'], a: 1,
+          why: '<code>&lt;nav&gt;</code> marks the main navigation. It often sits inside the header, but the header alone does not say “this is the menu”.' },
+        { q: 'How many <code>&lt;main&gt;</code> elements should a page have?', options: ['One', 'One per section', 'As many as you like'], a: 0,
+          why: '<code>&lt;main&gt;</code> is the main content of the page, so there is only one.' },
+        { q: 'A news site lists 10 stories on its home page. Each story is…', options: ['a <code>&lt;section&gt;</code>', 'an <code>&lt;article&gt;</code>', 'an <code>&lt;aside&gt;</code>'], a: 1,
+          why: 'Each story makes sense on its own and could be shared alone, which is exactly what article means.' },
+        { q: 'You need a box only to give some text a background colour. Nothing else fits. You use…', options: ['<code>&lt;section&gt;</code>', '<code>&lt;div&gt;</code>', '<code>&lt;main&gt;</code>'], a: 1,
+          why: 'A div is a box with no meaning, made for styling. A section would claim the box is a part of the page with a heading.' },
+        { q: 'Who benefits most directly when you use landmarks like <code>&lt;main&gt;</code> and <code>&lt;nav&gt;</code>?', options: ['Only the designer', 'Screen-reader users, who can jump straight to them', 'Nobody: they look the same as divs'], a: 1,
+          why: 'They look the same, but screen readers list them, so users can skip directly to the content or the menu.' },
+        { q: 'Without any CSS, how do header, main, aside and footer sit on a phone?', options: ['Side by side', 'One under another, each as wide as the screen', 'Hidden until you add CSS'], a: 1,
+          why: 'They are block elements: each starts a new line and fills the width. That stack is the mobile-first starting point.' },
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -1199,6 +1991,18 @@ function renderBlock(b) {
     case 'exercise': return `<div class="ex" data-rt="${rt(b)}"></div>`;
     case 'quiz': return `<section class="quiz" data-rt="${rt(b)}"></section>`;
     case 'phones': return renderPhones(b);
+    case 'landmarks': return `<figure class="wf-fig">
+        <div class="wf" role="img" aria-label="A page made of landmarks: header, nav, main with an article and a section, aside, and footer.">
+          <div class="wf-header">&lt;header&gt;<small>logo and site name</small></div>
+          <div class="wf-nav">&lt;nav&gt;<small>the menu</small></div>
+          <div class="wf-main">&lt;main&gt;<small>the content of this page</small>
+            <div class="wf-article">&lt;article&gt;<small>a post</small></div>
+            <div class="wf-section">&lt;section&gt;<small>a part with a heading</small></div></div>
+          <div class="wf-aside">&lt;aside&gt;<small>tips, related links</small></div>
+          <div class="wf-footer">&lt;footer&gt;<small>contact, copyright</small></div>
+        </div>
+        <figcaption>The usual landmarks of a page. On a narrow screen they stack; make this window wider (or turn your tablet) and the aside moves beside the main content. That is responsive design, and you will build it yourself in Part F.</figcaption>
+      </figure>`;
     default: return '';
   }
 }
