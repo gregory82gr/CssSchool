@@ -70,7 +70,7 @@ code, pre { font-family: var(--mono); font-size: 0.92em; }
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: 0.05em 0.35em;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .sr-only {
@@ -319,6 +319,131 @@ pre.code {
 .soon-box { text-align: center; padding: 2.5rem 1rem; }
 .soon-box .big { font-size: 2.5rem; }
 footer.site { margin-top: 3rem; font-size: 0.82rem; color: var(--muted); text-align: center; }
+
+/* ---------- Device preview: Phone / Tablet / Desktop + slider ---------- */
+.device-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 0.7rem; background: var(--panel-2); border-top: 1px solid var(--line);
+}
+.device-bar .dev {
+  min-height: 36px; padding: 0.2rem 0.65rem; border-radius: 7px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.device-bar .dev[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme="dark"] .device-bar .dev[aria-pressed="true"] { color: #0d1020; }
+.device-bar input[type="range"] { flex: 1 1 8rem; min-width: 6rem; accent-color: var(--accent); }
+.device-bar .w { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); min-width: 4.5rem; text-align: right; }
+.stage { position: relative; overflow: hidden; background: repeating-linear-gradient(45deg, var(--panel-2) 0 10px, var(--panel) 10px 20px); }
+.stage iframe {
+  display: block; border: 0; background: #fff;
+  transform-origin: top left; box-shadow: 0 0 0 1px var(--line);
+}
+.stage .scale-note {
+  position: absolute; right: 0.5rem; bottom: 0.4rem; z-index: 2;
+  padding: 0.05rem 0.45rem; border-radius: 6px; background: rgba(0,0,0,0.6); color: #fff; font-size: 0.72rem;
+}
+
+/* ---------- Playground ---------- */
+.pg { margin: 1.4rem 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+.pg-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
+  padding: 0.45rem 0.7rem; background: var(--panel-2); border-bottom: 1px solid var(--line);
+}
+.pg-head .title { font-weight: 700; font-size: 0.9rem; margin-right: auto; }
+.pg-tabs { display: flex; gap: 0.25rem; }
+.pg-tab, .small-btn {
+  min-height: 34px; padding: 0.15rem 0.7rem; border-radius: 7px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  font: inherit; font-size: 0.82rem; cursor: pointer;
+}
+.pg-tab[aria-selected="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.small-btn:hover, .pg-tab:hover { background: var(--panel-2); }
+.pg textarea, .ex textarea {
+  display: block; width: 100%; min-height: 12rem; resize: vertical;
+  margin: 0; padding: 0.8rem 1rem; border: 0; outline-offset: -3px;
+  background: var(--code-bg); color: var(--text);
+  font-family: var(--mono); font-size: 0.88rem; line-height: 1.55; tab-size: 2; white-space: pre; overflow: auto;
+}
+.pg textarea[hidden], .ex textarea[hidden] { display: none; }
+.pg-label {
+  padding: 0.35rem 0.9rem; border-top: 1px solid var(--line); background: var(--panel-2);
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted);
+}
+
+/* ---------- Build along ---------- */
+.ba { margin: 1.4rem 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+.ba-top { padding: 0.8rem 1rem 0.2rem; }
+.ba-top .eyebrow { margin-bottom: 0.2rem; }
+.ba-steps { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; }
+.ba-steps button {
+  min-width: 40px; min-height: 40px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.ba-steps button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ba-steps button.seen:not([aria-current="step"]) { border-color: var(--accent); color: var(--accent); }
+.ba-text h3 { margin: 0.3rem 0 0.2rem; }
+.ba-text p { margin: 0.3rem 0 0.8rem; }
+.ba pre.code { margin: 0; border-radius: 0; border-left: 0; border-right: 0; max-height: 22rem; }
+.ba-nav { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.8rem; border-top: 1px solid var(--line); }
+mark.new { background: color-mix(in srgb, var(--good) 22%, transparent); color: inherit; border-radius: 3px; }
+
+/* ---------- Exercises ---------- */
+.ex { margin: 1.4rem 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+.ex-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--line); }
+.ex-head h3 { margin: 0; font-size: 1.02rem; flex: 1; min-width: 12rem; }
+.ex-kind { padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+.ex-kind.practice { background: var(--accent-soft); color: var(--accent); }
+.ex-kind.target { background: #efe4fb; color: #6b2fb3; }
+.ex-kind.fix { background: var(--warn-soft); color: var(--warn); }
+:root[data-theme="dark"] .ex-kind.target { background: #2e2342; color: #c9a6ff; }
+.ex-task { padding: 0.2rem 1rem 0.6rem; }
+.ex-task ul, .ex-task ol { padding-left: 1.2rem; }
+.ex-views { display: grid; }
+.ex-views > div { min-width: 0; }
+.ex-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.7rem 1rem; border-top: 1px solid var(--line); }
+.ex-hint { margin: 0 1rem 0.8rem; }
+.results { list-style: none; margin: 0; padding: 0 1rem 0.9rem; display: grid; gap: 0.3rem; }
+.results li { display: flex; gap: 0.5rem; align-items: baseline; font-size: 0.93rem; }
+.results .ok { color: var(--good); font-weight: 700; }
+.results .bad { color: var(--warn); font-weight: 700; }
+.results .w { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+.results-summary { margin: 0 1rem 0.8rem; padding: 0.6rem 0.9rem; border-radius: 8px; font-weight: 600; }
+.results-summary.ok { background: var(--good-soft); color: var(--good); }
+.results-summary.bad { background: var(--warn-soft); color: var(--warn); }
+
+/* ---------- Quiz ---------- */
+.quiz { margin: 2rem 0; }
+.quiz h2 { margin-bottom: 0.3rem; }
+.q { margin: 1rem 0; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.q-text { font-weight: 600; margin: 0 0 0.6rem; }
+.q-text .qn { color: var(--muted); margin-right: 0.3rem; }
+.q-opts { display: grid; gap: 0.4rem; }
+.q-opts button {
+  text-align: left; min-height: 44px; padding: 0.5rem 0.8rem; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; cursor: pointer;
+}
+.q-opts button:hover:not(:disabled) { border-color: var(--accent); }
+.q-opts button:disabled { cursor: default; }
+.q-opts button.right { border-color: var(--good); background: var(--good-soft); }
+.q-opts button.wrong { border-color: var(--warn); background: var(--warn-soft); }
+.q-why { margin: 0.6rem 0 0; font-size: 0.95rem; }
+.quiz-score { font-weight: 700; }
+
+/* ---------- Viewport demo: two phones ---------- */
+.phones { display: grid; gap: 1rem; margin: 1.2rem 0; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.phones figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.phones figcaption { font-size: 0.9rem; text-align: center; color: var(--muted); max-width: 16rem; }
+.phones figcaption b { color: var(--text); }
+.phone-frame {
+  width: 196px; height: 340px; padding: 8px; border-radius: 26px; background: #1d1f24;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+}
+.phone-screen { width: 180px; height: 324px; border-radius: 18px; overflow: hidden; background: #fff; position: relative; }
+.phone-page { position: absolute; top: 0; left: 0; transform-origin: top left; color: #111; font-family: system-ui, sans-serif; font-size: 16px; line-height: 1.5; padding: 16px; }
+.phone-page h4 { font-size: 28px; margin: 0 0 8px; line-height: 1.2; }
+.phone-page p { margin: 0 0 10px; }
 </style>
 </head>
 <body>
@@ -344,8 +469,8 @@ footer.site { margin-top: 3rem; font-size: 0.82rem; color: var(--muted); text-al
 const COURSE = [
   { id: 'L1', name: 'Level 1 · Beginner', goal: 'Build a simple page that reads well on a phone and on a desktop.', parts: [
     { name: 'Part A · HTML foundations', items: [
-      { id: 'ch01', n: 1, title: 'How a web page works', min: 15, ready: true },
-      { id: 'ch02', n: 2, title: 'The skeleton of a page', min: 15 },
+      { id: 'ch01', n: 1, title: 'How a web page works', min: 25, ready: true },
+      { id: 'ch02', n: 2, title: 'The skeleton of a page', min: 25, ready: true },
       { id: 'ch03', n: 3, title: 'Text', min: 20 },
       { id: 'ch04', n: 4, title: 'Links and images', min: 20 },
       { id: 'ch05', n: 5, title: 'Semantic structure', min: 20 },
@@ -431,6 +556,12 @@ const findItem = (id) => ITEMS.find((x) => x.id === id);
       Block types: lead, h, p, flow, trio, anatomy, code, example,
       table, trap, tip, phone, takeaways.
    ============================================================ */
+/* Little helpers that checks use. */
+const CK = {
+  text: (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : ''),
+  noSideScroll: (d) => d.documentElement.scrollWidth <= d.documentElement.clientWidth + 1,
+};
+
 const CHAPTERS = {
   ch01: {
     sub: 'What a browser does with a file, and the words you will use in every lesson',
@@ -494,7 +625,83 @@ const CHAPTERS = {
         ['A text editor', 'VS Code (free), or Notepad', 'To write the file. A word processor such as Word adds hidden formatting, so do not use one.'],
         ['A browser', 'Chrome, Firefox, Safari, Edge', 'To open the file and see the result. Double-click <code>index.html</code> and it opens.'],
       ] },
-      { type: 'tip', title: 'Try it yourself', html: 'Create a folder called <code>my-site</code>. Inside it, make a file called <code>index.html</code>, paste the shopping list above into it, and open it in your browser. Change a word, save, and reload the page (F5, or ⌘R on a Mac). You have just edited a web page. From the next chapter on, you can also do this right inside this page, in the Playground.' },
+      { type: 'tip', title: 'Try it on your own computer too', html: 'Create a folder called <code>my-site</code>. Inside it, make a file called <code>index.html</code>, paste the shopping list into it, and open it in your browser. Change a word, save, and reload the page (F5, or ⌘R on a Mac). You have just edited a web page.' },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Below is the same shopping list, and this time you can change it. Type in the code box and the result updates by itself. Use the <b>Phone</b>, <b>Tablet</b> and <b>Desktop</b> buttons, or the slider, to see the page at different widths. Things to try: add an item, change the heading, or make another word bold with <code>&lt;b&gt;</code>.' },
+      { type: 'playground', title: 'shopping list', height: 300, html:
+`<h1>My shopping list</h1>
+<p>Things to buy on <b>Saturday</b>:</p>
+<ul>
+  <li>Bread</li>
+  <li>Milk</li>
+  <li>Apples</li>
+</ul>
+<p>Recipe ideas: <a href="https://example.com">example.com</a></p>` },
+      { type: 'tip', title: 'Why the preview is sometimes small', html: 'A desktop page is 1280 pixels wide. If your screen is narrower, the preview draws the page at its real width and then shrinks it to fit, so you see the whole layout. The label in the corner says how much it is shrunk.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'p', html: 'Every chapter has three exercises. <b>Practice</b> repeats what you just saw. <b>Match the target</b> asks you to build something from a picture. <b>Fix it</b> gives you broken code to repair. Press <b>Check my answer</b> and the page tells you what is right and what is not.' },
+      { type: 'exercise', id: 'ch01-e1', kind: 'practice', title: 'Add an item to the list',
+        task: '<p>Add a fourth item, <b>Cheese</b>, to the end of the list.</p>',
+        html:
+`<h1>My shopping list</h1>
+<ul>
+  <li>Bread</li>
+  <li>Milk</li>
+  <li>Apples</li>
+</ul>`,
+        hint: 'Copy the line <code>&lt;li&gt;Apples&lt;/li&gt;</code>, paste it below itself, and change the word.',
+        solution: { html:
+`<h1>My shopping list</h1>
+<ul>
+  <li>Bread</li>
+  <li>Milk</li>
+  <li>Apples</li>
+  <li>Cheese</li>
+</ul>` },
+        checks: [
+          { t: (d) => d.querySelectorAll('ul > li').length === 4, msg: 'The list has exactly 4 items.' },
+          { t: (d) => /^cheese$/i.test(CK.text(d.querySelector('ul > li:last-child'))), msg: 'The last item is <b>Cheese</b>.' },
+        ] },
+      { type: 'exercise', id: 'ch01-e2', kind: 'target', title: 'A weekend plan', height: 300,
+        task: '<p>Write HTML so that your page looks like the target. You need:</p><ul><li>a main heading, <code>&lt;h1&gt;</code>, that says <b>Weekend plan</b>;</li><li>a paragraph where the word <b>Sunday</b> is bold;</li><li>a <b>numbered</b> list with 3 steps. A numbered list is <code>&lt;ol&gt;</code> (ordered list) instead of <code>&lt;ul&gt;</code>;</li><li>a paragraph with a link to <code>https://example.com/weather</code> that says <b>check the forecast</b>.</li></ul>',
+        html: '<!-- Write your HTML below. The heading is done for you. -->\n<h1>Weekend plan</h1>\n',
+        hint: 'A numbered list looks exactly like a bullet list, but with <code>&lt;ol&gt;</code> and <code>&lt;/ol&gt;</code> around the <code>&lt;li&gt;</code> items.',
+        solution: { html:
+`<h1>Weekend plan</h1>
+<p>On <b>Sunday</b> we go to the beach.</p>
+<ol>
+  <li>Pack the bag</li>
+  <li>Take the bus</li>
+  <li>Swim</li>
+</ol>
+<p>Weather: <a href="https://example.com/weather">check the forecast</a></p>` },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('h1')) === 'Weekend plan', msg: 'There is an <code>&lt;h1&gt;</code> that says “Weekend plan”.' },
+          { t: (d) => [...d.querySelectorAll('p b')].some((b) => CK.text(b) === 'Sunday'), msg: 'A paragraph has the word “Sunday” in bold.' },
+          { t: (d) => { const ol = d.querySelector('ol'); return ol && ol.querySelectorAll(':scope > li').length === 3; }, msg: 'There is a numbered list (<code>&lt;ol&gt;</code>) with 3 items.' },
+          { t: (d) => [...d.querySelectorAll('p a')].some((a) => (a.getAttribute('href') || '').trim() === 'https://example.com/weather' && CK.text(a) === 'check the forecast'), msg: 'A paragraph has a link to <code>https://example.com/weather</code> with the words “check the forecast”.' },
+        ] },
+      { type: 'exercise', id: 'ch01-e3', kind: 'fix', title: 'Repair the hobbies page', height: 280,
+        task: '<p>This page has two mistakes. Find and fix them:</p><ul><li>the words <b>cooking and reading</b> should all be bold, and stay inside their paragraph;</li><li>only the word <b>blog</b> should be a link. Right now the last line is a link too.</li></ul><p>Look at the result first: can you see what is wrong?</p>',
+        html:
+`<h1>My hobbies</h1>
+<p>I love <b>cooking</p> and reading</b>.</p>
+<p>Read my <a href="https://example.com/blog">blog</p>
+<p>Thanks for visiting!</p>`,
+        hint: 'Every element must close <i>before</i> the element around it closes. Check where <code>&lt;/b&gt;</code> and <code>&lt;/a&gt;</code> are, or whether they are there at all.',
+        solution: { html:
+`<h1>My hobbies</h1>
+<p>I love <b>cooking and reading</b>.</p>
+<p>Read my <a href="https://example.com/blog">blog</a></p>
+<p>Thanks for visiting!</p>` },
+        explain: 'The <code>&lt;/b&gt;</code> must come before <code>&lt;/p&gt;</code>, and the link needs its closing tag <code>&lt;/a&gt;</code>. Without it, the browser keeps the link “open” and turns the next paragraph into a link too.',
+        checks: [
+          { t: (d) => [...d.querySelectorAll('p')].some((p) => { const b = p.querySelector('b'); return b && CK.text(b) === 'cooking and reading' && /^I love cooking and reading\.?$/.test(CK.text(p)); }), msg: '“cooking and reading” is bold, inside its paragraph.' },
+          { t: (d) => d.querySelectorAll('b').length === 1, msg: 'There is only one bold element.' },
+          { t: (d) => { const a = [...d.querySelectorAll('a')]; return a.length === 1 && CK.text(a[0]) === 'blog'; }, msg: 'Only the word “blog” is a link.' },
+        ] },
 
       { type: 'takeaways', items: [
         'A web page is a text file. The browser reads it from top to bottom and draws it.',
@@ -503,6 +710,307 @@ const CHAPTERS = {
         'Attributes such as <code>href</code>, <code>src</code> and <code>alt</code> add information. They go inside the opening tag: <code>name="value"</code>.',
         'Close inner elements before outer ones. Browsers do not report HTML mistakes, they guess.',
         'The same file is drawn on phones, tablets and desktops. Plain HTML already adapts; your job is to keep it that way.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which language says what each part of a page <i>is</i>, such as a heading or a list?', options: ['HTML', 'CSS', 'JavaScript'], a: 0,
+          why: 'HTML gives the page its structure. CSS sets how things look, and JavaScript makes things happen.' },
+        { q: 'In <code>&lt;a href="news.html"&gt;Latest news&lt;/a&gt;</code>, what is <code>href="news.html"</code>?', options: ['The content', 'An attribute', 'A closing tag'], a: 1,
+          why: 'It sits inside the opening tag and has the form <code>name="value"</code>, so it is an attribute. “Latest news” is the content.' },
+        { q: 'Which line is nested correctly?', options: ['<code>&lt;p&gt;&lt;b&gt;Hi&lt;/p&gt;&lt;/b&gt;</code>', '<code>&lt;p&gt;&lt;b&gt;Hi&lt;/b&gt;&lt;/p&gt;</code>', '<code>&lt;b&gt;&lt;p&gt;Hi&lt;/b&gt;&lt;/p&gt;</code>'], a: 1,
+          why: 'The inner element, <code>b</code>, closes first, then the outer one, <code>p</code>. Like boxes inside boxes.' },
+        { q: 'What does a browser do when your HTML has a mistake?', options: ['It shows a red error message', 'It refuses to show the page', 'It guesses what you meant, without telling you'], a: 2,
+          why: 'Browsers are forgiving: they fix the code as best they can and say nothing. That is why careful nesting matters.' },
+        { q: 'Why does a paragraph of plain HTML fit on a narrow phone screen?', options: ['The text wraps onto new lines', 'The phone downloads a special mobile file', 'The browser makes the text smaller'], a: 0,
+          why: 'Text wraps to the width that is available. Plain HTML is responsive by nature; it is usually CSS with fixed widths that breaks it.' },
+        { q: 'Which element has no closing tag?', options: ['<code>&lt;li&gt;</code>', '<code>&lt;img&gt;</code>', '<code>&lt;h1&gt;</code>'], a: 1,
+          why: 'An image has no content between tags. Everything it needs, such as <code>src</code> and <code>alt</code>, is in its attributes.' },
+      ] },
+    ],
+  },
+  ch02: {
+    sub: 'The lines that every full HTML page starts with, and the one line that makes phones behave',
+    blocks: [
+      { type: 'lead', html: 'In chapter 1 you wrote small pieces of HTML. A real page wraps those pieces in a <b>skeleton</b>: a few lines that are the same on almost every page on the web. They tell the browser which rules to use, which language the page is in, and how to draw it on a phone. Learn them once and you will write them for the rest of your life.' },
+
+      { type: 'h', text: 'The whole skeleton' },
+      { type: 'p', html: 'Here is a complete, correct HTML page. It is short, but nothing is missing:' },
+      { type: 'code', code:
+`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My first page</title>
+  </head>
+  <body>
+    <h1>Hello!</h1>
+    <p>This is my first complete web page.</p>
+  </body>
+</html>` },
+      { type: 'p', html: 'Line by line, this is what each part does:' },
+      { type: 'table', head: ['Code', 'What it does'], rows: [
+        ['<code>&lt;!DOCTYPE html&gt;</code>', 'Tells the browser: “this is a modern HTML page, use today’s rules.”'],
+        ['<code>&lt;html lang="en"&gt;</code>', 'The root element. Everything else goes inside it. <code>lang</code> says which language the text is in.'],
+        ['<code>&lt;head&gt;</code>', 'Information <i>about</i> the page. Nothing in the head is drawn on the page itself.'],
+        ['<code>&lt;meta charset="utf-8"&gt;</code>', 'Which set of characters the file uses. UTF-8 covers every language, including Greek and emoji.'],
+        ['<code>&lt;meta name="viewport" …&gt;</code>', 'How to draw the page on a phone. The most important line for responsive design; see below.'],
+        ['<code>&lt;title&gt;</code>', 'The name of the page, shown on the browser tab, in bookmarks and in search results.'],
+        ['<code>&lt;body&gt;</code>', 'Everything the reader sees: headings, text, images, links.'],
+      ] },
+
+      { type: 'h', text: 'Two parts: head and body' },
+      { type: 'p', html: 'Inside <code>&lt;html&gt;</code> there are always two parts, one after the other. Think of a letter in an envelope:' },
+      { type: 'trio', items: [
+        { badge: '<head>', title: 'The envelope', text: 'Information <i>about</i> the letter: its title, its language settings, the style files it needs. The browser reads it, but does not draw it on the page.' },
+        { badge: '<body>', title: 'The letter', text: 'The content itself: everything the reader sees and clicks. All the elements from chapter 1 go here.' },
+      ] },
+      { type: 'trap', title: 'Common mistake: content in the head', html: 'A heading or a paragraph inside <code>&lt;head&gt;</code> is in the wrong place. The browser quietly moves it, and sometimes your page breaks in strange ways. The rule is short: <b>information about the page goes in the head, the page itself goes in the body.</b>' },
+
+      { type: 'h', text: 'The doctype: use modern rules' },
+      { type: 'p', html: '<code>&lt;!DOCTYPE html&gt;</code> is not an element; it is a note to the browser. It must be the very first line. Without it, browsers switch to <b>quirks mode</b>: they copy the bugs of browsers from the 1990s so that very old pages still work. In quirks mode, some CSS you write later will behave differently from what this course teaches, and you will not know why.' },
+
+      { type: 'h', text: 'lang: which language?' },
+      { type: 'p', html: '<code>lang="en"</code> says that the page is in English. Screen readers, programs that read pages aloud for blind people, use it to pick the right voice and pronunciation. Translation tools and search engines use it too. A Greek page would use <code>lang="el"</code>.' },
+
+      { type: 'h', text: 'charset: show every letter correctly' },
+      { type: 'p', html: 'Computers store letters as numbers. The <b>character set</b> says which number means which letter. With <code>&lt;meta charset="utf-8"&gt;</code>, the word <code>Καλημέρα</code> shows as Καλημέρα. Without it, some browsers show nonsense like <code>ÎšÎ±Î»Î·Î¼Î­ÏÎ±</code>. Put this line first inside the head, and save your files as UTF-8 (every modern editor does this by default).' },
+
+      { type: 'h', text: 'The viewport line: phones, please be honest' },
+      { type: 'p', html: 'This is the line that makes responsive design possible. When smartphones were new, most websites were made only for desktops. So phones did a trick: they <b>pretended to be 980 pixels wide</b>, drew the desktop page at that width, and then shrank the whole thing to fit the small screen. You had to zoom in to read anything.' },
+      { type: 'p', html: 'Phones still do this trick today, unless the page tells them not to. The viewport line says: “I am a responsive page. Use your real width.”' },
+      { type: 'code', code: '<meta name="viewport" content="width=device-width, initial-scale=1">' },
+      { type: 'table', head: ['Part', 'Meaning'], rows: [
+        ['<code>width=device-width</code>', 'Make the page as wide as the screen really is, for example 360 pixels on a phone, not 980.'],
+        ['<code>initial-scale=1</code>', 'Start at normal size: no zooming in or out when the page opens.'],
+      ] },
+      { type: 'p', html: 'Here is the same page on the same phone, without and with the viewport line:' },
+      { type: 'phones', html: '<h4>Fresh bread every morning</h4><p>Our bakery is open from 7 am. Come and try our olive bread, our cheese pies and our famous koulouri.</p><p>Find us at 12 Market Street.</p>',
+        items: [
+          { pageWidth: 980, caption: '<b>Without the viewport line.</b> The phone draws the page 980 pixels wide and shrinks it. The text is tiny; you must zoom to read.' },
+          { pageWidth: 360, caption: '<b>With the viewport line.</b> The page uses the phone’s real width, 360 pixels. The text is a normal size and wraps nicely.' },
+        ] },
+      { type: 'phone', title: 'Always add it', html: 'Put the viewport line on every page you make. Without it, nothing you will learn about responsive design works on a real phone: media queries, fluid layouts and flexible images all depend on it. (Desktop browsers ignore this line, which is why the previews in this course always behave as if it is there.)' },
+
+      { type: 'h', text: 'The title' },
+      { type: 'p', html: 'The <code>&lt;title&gt;</code> is not drawn on the page, but people see it often: on the browser tab, in their bookmarks and history, and as the blue link in search results. Make it short and clear, and different on every page of a site: <code>Contact us · Athens Bakery</code> is better than <code>Page 2</code>.' },
+
+      { type: 'h', text: 'Comments: notes for people' },
+      { type: 'p', html: 'You can leave notes in your code that the browser ignores. A comment starts with <code>&lt;!--</code> and ends with <code>--&gt;</code>:' },
+      { type: 'code', code: '<!-- The menu goes here. Ask Maria for the new prices. -->' },
+      { type: 'p', html: 'Comments help you, and anyone else who reads your code later. But remember: anyone can see them with “View source”, so never put passwords or private notes in them.' },
+
+      { type: 'buildalong', title: 'A complete page for a small bakery', full: true, height: 300, steps: [
+        { title: 'The outer shell', text: 'Start with the doctype and the <code>&lt;html&gt;</code> element with its language. Inside it, an empty head and an empty body. The page is valid, but blank.', code:
+`<!DOCTYPE html>
+<html lang="en">
+  <head>
+  </head>
+  <body>
+  </body>
+</html>` },
+        { title: 'Information about the page', text: 'Add the character set and a title to the head. Nothing changes on the page itself: the head is not drawn. In a real browser, the title would now show on the tab.', code:
+`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Athens Bakery</title>
+  </head>
+  <body>
+  </body>
+</html>` },
+        { title: 'Ready for phones', text: 'Add the viewport line. Again, nothing changes here, because desktop browsers ignore it. On a real phone, it is the difference between tiny text and a readable page.', code:
+`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Athens Bakery</title>
+  </head>
+  <body>
+  </body>
+</html>` },
+        { title: 'The content', text: 'Now fill the body with what the reader should see: a heading, a paragraph and a list. Try the Phone, Tablet and Desktop buttons: the text wraps to fit every width.', code:
+`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Athens Bakery</title>
+  </head>
+  <body>
+    <h1>Athens Bakery</h1>
+    <p>Fresh bread every morning from 7 am, baked in our own oven since 1982.</p>
+    <ul>
+      <li>Olive bread</li>
+      <li>Cheese pies</li>
+      <li>Koulouri</li>
+    </ul>
+  </body>
+</html>` },
+        { title: 'Finishing touches', text: 'Add a way to get in touch, and a comment for whoever edits the page next. The comment does not appear on the page. The page is complete.', code:
+`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Athens Bakery</title>
+  </head>
+  <body>
+    <h1>Athens Bakery</h1>
+    <p>Fresh bread every morning from 7 am, baked in our own oven since 1982.</p>
+    <ul>
+      <li>Olive bread</li>
+      <li>Cheese pies</li>
+      <li>Koulouri</li>
+    </ul>
+    <!-- Update the phone number if we move. -->
+    <p>Call us: <a href="tel:+302101234567">210 123 4567</a></p>
+  </body>
+</html>` },
+      ] },
+      { type: 'tip', title: 'A link that calls', html: '<code>href="tel:…"</code> makes a phone number that a phone can call with one tap. It is a small thing that makes a page much easier to use on a phone.' },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'This playground holds a whole page, skeleton and all. Change the title, add paragraphs, or try a Greek sentence to see that UTF-8 works.' },
+      { type: 'playground', full: true, height: 320, html:
+`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My first page</title>
+  </head>
+  <body>
+    <h1>Hello!</h1>
+    <p>This is my first complete web page.</p>
+    <p>Καλημέρα! Greek letters work, thanks to UTF-8.</p>
+  </body>
+</html>` },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch02-e1', kind: 'practice', full: true, title: 'Give the page a title',
+        task: '<p>This page has no title, so its browser tab would show only the file name. Add a title, <b>My holiday photos</b>, in the right place.</p>',
+        html:
+`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head>
+  <body>
+    <h1>My holiday photos</h1>
+    <p>Photos from our summer in Naxos.</p>
+  </body>
+</html>`,
+        hint: 'The title is information <i>about</i> the page, so it goes inside <code>&lt;head&gt;</code>: <code>&lt;title&gt;My holiday photos&lt;/title&gt;</code>.',
+        solution: { html:
+`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My holiday photos</title>
+  </head>
+  <body>
+    <h1>My holiday photos</h1>
+    <p>Photos from our summer in Naxos.</p>
+  </body>
+</html>` },
+        checks: [
+          { t: (d) => d.title.trim() === 'My holiday photos', msg: 'The page title is “My holiday photos”.' },
+          { t: (d) => !!d.head.querySelector('title'), msg: 'The <code>&lt;title&gt;</code> is inside the head.' },
+        ] },
+      { type: 'exercise', id: 'ch02-e2', kind: 'target', full: true, title: 'Write a whole page from nothing', height: 300,
+        task: '<p>Write a complete page, skeleton and all, that looks like the target. It needs:</p><ul><li>the doctype, and <code>lang="en"</code>;</li><li>the character set and the viewport line;</li><li>the title <b>Recipe of the day</b>;</li><li>a heading <b>Greek salad</b>, a paragraph, and a list of at least 3 ingredients.</li></ul><p>Try to write it from memory first. Scroll up if you get stuck.</p>',
+        html: '<!-- Write the whole page here, starting with the doctype. -->\n',
+        hint: 'Start from the skeleton at the top of this chapter: doctype, <code>html</code>, <code>head</code> with three lines, then <code>body</code>. Fill the body last.',
+        solution: { html:
+`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recipe of the day</title>
+  </head>
+  <body>
+    <h1>Greek salad</h1>
+    <p>A fresh summer salad, ready in ten minutes.</p>
+    <ul>
+      <li>Tomatoes</li>
+      <li>Cucumber</li>
+      <li>Feta cheese</li>
+      <li>Olives</li>
+    </ul>
+  </body>
+</html>` },
+        checks: [
+          { t: (d) => !!d.doctype && d.doctype.name.toLowerCase() === 'html', msg: 'The page starts with <code>&lt;!DOCTYPE html&gt;</code>.' },
+          { t: (d) => d.documentElement.getAttribute('lang') === 'en', msg: 'The <code>html</code> element has <code>lang="en"</code>.' },
+          { t: (d) => /^utf-?8$/i.test((d.head.querySelector('meta[charset]')?.getAttribute('charset') || '').trim()), msg: 'The head has <code>&lt;meta charset="utf-8"&gt;</code>.' },
+          { t: (d) => { const m = d.head.querySelector('meta[name="viewport"]'); return m && /width\s*=\s*device-width/.test(m.content) && /initial-scale\s*=\s*1/.test(m.content); }, msg: 'The head has the viewport line.' },
+          { t: (d) => d.title.trim() === 'Recipe of the day' && !!d.head.querySelector('title'), msg: 'The title, in the head, is “Recipe of the day”.' },
+          { t: (d) => CK.text(d.body.querySelector('h1')) === 'Greek salad', msg: 'The body has the heading “Greek salad”.' },
+          { t: (d) => !!d.body.querySelector('p'), msg: 'The body has a paragraph.' },
+          { t: (d) => [...d.body.querySelectorAll('ul, ol')].some((l) => l.querySelectorAll('li').length >= 3), msg: 'There is a list with at least 3 ingredients.' },
+          { w: 360, t: CK.noSideScroll, msg: 'The page fits a phone screen without scrolling sideways.' },
+        ] },
+      { type: 'exercise', id: 'ch02-e3', kind: 'fix', full: true, title: 'Fix the broken skeleton', height: 260,
+        task: '<p>This page looks fine in the preview, but its skeleton has four problems. Fix all four:</p><ol><li>the browser is in old <b>quirks mode</b>;</li><li>screen readers do not know which language the page is in (it is English);</li><li>on a real phone, the text would be tiny;</li><li>the title is in the wrong part of the page.</li></ol>',
+        html:
+`<html>
+  <head>
+    <meta charset="utf-8">
+  </head>
+  <body>
+    <title>My travel blog</title>
+    <h1>A trip to Crete</h1>
+    <p>Three sunny days in Chania.</p>
+  </body>
+</html>`,
+        hint: 'Compare it with the skeleton at the top of the chapter, line by line. One line is missing at the very top, one attribute is missing, one line is missing from the head, and one line is in the body instead of the head.',
+        solution: { html:
+`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My travel blog</title>
+  </head>
+  <body>
+    <h1>A trip to Crete</h1>
+    <p>Three sunny days in Chania.</p>
+  </body>
+</html>` },
+        checks: [
+          { t: (d) => !!d.doctype && d.doctype.name.toLowerCase() === 'html', msg: '1. The doctype is there, so the browser uses modern rules.' },
+          { t: (d) => d.documentElement.getAttribute('lang') === 'en', msg: '2. The page says it is in English: <code>lang="en"</code>.' },
+          { t: (d) => { const m = d.head.querySelector('meta[name="viewport"]'); return m && /width\s*=\s*device-width/.test(m.content); }, msg: '3. The viewport line is in the head.' },
+          { t: (d) => !!d.head.querySelector('title') && !d.body.querySelector('title'), msg: '4. The title is in the head, not the body.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Every page starts with <code>&lt;!DOCTYPE html&gt;</code>; without it the browser falls back to old quirks mode.',
+        '<code>&lt;html lang="en"&gt;</code> holds everything and says which language the page is in.',
+        'The <b>head</b> holds information about the page; the <b>body</b> holds what the reader sees.',
+        '<code>&lt;meta charset="utf-8"&gt;</code> makes every letter, Greek included, show correctly.',
+        'The viewport line, <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code>, makes phones use their real width. Responsive design starts here.',
+        'The <code>&lt;title&gt;</code> names the page on tabs, bookmarks and search results. Comments, <code>&lt;!-- … --&gt;</code>, are notes for people.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Where does the <code>&lt;title&gt;</code> element go?', options: ['In the head', 'In the body, before the heading', 'Before the doctype'], a: 0,
+          why: 'The title is information about the page, and that belongs in the head. It is shown on the tab, not on the page.' },
+        { q: 'A page has no viewport line. What happens on a phone?', options: ['Nothing: phones ignore it anyway', 'The phone pretends to be about 980 px wide and shrinks the page, so the text is tiny', 'The page does not load'], a: 1,
+          why: 'Phones assume an old desktop page and shrink it. The viewport line tells them to use their real width.' },
+        { q: 'What does <code>lang="en"</code> help with?', options: ['It translates the page into English', 'It tells screen readers and translation tools which language the text is in', 'It sets the font'], a: 1,
+          why: 'It does not change how the page looks. It tells programs, such as screen readers, which language to expect.' },
+        { q: 'You see <code>ÎšÎ±Î»Î·Î¼Î­ÏÎ±</code> instead of Καλημέρα. What is most likely missing?', options: ['The doctype', 'The title', '<code>&lt;meta charset="utf-8"&gt;</code>'], a: 2,
+          why: 'Strange symbols instead of letters mean the browser read the characters with the wrong character set.' },
+        { q: 'What does <code>&lt;!DOCTYPE html&gt;</code> do?', options: ['It makes the browser use modern rules instead of quirks mode', 'It draws a line at the top of the page', 'It is a comment'], a: 0,
+          why: 'It is a note to the browser: this is a modern HTML page. Without it, the browser copies old browser bugs.' },
+        { q: 'Which of these is drawn on the page?', options: ['<code>&lt;meta charset="utf-8"&gt;</code>', '<code>&lt;!-- Call Maria --&gt;</code>', '<code>&lt;p&gt;Open from 7 am&lt;/p&gt;</code> in the body'], a: 2,
+          why: 'Only the body’s content is drawn. Meta lines and comments are read by the browser but never shown.' },
       ] },
     ],
   },
@@ -686,6 +1194,11 @@ function renderBlock(b) {
     case 'tip': return `<aside class="callout tip"><span class="callout-title">💡 ${esc(b.title || 'Tip')}</span><p>${b.html}</p></aside>`;
     case 'phone': return `<aside class="callout phone"><span class="callout-title">📱 ${esc(b.title || 'On a phone')}</span><p>${b.html}</p></aside>`;
     case 'takeaways': return `<section class="takeaways"><h2>Takeaways</h2><ul>${b.items.map((x) => `<li>${x}</li>`).join('')}</ul></section>`;
+    case 'playground': return `<div class="pg" data-rt="${rt(b)}"></div>`;
+    case 'buildalong': return `<div class="ba" data-rt="${rt(b)}"></div>`;
+    case 'exercise': return `<div class="ex" data-rt="${rt(b)}"></div>`;
+    case 'quiz': return `<section class="quiz" data-rt="${rt(b)}"></section>`;
+    case 'phones': return renderPhones(b);
     default: return '';
   }
 }
@@ -709,6 +1222,304 @@ function renderChapter(it) {
   <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
 }
 
+/* ============================================================
+   6b. Interactive blocks: playground, build along, exercises, quiz.
+       renderBlock leaves an empty box with data-rt; mountAll fills it.
+   ============================================================ */
+let RT = [];
+function rt(b) { RT.push(b); return RT.length - 1; }
+
+const DEVICES = [['📱 Phone', 360], ['Tablet', 768], ['🖥 Desktop', 1280]];
+const BASE_CSS = 'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:16px;line-height:1.5;color:#111;background:#fff}';
+
+/* Turn the learner's code into a full document for an iframe.
+   full: the code is already a whole page (chapter 2 onwards), so do not wrap it. */
+function buildDoc(html, css, full) {
+  const style = `<style>${BASE_CSS}</style>` + (css ? `<style>${css}</style>` : '');
+  if (full) {
+    const headTag = /<head(\s[^>]*)?>/i;
+    return headTag.test(html) ? html.replace(headTag, (m) => m + style) : html;
+  }
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${style}</head><body>${html}</body></html>`;
+}
+
+/* A preview that draws the page at a real width (360, 768, 1280 px...)
+   and scales it down to fit when the screen is narrower. */
+function devicePreview(box, opts = {}) {
+  const H = opts.height || 300;
+  box.innerHTML = `<div class="stage"><iframe sandbox="allow-same-origin" title="${esc(opts.title || 'Preview')}"></iframe><span class="scale-note" hidden></span></div>
+    <div class="device-bar" role="group" aria-label="Preview width">
+      ${DEVICES.map(([n, w]) => `<button type="button" class="dev" data-w="${w}">${n}</button>`).join('')}
+      <input type="range" min="280" max="1440" step="10" aria-label="Preview width in pixels">
+      <span class="w"></span>
+    </div>`;
+  const stage = $('.stage', box), frame = $('iframe', box), note = $('.scale-note', box);
+  const range = $('input', box), label = $('.w', box);
+  let W = opts.width || 360;
+  const listeners = [];
+  function layout() {
+    const avail = stage.clientWidth || W;
+    const s = Math.min(1, avail / W);
+    frame.style.width = W + 'px';
+    frame.style.height = Math.round(H / s) + 'px';
+    frame.style.transform = s < 1 ? `scale(${s})` : '';
+    stage.style.height = H + 'px';
+    note.hidden = s >= 1;
+    note.textContent = `shown at ${Math.round(s * 100)}%`;
+    range.value = W;
+    label.textContent = W + ' px';
+    box.querySelectorAll('.dev').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.w === W)));
+  }
+  function setWidth(w, quiet) {
+    W = Math.max(280, Math.min(1440, Math.round(w)));
+    layout();
+    if (!quiet) listeners.forEach((f) => f(W));
+  }
+  box.querySelectorAll('.dev').forEach((b) => b.addEventListener('click', () => setWidth(+b.dataset.w)));
+  range.addEventListener('input', () => setWidth(+range.value));
+  if (window.ResizeObserver) new ResizeObserver(layout).observe(stage);
+  layout();
+  return {
+    show(doc) { frame.srcdoc = doc; },
+    setWidth,
+    onWidth(f) { listeners.push(f); },
+    get width() { return W; },
+  };
+}
+
+/* Code editors: one textarea per language, with tabs when there are two. */
+function makeEditors(box, code, onChange) {
+  const langs = code.css !== undefined ? ['html', 'css'] : ['html'];
+  const tabs = langs.length > 1
+    ? `<div class="pg-tabs" role="tablist">${langs.map((l, i) => `<button type="button" class="pg-tab" role="tab" data-lang="${l}" aria-selected="${i === 0}">${l.toUpperCase()}</button>`).join('')}</div>`
+    : '<span class="pill">HTML</span>';
+  const areas = langs.map((l, i) => `<textarea data-lang="${l}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${l.toUpperCase()} code" ${i ? 'hidden' : ''}></textarea>`).join('');
+  box.insertAdjacentHTML('beforeend', areas);
+  const ta = {};
+  box.querySelectorAll('textarea').forEach((t) => {
+    ta[t.dataset.lang] = t;
+    t.value = code[t.dataset.lang] || '';
+    let timer;
+    t.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(onChange, 250); });
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        e.preventDefault();
+        const s = t.selectionStart;
+        t.setRangeText('  ', s, t.selectionEnd, 'end');
+        onChange();
+      }
+    });
+    fitRows(t);
+  });
+  function select(lang) {
+    box.parentElement.querySelectorAll('.pg-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lang === lang)));
+    Object.entries(ta).forEach(([l, t]) => { t.hidden = l !== lang; });
+  }
+  return {
+    tabs,
+    bindTabs(root) { root.querySelectorAll('.pg-tab').forEach((b) => b.addEventListener('click', () => select(b.dataset.lang))); },
+    get() { return { html: ta.html.value, css: ta.css ? ta.css.value : '' }; },
+    set(c) { Object.entries(ta).forEach(([l, t]) => { t.value = c[l] || ''; fitRows(t); }); onChange(); },
+  };
+}
+function fitRows(t) { t.rows = Math.min(22, Math.max(6, t.value.split('\n').length + 1)); }
+
+function mountPlayground(el, b) {
+  el.innerHTML = `<div class="pg-head"><span class="title">🧪 Playground${b.title ? ' · ' + esc(b.title) : ''}</span><span class="tabs-slot"></span>
+      <button type="button" class="small-btn reset">Reset</button></div>
+    <div class="editors"></div>
+    <div class="pg-label">Result · change the code above and watch it update</div>
+    <div class="preview"></div>`;
+  const pv = devicePreview($('.preview', el), { height: b.height || 320, width: b.width || 360, title: 'Playground result' });
+  const ed = makeEditors($('.editors', el), b, () => pv.show(buildDoc(ed.get().html, ed.get().css, b.full)));
+  $('.tabs-slot', el).outerHTML = ed.tabs;
+  ed.bindTabs(el);
+  $('.reset', el).addEventListener('click', () => ed.set(b));
+  pv.show(buildDoc(ed.get().html, ed.get().css, b.full));
+}
+
+/* Build along: a page grows step by step; new lines are highlighted. */
+function mountBuildAlong(el, b) {
+  let i = 0;
+  const seen = new Set([0]);
+  el.innerHTML = `<div class="ba-top"><div class="eyebrow">🧱 Build along</div><h3 style="margin:0">${esc(b.title)}</h3>
+      <div class="ba-steps" role="group" aria-label="Steps">${b.steps.map((s, k) => `<button type="button" data-k="${k}" aria-label="Step ${k + 1}: ${esc(s.title)}">${k + 1}</button>`).join('')}</div>
+      <div class="ba-text" aria-live="polite"></div></div>
+    <pre class="code"><code></code></pre>
+    <div class="pg-label">Result</div>
+    <div class="preview"></div>
+    <div class="ba-nav"><button type="button" class="btn ghost prev">← Back</button><button type="button" class="btn next">Next step →</button></div>`;
+  const pv = devicePreview($('.preview', el), { height: b.height || 300, width: 360, title: 'Build along result' });
+  function lineSet(code) { return new Set(code.split('\n').map((l) => l.trim()).filter(Boolean)); }
+  function show(k) {
+    i = k; seen.add(k);
+    const step = b.steps[k];
+    const before = k ? lineSet(b.steps[k - 1].code) : new Set();
+    const lines = step.code.split('\n').map((l) => {
+      const h = highlightHTML(l);
+      return k && l.trim() && !before.has(l.trim()) ? `<mark class="new">${h}</mark>` : h;
+    });
+    $('code', el).innerHTML = lines.join('\n');
+    $('.ba-text', el).innerHTML = `<h3>Step ${k + 1} of ${b.steps.length}: ${esc(step.title)}</h3><p>${step.text}</p>`;
+    pv.show(buildDoc(step.code, step.css, b.full));
+    el.querySelectorAll('.ba-steps button').forEach((x) => {
+      const n = +x.dataset.k;
+      x.classList.toggle('seen', seen.has(n));
+      if (n === k) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current');
+    });
+    $('.prev', el).disabled = k === 0;
+    $('.next', el).textContent = k === b.steps.length - 1 ? 'Start again ↺' : 'Next step →';
+  }
+  el.querySelectorAll('.ba-steps button').forEach((x) => x.addEventListener('click', () => show(+x.dataset.k)));
+  $('.prev', el).addEventListener('click', () => show(Math.max(0, i - 1)));
+  $('.next', el).addEventListener('click', () => show(i === b.steps.length - 1 ? 0 : i + 1));
+  show(0);
+}
+
+/* Render a page at an exact width in a hidden frame, then run checks on it. */
+function renderAt(doc, w) {
+  return new Promise((resolve) => {
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-same-origin');
+    f.setAttribute('aria-hidden', 'true');
+    f.tabIndex = -1;
+    f.style.cssText = `position:fixed;left:-30000px;top:0;width:${w}px;height:800px;border:0;visibility:hidden`;
+    f.addEventListener('load', () => setTimeout(() => resolve(f), 40), { once: true });
+    f.srcdoc = doc;
+    document.body.appendChild(f);
+  });
+}
+async function runChecks(doc, checks) {
+  const widths = [...new Set(checks.map((c) => c.w || 360))];
+  const out = [];
+  for (const w of widths) {
+    const f = await renderAt(doc, w);
+    const d = f.contentDocument;
+    checks.filter((c) => (c.w || 360) === w).forEach((c) => {
+      let ok = false;
+      try { ok = !!c.t(d, w); } catch (e) { ok = false; }
+      out.push({ ok, msg: c.msg, w });
+    });
+    f.remove();
+  }
+  return out;
+}
+
+
+const EX_KINDS = {
+  practice: ['practice', 'Practice'],
+  target: ['target', 'Match the target'],
+  fix: ['fix', 'Fix it'],
+};
+function mountExercise(el, b) {
+  const [cls, kindName] = EX_KINDS[b.kind];
+  const solved = () => state.ex && state.ex[b.id];
+  el.innerHTML = `<div class="ex-head"><span class="ex-kind ${cls}">${kindName}</span><h3>${esc(b.title)}</h3><span class="solved-slot"></span></div>
+    <div class="ex-task">${b.task}</div>
+    <div class="ex-views">
+      ${b.kind === 'target' ? `<div><div class="pg-label">🎯 Target · make yours look like this</div><div class="target-view"></div></div>` : ''}
+      <div><div class="pg-head"><span class="title">Your code</span><span class="tabs-slot"></span></div><div class="editors"></div>
+      <div class="pg-label">Your page</div><div class="preview"></div></div>
+    </div>
+    <div class="ex-actions">
+      <button type="button" class="btn check">Check my answer</button>
+      ${b.hint ? '<button type="button" class="small-btn hint-btn" aria-expanded="false">Hint</button>' : ''}
+      <button type="button" class="small-btn sol-btn">Show the solution</button>
+      <button type="button" class="small-btn reset">Start again</button>
+    </div>
+    <div class="hint-box" hidden></div>
+    <div class="report" aria-live="polite"></div>`;
+  const solSlot = $('.solved-slot', el);
+  const paintSolved = () => { solSlot.innerHTML = solved() ? '<span class="pill good">✓ Solved</span>' : ''; };
+  paintSolved();
+
+  const pv = devicePreview($('.preview', el), { height: b.height || 260, width: 360, title: 'Your page' });
+  let tv = null;
+  if (b.kind === 'target') {
+    tv = devicePreview($('.target-view', el), { height: b.height || 260, width: 360, title: 'Target page' });
+    tv.show(buildDoc(b.solution.html, b.solution.css, b.full));
+    tv.onWidth((w) => pv.setWidth(w, true));
+    pv.onWidth((w) => tv.setWidth(w, true));
+  }
+  const start = { html: b.html, css: b.css };
+  const ed = makeEditors($('.editors', el), start, () => pv.show(buildDoc(ed.get().html, ed.get().css, b.full)));
+  $('.tabs-slot', el).outerHTML = ed.tabs;
+  ed.bindTabs(el);
+  pv.show(buildDoc(ed.get().html, ed.get().css, b.full));
+
+  const report = $('.report', el);
+  $('.check', el).addEventListener('click', async () => {
+    report.innerHTML = '<p class="results-summary">Checking…</p>';
+    const res = await runChecks(buildDoc(ed.get().html, ed.get().css, b.full), b.checks);
+    const allOk = res.every((r) => r.ok);
+    const multiW = new Set(res.map((r) => r.w)).size > 1;
+    report.innerHTML = `<p class="results-summary ${allOk ? 'ok' : 'bad'}">${allOk ? '🎉 Well done! Everything is right.' : `${res.filter((r) => r.ok).length} of ${res.length} checks pass. Fix the ones marked ✗ and check again.`}</p>
+      <ul class="results">${res.map((r) => `<li><span class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓' : '✗'}</span><span>${r.msg}${multiW ? ` <span class="w">at ${r.w} px</span>` : ''}</span></li>`).join('')}</ul>`;
+    if (allOk) { state.ex = state.ex || {}; state.ex[b.id] = Date.now(); save(); paintSolved(); }
+  });
+  const hintBox = $('.hint-box', el);
+  if (b.hint) {
+    const hb = $('.hint-btn', el);
+    hb.addEventListener('click', () => {
+      const open = hintBox.hidden;
+      hintBox.hidden = !open; hb.setAttribute('aria-expanded', String(open));
+      hintBox.innerHTML = open ? `<aside class="callout tip ex-hint"><span class="callout-title">💡 Hint</span><p>${b.hint}</p></aside>` : '';
+    });
+  }
+  $('.sol-btn', el).addEventListener('click', () => {
+    report.innerHTML = `<aside class="callout tip ex-hint"><span class="callout-title">One possible solution</span>
+      <pre class="code"><code>${highlightHTML(b.solution.html)}</code></pre>
+      ${b.solution.css ? `<pre class="code"><code>${esc(b.solution.css)}</code></pre>` : ''}
+      ${b.explain ? `<p>${b.explain}</p>` : ''}
+      <p><button type="button" class="small-btn use-sol">Put it in the editor</button></p></aside>`;
+    $('.use-sol', report).addEventListener('click', () => ed.set(b.solution));
+  });
+  $('.reset', el).addEventListener('click', () => { ed.set(start); report.innerHTML = ''; });
+}
+
+function mountQuiz(el, b) {
+  let right = 0, answered = 0;
+  el.innerHTML = `<h2>Check yourself</h2><p class="quiz-score" aria-live="polite">${b.questions.length} questions. Pick an answer to see why it is right or wrong.</p>
+    ${b.questions.map((q, n) => `<div class="q" data-n="${n}"><p class="q-text"><span class="qn">${n + 1}.</span>${q.q}</p>
+      <div class="q-opts">${q.options.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div><div class="q-why"></div></div>`).join('')}`;
+  el.querySelectorAll('.q').forEach((qe) => {
+    const q = b.questions[+qe.dataset.n];
+    qe.querySelectorAll('.q-opts button').forEach((btn) => btn.addEventListener('click', () => {
+      const k = +btn.dataset.k, ok = k === q.a;
+      qe.querySelectorAll('.q-opts button').forEach((x) => {
+        x.disabled = true;
+        if (+x.dataset.k === q.a) x.classList.add('right');
+      });
+      if (!ok) btn.classList.add('wrong');
+      $('.q-why', qe).innerHTML = `<b>${ok ? '✓ Right.' : '✗ Not quite.'}</b> ${q.why}`;
+      answered++; if (ok) right++;
+      $('.quiz-score', el).textContent = answered === b.questions.length
+        ? `You got ${right} of ${b.questions.length}.${right === b.questions.length ? ' Excellent!' : ' Read the explanations, then try the chapter again later.'}`
+        : `${right} right so far, ${b.questions.length - answered} to go.`;
+    }));
+  });
+}
+
+/* Two phones side by side, to show what the viewport line changes. */
+function renderPhones(b) {
+  return `<div class="phones">${b.items.map((p) => {
+    const s = 180 / p.pageWidth;
+    return `<figure><div class="phone-frame" aria-hidden="true"><div class="phone-screen">
+        <div class="phone-page" style="width:${p.pageWidth}px;transform:scale(${s})">${b.html}</div></div></div>
+      <figcaption>${p.caption}</figcaption></figure>`;
+  }).join('')}</div>`;
+}
+
+function mountAll(root) {
+  root.querySelectorAll('[data-rt]').forEach((el) => {
+    const b = RT[+el.dataset.rt];
+    if (b.type === 'playground') mountPlayground(el, b);
+    else if (b.type === 'buildalong') mountBuildAlong(el, b);
+    else if (b.type === 'exercise') mountExercise(el, b);
+    else if (b.type === 'quiz') mountQuiz(el, b);
+  });
+}
+
 function renderSoon(title, extra) {
   return `<div class="soon-box">
     <div class="big">🚧</div>
@@ -727,12 +1538,20 @@ function route() {
   const page = $('#page');
   const it = findItem(id);
   let title = 'Overview';
+  RT = [];
   if (it && it.ready && CHAPTERS[id]) {
     page.innerHTML = renderChapter(it);
+    mountAll(page);
     title = it.title;
-    $('#doneBtn').addEventListener('click', () => {
+    const doneBtn = $('#doneBtn');
+    doneBtn.addEventListener('click', () => {
       if (state.done[id]) delete state.done[id]; else state.done[id] = Date.now();
-      save(); route();
+      save();
+      const done = !!state.done[id];
+      doneBtn.classList.toggle('done', done);
+      doneBtn.setAttribute('aria-pressed', String(done));
+      doneBtn.textContent = done ? '✓ Marked as done' : 'Mark this chapter as done';
+      renderSidebar(id);
     });
   } else if (it) {
     page.innerHTML = renderSoon(`${it.project ? '' : `${it.n}. `}${it.title}`, `${esc(it.level.name)} · ${esc(it.part)}`);
