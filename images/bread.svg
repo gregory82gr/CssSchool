@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <title>A round loaf of bread on a wooden board</title>
+  <rect width="800" height="600" fill="#f6ead7"/>
+  <rect x="90" y="400" width="620" height="90" rx="20" fill="#b0784a"/>
+  <rect x="90" y="400" width="620" height="20" rx="10" fill="#c98f5c"/>
+  <ellipse cx="400" cy="330" rx="250" ry="130" fill="#c47a35"/>
+  <ellipse cx="400" cy="300" rx="230" ry="100" fill="#d9944d"/>
+  <g stroke="#a35f23" stroke-width="10" stroke-linecap="round" fill="none">
+    <path d="M280 260 q40 40 70 70"/><path d="M370 240 q40 40 70 70"/><path d="M460 250 q40 40 60 60"/>
+  </g>
+</svg>

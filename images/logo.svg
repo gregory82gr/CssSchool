@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <title>Athens Bakery logo</title>
+  <circle cx="60" cy="60" r="56" fill="#c47a35"/>
+  <circle cx="60" cy="60" r="44" fill="#f6ead7"/>
+  <text x="60" y="72" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="700" fill="#8a4b17">AB</text>
+</svg>
