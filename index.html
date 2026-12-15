@@ -463,6 +463,17 @@ mark.new { background: color-mix(in srgb, var(--good) 22%, transparent); color: 
 .spec-ex .small-btn { font-family: var(--mono); overflow-wrap: anywhere; text-align: left; }
 @media (min-width: 700px) { .spec-row { grid-template-columns: 6rem 1fr 15rem; align-items: center; } }
 
+/* ---------- Explorer ---------- */
+.explorer { margin: 1.2rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.xp-controls { display: grid; gap: 0.6rem; margin: 0.6rem 0 1rem; }
+.xp-group { display: grid; gap: 0.3rem; }
+.xp-prop { font: 700 0.9rem var(--mono); }
+.xp-opts { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.xp-opt { font: 0.85rem var(--mono); padding: 0.35rem 0.6rem; min-height: 36px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); color: var(--text); cursor: pointer; }
+.xp-opt[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.xp-opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (min-width: 700px) { .xp-group { grid-template-columns: 12rem 1fr; align-items: center; } }
+
 /* ---------- Box model diagram ---------- */
 .bm-fig { margin: 1.2rem 0; }
 .bm-fig figcaption { margin-top: 0.5rem; font-size: 0.9rem; color: var(--muted); text-align: center; }
@@ -554,12 +565,12 @@ const COURSE = [
       { id: 'ch19', n: 19, title: 'Pseudo-classes and pseudo-elements', min: 35, ready: true },
     ]},
     { name: 'Part E · Layout', items: [
-      { id: 'ch20', n: 20, title: 'Display, centring and overflow', min: 20 },
-      { id: 'ch21', n: 21, title: 'Position', min: 25 },
-      { id: 'ch22', n: 22, title: 'Flexbox I: one direction', min: 25 },
-      { id: 'ch23', n: 23, title: 'Flexbox II: wrapping layouts', min: 30 },
-      { id: 'ch24', n: 24, title: 'Grid I: rows and columns', min: 25 },
-      { id: 'ch25', n: 25, title: 'Grid II: areas and auto-fit', min: 30 },
+      { id: 'ch20', n: 20, title: 'Display, centring and overflow', min: 30, ready: true },
+      { id: 'ch21', n: 21, title: 'Position', min: 35, ready: true },
+      { id: 'ch22', n: 22, title: 'Flexbox I: one direction', min: 35, ready: true },
+      { id: 'ch23', n: 23, title: 'Flexbox II: wrapping layouts', min: 40, ready: true },
+      { id: 'ch24', n: 24, title: 'Grid I: rows and columns', min: 35, ready: true },
+      { id: 'ch25', n: 25, title: 'Grid II: areas and auto-fit', min: 40, ready: true },
     ]},
     { name: 'Part F · Responsive design in depth', items: [
       { id: 'ch26', n: 26, title: 'Thinking responsive', min: 30 },
@@ -4787,6 +4798,700 @@ th, td {
       ] },
     ],
   },
+  ch20: {
+    sub: 'How boxes sit next to each other, how to centre them, and what happens when content does not fit',
+    blocks: [
+      { type: 'lead', html: 'Welcome to layout. Before Flexbox and Grid, you need three basic ideas: the <code>display</code> property decides how a box takes up space; <code>margin: auto</code> and <code>text-align</code> centre things; and <code>overflow</code> decides what happens when content is bigger than its box. The last one is also the number one cause of pages that <b>scroll sideways on a phone</b>.' },
+
+      { type: 'h', text: 'display: how a box takes up space' },
+      { type: 'p', html: 'In chapter 5 you met block and inline elements. The <code>display</code> property lets you <b>change</b> which one an element is:' },
+      { type: 'table', head: ['Value', 'Starts a new line?', 'Width, height and vertical margin work?'], rows: [
+        ['<code>block</code>', 'Yes, and fills the width of its parent.', 'Yes.'],
+        ['<code>inline</code>', 'No, flows inside the text like a word.', '<b>No.</b> Width and height are ignored; vertical padding overlaps the lines around.'],
+        ['<code>inline-block</code>', 'No, sits in the line like a word…', '…but yes: it is a real box with width, height and padding.'],
+        ['<code>none</code>', 'The element is removed from the page completely.', '-'],
+        ['<code>flex</code>, <code>grid</code>', 'A block whose <i>children</i> are laid out in a new way.', 'Chapters 22 to 25.'],
+      ] },
+      { type: 'explorer', title: 'display on three links', height: 230, target: '.tags a',
+        text: 'Each link has a width of 8rem and padding. Switch the display value and watch which of them are used.',
+        html: '<p>Popular: <span class="tags"><a href="#">Beaches</a><a href="#">Hiking</a><a href="#">Food</a></span> and more.</p>',
+        css: '.tags a {\n  width: 8rem;\n  padding: 0.6rem;\n  margin: 0.25rem;\n  background: #e6ebfc;\n  border-radius: 6px;\n}',
+        controls: [{ prop: 'display', options: ['inline', 'inline-block', 'block', 'none'] }] },
+      { type: 'trap', title: 'Common mistake: sizing an inline element', html: 'You give a link <code>height: 44px</code> to make it easy to tap, and nothing happens. Links are <code>inline</code>, so width and height are ignored. Make it <code>inline-block</code> or <code>block</code> first.' },
+      { type: 'p', html: 'There are three ways to hide something, and they are not the same:' },
+      { type: 'table', head: ['Way', 'Takes space?', 'Read by screen readers?'], rows: [
+        ['<code>display: none</code>', 'No', 'No'],
+        ['<code>visibility: hidden</code>', 'Yes, an empty gap stays', 'No'],
+        ['The HTML attribute <code>hidden</code>', 'No (it works like display: none)', 'No'],
+      ] },
+
+      { type: 'h', text: 'Centring' },
+      { type: 'p', html: '“How do I centre this?” is the most asked CSS question. The answer depends on <b>what</b> you centre:' },
+      { type: 'table', head: ['You want to centre…', 'Use'], rows: [
+        ['Text, links, inline images <b>inside</b> a box', '<code>text-align: center</code> on the box.'],
+        ['A block box horizontally on the page', 'A width or <code>max-width</code>, plus <code>margin-inline: auto</code> (left and right auto).'],
+        ['Anything, horizontally <b>and</b> vertically', 'On the parent: <code>display: grid; place-items: center;</code> (more in chapter 24).'],
+      ] },
+      { type: 'playground', title: 'three kinds of centring', tab: 'css', height: 330,
+        html: '<div class="card">\n  <h2>Free walking tour</h2>\n  <p>Every day at 10:00 from the old fountain.</p>\n</div>\n<div class="hero">\n  <p>I am centred both ways</p>\n</div>',
+        css: '.card {\n  max-width: 20rem;\n  margin-inline: auto;     /* the box in the page */\n  text-align: center;      /* the text in the box */\n  padding: 1rem;\n  background: #e6ebfc;\n  border-radius: 8px;\n}\n.hero {\n  display: grid;\n  place-items: center;     /* the child, both ways */\n  height: 8rem;\n  margin-top: 1rem;\n  background: #fdf0d5;\n  border-radius: 8px;\n}',
+      },
+      { type: 'tip', title: 'Try this', html: 'Remove <code>max-width</code> from <code>.card</code>: the box fills the width, so there is nothing to centre. <code>margin: auto</code> only centres a box that is <b>narrower</b> than its parent. Switch between Phone and Desktop: with <code>max-width</code>, the card fills a phone and sits in the middle on a desktop.' },
+
+      { type: 'h', text: 'overflow: when content does not fit' },
+      { type: 'p', html: 'If a box has a fixed size and its content is bigger, the content <b>overflows</b>: it spills out over the things around it. The <code>overflow</code> property decides what happens:' },
+      { type: 'explorer', title: 'overflow', height: 220, target: '.box',
+        html: '<div class="box">Kalimera! This box is only 6rem tall, but its text is much longer than that. What happens to the lines that do not fit? Choose an overflow value above and see.</div>\n<p>The next paragraph.</p>',
+        css: '.box {\n  height: 6rem;\n  padding: 0.5rem;\n  border: 2px solid #3a5bd9;\n}',
+        controls: [{ prop: 'overflow', options: ['visible', 'hidden', 'auto', 'scroll'] }] },
+      { type: 'table', head: ['Value', 'What happens'], rows: [
+        ['<code>visible</code>', 'The default: the content spills out and may cover other things.'],
+        ['<code>hidden</code>', 'The extra content is cut off. <b>Careful</b>: people can never see it.'],
+        ['<code>auto</code>', 'A scrollbar appears <b>only if needed</b>. Usually the best choice.'],
+        ['<code>scroll</code>', 'Scrollbars always, even when not needed.'],
+      ] },
+      { type: 'p', html: 'You can also control one direction: <code>overflow-x: auto</code> lets a wide table or a long line of code scroll sideways <b>inside</b> its box, while the page stays still (you did this for tables in chapter 12).' },
+      { type: 'example', title: 'one line with an ellipsis', height: 90, code: '<p class="one-line">Ferry from Piraeus to Heraklion, overnight, with a cabin for four and breakfast included</p>', css: '.one-line {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}' },
+
+      { type: 'h', text: 'The sideways scroll hunt' },
+      { type: 'phone', title: 'Why does my page scroll sideways?', html: 'If even one element is wider than the screen, the <b>whole page</b> can scroll sideways on a phone, and everything looks broken. The usual suspects: a fixed <code>width</code> in px (a 600px banner), an image without <code>max-width: 100%</code>, a long word or link, a wide table or a line of code. To find the culprit, add <code>* { outline: 1px solid red; }</code> for a moment: you will see which box sticks out on the right. Then fix <i>that</i> box. Do not hide the problem with <code>body { overflow-x: hidden; }</code>: the content is still cut off, it is just hidden.' },
+
+      { type: 'buildalong', title: 'A centred article that never scrolls sideways', cssMode: true, height: 330,
+        html: '<article class="post">\n  <h1>Learning to code on a phone</h1>\n  <img src="images/sea.svg" alt="Calm blue sea" width="1200" height="800">\n  <p>Run this command to start:</p>\n  <pre>npm create my-very-first-website-with-a-long-name@latest</pre>\n  <p><a class="btn" href="#">Read part 2</a></p>\n</article>',
+        steps: [
+          { title: 'The problem', text: 'With no CSS, look at it on Phone: the image and the code line are wider than the screen, so the page scrolls sideways.', css: '/* No CSS yet */' },
+          { title: 'Images and code fit', text: '<code>max-width: 100%</code> for the image, and <code>overflow-x: auto</code> for the code: the code scrolls inside its own box.', css: 'img {\n  max-width: 100%;\n  height: auto;\n}\npre {\n  overflow-x: auto;\n  padding: 0.75rem;\n  background: #f3f4f8;\n}' },
+          { title: 'Centre the article', text: 'A <code>max-width</code> in <code>ch</code> keeps lines readable, and <code>margin-inline: auto</code> centres the article on wide screens. Compare Phone and Desktop.', css: 'img {\n  max-width: 100%;\n  height: auto;\n}\npre {\n  overflow-x: auto;\n  padding: 0.75rem;\n  background: #f3f4f8;\n}\n.post {\n  max-width: 65ch;\n  margin-inline: auto;\n}' },
+          { title: 'A tappable button', text: 'The link becomes <code>inline-block</code>, so its padding and height really work: at least 44px tall, easy to tap.', css: 'img {\n  max-width: 100%;\n  height: auto;\n}\npre {\n  overflow-x: auto;\n  padding: 0.75rem;\n  background: #f3f4f8;\n}\n.post {\n  max-width: 65ch;\n  margin-inline: auto;\n}\n.btn {\n  display: inline-block;\n  padding: 0.7rem 1.2rem;\n  background: #3a5bd9;\n  color: white;\n  border-radius: 8px;\n  text-decoration: none;\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch20-e1', kind: 'practice', title: 'Links you can tap', tab: 'css', height: 200,
+        task: '<p>These menu links are tiny targets on a phone. Make each link <code>inline-block</code>, with <code>padding: 0.75rem 1rem</code>, so it is at least 44px tall.</p>',
+        html: '<nav class="menu">\n  <a href="#">Home</a>\n  <a href="#">Tours</a>\n  <a href="#">Contact</a>\n</nav>',
+        css: '.menu a {\n  height: 44px;\n  background: #e6ebfc;\n  border-radius: 6px;\n}',
+        hint: 'Add <code>display: inline-block;</code> and <code>padding: 0.75rem 1rem;</code> to the <code>.menu a</code> rule. You can delete <code>height: 44px</code>: the padding makes the height.',
+        solution: { css: '.menu a {\n  display: inline-block;\n  padding: 0.75rem 1rem;\n  background: #e6ebfc;\n  border-radius: 6px;\n}' },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('.menu a')].every((a) => CK.cs(a, 'display') === 'inline-block'), msg: 'The links are <code>inline-block</code>.' },
+          { t: (d) => [...d.querySelectorAll('.menu a')].every((a) => a.getBoundingClientRect().height >= 44), msg: 'Each link is at least 44px tall.' },
+          { t: (d) => { const a = [...d.querySelectorAll('.menu a')]; return Math.abs(a[0].getBoundingClientRect().top - a[2].getBoundingClientRect().top) < 2; }, msg: 'The links still sit on one line.' },
+        ] },
+      { type: 'exercise', id: 'ch20-e2', kind: 'target', title: 'A centred sign-up box', tab: 'css', height: 260,
+        task: '<p>Style <code>.signup</code>:</p><ul><li>it is at most <code>24rem</code> wide and centred on the page (<code>margin-inline: auto</code>);</li><li>its text is centred;</li><li>padding <code>1.5rem</code>, background <code>#e6ebfc</code>.</li></ul><p>On a phone it fills the width; on a desktop it sits in the middle.</p>',
+        html: '<div class="signup">\n  <h2>Get our island guide</h2>\n  <p>One email a month. No spam.</p>\n</div>',
+        css: '',
+        hint: '<code>.signup { max-width: 24rem; margin-inline: auto; text-align: center; padding: 1.5rem; background: #e6ebfc; }</code>',
+        solution: { css: '.signup {\n  max-width: 24rem;\n  margin-inline: auto;\n  text-align: center;\n  padding: 1.5rem;\n  background: #e6ebfc;\n}' },
+        checks: [
+          { w: 360, t: (d) => Math.abs(CK.width(d.querySelector('.signup')) - CK.width(d.body)) < 2, msg: 'On a phone the box fills the width.' },
+          { w: 360, t: (d) => CK.cs(d.querySelector('.signup'), 'text-align') === 'center' && CK.isColor(d.querySelector('.signup'), 'background-color', '#e6ebfc') && CK.cs(d.querySelector('.signup'), 'padding-top') === '24px', msg: 'The text is centred, with 1.5rem padding and the light blue background.' },
+          { w: 1280, t: (d) => CK.cs(d.querySelector('.signup'), 'width') === '384px', msg: 'On a desktop the box is at most 24rem (384px) wide.' },
+          { w: 1280, t: (d) => { const r = d.querySelector('.signup').getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - d.documentElement.clientWidth / 2) < 2; }, msg: 'On a desktop the box is centred.' },
+        ] },
+      { type: 'exercise', id: 'ch20-e3', kind: 'fix', title: 'The sideways scroll', tab: 'css', height: 300,
+        task: '<p>On a phone this page scrolls sideways. Find the two boxes that stick out and fix them, without <code>overflow: hidden</code> on body or html:</p><ul><li>the banner has a fixed width;</li><li>the code line is too long: let it scroll <b>inside</b> its own box.</li></ul>',
+        html: '<div class="banner">Summer sale: 20% off all tours</div>\n<h1>Install the app</h1>\n<pre>curl -O https://downloads.example.com/island-tours/latest/island-tours-setup.sh</pre>\n<p>Then open it from your home screen.</p>',
+        css: '.banner {\n  width: 600px;\n  padding: 0.75rem;\n  background: #fdf0d5;\n}\npre {\n  background: #f3f4f8;\n  padding: 0.75rem;\n}',
+        hint: 'For the banner, change <code>width: 600px</code> to <code>max-width: 600px</code> (or remove it). For the code, add <code>overflow-x: auto;</code> to <code>pre</code>.',
+        solution: { css: '.banner {\n  max-width: 600px;\n  padding: 0.75rem;\n  background: #fdf0d5;\n}\npre {\n  background: #f3f4f8;\n  padding: 0.75rem;\n  overflow-x: auto;\n}' },
+        checks: [
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone the page does not scroll sideways.' },
+          { w: 360, t: (d) => CK.width(d.querySelector('.banner')) <= CK.width(d.body) + 1, msg: 'The banner fits the phone.' },
+          { w: 360, t: (d) => /auto|scroll/.test(CK.cs(d.querySelector('pre'), 'overflow-x')), msg: 'The code scrolls inside its own box.' },
+          { w: 360, t: (d) => ![...d.querySelectorAll('style')].some((s) => /(body|html)\s*\{[^}]*overflow/.test(s.textContent)), msg: 'The page is not hidden with overflow on body or html.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        '<code>display</code>: block fills the line, inline flows in text, inline-block flows but has a real size, none removes it.',
+        'Width and height do nothing on inline elements.',
+        '<code>text-align: center</code> centres content in a box; <code>max-width</code> + <code>margin-inline: auto</code> centres the box itself.',
+        '<code>display: grid; place-items: center</code> centres a child both ways.',
+        '<code>overflow: auto</code> adds a scrollbar only when needed; <code>overflow-x: auto</code> lets wide things scroll inside their box.',
+        'Sideways scroll on a phone means one box is too wide: find it and fix it, do not hide it.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'You set <code>height: 50px</code> on a link and nothing changes. Why?', options: ['Links are inline, and inline elements ignore height', 'Height needs !important', 'Links cannot have a height'], a: 0,
+          why: 'Make the link inline-block or block, and the height works.' },
+        { q: 'Which keeps an empty gap where the element was?', options: ['<code>display: none</code>', '<code>visibility: hidden</code>', 'The hidden attribute'], a: 1,
+          why: 'visibility: hidden makes it invisible but keeps its space.' },
+        { q: '<code>margin-inline: auto</code> does not centre your box. What is missing?', options: ['A width or max-width smaller than the parent', 'text-align: center', 'display: inline'], a: 0,
+          why: 'A box that already fills the width has nothing to centre.' },
+        { q: 'Which overflow value shows a scrollbar only when the content does not fit?', options: ['<code>scroll</code>', '<code>auto</code>', '<code>hidden</code>'], a: 1,
+          why: '<code>scroll</code> shows scrollbars always; <code>auto</code> only when needed.' },
+        { q: 'Your page scrolls sideways on a phone. The best fix is…', options: ['<code>body { overflow-x: hidden; }</code>', 'Find the box that is too wide and fix it', 'Make the font smaller'], a: 1,
+          why: 'Hiding the overflow also hides content. Find the culprit with a temporary outline on every element.' },
+        { q: 'What does <code>text-overflow: ellipsis</code> need to work?', options: ['Nothing else', '<code>white-space: nowrap</code> and <code>overflow: hidden</code>', 'A fixed height'], a: 1,
+          why: 'The text must stay on one line and the extra must be hidden; then the … appears.' },
+      ] },
+    ],
+  },
+  ch21: {
+    sub: 'Move boxes out of the normal flow: badges, sticky headers, bars fixed to the screen, and what goes on top',
+    blocks: [
+      { type: 'lead', html: 'Normally boxes follow each other down the page: this is called the <b>normal flow</b>. The <code>position</code> property lets you take a box out of that flow and place it exactly: a “New” badge in the corner of a card, a header that sticks to the top while you scroll, a “Book now” bar always at the bottom of a phone screen. Powerful, and easy to overuse: use it for small things, and Flexbox and Grid for layout.' },
+
+      { type: 'h', text: 'The five values' },
+      { type: 'table', head: ['Value', 'What it does', 'Moved from…'], rows: [
+        ['<code>static</code>', 'The default: normal flow. <code>top</code>, <code>left</code> and friends do nothing.', '-'],
+        ['<code>relative</code>', 'Stays in the flow, but can be nudged. Its old place stays reserved. Mostly used as an <b>anchor</b> for absolute children.', 'its normal place'],
+        ['<code>absolute</code>', 'Leaves the flow (the others close the gap) and is placed with <code>top</code>/<code>right</code>/<code>bottom</code>/<code>left</code>.', 'the nearest <b>positioned</b> ancestor'],
+        ['<code>fixed</code>', 'Leaves the flow and stays in the same place on the screen when you scroll.', 'the screen (viewport)'],
+        ['<code>sticky</code>', 'Normal flow until you scroll past it, then it sticks, like fixed, inside its parent.', 'the scrolling area'],
+      ] },
+      { type: 'p', html: 'A box is <b>positioned</b> when its position is anything but <code>static</code>. The offsets <code>top</code>, <code>right</code>, <code>bottom</code> and <code>left</code> say how far from each edge. <code>inset: 0</code> is a short way to set all four to 0.' },
+
+      { type: 'h', text: 'Absolute inside relative: the badge pattern' },
+      { type: 'p', html: 'The most common use of <code>position</code>: put <code>position: relative</code> on a card (it does not move), and <code>position: absolute</code> on a small badge inside it. The badge is now placed from the card’s corners.' },
+      { type: 'explorer', title: 'where does the badge go?', height: 260, target: '.badge',
+        text: 'The card has <code>position: relative</code>. Move the badge to each corner.',
+        html: '<article class="card">\n  <span class="badge">New</span>\n  <h2>Sunset cruise</h2>\n  <p>Two hours on a wooden boat around Santorini, with dinner on board.</p>\n</article>',
+        css: '.card {\n  position: relative;\n  padding: 1rem;\n  border: 1px solid #ccc;\n  border-radius: 10px;\n}\n.badge {\n  position: absolute;\n  background: #c62828;\n  color: white;\n  font-size: 0.8rem;\n  font-weight: bold;\n  padding: 0.2rem 0.5rem;\n  border-radius: 999px;\n}',
+        controls: [
+          { prop: 'top', options: ['0.5rem', 'auto'], value: '0.5rem' },
+          { prop: 'right', options: ['0.5rem', 'auto'], value: '0.5rem' },
+          { prop: 'bottom', options: ['auto', '0.5rem'] },
+          { prop: 'left', options: ['auto', '0.5rem'] },
+        ] },
+      { type: 'trap', title: 'Common mistake: the badge flies to the corner of the page', html: 'If no ancestor is positioned, an absolute box is placed from the <b>whole page</b>, and your badge appears far away in the top corner. Remember the pair: <code>position: relative</code> on the parent, <code>position: absolute</code> on the child.' },
+
+      { type: 'h', text: 'Sticky and fixed' },
+      { type: 'p', html: '<code>position: sticky</code> with <code>top: 0</code> is the modern way to make a header stay visible while you scroll. Unlike fixed, it keeps its place in the flow, so nothing slides under it at the start.' },
+      { type: 'playground', title: 'a sticky header (scroll the result)', tab: 'css', height: 260,
+        html: '<header class="top">Island Tours · <a href="#">Book</a></header>\n<main>\n  <p>Scroll down inside this result.</p>\n  <p>Day 1: Chania old town and the Venetian harbour.</p>\n  <p>Day 2: The Samaria gorge, 16 km on foot.</p>\n  <p>Day 3: Balos lagoon by boat.</p>\n  <p>Day 4: Wine tasting in the hills.</p>\n  <p>Day 5: Elafonisi beach and its pink sand.</p>\n  <p>Day 6: Rethymno and Arkadi monastery.</p>\n  <p>Day 7: Knossos, then the flight home.</p>\n</main>',
+        css: '.top {\n  position: sticky;\n  top: 0;\n  background: #0b3954;\n  color: white;\n  padding: 0.75rem 1rem;\n}\n.top a {\n  color: inherit;\n}',
+      },
+      { type: 'tip', title: 'Try this', html: 'Change <code>sticky</code> to <code>fixed</code>. The header still stays at the top, but now it leaves the flow: the first paragraph slides <b>under</b> it, and it no longer fills the width. Fixed elements need extra care; sticky usually “just works”.' },
+
+      { type: 'h', text: 'z-index: who is on top' },
+      { type: 'p', html: 'When positioned boxes overlap, the one later in the HTML is drawn on top. <code>z-index</code> changes that: a higher number comes to the front. It only works on <b>positioned</b> elements (and on flex and grid items). Keep the numbers simple, such as 1, 10 and 100, not 99999.' },
+      { type: 'example', title: 'z-index', height: 160, code: '<div class="a">A · z-index 2</div>\n<div class="b">B · z-index 1</div>', css: 'div {\n  position: absolute;\n  width: 9rem;\n  padding: 1.5rem 0.5rem;\n  color: white;\n}\n.a { top: 1rem; left: 1rem; background: #3a5bd9; z-index: 2; }\n.b { top: 2.5rem; left: 4rem; background: #c62828; z-index: 1; }' },
+
+      { type: 'h', text: 'Position on a phone' },
+      { type: 'phone', title: 'Fixed bars and small screens', html: 'On a phone, a fixed or sticky bar takes space from a very small screen, so keep it <b>short</b>, never more than about a tenth of the height, and never stack two of them. A fixed “Book now” bar at the bottom is a strong mobile pattern, but it covers the end of the page: add <code>padding-bottom</code> to the body as tall as the bar. On a desktop, where the button is easy to reach anyway, the bar can go back to normal with <code>position: static</code> in a media query.' },
+
+      { type: 'buildalong', title: 'A product card with a badge and a phone bar', cssMode: true, height: 360,
+        html: '<article class="card">\n  <span class="badge">-20%</span>\n  <img src="images/sea.svg" alt="Boat on a calm sea" width="1200" height="800">\n  <h2>Private boat, full day</h2>\n  <p>Up to 8 people, with skipper and lunch.</p>\n</article>\n<div class="book-bar"><a href="#">Book now · 480 €</a></div>',
+        steps: [
+          { title: 'The card', text: 'A simple card with a fitting image. The badge is still in the normal flow, above the image.', css: '.card {\n  border: 1px solid #ccc;\n  border-radius: 10px;\n  padding: 0.75rem;\n}\n.card img {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}' },
+          { title: 'The anchor and the badge', text: 'The card becomes the anchor with <code>position: relative</code>; the badge goes on top of the image, in the corner.', css: '.card {\n  border: 1px solid #ccc;\n  border-radius: 10px;\n  padding: 0.75rem;\n  position: relative;\n}\n.card img {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}\n.badge {\n  position: absolute;\n  top: 1.25rem;\n  left: 1.25rem;\n  background: #c62828;\n  color: white;\n  font-weight: bold;\n  padding: 0.25rem 0.6rem;\n  border-radius: 999px;\n}' },
+          { title: 'A bar fixed to the bottom', text: 'On a phone the booking button is always at hand. <code>left: 0; right: 0</code> stretch it across the screen. The body gets padding at the bottom, so the bar never hides the end of the card.', css: '.card {\n  border: 1px solid #ccc;\n  border-radius: 10px;\n  padding: 0.75rem;\n  position: relative;\n}\n.card img {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}\n.badge {\n  position: absolute;\n  top: 1.25rem;\n  left: 1.25rem;\n  background: #c62828;\n  color: white;\n  font-weight: bold;\n  padding: 0.25rem 0.6rem;\n  border-radius: 999px;\n}\nbody {\n  padding-bottom: 4rem;\n}\n.book-bar {\n  position: fixed;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  z-index: 10;\n  padding: 0.5rem;\n  background: white;\n  box-shadow: 0 -2px 8px rgb(0 0 0 / 0.15);\n}\n.book-bar a {\n  display: block;\n  padding: 0.75rem;\n  text-align: center;\n  background: #1e7b34;\n  color: white;\n  border-radius: 8px;\n  text-decoration: none;\n}' },
+          { title: 'Back to normal on a desktop', text: 'On wide screens the bar returns to the flow with <code>position: static</code>, under the card. Compare Phone and Desktop.', css: '.card {\n  border: 1px solid #ccc;\n  border-radius: 10px;\n  padding: 0.75rem;\n  position: relative;\n}\n.card img {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}\n.badge {\n  position: absolute;\n  top: 1.25rem;\n  left: 1.25rem;\n  background: #c62828;\n  color: white;\n  font-weight: bold;\n  padding: 0.25rem 0.6rem;\n  border-radius: 999px;\n}\nbody {\n  padding-bottom: 4rem;\n}\n.book-bar {\n  position: fixed;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  z-index: 10;\n  padding: 0.5rem;\n  background: white;\n  box-shadow: 0 -2px 8px rgb(0 0 0 / 0.15);\n}\n.book-bar a {\n  display: block;\n  padding: 0.75rem;\n  text-align: center;\n  background: #1e7b34;\n  color: white;\n  border-radius: 8px;\n  text-decoration: none;\n}\n@media (min-width: 768px) {\n  body {\n    padding-bottom: 0;\n  }\n  .card, .book-bar {\n    max-width: 24rem;\n  }\n  .book-bar {\n    position: static;\n    box-shadow: none;\n    padding: 0.75rem 0;\n  }\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch21-e1', kind: 'practice', title: 'Put the heart in the corner', tab: 'css', height: 230,
+        task: '<p>Place the “♥” save button in the <b>top-right corner</b> of the card, <code>0.5rem</code> from the top and from the right. Use the badge pattern: an anchor on the card, absolute on the button.</p>',
+        html: '<article class="card">\n  <button class="save" type="button" aria-label="Save to favourites">♥</button>\n  <h2>Villa Elia</h2>\n  <p>Stone house with a pool, 5 minutes from the beach.</p>\n</article>',
+        css: '.card {\n  padding: 1rem;\n  border: 1px solid #ccc;\n  border-radius: 10px;\n}\n.save {\n  font-size: 1.25rem;\n  width: 44px;\n  height: 44px;\n  border: 0;\n  border-radius: 50%;\n  background: #fde8e8;\n  color: #c62828;\n}',
+        hint: 'Add <code>position: relative;</code> to <code>.card</code>, and <code>position: absolute; top: 0.5rem; right: 0.5rem;</code> to <code>.save</code>.',
+        solution: { css: '.card {\n  position: relative;\n  padding: 1rem;\n  border: 1px solid #ccc;\n  border-radius: 10px;\n}\n.save {\n  position: absolute;\n  top: 0.5rem;\n  right: 0.5rem;\n  font-size: 1.25rem;\n  width: 44px;\n  height: 44px;\n  border: 0;\n  border-radius: 50%;\n  background: #fde8e8;\n  color: #c62828;\n}' },
+        checks: [
+          { t: (d) => CK.cs(d.querySelector('.card'), 'position') === 'relative', msg: 'The card is the anchor (<code>position: relative</code>).' },
+          { t: (d) => CK.cs(d.querySelector('.save'), 'position') === 'absolute', msg: 'The button is <code>position: absolute</code>.' },
+          { t: (d) => { const c = d.querySelector('.card').getBoundingClientRect(), b = d.querySelector('.save').getBoundingClientRect(); return Math.abs(b.top - c.top - 9) < 2 && Math.abs(c.right - b.right - 9) < 2; }, msg: 'The button sits 0.5rem from the card’s top and right edges (inside the 1px border).' },
+        ] },
+      { type: 'exercise', id: 'ch21-e2', kind: 'target', title: 'Sticky header, phone bar', tab: 'css', height: 320,
+        task: '<p>Make this tour page work well on every screen:</p><ul><li>the <code>.top</code> header is <b>sticky</b> at the top (<code>top: 0</code>);</li><li>on a phone, <code>.call-bar</code> is <b>fixed</b> to the bottom, across the whole width (<code>left: 0; right: 0; bottom: 0</code>);</li><li>on screens 768px or wider, <code>.call-bar</code> goes back to <code>position: static</code>.</li></ul><p>Use <code>@media (min-width: 768px) { … }</code> after the other rules.</p>',
+        html: '<header class="top">Meteora Tours</header>\n<main>\n  <h1>Monasteries at sunset</h1>\n  <p>A small-group tour to four monasteries on the rocks, with a local guide.</p>\n  <p>Pick-up from Kalambaka at 16:00.</p>\n</main>\n<div class="call-bar"><a href="tel:+302432012345">Call to book</a></div>',
+        css: '.top {\n  background: #0b3954;\n  color: white;\n  padding: 0.75rem 1rem;\n}\n.call-bar {\n  background: #1e7b34;\n  padding: 0.75rem;\n  text-align: center;\n}\n.call-bar a {\n  color: white;\n}\n',
+        hint: 'Add <code>position: sticky; top: 0;</code> to <code>.top</code>; <code>position: fixed; left: 0; right: 0; bottom: 0;</code> to <code>.call-bar</code>; and <code>@media (min-width: 768px) { .call-bar { position: static; } }</code> at the end.',
+        solution: { css: '.top {\n  position: sticky;\n  top: 0;\n  background: #0b3954;\n  color: white;\n  padding: 0.75rem 1rem;\n}\n.call-bar {\n  position: fixed;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  background: #1e7b34;\n  padding: 0.75rem;\n  text-align: center;\n}\n.call-bar a {\n  color: white;\n}\n@media (min-width: 768px) {\n  .call-bar {\n    position: static;\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => CK.cs(d.querySelector('.top'), 'position') === 'sticky' && CK.cs(d.querySelector('.top'), 'top') === '0px', msg: 'The header is sticky at <code>top: 0</code>.' },
+          { w: 360, t: (d) => CK.cs(d.querySelector('.call-bar'), 'position') === 'fixed', msg: 'On a phone the call bar is fixed.' },
+          { w: 360, t: (d) => { const r = d.querySelector('.call-bar').getBoundingClientRect(); return Math.abs(r.bottom - d.documentElement.clientHeight) < 2 && Math.abs(r.width - d.documentElement.clientWidth) < 2; }, msg: 'On a phone the bar is at the bottom of the screen, full width.' },
+          { w: 1280, t: (d) => CK.cs(d.querySelector('.call-bar'), 'position') === 'static', msg: 'On a desktop the bar is back in the normal flow.' },
+        ] },
+      { type: 'exercise', id: 'ch21-e3', kind: 'fix', title: 'The flying close button', tab: 'css', height: 260,
+        task: '<p>The “✕” button should sit in the top-right corner of the cookie notice, but it flies to the corner of the page. And the notice is hidden <b>behind</b> the photo. Fix both:</p><ul><li>make the notice the anchor for its button;</li><li>bring the notice in front of the photo with <code>z-index</code>.</li></ul>',
+        html: '<img class="photo" src="images/sea.svg" alt="Calm sea" width="1200" height="800">\n<div class="notice">\n  <button class="close" type="button" aria-label="Close">✕</button>\n  <p>We use one cookie to remember your language.</p>\n</div>',
+        css: 'body {\n  margin: 0;\n}\n.photo {\n  position: relative;\n  z-index: 2;\n  width: 100%;\n  height: auto;\n  display: block;\n}\n.notice {\n  margin: -3rem 1rem 0;\n  padding: 1rem 3rem 1rem 1rem;\n  background: #fff8e1;\n  border-radius: 8px;\n}\n.close {\n  position: absolute;\n  top: 0.25rem;\n  right: 0.25rem;\n  width: 44px;\n  height: 44px;\n}',
+        hint: 'Add <code>position: relative;</code> to <code>.notice</code>: now it is the anchor <i>and</i> it is positioned, so <code>z-index: 3;</code> works on it too.',
+        solution: { css: 'body {\n  margin: 0;\n}\n.photo {\n  position: relative;\n  z-index: 2;\n  width: 100%;\n  height: auto;\n  display: block;\n}\n.notice {\n  position: relative;\n  z-index: 3;\n  margin: -3rem 1rem 0;\n  padding: 1rem 3rem 1rem 1rem;\n  background: #fff8e1;\n  border-radius: 8px;\n}\n.close {\n  position: absolute;\n  top: 0.25rem;\n  right: 0.25rem;\n  width: 44px;\n  height: 44px;\n}' },
+        checks: [
+          { t: (d) => { const n = d.querySelector('.notice').getBoundingClientRect(), c = d.querySelector('.close').getBoundingClientRect(); return c.top >= n.top - 1 && c.right <= n.right + 1 && c.bottom <= n.bottom + 1 && Math.abs(n.right - c.right - 4) < 2; }, msg: 'The ✕ button sits in the notice’s top-right corner.' },
+          { t: (d) => { const n = d.querySelector('.notice'), r = n.getBoundingClientRect(); const hit = d.elementFromPoint(r.left + 20, r.top + 10); return !!hit && n.contains(hit); }, msg: 'The notice is in front of the photo.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        '<code>position</code>: static (default), relative, absolute, fixed, sticky. Offsets with <code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code> or <code>inset</code>.',
+        'Absolute boxes are placed from the nearest positioned ancestor: <b>relative on the parent, absolute on the child</b>.',
+        '<code>sticky; top: 0</code> is the easy way to a header that stays visible.',
+        '<code>fixed</code> stays on the screen and leaves the flow: leave room for it with padding.',
+        '<code>z-index</code> works on positioned elements; keep the numbers small and simple.',
+        'Use position for small things. Use Flexbox and Grid for layout.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'An absolute badge appears in the page corner instead of the card corner. What is missing?', options: ['<code>position: relative</code> on the card', '<code>z-index</code> on the badge', '<code>display: block</code> on the badge'], a: 0,
+          why: 'Without a positioned ancestor, absolute boxes are placed from the page.' },
+        { q: 'Which value stays in the flow and sticks only when you scroll past it?', options: ['<code>fixed</code>', '<code>sticky</code>', '<code>absolute</code>'], a: 1,
+          why: 'Sticky behaves normally until its offset is reached, then sticks.' },
+        { q: 'What happens to the space of an absolute element?', options: ['It stays reserved', 'The other elements close the gap', 'It doubles'], a: 1,
+          why: 'Absolute and fixed elements leave the normal flow; relative ones keep their space.' },
+        { q: '<code>z-index: 10</code> does nothing on a static paragraph. Why?', options: ['10 is too small', 'z-index needs a positioned element (or a flex or grid item)', 'Paragraphs cannot overlap'], a: 1,
+          why: 'Add position: relative and the z-index works.' },
+        { q: 'A fixed bar at the bottom hides the last line of the page on a phone. The fix?', options: ['Make the bar transparent', 'Add padding-bottom to the body as tall as the bar', 'Use z-index: -1'], a: 1,
+          why: 'The padding makes room, so the end of the page scrolls above the bar.' },
+      ] },
+    ],
+  },
+  ch22: {
+    sub: 'Lay out items in a row or a column, space them, and line them up, with one property on the parent',
+    blocks: [
+      { type: 'lead', html: '<b>Flexbox</b> lays out items in <b>one direction</b>: a row or a column. You write <code>display: flex</code> on a <b>parent</b>, the <b>flex container</b>, and its direct children, the <b>flex items</b>, line up. Then a few properties on the parent decide the direction, the spacing and the alignment. A menu bar, a header with a logo and links, a button with an icon, a card footer: all of them are a few lines of Flexbox.' },
+
+      { type: 'h', text: 'Container and items' },
+      { type: 'example', title: 'display: flex', height: 130, code: '<div class="row">\n  <div>One</div>\n  <div>Two</div>\n  <div>Three</div>\n</div>', css: '.row {\n  display: flex;\n  gap: 0.5rem;\n}\n.row div {\n  padding: 0.75rem;\n  background: #e6ebfc;\n}' },
+      { type: 'p', html: 'Without Flexbox, the three divs would stack, one per line. With <code>display: flex</code> on their parent, they sit in a row, each as wide as its content. Only the <b>direct</b> children become flex items; their own children are laid out normally.' },
+
+      { type: 'h', text: 'Two axes' },
+      { type: 'p', html: 'Flexbox thinks in two directions. The <b>main axis</b> is the direction the items flow: left to right for a row, top to bottom for a column. The <b>cross axis</b> goes across it. Every alignment property works on one of the two:' },
+      { type: 'table', head: ['Property (on the container)', 'Does'], rows: [
+        ['<code>flex-direction</code>', 'The main axis: <code>row</code> (default) or <code>column</code>.'],
+        ['<code>justify-content</code>', 'Spreads items along the <b>main</b> axis: <code>flex-start</code>, <code>center</code>, <code>flex-end</code>, <code>space-between</code>, <code>space-around</code>, <code>space-evenly</code>.'],
+        ['<code>align-items</code>', 'Lines items up on the <b>cross</b> axis: <code>stretch</code> (default), <code>flex-start</code>, <code>center</code>, <code>flex-end</code>, <code>baseline</code>.'],
+        ['<code>gap</code>', 'Space between items (not before the first or after the last).'],
+      ] },
+      { type: 'explorer', title: 'the flex container', height: 260, target: '.box',
+        text: 'The container is 10rem tall, and the items have different heights. Try every button, then switch the direction to column and notice how justify and align swap roles.',
+        html: '<div class="box">\n  <div class="item">A</div>\n  <div class="item tall">B</div>\n  <div class="item">C</div>\n</div>',
+        css: '.box {\n  height: 10rem;\n  padding: 0.5rem;\n  background: #f0f2f8;\n  border: 2px dashed #9aa2b4;\n}\n.item {\n  padding: 0.75rem 1rem;\n  background: #3a5bd9;\n  color: white;\n  font-weight: bold;\n  border-radius: 6px;\n}\n.tall {\n  padding-block: 1.75rem;\n}',
+        controls: [
+          { prop: 'display', options: ['block', 'flex'], value: 'flex' },
+          { prop: 'flex-direction', options: ['row', 'column'] },
+          { prop: 'justify-content', options: ['flex-start', 'center', 'flex-end', 'space-between', 'space-evenly'] },
+          { prop: 'align-items', options: ['stretch', 'flex-start', 'center', 'flex-end'] },
+          { prop: 'gap', options: ['0', '0.5rem', '2rem'], value: '0.5rem' },
+        ] },
+      { type: 'tip', title: 'An easy way to remember', html: '<b>justify</b> goes along the way the items flow; <b>align</b> goes across it. In a row, justify is left-right and align is up-down. In a column, it is the other way round.' },
+
+      { type: 'h', text: 'Three patterns you will use every day' },
+      { type: 'trio', items: [
+        { badge: 'space-between', title: 'Logo left, menu right', text: '<code>display: flex; justify-content: space-between; align-items: center;</code> on a header.' },
+        { badge: 'center', title: 'Centre anything', text: '<code>display: flex; justify-content: center; align-items: center;</code> centres the child both ways.' },
+        { badge: 'gap', title: 'A row of buttons', text: '<code>display: flex; gap: 0.5rem;</code> instead of margins on each button.' },
+      ] },
+      { type: 'example', title: 'icon and text, lined up', height: 90, code: '<p class="info"><span class="icon">☀️</span> 31°C, sunny in Rhodes today</p>', css: '.info {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n.icon {\n  font-size: 2rem;\n}' },
+      { type: 'trap', title: 'Common mistake: flex on the wrong element', html: 'You want the menu links in a row, so you write <code>.menu a { display: flex; }</code>. Nothing lines up, because each link became its <i>own</i> flex container. <code>display: flex</code> goes on the <b>parent</b> of the things you want to arrange: <code>.menu { display: flex; }</code>.' },
+
+      { type: 'h', text: 'Mobile first with Flexbox' },
+      { type: 'phone', title: 'Column on a phone, row on a desktop', html: 'Many layouts are a <b>column</b> on a phone and a <b>row</b> on a wide screen: a header with a logo above the menu, a photo above its text. With Flexbox that is one property: start with <code>flex-direction: column</code>, and switch to <code>row</code> in a media query. The HTML stays the same.' },
+
+      { type: 'buildalong', title: 'A site header for every screen', cssMode: true, height: 230,
+        html: '<header class="site">\n  <a class="logo" href="#">🏝 Island Tours</a>\n  <nav class="menu">\n    <a href="#">Tours</a>\n    <a href="#">Prices</a>\n    <a href="#">Contact</a>\n  </nav>\n</header>',
+        steps: [
+          { title: 'Just colours', text: 'No layout yet: the logo and the links follow each other as normal inline text.', css: '.site {\n  background: #0b3954;\n  padding: 0.75rem 1rem;\n}\n.site a {\n  color: white;\n  text-decoration: none;\n}\n.logo {\n  font-weight: bold;\n  font-size: 1.2rem;\n}' },
+          { title: 'The menu becomes a row', text: '<code>display: flex</code> on the nav, with a gap between the links. On a phone the logo sits above it.', css: '.site {\n  background: #0b3954;\n  padding: 0.75rem 1rem;\n}\n.site a {\n  color: white;\n  text-decoration: none;\n}\n.logo {\n  font-weight: bold;\n  font-size: 1.2rem;\n}\n.menu {\n  display: flex;\n  gap: 1rem;\n}' },
+          { title: 'The header is a column', text: 'The header is a flex container too, with <code>flex-direction: column</code>: the logo on top, the menu below, with a gap. This is the phone layout.', css: '.site {\n  background: #0b3954;\n  padding: 0.75rem 1rem;\n  display: flex;\n  flex-direction: column;\n  gap: 0.5rem;\n}\n.site a {\n  color: white;\n  text-decoration: none;\n}\n.logo {\n  font-weight: bold;\n  font-size: 1.2rem;\n}\n.menu {\n  display: flex;\n  gap: 1rem;\n}' },
+          { title: 'A row on wide screens', text: 'From 768px the header becomes a row: logo left, menu right (<code>space-between</code>), centred vertically. Compare Phone and Desktop.', css: '.site {\n  background: #0b3954;\n  padding: 0.75rem 1rem;\n  display: flex;\n  flex-direction: column;\n  gap: 0.5rem;\n}\n.site a {\n  color: white;\n  text-decoration: none;\n}\n.logo {\n  font-weight: bold;\n  font-size: 1.2rem;\n}\n.menu {\n  display: flex;\n  gap: 1rem;\n}\n@media (min-width: 768px) {\n  .site {\n    flex-direction: row;\n    justify-content: space-between;\n    align-items: center;\n  }\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch22-e1', kind: 'practice', title: 'Centre the message', tab: 'css', height: 260,
+        task: '<p>Centre the message box in the middle of <code>.hero</code>, horizontally and vertically, with Flexbox.</p>',
+        html: '<section class="hero">\n  <p class="msg">Kalos irthate! Welcome!</p>\n</section>',
+        css: '.hero {\n  min-height: 12rem;\n  background: #fdf0d5;\n}\n.msg {\n  margin: 0;\n  padding: 1rem;\n  background: white;\n  border-radius: 8px;\n}',
+        hint: 'On <code>.hero</code>: <code>display: flex; justify-content: center; align-items: center;</code>',
+        solution: { css: '.hero {\n  min-height: 12rem;\n  background: #fdf0d5;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n.msg {\n  margin: 0;\n  padding: 1rem;\n  background: white;\n  border-radius: 8px;\n}' },
+        checks: [
+          { t: (d) => CK.cs(d.querySelector('.hero'), 'display') === 'flex', msg: '<code>.hero</code> is a flex container.' },
+          { t: (d) => { const h = d.querySelector('.hero').getBoundingClientRect(), m = d.querySelector('.msg').getBoundingClientRect(); return Math.abs(h.left + h.width / 2 - (m.left + m.width / 2)) < 2; }, msg: 'The message is centred horizontally.' },
+          { t: (d) => { const h = d.querySelector('.hero').getBoundingClientRect(), m = d.querySelector('.msg').getBoundingClientRect(); return Math.abs(h.top + h.height / 2 - (m.top + m.height / 2)) < 2; }, msg: 'The message is centred vertically.' },
+        ] },
+      { type: 'exercise', id: 'ch22-e2', kind: 'target', title: 'A footer: stacked, then side by side', tab: 'css', height: 260,
+        task: '<p>Lay out the footer, mobile first:</p><ul><li><code>.foot</code> is a flex <b>column</b> with a <code>1rem</code> gap;</li><li>on screens 768px or wider it becomes a <b>row</b>, with the three parts spread out (<code>space-between</code>).</li></ul>',
+        html: '<footer class="foot">\n  <p>© 2026 Island Tours</p>\n  <p>Chania, Crete</p>\n  <p><a href="#">Instagram</a></p>\n</footer>',
+        css: '.foot {\n  background: #222;\n  color: #eee;\n  padding: 1rem;\n}\n.foot p {\n  margin: 0;\n}\n.foot a {\n  color: inherit;\n}\n',
+        hint: 'Add <code>display: flex; flex-direction: column; gap: 1rem;</code> to <code>.foot</code>, then <code>@media (min-width: 768px) { .foot { flex-direction: row; justify-content: space-between; } }</code>.',
+        solution: { css: '.foot {\n  background: #222;\n  color: #eee;\n  padding: 1rem;\n  display: flex;\n  flex-direction: column;\n  gap: 1rem;\n}\n.foot p {\n  margin: 0;\n}\n.foot a {\n  color: inherit;\n}\n@media (min-width: 768px) {\n  .foot {\n    flex-direction: row;\n    justify-content: space-between;\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => CK.cs(d.querySelector('.foot'), 'display') === 'flex' && CK.cs(d.querySelector('.foot'), 'flex-direction') === 'column', msg: 'On a phone the footer is a flex column.' },
+          { w: 360, t: (d) => { const p = d.querySelectorAll('.foot p'); return Math.abs(p[1].getBoundingClientRect().top - p[0].getBoundingClientRect().bottom - 16) < 2; }, msg: 'On a phone there is a 1rem gap between the parts.' },
+          { w: 1280, t: (d) => { const p = [...d.querySelectorAll('.foot p')].map((x) => x.getBoundingClientRect()); return Math.abs(p[0].top - p[2].top) < 2; }, msg: 'On a desktop the three parts sit in one row.' },
+          { w: 1280, t: (d) => { const f = d.querySelector('.foot').getBoundingClientRect(), p = [...d.querySelectorAll('.foot p')].map((x) => x.getBoundingClientRect()); return Math.abs(f.right - 16 - p[2].right) < 2 && Math.abs(p[0].left - f.left - 16) < 2; }, msg: 'On a desktop they are spread out: first at the left, last at the right.' },
+        ] },
+      { type: 'exercise', id: 'ch22-e3', kind: 'fix', title: 'Buttons that will not line up', tab: 'css', height: 220,
+        task: '<p>The three buttons should sit in a row with a <code>0.5rem</code> gap and be centred in the card. Someone put Flexbox on the wrong element and used margins instead of a gap. Fix it.</p>',
+        html: '<div class="card">\n  <p>Choose your seat class:</p>\n  <div class="choices">\n    <button type="button">Deck</button>\n    <button type="button">Seat</button>\n    <button type="button">Cabin</button>\n  </div>\n</div>',
+        css: '.card {\n  padding: 1rem;\n  border: 1px solid #ccc;\n  border-radius: 8px;\n}\n.choices button {\n  display: flex;\n  justify-content: center;\n  margin: 0.5rem;\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n}',
+        hint: 'Move <code>display: flex; justify-content: center;</code> to a new <code>.choices</code> rule, add <code>gap: 0.5rem;</code> there, and delete the margin and display lines from the buttons.',
+        solution: { css: '.card {\n  padding: 1rem;\n  border: 1px solid #ccc;\n  border-radius: 8px;\n}\n.choices {\n  display: flex;\n  justify-content: center;\n  gap: 0.5rem;\n}\n.choices button {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n}' },
+        checks: [
+          { t: (d) => CK.cs(d.querySelector('.choices'), 'display') === 'flex', msg: '<code>.choices</code> is the flex container.' },
+          { t: (d) => { const b = [...d.querySelectorAll('.choices button')].map((x) => x.getBoundingClientRect()); return Math.abs(b[0].top - b[2].top) < 2 && Math.abs(b[1].left - b[0].right - 8) < 2 && Math.abs(b[2].left - b[1].right - 8) < 2; }, msg: 'The buttons are in one row with a 0.5rem gap.' },
+          { t: (d) => { const c = d.querySelector('.choices').getBoundingClientRect(), b = [...d.querySelectorAll('.choices button')].map((x) => x.getBoundingClientRect()); return Math.abs((b[0].left - c.left) - (c.right - b[2].right)) < 2; }, msg: 'The row of buttons is centred.' },
+          { t: (d) => CK.cs(d.querySelector('.choices button'), 'margin-left') === '0px', msg: 'The buttons have no margins.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        '<code>display: flex</code> goes on the <b>parent</b>; its direct children become flex items.',
+        '<code>flex-direction</code> sets the main axis: <code>row</code> or <code>column</code>.',
+        '<code>justify-content</code> works along the main axis; <code>align-items</code> across it.',
+        '<code>gap</code> puts space between items, without margins.',
+        'Centre anything: <code>display: flex; justify-content: center; align-items: center</code>.',
+        'Mobile first: <code>flex-direction: column</code> by default, <code>row</code> in a media query.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'You want the links of <code>&lt;nav class="menu"&gt;</code> in a row. Where does <code>display: flex</code> go?', options: ['On <code>.menu a</code>', 'On <code>.menu</code>', 'On <code>body</code>'], a: 1,
+          why: 'The container is the parent of the items you want to arrange.' },
+        { q: 'In a row, which property centres the items vertically?', options: ['<code>justify-content: center</code>', '<code>align-items: center</code>', '<code>text-align: center</code>'], a: 1,
+          why: 'In a row the cross axis is vertical, and align-items works on the cross axis.' },
+        { q: 'With <code>flex-direction: column</code>, what does <code>justify-content</code> control?', options: ['Left and right', 'Top and bottom', 'Nothing'], a: 1,
+          why: 'In a column the main axis is vertical.' },
+        { q: 'Which value puts the first item at the start, the last at the end, and spreads the rest?', options: ['<code>space-between</code>', '<code>center</code>', '<code>stretch</code>'], a: 0,
+          why: 'space-between is the classic “logo left, menu right”.' },
+        { q: 'What does <code>gap: 1rem</code> add?', options: ['Space around every item, also at the edges', 'Space only between items', 'Padding inside each item'], a: 1,
+          why: 'Gap never adds space before the first or after the last item.' },
+        { q: 'A good mobile-first header is…', options: ['A row everywhere', 'A column by default, a row from a min-width', 'A row by default, a column from a min-width'], a: 1,
+          why: 'Narrow screens get the simple stack; wider screens get the row.' },
+      ] },
+    ],
+  },
+  ch23: {
+    sub: 'Grow, shrink and wrap: flexible items and layouts that rearrange themselves without a media query',
+    blocks: [
+      { type: 'lead', html: 'In chapter 22 the <b>container</b> did all the work. Now the <b>items</b> get a say: how much each one may <b>grow</b> into free space, how much it may <b>shrink</b> when space is short, and what size it <b>starts</b> from. Add <code>flex-wrap</code>, and you can build card rows that show one card per line on a phone and three on a desktop, <b>without a single media query</b>.' },
+
+      { type: 'h', text: 'grow, shrink and basis' },
+      { type: 'table', head: ['Property (on an item)', 'Means', 'Default'], rows: [
+        ['<code>flex-basis</code>', 'The starting size of the item along the main axis, before growing or shrinking.', '<code>auto</code> (its content or width)'],
+        ['<code>flex-grow</code>', 'How much of the <b>free</b> space it takes. 0 = none; 1 = an equal share; 2 = twice as much.', '<code>0</code>'],
+        ['<code>flex-shrink</code>', 'How much it gives up when there is not enough space. 0 = never shrink.', '<code>1</code>'],
+      ] },
+      { type: 'p', html: 'You almost always write the three together with the shorthand <code>flex</code>: <code>flex: grow shrink basis</code>. The common ones:' },
+      { type: 'table', head: ['Shorthand', 'Means', 'Use for'], rows: [
+        ['<code>flex: 1</code>', '<code>1 1 0</code>: grow and shrink equally from zero.', 'Equal columns; “take all the remaining space”.'],
+        ['<code>flex: none</code>', '<code>0 0 auto</code>: keep your natural size.', 'An icon, a button that must not squash.'],
+        ['<code>flex: 1 1 15rem</code>', 'Start at 15rem, then grow or shrink.', 'Cards that wrap (below).'],
+      ] },
+      { type: 'explorer', title: 'a search bar', height: 160, target: '.bar',
+        text: 'The input should take all the space the button does not need. Change the input’s flex and watch it.',
+        html: '<form class="bar">\n  <input type="search" aria-label="Search" placeholder="Search tours">\n  <button type="submit">Search</button>\n</form>',
+        css: '.bar input, .bar button {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 0.75rem;\n}\n.bar input {\n  min-width: 0;\n}',
+        controls: [
+          { prop: 'display', options: ['flex'], sel: '.bar' },
+          { prop: 'gap', options: ['0.5rem'], sel: '.bar' },
+          { prop: 'flex', options: ['0 1 auto', '1', 'none'], sel: '.bar input' },
+        ] },
+
+      { type: 'h', text: 'flex-wrap: more lines when needed' },
+      { type: 'p', html: 'By default flex items stay on <b>one line</b> and shrink to fit, even when that squashes them. <code>flex-wrap: wrap</code> lets them move to a new line when there is not enough room. Combined with a <code>flex-basis</code>, this gives the most useful responsive trick in Flexbox:' },
+      { type: 'code', lang: 'css', code: '.cards {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.cards > * {\n  flex: 1 1 15rem;   /* at least about 15rem wide, then share the rest */\n}' },
+      { type: 'p', html: 'Each card wants to be about 15rem. If two fit side by side, they sit side by side and grow to fill the line. If not, a card wraps to the next line and grows to the full width. The number of columns follows the screen by itself.' },
+      { type: 'explorer', title: 'wrapping cards', height: 320, width: 768, target: '.cards',
+        text: 'Choose wrap and a basis, then switch the preview between Phone, Tablet and Desktop, or drag the slider slowly.',
+        html: '<div class="cards">\n  <div class="card">Hiking</div>\n  <div class="card">Sailing</div>\n  <div class="card">Diving</div>\n  <div class="card">Cooking</div>\n</div>',
+        css: '.cards {\n  display: flex;\n  gap: 1rem;\n}\n.card {\n  padding: 1.5rem 1rem;\n  background: #e6ebfc;\n  border-radius: 8px;\n  font-weight: bold;\n}',
+        controls: [
+          { prop: 'flex-wrap', options: ['nowrap', 'wrap'], value: 'wrap' },
+          { prop: 'flex', options: ['0 1 auto', '1 1 0', '1 1 10rem', '1 1 15rem'], value: '1 1 15rem', sel: '.card' },
+        ] },
+      { type: 'phone', title: 'Responsive without media queries', html: 'This is called an <b>intrinsic</b> layout: the content decides when to wrap, not a breakpoint you chose. It also works when the same component sits in a narrow sidebar on a big screen, where a media query (which only knows the screen width) would get it wrong. Reach for <code>flex-wrap</code> with a basis first, and add media queries only when you need a change it cannot do.' },
+
+      { type: 'h', text: 'Small but handy' },
+      { type: 'table', head: ['Property', 'Does'], rows: [
+        ['<code>margin-left: auto</code> on an item', 'Pushes it (and everything after it) to the far end. Perfect for one “Log in” link at the right of a menu.'],
+        ['<code>align-self</code>', 'Like <code>align-items</code>, but for one item only.'],
+        ['<code>order</code>', 'Changes the visual order of one item. Use rarely (see the trap).'],
+      ] },
+      { type: 'trap', title: 'Common mistake: order that confuses keyboard users', html: '<code>order</code> moves an item only on screen. Screen readers and the Tab key still follow the HTML order, so a keyboard user jumps around in a strange order. If the order really matters, change the HTML.' },
+      { type: 'trap', title: 'Common mistake: a long word breaks the row', html: 'Flex items will not shrink below the width of their content by default (their <code>min-width</code> is <code>auto</code>). A long link or a long word inside an item can push the whole row wider than a phone. The fix: <code>min-width: 0</code> on the item, plus <code>overflow-wrap: anywhere</code> on the text.' },
+
+      { type: 'buildalong', title: 'Tour cards with buttons at the bottom', cssMode: true, height: 420,
+        html: '<div class="tours">\n  <article class="tour">\n    <h3>Samaria gorge</h3>\n    <p>A full day on foot through the longest gorge in Europe.</p>\n    <a class="btn" href="#">Book · 45 €</a>\n  </article>\n  <article class="tour">\n    <h3>Balos</h3>\n    <p>Boat trip to the lagoon.</p>\n    <a class="btn" href="#">Book · 35 €</a>\n  </article>\n  <article class="tour">\n    <h3>Wine tasting</h3>\n    <p>Three wineries in the hills, with lunch and a local driver.</p>\n    <a class="btn" href="#">Book · 70 €</a>\n  </article>\n</div>',
+        steps: [
+          { title: 'Cards in a row… squashed', text: 'Plain <code>display: flex</code>: on Desktop it looks fine, but on Phone the three cards are squeezed into one line.', css: '.tours {\n  display: flex;\n  gap: 1rem;\n}\n.tour {\n  padding: 1rem;\n  border: 1px solid #ccc;\n  border-radius: 10px;\n}\n.btn {\n  display: block;\n  padding: 0.7rem;\n  text-align: center;\n  background: #3a5bd9;\n  color: white;\n  border-radius: 8px;\n  text-decoration: none;\n}' },
+          { title: 'Wrap with a basis', text: '<code>flex-wrap: wrap</code> on the container and <code>flex: 1 1 15rem</code> on each card. Phone: one per line. Tablet: as many as fit. Desktop: three. No media query.', css: '.tours {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.tour {\n  flex: 1 1 15rem;\n  padding: 1rem;\n  border: 1px solid #ccc;\n  border-radius: 10px;\n}\n.btn {\n  display: block;\n  padding: 0.7rem;\n  text-align: center;\n  background: #3a5bd9;\n  color: white;\n  border-radius: 8px;\n  text-decoration: none;\n}' },
+          { title: 'Each card is a column', text: 'On Desktop the buttons are at different heights, because the texts have different lengths. Make each card a flex <b>column</b>…', css: '.tours {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.tour {\n  flex: 1 1 15rem;\n  padding: 1rem;\n  border: 1px solid #ccc;\n  border-radius: 10px;\n  display: flex;\n  flex-direction: column;\n}\n.btn {\n  display: block;\n  padding: 0.7rem;\n  text-align: center;\n  background: #3a5bd9;\n  color: white;\n  border-radius: 8px;\n  text-decoration: none;\n}' },
+          { title: 'Push the button down', text: '…and give the button <code>margin-top: auto</code>: it takes all the free space above it, so every button sits at the bottom of its card, in one straight line.', css: '.tours {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.tour {\n  flex: 1 1 15rem;\n  padding: 1rem;\n  border: 1px solid #ccc;\n  border-radius: 10px;\n  display: flex;\n  flex-direction: column;\n}\n.btn {\n  display: block;\n  padding: 0.7rem;\n  text-align: center;\n  background: #3a5bd9;\n  color: white;\n  border-radius: 8px;\n  text-decoration: none;\n  margin-top: auto;\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch23-e1', kind: 'practice', title: 'A newsletter bar', tab: 'css', height: 170, width: 768,
+        task: '<p>Make the email input take <b>all</b> the free space in the row, while the button keeps its natural size. The row is already a flex container. (Checked at tablet width, 768px, where the difference is easy to see.)</p>',
+        html: '<form class="news">\n  <input type="email" aria-label="Your email" placeholder="you@example.com">\n  <button type="submit">Subscribe</button>\n</form>',
+        css: '.news {\n  display: flex;\n  gap: 0.5rem;\n}\n.news input, .news button {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 0.75rem;\n}\n.news input {\n  min-width: 0;\n}',
+        hint: 'Add a rule <code>.news input { flex: 1; }</code> (you can add it to the existing input rule).',
+        solution: { css: '.news {\n  display: flex;\n  gap: 0.5rem;\n}\n.news input, .news button {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 0.75rem;\n}\n.news input {\n  min-width: 0;\n  flex: 1;\n}' },
+        checks: [
+          { w: 768, t: (d) => { const f = d.querySelector('.news').getBoundingClientRect(), b = d.querySelector('.news button').getBoundingClientRect(); return Math.abs(f.right - b.right) < 2; }, msg: 'The button sits at the right end of the row.' },
+          { w: 768, t: (d) => { const i = d.querySelector('.news input').getBoundingClientRect(), b = d.querySelector('.news button').getBoundingClientRect(); return Math.abs(b.left - i.right - 8) < 2; }, msg: 'The input fills the space up to the button.' },
+          { w: 768, t: (d) => +CK.cs(d.querySelector('.news button'), 'flex-grow') === 0, msg: 'The button does not grow.' },
+        ] },
+      { type: 'exercise', id: 'ch23-e2', kind: 'target', title: 'Feature boxes that wrap', tab: 'css', height: 340,
+        task: '<p>Lay out the three feature boxes with Flexbox, <b>without a media query</b>:</p><ul><li><code>.features</code> wraps, with a <code>1rem</code> gap;</li><li>each <code>.feature</code> has <code>flex: 1 1 14rem</code>.</li></ul><p>Check the target: one per line on Phone, all three in a row on Desktop.</p>',
+        html: '<div class="features">\n  <div class="feature"><h3>Small groups</h3><p>Never more than 12 people.</p></div>\n  <div class="feature"><h3>Local guides</h3><p>Born and raised on the island.</p></div>\n  <div class="feature"><h3>Free cancellation</h3><p>Up to 24 hours before.</p></div>\n</div>',
+        css: '.feature {\n  padding: 1rem;\n  background: #e6ebfc;\n  border-radius: 8px;\n}\n.feature h3 {\n  margin-top: 0;\n}\n',
+        hint: '<code>.features { display: flex; flex-wrap: wrap; gap: 1rem; }</code> and add <code>flex: 1 1 14rem;</code> to <code>.feature</code>.',
+        solution: { css: '.features {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.feature {\n  flex: 1 1 14rem;\n  padding: 1rem;\n  background: #e6ebfc;\n  border-radius: 8px;\n}\n.feature h3 {\n  margin-top: 0;\n}' },
+        checks: [
+          { w: 360, t: (d) => [...d.querySelectorAll('.feature')].every((f) => Math.abs(CK.width(f) - CK.width(d.body)) < 2), msg: 'On a phone each box fills the width (one per line).' },
+          { w: 360, t: (d) => { const f = [...d.querySelectorAll('.feature')].map((x) => x.getBoundingClientRect()); return Math.abs(f[1].top - f[0].bottom - 16) < 2; }, msg: 'On a phone there is a 1rem gap between the boxes.' },
+          { w: 1280, t: (d) => { const f = [...d.querySelectorAll('.feature')].map((x) => x.getBoundingClientRect()); return Math.abs(f[0].top - f[2].top) < 2 && Math.abs(f[0].width - f[2].width) < 2; }, msg: 'On a desktop all three are in one row, with equal widths.' },
+          { w: 1280, t: (d) => { const f = [...d.querySelectorAll('.feature')].map((x) => x.getBoundingClientRect()); return Math.abs(f[2].right - (16 + CK.width(d.body))) < 2; }, msg: 'On a desktop the row fills the whole width.' },
+          { w: 1280, t: (d) => ![...d.querySelectorAll('style')].some((s) => /@media/.test(s.textContent)), msg: 'No media query is used.' },
+        ] },
+      { type: 'exercise', id: 'ch23-e3', kind: 'fix', title: 'The chat message that breaks the phone', tab: 'css', height: 220,
+        task: '<p>A chat message with a very long link pushes this page wider than a phone. The avatar and the text are flex items. Fix the text item so it can shrink and the link breaks onto several lines.</p>',
+        html: '<div class="msg">\n  <span class="avatar">EK</span>\n  <p class="text">Here is the booking: https://booking.example.com/confirmation/IRAKLIO-48213-CRETECHANIAOLDHARBOURSUITE</p>\n</div>',
+        css: '.msg {\n  display: flex;\n  gap: 0.75rem;\n  align-items: flex-start;\n}\n.avatar {\n  flex: none;\n  width: 40px;\n  height: 40px;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: #3a5bd9;\n  color: white;\n}\n.text {\n  margin: 0;\n  padding: 0.6rem 0.8rem;\n  background: #f0f2f8;\n  border-radius: 10px;\n}',
+        hint: 'Add <code>min-width: 0;</code> and <code>overflow-wrap: anywhere;</code> to <code>.text</code>.',
+        solution: { css: '.msg {\n  display: flex;\n  gap: 0.75rem;\n  align-items: flex-start;\n}\n.avatar {\n  flex: none;\n  width: 40px;\n  height: 40px;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: #3a5bd9;\n  color: white;\n}\n.text {\n  margin: 0;\n  padding: 0.6rem 0.8rem;\n  background: #f0f2f8;\n  border-radius: 10px;\n  min-width: 0;\n  overflow-wrap: anywhere;\n}' },
+        checks: [
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone the page does not scroll sideways.' },
+          { w: 360, t: (d) => d.querySelector('.text').getBoundingClientRect().right <= CK.width(d.body) + 16 + 1, msg: 'The message bubble fits inside the page.' },
+          { w: 360, t: (d) => Math.abs(CK.width(d.querySelector('.avatar')) - 40) < 1, msg: 'The avatar keeps its 40px size.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        '<code>flex: grow shrink basis</code>: <code>flex: 1</code> to share space, <code>flex: none</code> to keep a natural size.',
+        '<code>flex-wrap: wrap</code> lets items move to new lines.',
+        '<code>flex-wrap: wrap</code> + <code>flex: 1 1 15rem</code> = a responsive row with no media query.',
+        '<code>margin-top: auto</code> or <code>margin-left: auto</code> on an item pushes it to the end.',
+        'A flex item will not shrink below its content: add <code>min-width: 0</code> when long text overflows.',
+        'Avoid <code>order</code> for meaningful content: keyboard and screen readers follow the HTML.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>flex: 1</code> on every item do?', options: ['Each item is 1px wide', 'The items share the space equally', 'Only the first item grows'], a: 1,
+          why: 'Every item grows by the same amount from a basis of 0, so they end up equal.' },
+        { q: 'An icon in a flex row gets squashed on small screens. What helps?', options: ['<code>flex: none</code> on the icon', '<code>flex: 1</code> on the icon', '<code>flex-wrap: nowrap</code>'], a: 0,
+          why: '<code>flex: none</code> means do not grow and do not shrink.' },
+        { q: 'Cards have <code>flex: 1 1 15rem</code> and the container wraps. On a 360px phone you see…', options: ['Three tiny cards in a row', 'One card per line, each full width', 'A sideways scroll'], a: 1,
+          why: 'Two cards of 15rem do not fit, so each wraps and then grows to fill its line.' },
+        { q: 'How do you push the “Log in” link to the far right of a flex menu?', options: ['<code>float: right</code>', '<code>margin-left: auto</code> on that link', '<code>order: 99</code>'], a: 1,
+          why: 'An auto margin takes all the free space on that side.' },
+        { q: 'A long URL inside a flex item makes the page scroll sideways. The fix?', options: ['<code>min-width: 0</code> and <code>overflow-wrap: anywhere</code> on the item', '<code>flex-wrap: wrap</code>', '<code>overflow: hidden</code> on body'], a: 0,
+          why: 'Flex items have <code>min-width: auto</code>, so they will not shrink below a long word until you allow it.' },
+        { q: 'Why is changing <code>order</code> risky?', options: ['It is slow', 'Keyboard and screen-reader users still follow the HTML order', 'It only works in columns'], a: 1,
+          why: 'The visual order and the reading order no longer match.' },
+      ] },
+    ],
+  },
+  ch24: {
+    sub: 'Two directions at once: columns and rows, the fr unit, and placing items on the grid',
+    blocks: [
+      { type: 'lead', html: 'Flexbox arranges items in <b>one</b> direction. <b>Grid</b> arranges them in <b>two</b>: columns and rows at the same time, so things line up both across and down. You draw the columns on the parent, and the children fill the cells one by one. Photo galleries, product lists, dashboards and whole page layouts are grid work.' },
+
+      { type: 'h', text: 'Your first grid' },
+      { type: 'example', title: 'three columns', height: 200, code: '<div class="grid">\n  <div>1</div><div>2</div><div>3</div>\n  <div>4</div><div>5</div><div>6</div>\n</div>', css: '.grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr 1fr;\n  gap: 0.5rem;\n}\n.grid div {\n  padding: 1rem;\n  background: #e6ebfc;\n  text-align: center;\n}' },
+      { type: 'p', html: '<code>grid-template-columns</code> lists the columns, one value each. Here: three columns of <code>1fr</code>. The six children fill the cells from left to right, and a new row starts by itself when a row is full. The rows are as tall as their content.' },
+
+      { type: 'h', text: 'The fr unit' },
+      { type: 'p', html: '<code>fr</code> means a <b>fraction</b> of the free space. <code>1fr 1fr 1fr</code> makes three equal columns; <code>2fr 1fr</code> makes the first twice as wide as the second. You can mix fr with fixed sizes: in <code>15rem 1fr</code>, the first column is always 15rem and the second takes everything that is left.' },
+      { type: 'table', head: ['Columns', 'Result'], rows: [
+        ['<code>1fr 1fr</code>', 'Two equal columns.'],
+        ['<code>repeat(4, 1fr)</code>', 'Four equal columns: <code>repeat</code> saves typing.'],
+        ['<code>2fr 1fr</code>', 'Two thirds and one third.'],
+        ['<code>15rem 1fr</code>', 'A fixed sidebar and a flexible main column.'],
+        ['<code>1fr</code>', 'One column: what every grid should be on a phone.'],
+      ] },
+      { type: 'explorer', title: 'columns and gaps', height: 280, width: 768, target: '.grid',
+        text: 'Six boxes in a grid container. Change the columns and the gap. Try the 15rem column on Phone, too.',
+        html: '<div class="grid">\n  <div>1</div><div>2</div><div>3</div>\n  <div>4</div><div>5</div><div>6</div>\n</div>',
+        css: '.grid div {\n  padding: 1rem;\n  background: #3a5bd9;\n  color: white;\n  font-weight: bold;\n  text-align: center;\n  border-radius: 6px;\n}',
+        controls: [
+          { prop: 'display', options: ['grid'] },
+          { prop: 'grid-template-columns', options: ['1fr', '1fr 1fr', 'repeat(3, 1fr)', '2fr 1fr', '15rem 1fr'], value: 'repeat(3, 1fr)' },
+          { prop: 'gap', options: ['0', '0.5rem', '1rem 2rem'], value: '0.5rem' },
+        ] },
+      { type: 'tip', html: '<code>gap: 1rem 2rem</code> means 1rem between rows and 2rem between columns. <code>row-gap</code> and <code>column-gap</code> set them one at a time.' },
+
+      { type: 'h', text: 'Placing items: spanning columns and rows' },
+      { type: 'p', html: 'A grid has numbered <b>lines</b> between the columns: in a 3-column grid, line 1 is at the left edge and line 4 at the right edge (and <code>-1</code> always means the last line). An item can cover several cells:' },
+      { type: 'table', head: ['On an item', 'Does'], rows: [
+        ['<code>grid-column: span 2</code>', 'Covers two columns.'],
+        ['<code>grid-column: 1 / -1</code>', 'From the first line to the last: the full width, whatever the number of columns.'],
+        ['<code>grid-row: span 2</code>', 'Covers two rows.'],
+        ['<code>grid-column: 2 / 4</code>', 'From line 2 to line 4: columns 2 and 3.'],
+      ] },
+      { type: 'playground', title: 'a gallery with a big photo', tab: 'css', height: 340, width: 768,
+        html: '<div class="gallery">\n  <div class="big">Main photo</div>\n  <div>2</div><div>3</div><div>4</div><div>5</div>\n  <div class="wide">Full width caption bar</div>\n</div>',
+        css: '.gallery {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 0.5rem;\n}\n.gallery div {\n  padding: 1.5rem 0.5rem;\n  background: #e6ebfc;\n  text-align: center;\n  border-radius: 6px;\n}\n.big {\n  grid-column: span 2;\n  grid-row: span 2;\n  background: #ffd6a5 !important;\n}\n.wide {\n  grid-column: 1 / -1;\n}',
+      },
+
+      { type: 'h', text: 'Grid on a phone' },
+      { type: 'phone', title: 'One column first, more columns later', html: 'On a phone, almost every grid is <b>one column</b>, and that is what the page does anyway without a grid. So, mobile first: start with <code>gap</code> only (or <code>grid-template-columns: 1fr</code>), and add columns in media queries as the screen grows. Never use fixed column widths in px for the phone layout: <code>repeat(3, 200px)</code> is 600px wide plus gaps, much wider than a phone.' },
+      { type: 'trap', title: 'Common mistake: % columns with a gap', html: '<code>grid-template-columns: 50% 50%</code> with a gap is <i>wider</i> than its container: 100% plus the gap. <code>1fr 1fr</code> divides only the space that is left after the gap, so it always fits.' },
+
+      { type: 'buildalong', title: 'A product grid: 1, 2, then 4 columns', cssMode: true, height: 420,
+        html: '<div class="products">\n  <article class="p featured">Olive oil gift box</article>\n  <article class="p">Thyme honey</article>\n  <article class="p">Mountain tea</article>\n  <article class="p">Feta, 400 g</article>\n  <article class="p">Kalamata olives</article>\n  <article class="p">Rusks from Crete</article>\n</div>',
+        steps: [
+          { title: 'Phone: one column', text: 'A grid with a gap and nothing else: one column, with even spacing. This is the mobile layout.', css: '.products {\n  display: grid;\n  gap: 0.75rem;\n}\n.p {\n  padding: 1.5rem 1rem;\n  background: #f0f2f8;\n  border-radius: 8px;\n}' },
+          { title: 'Tablet: two columns', text: 'From 600px there is room for two columns. Look at Tablet.', css: '.products {\n  display: grid;\n  gap: 0.75rem;\n}\n.p {\n  padding: 1.5rem 1rem;\n  background: #f0f2f8;\n  border-radius: 8px;\n}\n@media (min-width: 600px) {\n  .products {\n    grid-template-columns: repeat(2, 1fr);\n  }\n}' },
+          { title: 'Desktop: four columns', text: 'From 1024px, four columns. Each media query only changes the number of columns.', css: '.products {\n  display: grid;\n  gap: 0.75rem;\n}\n.p {\n  padding: 1.5rem 1rem;\n  background: #f0f2f8;\n  border-radius: 8px;\n}\n@media (min-width: 600px) {\n  .products {\n    grid-template-columns: repeat(2, 1fr);\n  }\n}\n@media (min-width: 1024px) {\n  .products {\n    grid-template-columns: repeat(4, 1fr);\n  }\n}' },
+          { title: 'A featured product', text: 'The gift box covers two columns on every screen that has two or more: <code>span 2</code>. On a phone, one column, it stays normal.', css: '.products {\n  display: grid;\n  gap: 0.75rem;\n}\n.p {\n  padding: 1.5rem 1rem;\n  background: #f0f2f8;\n  border-radius: 8px;\n}\n.featured {\n  background: #ffd6a5;\n  font-weight: bold;\n}\n@media (min-width: 600px) {\n  .products {\n    grid-template-columns: repeat(2, 1fr);\n  }\n  .featured {\n    grid-column: span 2;\n  }\n}\n@media (min-width: 1024px) {\n  .products {\n    grid-template-columns: repeat(4, 1fr);\n  }\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch24-e1', kind: 'practice', title: 'Three equal columns', tab: 'css', height: 200, width: 768,
+        task: '<p>Make <code>.stats</code> a grid of <b>three equal columns</b> with a <code>1rem</code> gap. (This exercise is checked at tablet width, 768px.)</p>',
+        html: '<div class="stats">\n  <div>320 days of sun</div>\n  <div>1,500 km of coast</div>\n  <div>200 islands</div>\n</div>',
+        css: '.stats div {\n  padding: 1rem;\n  background: #e6ebfc;\n  text-align: center;\n  border-radius: 8px;\n}',
+        hint: '<code>.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }</code>',
+        solution: { css: '.stats {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 1rem;\n}\n.stats div {\n  padding: 1rem;\n  background: #e6ebfc;\n  text-align: center;\n  border-radius: 8px;\n}' },
+        checks: [
+          { w: 768, t: (d) => CK.cs(d.querySelector('.stats'), 'display') === 'grid', msg: '<code>.stats</code> is a grid.' },
+          { w: 768, t: (d) => { const b = [...d.querySelectorAll('.stats div')].map((x) => x.getBoundingClientRect()); return Math.abs(b[0].top - b[2].top) < 2 && Math.abs(b[0].width - b[1].width) < 1 && Math.abs(b[1].width - b[2].width) < 1; }, msg: 'Three equal columns in one row.' },
+          { w: 768, t: (d) => { const b = [...d.querySelectorAll('.stats div')].map((x) => x.getBoundingClientRect()); return Math.abs(b[1].left - b[0].right - 16) < 1; }, msg: 'A 1rem gap between the columns.' },
+        ] },
+      { type: 'exercise', id: 'ch24-e2', kind: 'target', title: 'A team page: 1, 2, 4 columns', tab: 'css', height: 360,
+        task: '<p>Lay out the team members with Grid, mobile first:</p><ul><li><code>.team</code> is a grid with a <code>1rem</code> gap: one column on a phone;</li><li>2 equal columns from <code>600px</code>;</li><li>4 equal columns from <code>1024px</code>.</li></ul><p>Check the target at Phone, Tablet and Desktop.</p>',
+        html: '<div class="team">\n  <div class="m">Eleni · Guide</div>\n  <div class="m">Nikos · Skipper</div>\n  <div class="m">Maria · Chef</div>\n  <div class="m">Yannis · Driver</div>\n</div>',
+        css: '.m {\n  padding: 2rem 1rem;\n  background: #f0f2f8;\n  border-radius: 8px;\n  text-align: center;\n}\n',
+        hint: '<code>.team { display: grid; gap: 1rem; }</code>, then <code>@media (min-width: 600px) { .team { grid-template-columns: repeat(2, 1fr); } }</code>, and the same with 1024px and 4.',
+        solution: { css: '.m {\n  padding: 2rem 1rem;\n  background: #f0f2f8;\n  border-radius: 8px;\n  text-align: center;\n}\n.team {\n  display: grid;\n  gap: 1rem;\n}\n@media (min-width: 600px) {\n  .team {\n    grid-template-columns: repeat(2, 1fr);\n  }\n}\n@media (min-width: 1024px) {\n  .team {\n    grid-template-columns: repeat(4, 1fr);\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => CK.cs(d.querySelector('.team'), 'display') === 'grid' && [...d.querySelectorAll('.m')].every((m) => Math.abs(CK.width(m) - CK.width(d.body)) < 2), msg: 'On a phone: a grid with one full-width column.' },
+          { w: 360, t: (d) => { const m = [...d.querySelectorAll('.m')].map((x) => x.getBoundingClientRect()); return Math.abs(m[1].top - m[0].bottom - 16) < 1; }, msg: 'A 1rem gap between the rows.' },
+          { w: 768, t: (d) => { const m = [...d.querySelectorAll('.m')].map((x) => x.getBoundingClientRect()); return Math.abs(m[0].top - m[1].top) < 1 && m[2].top > m[0].bottom && Math.abs(m[0].width - m[1].width) < 1; }, msg: 'On a tablet: 2 equal columns.' },
+          { w: 1280, t: (d) => { const m = [...d.querySelectorAll('.m')].map((x) => x.getBoundingClientRect()); return Math.abs(m[0].top - m[3].top) < 1 && Math.abs(m[0].width - m[3].width) < 1; }, msg: 'On a desktop: 4 equal columns in one row.' },
+        ] },
+      { type: 'exercise', id: 'ch24-e3', kind: 'fix', title: 'The grid that is too wide for a phone', tab: 'css', height: 300,
+        task: '<p>This photo grid uses three fixed 250px columns, so on a phone the page scrolls sideways. Rewrite it mobile first:</p><ul><li>one column by default;</li><li>three equal <code>1fr</code> columns from <code>768px</code>.</li></ul>',
+        html: '<div class="photos">\n  <img src="images/sea.svg" alt="Sea" width="1200" height="800">\n  <img src="images/bread.svg" alt="Bread" width="800" height="600">\n  <img src="images/sea.svg" alt="More sea" width="1200" height="800">\n</div>',
+        css: '.photos {\n  display: grid;\n  grid-template-columns: repeat(3, 250px);\n  gap: 0.5rem;\n}\n.photos img {\n  width: 100%;\n  height: auto;\n  display: block;\n}',
+        hint: 'Delete the <code>grid-template-columns</code> line from <code>.photos</code>, then add <code>@media (min-width: 768px) { .photos { grid-template-columns: repeat(3, 1fr); } }</code>.',
+        solution: { css: '.photos {\n  display: grid;\n  gap: 0.5rem;\n}\n.photos img {\n  width: 100%;\n  height: auto;\n  display: block;\n}\n@media (min-width: 768px) {\n  .photos {\n    grid-template-columns: repeat(3, 1fr);\n  }\n}' },
+        checks: [
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone the page does not scroll sideways.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('.photos img')].every((i) => Math.abs(CK.width(i) - CK.width(d.body)) < 2), msg: 'On a phone the photos are in one full-width column.' },
+          { w: 1280, t: (d) => { const i = [...d.querySelectorAll('.photos img')].map((x) => x.getBoundingClientRect()); return Math.abs(i[0].top - i[2].top) < 1 && Math.abs(i[2].right - (16 + CK.width(d.body))) < 2; }, msg: 'On a desktop three columns fill the whole width.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Grid lays out in two directions: <code>display: grid</code> on the parent, and the children fill the cells.',
+        '<code>grid-template-columns</code> lists the columns; <code>repeat(3, 1fr)</code> makes three equal ones.',
+        '<code>fr</code> shares the free space after gaps; prefer it to % columns.',
+        '<code>grid-column: span 2</code> covers two columns; <code>1 / -1</code> covers the full width.',
+        'Mobile first: one column (just a gap) on phones, more columns in media queries.',
+        'Never use fixed px columns for the phone layout.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>grid-template-columns: 2fr 1fr</code> make?', options: ['Two columns of 2px and 1px', 'Two columns: two thirds and one third', 'Three columns'], a: 1,
+          why: 'fr shares the free space: 2 parts and 1 part.' },
+        { q: 'How do you write four equal columns?', options: ['<code>repeat(4, 1fr)</code>', '<code>4fr</code>', '<code>1fr * 4</code>'], a: 0,
+          why: 'repeat(count, size) repeats a column size.' },
+        { q: 'Which makes an item cover the full width of any grid?', options: ['<code>grid-column: span 2</code>', '<code>grid-column: 1 / -1</code>', '<code>width: 100%</code>'], a: 1,
+          why: 'From the first line to the last line, whatever the number of columns.' },
+        { q: 'Why can <code>50% 50%</code> columns with a gap overflow?', options: ['% is not allowed in grid', '100% plus the gap is wider than the container', 'They cannot; it always fits'], a: 1,
+          why: 'fr only shares what is left after the gaps, so it always fits.' },
+        { q: 'What is a good phone layout for a product grid?', options: ['repeat(3, 200px)', 'One column', 'Four columns'], a: 1,
+          why: 'One column on phones, then more columns as the screen grows.' },
+        { q: 'Flexbox or Grid for items that must line up both across and down?', options: ['Flexbox', 'Grid'], a: 1,
+          why: 'Grid controls rows and columns together; Flexbox one direction at a time.' },
+      ] },
+    ],
+  },
+  ch25: {
+    sub: 'Draw a page layout with names, rearrange it per screen, and build card grids that need no media query',
+    blocks: [
+      { type: 'lead', html: 'Grid has two more superpowers. <b>Named areas</b> let you draw a whole page layout in your CSS, almost like a picture, and redraw it for each screen size. And <code>repeat(auto-fit, minmax(…))</code> builds card grids that choose their own number of columns, with no media query at all. At the end of this chapter: when to use Flexbox and when to use Grid.' },
+
+      { type: 'h', text: 'Named areas' },
+      { type: 'p', html: 'First, give each item a name with <code>grid-area</code>. Then, on the container, <code>grid-template-areas</code> draws the layout: each string is one row, and each word is one cell. Write a name twice to make an area cover two cells; write a dot <code>.</code> for an empty cell.' },
+      { type: 'code', lang: 'css', code: '.page {\n  display: grid;\n  grid-template-columns: 15rem 1fr;\n  grid-template-areas:\n    "header header"\n    "nav    main"\n    "footer footer";\n}\n.page > header { grid-area: header; }\n.page > nav    { grid-area: nav; }\n.page > main   { grid-area: main; }\n.page > footer { grid-area: footer; }' },
+      { type: 'p', html: 'The magic for responsive design: to change the layout on a phone, you only redraw the picture in a media query. The HTML and the <code>grid-area</code> names stay the same.' },
+      { type: 'tip', title: 'Every row must have the same number of cells', html: 'If one row has two words and another has three, the whole <code>grid-template-areas</code> is invalid and ignored. An area must also be a rectangle: no L shapes.' },
+
+      { type: 'buildalong', title: 'A page layout for three screen sizes', cssMode: true, height: 420,
+        html: '<div class="page">\n  <header>Header</header>\n  <nav>Menu</nav>\n  <main>Main content<br>The most important part of the page.</main>\n  <aside>Related links</aside>\n  <footer>Footer</footer>\n</div>',
+        steps: [
+          { title: 'Name the parts', text: 'Each part gets a name. Nothing changes yet, but the grid now knows what to call them.', css: '.page > * {\n  padding: 1rem;\n  background: #e6ebfc;\n  border-radius: 6px;\n}\n.page > header { grid-area: header; }\n.page > nav { grid-area: nav; }\n.page > main { grid-area: main; min-height: 8rem; }\n.page > aside { grid-area: aside; }\n.page > footer { grid-area: footer; }' },
+          { title: 'Phone: one column', text: 'One column, in the order that makes sense on a phone. The menu comes after the header; the related links after the main content.', css: '.page > * {\n  padding: 1rem;\n  background: #e6ebfc;\n  border-radius: 6px;\n}\n.page > header { grid-area: header; }\n.page > nav { grid-area: nav; }\n.page > main { grid-area: main; min-height: 8rem; }\n.page > aside { grid-area: aside; }\n.page > footer { grid-area: footer; }\n.page {\n  display: grid;\n  gap: 0.5rem;\n  grid-template-areas:\n    "header"\n    "nav"\n    "main"\n    "aside"\n    "footer";\n}' },
+          { title: 'Tablet: two columns', text: 'From 768px: the menu becomes a side column next to the main content, and the related links go under main.', css: '.page > * {\n  padding: 1rem;\n  background: #e6ebfc;\n  border-radius: 6px;\n}\n.page > header { grid-area: header; }\n.page > nav { grid-area: nav; }\n.page > main { grid-area: main; min-height: 8rem; }\n.page > aside { grid-area: aside; }\n.page > footer { grid-area: footer; }\n.page {\n  display: grid;\n  gap: 0.5rem;\n  grid-template-areas:\n    "header"\n    "nav"\n    "main"\n    "aside"\n    "footer";\n}\n@media (min-width: 768px) {\n  .page {\n    grid-template-columns: 12rem 1fr;\n    grid-template-areas:\n      "header header"\n      "nav    main"\n      "nav    aside"\n      "footer footer";\n  }\n}' },
+          { title: 'Desktop: three columns', text: 'From 1024px: three columns, the classic “holy grail” layout. Same HTML, three different pictures.', css: '.page > * {\n  padding: 1rem;\n  background: #e6ebfc;\n  border-radius: 6px;\n}\n.page > header { grid-area: header; }\n.page > nav { grid-area: nav; }\n.page > main { grid-area: main; min-height: 8rem; }\n.page > aside { grid-area: aside; }\n.page > footer { grid-area: footer; }\n.page {\n  display: grid;\n  gap: 0.5rem;\n  grid-template-areas:\n    "header"\n    "nav"\n    "main"\n    "aside"\n    "footer";\n}\n@media (min-width: 768px) {\n  .page {\n    grid-template-columns: 12rem 1fr;\n    grid-template-areas:\n      "header header"\n      "nav    main"\n      "nav    aside"\n      "footer footer";\n  }\n}\n@media (min-width: 1024px) {\n  .page {\n    grid-template-columns: 12rem 1fr 14rem;\n    grid-template-areas:\n      "header header header"\n      "nav    main   aside"\n      "footer footer footer";\n  }\n}' },
+        ] },
+      { type: 'trap', title: 'Common mistake: areas that change the reading order', html: 'Areas can put things anywhere on screen, but keyboard and screen-reader users still follow the HTML. Write the HTML in a sensible reading order first (header, nav, main, aside, footer), and use areas only to arrange it.' },
+
+      { type: 'h', text: 'auto-fit and minmax: grids that need no media query' },
+      { type: 'p', html: 'This one line is probably the most useful line in responsive CSS:' },
+      { type: 'code', lang: 'css', code: '.cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));\n  gap: 1rem;\n}' },
+      { type: 'p', html: 'Read it from the inside out. <code>minmax(14rem, 1fr)</code>: each column is at least 14rem and at most an equal share. <code>repeat(auto-fit, …)</code>: make as many columns as fit. On a phone that is one column; on a tablet, three; on a desktop, five. The browser does the maths whenever the width changes.' },
+      { type: 'explorer', title: 'the minimum column size', height: 300, width: 768, target: '.cards',
+        text: 'Change the minimum, then try every preview width. Smaller minimums give more columns.',
+        html: '<div class="cards">\n  <div>Athens</div><div>Thessaloniki</div><div>Patras</div>\n  <div>Heraklion</div><div>Larissa</div><div>Volos</div>\n</div>',
+        css: '.cards {\n  display: grid;\n  gap: 0.75rem;\n}\n.cards div {\n  padding: 1.25rem 0.75rem;\n  background: #3a5bd9;\n  color: white;\n  border-radius: 6px;\n  font-weight: bold;\n}',
+        controls: [{ prop: 'grid-template-columns', options: ['repeat(auto-fit, minmax(8rem, 1fr))', 'repeat(auto-fit, minmax(14rem, 1fr))', 'repeat(auto-fit, minmax(20rem, 1fr))'], value: 'repeat(auto-fit, minmax(14rem, 1fr))' }] },
+      { type: 'phone', title: 'The safe version for very small screens', html: 'If the minimum is bigger than the screen (a 22rem minimum on a 320px phone), the single column is still 22rem wide and the page scrolls sideways. The safe version caps the minimum at the width of the container: <code>minmax(min(22rem, 100%), 1fr)</code>. Use it whenever your minimum is larger than about 18rem.' },
+      { type: 'table', head: ['', 'auto-fit', 'auto-fill'], rows: [
+        ['Few items, lots of space', 'The columns stretch to fill the row.', 'Empty columns are kept, so items stay at their minimum size.'],
+        ['Usually you want', '✓ for cards and galleries', 'when items must keep the same size as in a full row'],
+      ] },
+
+      { type: 'h', text: 'Flexbox or Grid?' },
+      { type: 'table', head: ['Use Flexbox when…', 'Use Grid when…'], rows: [
+        ['Items go in one direction: a menu, a toolbar, a row of tags.', 'Items must line up in rows <b>and</b> columns: galleries, product lists.'],
+        ['Each item’s size comes from its content.', 'The layout decides the sizes: “three equal columns”.'],
+        ['You align a few things inside a component: icon + text, card footer.', 'You lay out a whole page or a big section, perhaps with named areas.'],
+      ] },
+      { type: 'p', html: 'They work together all the time: a page laid out with Grid, a header inside it with Flexbox, a card grid with Grid, and each card a flex column. Use the one that makes the CSS shortest.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch25-e1', kind: 'practice', title: 'Name the areas', tab: 'css', height: 280, width: 768,
+        task: '<p>The container already draws a layout with four areas: <code>top</code>, <code>side</code>, <code>content</code> and <code>bottom</code>. Give each child its <code>grid-area</code> name so it lands in the right place: <code>header</code> → top, <code>nav</code> → side, <code>main</code> → content, <code>footer</code> → bottom. (Checked at 768px.)</p>',
+        html: '<div class="layout">\n  <header>Header</header>\n  <nav>Menu</nav>\n  <main>Main</main>\n  <footer>Footer</footer>\n</div>',
+        css: '.layout {\n  display: grid;\n  gap: 0.5rem;\n  grid-template-columns: 10rem 1fr;\n  grid-template-areas:\n    "top    top"\n    "side   content"\n    "bottom bottom";\n}\n.layout > * {\n  padding: 1rem;\n  background: #e6ebfc;\n}\n',
+        hint: '<code>header { grid-area: top; }</code>, <code>nav { grid-area: side; }</code>, <code>main { grid-area: content; }</code>, <code>footer { grid-area: bottom; }</code>.',
+        solution: { css: '.layout {\n  display: grid;\n  gap: 0.5rem;\n  grid-template-columns: 10rem 1fr;\n  grid-template-areas:\n    "top    top"\n    "side   content"\n    "bottom bottom";\n}\n.layout > * {\n  padding: 1rem;\n  background: #e6ebfc;\n}\nheader { grid-area: top; }\nnav { grid-area: side; }\nmain { grid-area: content; }\nfooter { grid-area: bottom; }' },
+        checks: [
+          { w: 768, t: (d) => { const l = d.querySelector('.layout').getBoundingClientRect(), h = d.querySelector('header').getBoundingClientRect(), f = d.querySelector('footer').getBoundingClientRect(); return Math.abs(h.width - l.width) < 1 && Math.abs(f.width - l.width) < 1; }, msg: 'The header and the footer cover the full width.' },
+          { w: 768, t: (d) => { const n = d.querySelector('nav').getBoundingClientRect(), m = d.querySelector('main').getBoundingClientRect(); return Math.abs(n.top - m.top) < 1 && Math.abs(n.width - 160) < 1 && m.left > n.right; }, msg: 'The menu is the 10rem side column, with main next to it.' },
+          { w: 768, t: (d) => d.querySelector('footer').getBoundingClientRect().top > d.querySelector('main').getBoundingClientRect().bottom, msg: 'The footer is at the bottom.' },
+        ] },
+      { type: 'exercise', id: 'ch25-e2', kind: 'target', title: 'A blog with a sidebar', tab: 'css', height: 360,
+        task: '<p>Build the layout with named areas:</p><ul><li>on a phone, one column in the order <b>header, main, aside, footer</b>, with a <code>1rem</code> gap;</li><li>from <code>768px</code>, two columns: <code>1fr 16rem</code>, with <b>main</b> on the left and <b>aside</b> on the right, header and footer across the full width.</li></ul><p>Give each part its <code>grid-area</code> name first.</p>',
+        html: '<div class="blog">\n  <header>Island Notes</header>\n  <main>Three days in Milos: white rocks and turquoise water.</main>\n  <aside>Popular posts</aside>\n  <footer>© 2026</footer>\n</div>',
+        css: '.blog > * {\n  padding: 1rem;\n  background: #f0f2f8;\n  border-radius: 6px;\n}\n',
+        hint: 'Names: <code>header { grid-area: header; }</code> and so on. Phone: <code>.blog { display: grid; gap: 1rem; grid-template-areas: "header" "main" "aside" "footer"; }</code>. Desktop: <code>grid-template-columns: 1fr 16rem;</code> and <code>"header header" "main aside" "footer footer"</code>.',
+        solution: { css: '.blog > * {\n  padding: 1rem;\n  background: #f0f2f8;\n  border-radius: 6px;\n}\nheader { grid-area: header; }\nmain { grid-area: main; }\naside { grid-area: aside; }\nfooter { grid-area: footer; }\n.blog {\n  display: grid;\n  gap: 1rem;\n  grid-template-areas:\n    "header"\n    "main"\n    "aside"\n    "footer";\n}\n@media (min-width: 768px) {\n  .blog {\n    grid-template-columns: 1fr 16rem;\n    grid-template-areas:\n      "header header"\n      "main   aside"\n      "footer footer";\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => CK.cs(d.querySelector('.blog'), 'display') === 'grid' && ['header', 'main', 'aside', 'footer'].every((s) => Math.abs(CK.width(d.querySelector(s)) - CK.width(d.body)) < 2), msg: 'On a phone: a grid, every part full width.' },
+          { w: 360, t: (d) => { const r = ['header', 'main', 'aside', 'footer'].map((s) => d.querySelector(s).getBoundingClientRect()); return Math.abs(r[1].top - r[0].bottom - 16) < 1 && r[2].top > r[1].bottom && r[3].top > r[2].bottom; }, msg: 'On a phone: header, main, aside, footer, with 1rem gaps.' },
+          { w: 1280, t: (d) => { const m = d.querySelector('main').getBoundingClientRect(), a = d.querySelector('aside').getBoundingClientRect(); return Math.abs(m.top - a.top) < 1 && a.left > m.right && Math.abs(a.width - 256) < 1; }, msg: 'On a desktop: main on the left, a 16rem aside on the right.' },
+          { w: 1280, t: (d) => ['header', 'footer'].every((s) => Math.abs(CK.width(d.querySelector(s)) - CK.width(d.body)) < 2), msg: 'On a desktop the header and the footer cover the full width.' },
+        ] },
+      { type: 'exercise', id: 'ch25-e3', kind: 'fix', title: 'Cards that overflow small phones', tab: 'css', height: 300,
+        task: '<p>This auto-fit card grid has a 22rem minimum, so on a phone the cards are wider than the screen and the page scrolls sideways. Use the safe version with <code>min()</code>, so the minimum is never bigger than the container. Keep 22rem as the size.</p>',
+        html: '<div class="deals">\n  <article>Athens · 2 nights · 180 €</article>\n  <article>Corfu · 3 nights · 290 €</article>\n  <article>Rhodes · 4 nights · 360 €</article>\n</div>',
+        css: '.deals {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));\n  gap: 1rem;\n}\n.deals article {\n  padding: 1.5rem 1rem;\n  background: #e6ebfc;\n  border-radius: 8px;\n}',
+        hint: 'Change <code>minmax(22rem, 1fr)</code> to <code>minmax(min(22rem, 100%), 1fr)</code>.',
+        solution: { css: '.deals {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));\n  gap: 1rem;\n}\n.deals article {\n  padding: 1.5rem 1rem;\n  background: #e6ebfc;\n  border-radius: 8px;\n}' },
+        checks: [
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone the page does not scroll sideways.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('.deals article')].every((a) => Math.abs(CK.width(a) - CK.width(d.body)) < 2), msg: 'On a phone each card is exactly as wide as the page.' },
+          { w: 1280, t: (d) => { const a = [...d.querySelectorAll('.deals article')].map((x) => x.getBoundingClientRect()); return Math.abs(a[0].top - a[2].top) < 1 && a[0].width >= 352; }, msg: 'On a desktop the three cards sit in one row, each at least 22rem.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Name items with <code>grid-area</code>, draw the layout with <code>grid-template-areas</code>: one string per row, one word per cell.',
+        'Redraw the areas in media queries to rearrange a page; the HTML stays in reading order.',
+        '<code>repeat(auto-fit, minmax(14rem, 1fr))</code> makes as many columns as fit: no media query needed.',
+        'Use <code>minmax(min(22rem, 100%), 1fr)</code> when the minimum could be wider than a phone.',
+        'Flexbox for one direction and content-sized items; Grid for rows and columns and page layout. Mix them freely.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'In <code>grid-template-areas</code>, what does each string stand for?', options: ['One column', 'One row', 'One item'], a: 1,
+          why: 'Each quoted string is a row; each word in it is a cell.' },
+        { q: 'How do you make the header cover two columns with areas?', options: ['Write its name twice in the row: "header header"', 'grid-area: span 2', 'You cannot'], a: 0,
+          why: 'Repeating the name across cells makes the area cover them.' },
+        { q: 'What does <code>repeat(auto-fit, minmax(12rem, 1fr))</code> do on a phone of 360px?', options: ['Three columns', 'One column', 'It scrolls sideways'], a: 1,
+          why: 'Two columns of 12rem (192px) plus a gap do not fit in about 328px, so there is one.' },
+        { q: 'Why use <code>min(22rem, 100%)</code> inside minmax?', options: ['To make columns smaller on desktops', 'So the minimum never gets wider than the container', 'It is required by auto-fit'], a: 1,
+          why: 'On a narrow phone the minimum becomes 100%, so nothing overflows.' },
+        { q: 'A toolbar of icons in one row, sized by their content: Flexbox or Grid?', options: ['Flexbox', 'Grid'], a: 0,
+          why: 'One direction, content-sized items: a perfect job for Flexbox.' },
+        { q: 'Areas show the aside before main on a desktop, but the HTML has main first. What do keyboard users follow?', options: ['The visual order', 'The HTML order'], a: 1,
+          why: 'Tab and screen readers follow the HTML. Keep the HTML in a sensible reading order.' },
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -5002,6 +5707,7 @@ function renderBlock(b) {
     case 'takeaways': return `<section class="takeaways"><h2>Takeaways</h2><ul>${b.items.map((x) => `<li>${x}</li>`).join('')}</ul></section>`;
     case 'playground': return `<div class="pg" data-rt="${rt(b)}"></div>`;
     case 'specificity': return `<div class="spec" data-rt="${rt(b)}"></div>`;
+    case 'explorer': return `<div class="explorer" data-rt="${rt(b)}"></div>`;
     case 'buildalong': return `<div class="ba" data-rt="${rt(b)}"></div>`;
     case 'exercise': return `<div class="ex" data-rt="${rt(b)}"></div>`;
     case 'quiz': return `<section class="quiz" data-rt="${rt(b)}"></section>`;
@@ -5274,10 +5980,10 @@ function mountExercise(el, b) {
   const paintSolved = () => { solSlot.innerHTML = solved() ? '<span class="pill good">✓ Solved</span>' : ''; };
   paintSolved();
 
-  const pv = devicePreview($('.preview', el), { height: b.height || 260, width: 360, title: 'Your page' });
+  const pv = devicePreview($('.preview', el), { height: b.height || 260, width: b.width || 360, title: 'Your page' });
   let tv = null;
   if (b.kind === 'target' || b.kind === 'project') {
-    tv = devicePreview($('.target-view', el), { height: b.height || 260, width: 360, title: 'Target page' });
+    tv = devicePreview($('.target-view', el), { height: b.height || 260, width: b.width || 360, title: 'Target page' });
     tv.show(buildDoc(b.solution.html, b.solution.css, b.full));
     tv.onWidth((w) => pv.setWidth(w, true));
     pv.onWidth((w) => tv.setWidth(w, true));
@@ -5359,6 +6065,7 @@ function mountAll(root) {
     else if (b.type === 'exercise') mountExercise(el, b);
     else if (b.type === 'quiz') mountQuiz(el, b);
     else if (b.type === 'specificity') mountSpecificity(el, b);
+    else if (b.type === 'explorer') mountExplorer(el, b);
   });
 }
 
@@ -5424,6 +6131,34 @@ function mountSpecificity(el, b) {
   }
   ins.forEach((i) => i.addEventListener('input', update));
   el.querySelectorAll('.spec-ex button').forEach((x) => x.addEventListener('click', () => { ins[0].value = x.dataset.a; ins[1].value = x.dataset.b; update(); }));
+  update();
+}
+
+/* Explorer: buttons that change one property at a time, with live code and preview. */
+function mountExplorer(el, b) {
+  const val = b.controls.map((c) => (c.value !== undefined ? c.value : c.options[0]));
+  el.innerHTML = `<div class="eyebrow">🎛 Explorer${b.title ? ' · ' + esc(b.title) : ''}</div>
+    ${b.text ? `<p class="spec-help">${b.text}</p>` : ''}
+    <div class="xp-controls">${b.controls.map((c, i) => `<div class="xp-group" role="group" aria-label="${esc(c.prop)}">
+      <span class="xp-prop">${esc(c.prop)}</span>
+      <span class="xp-opts">${c.options.map((o) => `<button type="button" class="xp-opt" data-i="${i}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</span></div>`).join('')}</div>
+    <div class="pg-label">The CSS you are trying</div>
+    <pre class="code"><code></code></pre>
+    <div class="pg-label">Result</div>
+    <div class="preview"></div>`;
+  const pv = devicePreview($('.preview', el), { height: b.height || 260, width: b.width || 360, title: 'Explorer result' });
+  function rules() {
+    const by = {};
+    b.controls.forEach((c, i) => { const sel = c.sel || b.target; (by[sel] = by[sel] || []).push(`  ${c.prop}: ${val[i]};`); });
+    return Object.entries(by).map(([sel, d]) => `${sel} {\n${d.join('\n')}\n}`).join('\n');
+  }
+  function update() {
+    el.querySelectorAll('.xp-opt').forEach((x) => x.setAttribute('aria-pressed', String(val[+x.dataset.i] === x.dataset.v)));
+    const r = rules();
+    $('pre.code code', el).innerHTML = highlightCSS(r);
+    pv.show(buildDoc(b.html, (b.css || '') + '\n' + r));
+  }
+  el.querySelectorAll('.xp-opt').forEach((x) => x.addEventListener('click', () => { val[+x.dataset.i] = x.dataset.v; update(); }));
   update();
 }
 
