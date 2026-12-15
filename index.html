@@ -448,6 +448,21 @@ mark.new { background: color-mix(in srgb, var(--good) 22%, transparent); color: 
 .phone-page h4 { font-size: 28px; margin: 0 0 8px; line-height: 1.2; }
 .phone-page p { margin: 0 0 10px; }
 
+/* ---------- Specificity calculator ---------- */
+.spec { margin: 1.2rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.spec-help { color: var(--muted); font-size: 0.95rem; }
+.spec-row { display: grid; gap: 0.4rem; margin: 0.8rem 0; }
+.spec-row label { font-weight: 700; }
+.spec-in { font: 1rem var(--mono); padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--code-bg); color: var(--text); width: 100%; box-sizing: border-box; }
+.spec-score { display: flex; gap: 0.4rem; }
+.spec-score span { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 0.35rem; border-radius: 8px; background: var(--accent-soft); }
+.spec-score b { font: 700 1.3rem var(--mono); }
+.spec-score small { color: var(--muted); }
+.spec-verdict { font-size: 1.05rem; padding: 0.6rem 0.8rem; border-radius: 8px; background: var(--good-soft); }
+.spec-ex { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.spec-ex .small-btn { font-family: var(--mono); overflow-wrap: anywhere; text-align: left; }
+@media (min-width: 700px) { .spec-row { grid-template-columns: 6rem 1fr 15rem; align-items: center; } }
+
 /* ---------- Box model diagram ---------- */
 .bm-fig { margin: 1.2rem 0; }
 .bm-fig figcaption { margin-top: 0.5rem; font-size: 0.9rem; color: var(--muted); text-align: center; }
@@ -533,10 +548,10 @@ const COURSE = [
       { id: 'ch15', n: 15, title: 'Media', min: 35, ready: true },
     ]},
     { name: 'Part D · Who wins: the cascade', items: [
-      { id: 'ch16', n: 16, title: 'The cascade and specificity', min: 25 },
-      { id: 'ch17', n: 17, title: 'Inheritance', min: 15 },
-      { id: 'ch18', n: 18, title: 'More selectors', min: 20 },
-      { id: 'ch19', n: 19, title: 'Pseudo-classes and pseudo-elements', min: 25 },
+      { id: 'ch16', n: 16, title: 'The cascade and specificity', min: 35, ready: true },
+      { id: 'ch17', n: 17, title: 'Inheritance', min: 25, ready: true },
+      { id: 'ch18', n: 18, title: 'More selectors', min: 30, ready: true },
+      { id: 'ch19', n: 19, title: 'Pseudo-classes and pseudo-elements', min: 35, ready: true },
     ]},
     { name: 'Part E · Layout', items: [
       { id: 'ch20', n: 20, title: 'Display, centring and overflow', min: 20 },
@@ -4272,6 +4287,506 @@ th, td {
       ] },
     ],
   },
+  ch16: {
+    sub: 'Two rules want to style the same element. The three questions the browser asks to choose a winner',
+    blocks: [
+      { type: 'lead', html: 'Sooner or later you write a rule, save, and… nothing changes. Usually the rule is fine: <b>another rule is winning</b>. Several rules can target the same element and set the same property, and the browser needs a way to choose. That way is called the <b>cascade</b>, the “C” in CSS. Once you know its three questions, “my CSS does not work” becomes a puzzle you can solve in a minute.' },
+
+      { type: 'h', text: 'The three questions' },
+      { type: 'p', html: 'When two declarations set the same property on the same element, the browser asks these questions <b>in order</b>, and stops at the first one that gives an answer:' },
+      { type: 'flow', items: [
+        '<b>Importance.</b> Is one of them marked <code>!important</code>? Then it wins. (You will see why to avoid this below.)',
+        '<b>Specificity.</b> Which selector is more <i>specific</i>, more precise about which element it means? An id beats a class, and a class beats an element name.',
+        '<b>Order.</b> Still a tie? Then the rule that comes <b>later</b> in the CSS wins.',
+      ] },
+      { type: 'p', html: 'Your own CSS always beats the browser’s built-in styles (the defaults that make <code>h1</code> big and links blue), so those only matter when you have not set the property at all.' },
+
+      { type: 'h', text: 'Question 3 first: the later rule wins' },
+      { type: 'p', html: 'Order is the easiest to see. Here both selectors are the same, so it comes down to which rule is written last:' },
+      { type: 'example', title: 'the later rule wins', height: 110, code: '<p>What colour am I?</p>', css: 'p {\n  color: green;\n}\np {\n  color: crimson;\n}' },
+      { type: 'p', html: 'Only the declarations that <i>conflict</i> are decided. If the first rule also set <code>font-weight: bold</code> and the second did not, the text would be crimson <i>and</i> bold: both rules apply, and the later one wins only on <code>color</code>.' },
+
+      { type: 'h', text: 'Question 2: specificity' },
+      { type: 'p', html: 'Specificity is a score with <b>three columns</b>. Count the parts of the selector:' },
+      { type: 'table', head: ['Column', 'What counts', 'Examples'], rows: [
+        ['<b>ids</b>', 'Each id', '<code>#cart</code>'],
+        ['<b>classes</b>', 'Each class, attribute selector and pseudo-class', '<code>.price</code>, <code>[type="email"]</code>, <code>:hover</code>'],
+        ['<b>elements</b>', 'Each element name and pseudo-element', '<code>p</code>, <code>li</code>, <code>::before</code>'],
+        ['(nothing)', '<code>*</code> and the spaces or <code>&gt;</code> between parts', '<code>*</code>, <code>ul &gt; li</code> counts only the two elements'],
+      ] },
+      { type: 'p', html: 'Compare two scores <b>from the left</b>, like comparing versions or football tables: the first column that differs decides. So <code>#cart</code> (1, 0, 0) beats <code>.shop .list .item .price</code> (0, 4, 0): one id beats any number of classes.' },
+      { type: 'specificity', a: '.menu a', b: 'nav ul li a', examples: [['p', '.intro'], ['.card .title', '#main h2'], ['ul li a', 'li a:hover'], ['.btn', 'a.btn']] },
+      { type: 'playground', title: 'why is the button not green?', tab: 'css', height: 170,
+        html: '<div id="checkout">\n  <button class="btn">Pay now</button>\n</div>',
+        css: '#checkout button {\n  background: gray;\n  color: white;\n  padding: 0.6rem 1.2rem;\n  border: 0;\n}\n\n/* Written later, but still loses: */\n.btn {\n  background: green;\n}',
+      },
+      { type: 'tip', title: 'Try this', html: '<code>#checkout button</code> scores (1, 0, 1) and <code>.btn</code> only (0, 1, 0), so the button stays gray even though <code>.btn</code> comes later. Change the first selector to <code>.btn</code> as well: now it is a tie, the later rule wins, and the button turns green.' },
+      { type: 'p', html: 'There is one level above ids: a <code>style="…"</code> attribute written in the HTML (an <b>inline style</b>) beats every selector. That is one reason to keep styles in CSS, not in HTML.' },
+
+      { type: 'h', text: 'Question 1: !important, and why to avoid it' },
+      { type: 'p', html: 'Adding <code>!important</code> after a value makes that declaration win over everything that is not also important:' },
+      { type: 'code', lang: 'css', code: '.btn {\n  background: green !important;\n}' },
+      { type: 'trap', title: 'Common mistake: fixing everything with !important', html: 'It works at once, which is why it is tempting. But the next time you need to change that button, nothing beats your <code>!important</code> except another <code>!important</code>, and soon the file is full of them and no rule is predictable. Find out <i>why</i> the rule loses and fix the selector instead. <code>!important</code> has a few honest uses, such as small utility classes like <code>.hidden</code>, but not as a repair tool.' },
+
+      { type: 'h', text: 'Keep specificity low and flat' },
+      { type: 'p', html: 'The easiest CSS to work with uses mostly <b>single classes</b>: <code>.card</code>, <code>.card-title</code>, <code>.btn</code>. All of them score (0, 1, 0), so they never fight on specificity, and the order of the file decides. A few habits help:' },
+      { type: 'flow', items: [
+        'Style with <b>classes</b>, not ids. Keep ids for links (<code>#hours</code>) and for labels.',
+        'Do not chain more than you need: <code>.price</code> is better than <code>.shop .list .item .price</code>.',
+        'Write general rules first and special ones later: <code>p</code> before <code>.intro</code>, <code>.btn</code> before <code>.btn-danger</code>.',
+      ] },
+
+      { type: 'h', text: 'The cascade and responsive CSS' },
+      { type: 'p', html: 'Responsive CSS changes styles on wider screens with a <b>media query</b>: a block of rules that only applies when the screen is at least a certain width. You will learn them in depth in chapter 28; this is all you need for now:' },
+      { type: 'code', lang: 'css', code: '.title {\n  font-size: 1.5rem;       /* phones, and everything else */\n}\n\n@media (min-width: 768px) {\n  .title {\n    font-size: 2.5rem;     /* only when the screen is 768px or wider */\n  }\n}' },
+      { type: 'phone', title: 'A media query does not add specificity', html: 'Being inside <code>@media</code> gives a rule <b>no extra power</b>. The rules inside still go through the same three questions. That is why mobile-first CSS puts the media queries <b>after</b> the normal rules, and uses <b>the same selectors</b>: then it is a tie, and the later rule, the one for wide screens, wins. If the rule inside uses a weaker selector, or comes before the normal rule, it never applies, and the desktop design silently does not appear.' },
+
+      { type: 'buildalong', title: 'An alert box with a desktop size', cssMode: true, height: 260,
+        html: '<p class="alert">Your session ends in 5 minutes.</p>\n<p class="alert alert-danger">Payment failed. Please try again.</p>',
+        steps: [
+          { title: 'The base rule', text: 'One class for every alert. Both paragraphs get it.', css: '.alert {\n  padding: 0.75rem 1rem;\n  border-radius: 6px;\n  background: #e8f0fe;\n  color: #1a3d7c;\n}' },
+          { title: 'A variant, written later', text: '<code>.alert-danger</code> has the same specificity as <code>.alert</code> (0, 1, 0), and comes later, so it wins on <code>background</code> and <code>color</code>. The padding and radius still come from <code>.alert</code>.', css: '.alert {\n  padding: 0.75rem 1rem;\n  border-radius: 6px;\n  background: #e8f0fe;\n  color: #1a3d7c;\n}\n.alert-danger {\n  background: #fde8e8;\n  color: #8a1c1c;\n}' },
+          { title: 'A desktop size, the wrong way', text: 'We want more padding on wide screens, but this media query uses <code>p</code>, which scores (0, 0, 1). It loses to <code>.alert</code>. Switch to Desktop: nothing changes.', css: '.alert {\n  padding: 0.75rem 1rem;\n  border-radius: 6px;\n  background: #e8f0fe;\n  color: #1a3d7c;\n}\n.alert-danger {\n  background: #fde8e8;\n  color: #8a1c1c;\n}\n@media (min-width: 768px) {\n  p {\n    padding: 1.5rem 2rem;\n  }\n}' },
+          { title: 'The same selector, later', text: 'Use the same class inside the media query. Now it is a tie, the media query comes later, and on Desktop the padding grows. On Phone, the media query does not apply at all.', css: '.alert {\n  padding: 0.75rem 1rem;\n  border-radius: 6px;\n  background: #e8f0fe;\n  color: #1a3d7c;\n}\n.alert-danger {\n  background: #fde8e8;\n  color: #8a1c1c;\n}\n@media (min-width: 768px) {\n  .alert {\n    padding: 1.5rem 2rem;\n  }\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch16-e1', kind: 'practice', title: 'The sale price that stays gray', tab: 'css', height: 220,
+        task: '<p>The sale price should be <b>red and bold</b>, but the <code>.sale</code> rule loses. Find out why, and fix the <b>selector</b> of the <code>.sale</code> rule so it wins. Do not use <code>!important</code> and do not change the HTML.</p>',
+        html: '<section id="shop">\n  <h2>Village sandals</h2>\n  <p>Handmade in Crete.</p>\n  <p class="sale">Now 39 € (was 55 €)</p>\n</section>',
+        css: '#shop p {\n  color: #555;\n  font-weight: normal;\n}\n.sale {\n  color: red;\n  font-weight: bold;\n}',
+        hint: '<code>#shop p</code> scores (1, 0, 1). <code>.sale</code> scores only (0, 1, 0). Write a selector with the id too, such as <code>#shop .sale</code>: (1, 1, 0) beats (1, 0, 1).',
+        solution: { css: '#shop p {\n  color: #555;\n  font-weight: normal;\n}\n#shop .sale {\n  color: red;\n  font-weight: bold;\n}' },
+        checks: [
+          { t: (d) => CK.isColor(d.querySelector('.sale'), 'color', 'red'), msg: 'The sale price is red.' },
+          { t: (d) => +CK.cs(d.querySelector('.sale'), 'font-weight') >= 600, msg: 'The sale price is bold.' },
+          { t: (d) => CK.isColor(d.querySelector('#shop p:not(.sale)'), 'color', '#555'), msg: 'The other paragraph is still gray.' },
+          { t: (d) => ![...d.querySelectorAll('style')].some((s) => /!\s*important/i.test(s.textContent)), msg: 'No <code>!important</code> is used.' },
+        ],
+        explain: 'Another good fix is to stop styling with the id at all: change <code>#shop p</code> to <code>.shop p</code> in the CSS and HTML. Low specificity everywhere means fewer fights like this one.' },
+      { type: 'exercise', id: 'ch16-e2', kind: 'target', title: 'Notices on phone and desktop', tab: 'css', height: 300,
+        task: '<p>Write the CSS for two notices. Use only class selectors:</p><ul><li><code>.notice</code>: padding <code>1rem</code>, background <code>#fff3cd</code>, border-radius <code>6px</code>;</li><li><code>.urgent</code>: background <code>#f8d7da</code>; it must win over <code>.notice</code>;</li><li>on screens of 768px or wider, every notice gets padding <code>2rem</code>. Use this media query, written <b>after</b> the other rules:<br><code>@media (min-width: 768px) { … }</code></li></ul><p>Check the target at Phone and Desktop.</p>',
+        html: '<p class="notice">The museum closes at 15:00 on Sundays.</p>\n<p class="notice urgent">The north gate is closed for repairs today.</p>',
+        css: '',
+        hint: 'Three rules in this order: <code>.notice { … }</code>, <code>.urgent { … }</code>, and <code>@media (min-width: 768px) { .notice { padding: 2rem; } }</code>. The urgent notice has both classes, so both rules apply, and the later one wins on background.',
+        solution: { css: '.notice {\n  padding: 1rem;\n  background: #fff3cd;\n  border-radius: 6px;\n}\n.urgent {\n  background: #f8d7da;\n}\n@media (min-width: 768px) {\n  .notice {\n    padding: 2rem;\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => CK.isColor(d.querySelector('.notice:not(.urgent)'), 'background-color', '#fff3cd') && CK.cs(d.querySelector('.notice'), 'padding-top') === '16px', msg: 'On a phone a notice has the yellow background and 1rem padding.' },
+          { w: 360, t: (d) => CK.isColor(d.querySelector('.urgent'), 'background-color', '#f8d7da'), msg: 'The urgent notice is pink.' },
+          { w: 360, t: (d) => CK.cs(d.querySelector('.notice'), 'border-top-left-radius') === '6px', msg: 'The notices have 6px rounded corners.' },
+          { w: 1280, t: (d) => [...d.querySelectorAll('.notice')].every((n) => CK.cs(n, 'padding-left') === '32px'), msg: 'On a desktop both notices have 2rem padding.' },
+          { w: 1280, t: (d) => CK.isColor(d.querySelector('.urgent'), 'background-color', '#f8d7da'), msg: 'On a desktop the urgent notice is still pink.' },
+        ] },
+      { type: 'exercise', id: 'ch16-e3', kind: 'fix', title: 'The desktop styles that never appear', tab: 'css', height: 260,
+        task: '<p>On a desktop, the title should be <b>centred</b> and the menu links <b>1.25rem</b>. Both media query rules are there, but neither works. Fix the CSS so they do (no <code>!important</code>). Check at Phone and Desktop: on a phone the title stays left and the links stay 1rem.</p>',
+        html: '<h1 class="title">Olive Grove Hotel</h1>\n<nav class="menu">\n  <a href="#">Rooms</a>\n  <a href="#">Prices</a>\n  <a href="#">Contact</a>\n</nav>',
+        css: '@media (min-width: 768px) {\n  .title {\n    text-align: center;\n  }\n}\n\n.title {\n  text-align: left;\n  color: #2d5a27;\n}\n.menu a {\n  font-size: 1rem;\n  margin-right: 1rem;\n}\n\n@media (min-width: 768px) {\n  a {\n    font-size: 1.25rem;\n  }\n}',
+        hint: 'Two different problems. The first media query comes <b>before</b> <code>.title</code>, so the later rule wins the tie: move it to the end. The second uses <code>a</code> (0, 0, 1), which loses to <code>.menu a</code> (0, 1, 1): use <code>.menu a</code> inside the media query.',
+        solution: { css: '.title {\n  text-align: left;\n  color: #2d5a27;\n}\n.menu a {\n  font-size: 1rem;\n  margin-right: 1rem;\n}\n\n@media (min-width: 768px) {\n  .title {\n    text-align: center;\n  }\n  .menu a {\n    font-size: 1.25rem;\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => /left|start/.test(CK.cs(d.querySelector('.title'), 'text-align')) && CK.cs(d.querySelector('.menu a'), 'font-size') === '16px', msg: 'On a phone the title is on the left and the links are 1rem.' },
+          { w: 1280, t: (d) => CK.cs(d.querySelector('.title'), 'text-align') === 'center', msg: 'On a desktop the title is centred.' },
+          { w: 1280, t: (d) => [...d.querySelectorAll('.menu a')].every((a) => CK.cs(a, 'font-size') === '20px'), msg: 'On a desktop the links are 1.25rem (20px).' },
+          { w: 1280, t: (d) => ![...d.querySelectorAll('style')].some((s) => /!\s*important/i.test(s.textContent)), msg: 'No <code>!important</code> is used.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'When rules conflict, the browser asks: <b>important?</b> then <b>more specific?</b> then <b>later?</b>',
+        'Specificity has three columns: ids, classes (with attributes and pseudo-classes), elements. Compare from the left.',
+        'One id beats any number of classes; an inline <code>style</code> beats all selectors.',
+        'Avoid <code>!important</code> as a fix. Find out why a rule loses and fix the selector.',
+        'Style mostly with single classes, and write general rules before special ones.',
+        'A media query adds no specificity: put it <b>after</b> the normal rules and use <b>the same selectors</b>.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Two rules have the same selector <code>.box</code> and set different colours. Which wins?', options: ['The first one', 'The one written later', 'Neither: the colour is mixed'], a: 1,
+          why: 'Same specificity, so the order decides, and the later rule wins.' },
+        { q: 'What is the specificity of <code>nav .link:hover</code>?', options: ['(0, 1, 1)', '(0, 2, 1)', '(1, 1, 1)'], a: 1,
+          why: 'One class (.link) and one pseudo-class (:hover) make 2 in the middle column; nav is 1 element.' },
+        { q: 'Which wins: <code>#main p</code> or <code>.article .body .text p</code>?', options: ['<code>#main p</code>', '<code>.article .body .text p</code>', 'The later one'], a: 0,
+          why: '(1, 0, 1) against (0, 3, 1): the first column differs, and one id beats any number of classes.' },
+        { q: 'Your rule inside <code>@media (min-width: 768px)</code> does nothing on a desktop. A likely cause is…', options: ['Media queries only work on phones', 'A rule outside it is more specific, or comes later', 'The browser is too old'], a: 1,
+          why: 'Media queries add no specificity. Use the same selector and put the media query after the normal rule.' },
+        { q: 'Why is <code>!important</code> a bad everyday fix?', options: ['It is slow', 'Only another !important can beat it, so the CSS becomes hard to change', 'It does not work in Safari'], a: 1,
+          why: 'It hides the real problem and starts an arms race of important rules.' },
+        { q: 'Which counts in the elements column?', options: ['<code>.title</code>', '<code>::before</code>', '<code>[href]</code>'], a: 1,
+          why: 'Pseudo-elements count like elements. Classes and attribute selectors count in the middle column.' },
+      ] },
+    ],
+  },
+  ch17: {
+    sub: 'Why one rule on body changes the whole page, which properties pass down, and how to control it',
+    blocks: [
+      { type: 'lead', html: 'In chapter 7 you set a font on <code>body</code>, and every heading, paragraph and list item changed. You never wrote a rule for them. They <b>inherited</b> the font from their parent. Inheritance is the reason short CSS can style a whole page. It is also the reason some things refuse to change, such as links and form buttons.' },
+
+      { type: 'h', text: 'Values flow down the tree' },
+      { type: 'p', html: 'Remember that HTML is a tree: <code>body</code> holds <code>main</code>, which holds <code>article</code>, which holds <code>p</code>. When an element has no value of its own for an inherited property, it takes its <b>parent’s</b> value. The parent took it from <i>its</i> parent, and so on up to the top.' },
+      { type: 'example', title: 'one rule, the whole article', height: 200, code: '<article>\n  <h2>Spring in Zagori</h2>\n  <p>Stone bridges, wild rivers and <a href="#">old villages</a>.</p>\n  <ul><li>Vikos gorge</li><li>Papingo pools</li></ul>\n</article>', css: 'article {\n  font-family: Georgia, serif;\n  color: #2d5a27;\n}' },
+      { type: 'p', html: 'The heading, the paragraph and the list items are green and in Georgia. Only the link is different, and we will see why in a moment.' },
+
+      { type: 'h', text: 'What is inherited and what is not' },
+      { type: 'p', html: 'A simple way to remember: <b>text properties are inherited, box properties are not.</b>' },
+      { type: 'table', head: ['Inherited (text)', 'Not inherited (box)'], rows: [
+        ['<code>color</code>', '<code>background</code>'],
+        ['<code>font-family</code>, <code>font-size</code>, <code>font-weight</code>, <code>font-style</code>', '<code>margin</code>, <code>padding</code>'],
+        ['<code>line-height</code>, <code>letter-spacing</code>', '<code>border</code>, <code>border-radius</code>, <code>box-shadow</code>'],
+        ['<code>text-align</code>, <code>text-transform</code>', '<code>width</code>, <code>height</code>, <code>max-width</code>'],
+        ['<code>list-style</code>, <code>cursor</code>, <code>visibility</code>', '<code>display</code>, <code>position</code>'],
+      ] },
+      { type: 'p', html: 'Imagine the opposite: if <code>border</code> were inherited, a border on <code>article</code> would draw a box around every paragraph, every link and every word in bold inside it. Not inheriting box properties is what makes sense.' },
+      { type: 'tip', title: 'But the background looks inherited…', html: 'Give <code>article</code> a background, and the paragraphs inside seem to have it too. They do not: their background is <code>transparent</code>, so you see the parent’s background <i>through</i> them.' },
+
+      { type: 'h', text: 'Inherited values are weak' },
+      { type: 'p', html: 'An inherited value is the weakest kind of value. <b>Any</b> rule that targets the element directly beats it, even the browser’s own default styles, and even a selector with low specificity. That explains two famous surprises:' },
+      { type: 'trio', items: [
+        { badge: 'a', title: 'Links stay blue', text: 'The browser has a rule for <code>a</code> that sets a blue colour. It targets the link directly, so it beats the colour the link would inherit.' },
+        { badge: 'button', title: 'Buttons ignore your font', text: 'Browsers give <code>button</code>, <code>input</code>, <code>select</code> and <code>textarea</code> their own small font (often 13.33px), which beats the inherited one.' },
+      ] },
+
+      { type: 'h', text: 'Taking control: inherit, initial, unset' },
+      { type: 'p', html: 'Every property accepts a few special keywords:' },
+      { type: 'table', head: ['Keyword', 'Means', 'Typical use'], rows: [
+        ['<code>inherit</code>', 'Take the parent’s value, even for a property that normally does not inherit.', '<code>a { color: inherit; }</code> in a menu or footer.'],
+        ['<code>initial</code>', 'Go back to the value CSS starts with (for <code>color</code>, usually black).', 'Rarely needed.'],
+        ['<code>unset</code>', 'Inherit if the property normally inherits, otherwise <code>initial</code>.', 'Resetting a property completely.'],
+      ] },
+      { type: 'p', html: 'And one special colour: <code>currentColor</code> means “the text colour of this element”. A border or an icon that uses it always matches the text, even when the text colour changes.' },
+      { type: 'playground', title: 'a footer where everything follows one colour', tab: 'css', height: 220,
+        html: '<footer class="site-footer">\n  <p>Olive Grove Hotel · Kardamyli</p>\n  <p><a href="#">Contact us</a> · <a href="#">Find us on the map</a></p>\n  <button type="button">Back to top</button>\n</footer>',
+        css: '.site-footer {\n  background: #1f2a44;\n  color: #f1e7d0;\n  font-family: Georgia, serif;\n  padding: 1rem;\n}\n.site-footer a {\n  color: inherit;\n}\n.site-footer button {\n  font: inherit;\n  color: inherit;\n  background: transparent;\n  border: 2px solid currentColor;\n  padding: 0.4rem 1rem;\n}',
+      },
+      { type: 'tip', title: 'Try this', html: 'Change <code>color: #f1e7d0</code> on <code>.site-footer</code> to <code>gold</code>. The text, both links, the button text <i>and</i> the button border change together, because they all inherit or use <code>currentColor</code>. Then remove <code>font: inherit;</code> from the button to see its small default font come back.' },
+
+      { type: 'trap', title: 'Common mistake: forms with a different font', html: 'Every form you build will show tiny, system-font buttons and inputs until you add this small rule. Put it near the top of every stylesheet:<br><code>button, input, select, textarea { font: inherit; }</code>' },
+
+      { type: 'h', text: 'Inheritance and responsive text' },
+      { type: 'phone', title: 'Change one value, the whole page follows', html: 'Because font sizes are inherited, you can make all the text a little larger on big screens with a single rule on <code>body</code>. Children with sizes in <code>em</code> follow their parent, and everything in <code>rem</code> follows the root. This is much easier than changing every element in its own media query.' },
+      { type: 'code', lang: 'css', code: 'body {\n  font-size: 1rem;\n}\n@media (min-width: 1024px) {\n  body {\n    font-size: 1.125rem;   /* every paragraph, list and link follows */\n  }\n}' },
+
+      { type: 'buildalong', title: 'A card that themes itself', cssMode: true, height: 280,
+        html: '<article class="card">\n  <h2>Meteora day trip</h2>\n  <p>Monasteries on top of giant rocks. Pick-up from your hotel at 7:30.</p>\n  <p><a href="#">See the route</a></p>\n  <button type="button">Book a seat</button>\n</article>',
+        steps: [
+          { title: 'Colours and font on the card only', text: 'Text properties set on <code>.card</code> flow down to the heading and paragraphs. The link and the button do not follow yet.', css: '.card {\n  background: #2b2d42;\n  color: #edf2f4;\n  font-family: Georgia, serif;\n  padding: 1.25rem;\n  border-radius: 10px;\n}' },
+          { title: 'Links follow the card', text: '<code>color: inherit</code> beats the browser’s blue for links inside the card.', css: '.card {\n  background: #2b2d42;\n  color: #edf2f4;\n  font-family: Georgia, serif;\n  padding: 1.25rem;\n  border-radius: 10px;\n}\n.card a {\n  color: inherit;\n}' },
+          { title: 'The button follows too', text: '<code>font: inherit</code> and <code>color: inherit</code> make the button match the card, and <code>currentColor</code> draws its border in the same colour.', css: '.card {\n  background: #2b2d42;\n  color: #edf2f4;\n  font-family: Georgia, serif;\n  padding: 1.25rem;\n  border-radius: 10px;\n}\n.card a {\n  color: inherit;\n}\n.card button {\n  font: inherit;\n  color: inherit;\n  background: transparent;\n  border: 2px solid currentColor;\n  border-radius: 6px;\n  min-height: 44px;\n  padding: 0 1rem;\n}' },
+          { title: 'A new theme in one line', text: 'Add a second class with another colour. Everything inside follows: text, link, button and border. That is inheritance doing the work.', css: '.card {\n  background: #2b2d42;\n  color: #edf2f4;\n  font-family: Georgia, serif;\n  padding: 1.25rem;\n  border-radius: 10px;\n}\n.card a {\n  color: inherit;\n}\n.card button {\n  font: inherit;\n  color: inherit;\n  background: transparent;\n  border: 2px solid currentColor;\n  border-radius: 6px;\n  min-height: 44px;\n  padding: 0 1rem;\n}\n.card {\n  color: #ffd166;\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch17-e1', kind: 'practice', title: 'One rule instead of five', tab: 'css', height: 260,
+        task: '<p>Someone set the same font and colour on five elements, one by one. Replace all five rules with <b>one</b> rule on <code>body</code>, and add a second rule so the button uses the same font (<code>font: inherit</code>). Two rules in total.</p>',
+        html: '<h1>Kafeneio Lemoni</h1>\n<p>Greek coffee and loukoumades since 1956.</p>\n<ul>\n  <li>Open every day</li>\n  <li>Free Wi-Fi</li>\n</ul>\n<button type="button">Call us</button>',
+        css: 'h1 {\n  font-family: Georgia, serif;\n  color: #4a2c2a;\n}\np {\n  font-family: Georgia, serif;\n  color: #4a2c2a;\n}\nul {\n  font-family: Georgia, serif;\n  color: #4a2c2a;\n}\nli {\n  font-family: Georgia, serif;\n  color: #4a2c2a;\n}\nbutton {\n  font-family: Georgia, serif;\n}',
+        hint: '<code>body { font-family: Georgia, serif; color: #4a2c2a; }</code> and <code>button { font: inherit; }</code>. Delete everything else.',
+        solution: { css: 'body {\n  font-family: Georgia, serif;\n  color: #4a2c2a;\n}\nbutton {\n  font: inherit;\n}' },
+        checks: [
+          { t: (d) => ['h1', 'p', 'li', 'button'].every((s) => /georgia/i.test(CK.cs(d.querySelector(s), 'font-family'))), msg: 'The heading, text, list and button all use Georgia.' },
+          { t: (d) => ['h1', 'p', 'li'].every((s) => CK.isColor(d.querySelector(s), 'color', '#4a2c2a')), msg: 'The text is dark brown everywhere.' },
+          { t: (d) => CK.cs(d.querySelector('button'), 'font-size') === CK.cs(d.body, 'font-size'), msg: 'The button text is as big as the body text.' },
+          { t: (d) => { const sh = [...d.styleSheets].pop(); return !!sh && sh.cssRules.length <= 2; }, msg: 'There are only 2 rules.' },
+        ] },
+      { type: 'exercise', id: 'ch17-e2', kind: 'target', title: 'A dark footer that grows', tab: 'css', height: 280,
+        task: '<p>Style the footer:</p><ul><li><code>.footer</code>: background <code>#222</code>, text colour <code>#eee</code>, padding <code>1rem</code>;</li><li>links inside it take the footer’s colour (<code>inherit</code>), and keep their underline;</li><li>on screens 768px or wider, the footer’s <code>font-size</code> is <code>1.125rem</code>, and every paragraph and link inside follows by itself.</li></ul><p>Check at Phone and Desktop.</p>',
+        html: '<footer class="footer">\n  <p>Sifnos Pottery Studio</p>\n  <p>Workshop visits every morning. <a href="#">Book a visit</a></p>\n  <p><a href="#">Instagram</a> · <a href="#">Email us</a></p>\n</footer>',
+        css: '',
+        hint: 'Three rules: <code>.footer { … }</code>, <code>.footer a { color: inherit; }</code>, and <code>@media (min-width: 768px) { .footer { font-size: 1.125rem; } }</code>. Do not set a font size on the paragraphs or links: they inherit it.',
+        solution: { css: '.footer {\n  background: #222;\n  color: #eee;\n  padding: 1rem;\n}\n.footer a {\n  color: inherit;\n}\n@media (min-width: 768px) {\n  .footer {\n    font-size: 1.125rem;\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => CK.isColor(d.querySelector('.footer'), 'background-color', '#222') && CK.cs(d.querySelector('.footer'), 'padding-top') === '16px', msg: 'The footer is dark (#222) with 1rem padding.' },
+          { w: 360, t: (d) => CK.isColor(d.querySelector('.footer p'), 'color', '#eee'), msg: 'The text is light (#eee).' },
+          { w: 360, t: (d) => [...d.querySelectorAll('.footer a')].every((a) => CK.isColor(a, 'color', '#eee') && /underline/.test(CK.cs(a, 'text-decoration-line'))), msg: 'The links are #eee like the text, and underlined.' },
+          { w: 360, t: (d) => CK.cs(d.querySelector('.footer p'), 'font-size') === '16px', msg: 'On a phone the text is 1rem (16px).' },
+          { w: 1280, t: (d) => CK.cs(d.querySelector('.footer p'), 'font-size') === '18px' && CK.cs(d.querySelector('.footer a'), 'font-size') === '18px', msg: 'On a desktop the paragraphs and links are 18px.' },
+        ] },
+      { type: 'exercise', id: 'ch17-e3', kind: 'fix', title: 'The form that does not match', tab: 'css', height: 270,
+        task: '<p>The whole page is set to a 1.125rem serif font, but the input and the button still use the small system font, and the menu link is blue on the dark bar. Fix it with inheritance:</p><ul><li>the input and the button use the page font, at the same size;</li><li>the link in <code>.bar</code> takes the bar’s white colour.</li></ul>',
+        html: '<div class="bar"><a href="#">← All tours</a></div>\n<form>\n  <label for="q">Search tours</label>\n  <input id="q" type="search">\n  <button type="submit">Search</button>\n</form>',
+        css: 'body {\n  font-family: Georgia, serif;\n  font-size: 1.125rem;\n}\n.bar {\n  background: #0b3954;\n  color: white;\n  padding: 0.5rem 1rem;\n  margin-bottom: 1rem;\n}',
+        hint: 'Add <code>input, button { font: inherit; }</code> and <code>.bar a { color: inherit; }</code>.',
+        solution: { css: 'body {\n  font-family: Georgia, serif;\n  font-size: 1.125rem;\n}\n.bar {\n  background: #0b3954;\n  color: white;\n  padding: 0.5rem 1rem;\n  margin-bottom: 1rem;\n}\n.bar a {\n  color: inherit;\n}\ninput, button {\n  font: inherit;\n}' },
+        checks: [
+          { t: (d) => ['input', 'button'].every((s) => /georgia/i.test(CK.cs(d.querySelector(s), 'font-family'))), msg: 'The input and the button use Georgia.' },
+          { t: (d) => ['input', 'button'].every((s) => CK.cs(d.querySelector(s), 'font-size') === '18px'), msg: 'The input and the button text are 1.125rem (18px).' },
+          { t: (d) => CK.isColor(d.querySelector('.bar a'), 'color', 'white'), msg: 'The link in the bar is white.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Elements inherit some values from their parent: mostly <b>text</b> properties (colour, font, line height, text alignment).',
+        '<b>Box</b> properties (background, margin, padding, border, width) are not inherited.',
+        'An inherited value is weak: any rule aimed at the element beats it, even browser defaults. That is why links stay blue and buttons keep a small font.',
+        '<code>color: inherit</code> for links, and <code>button, input, select, textarea { font: inherit; }</code> for forms.',
+        '<code>currentColor</code> is the element’s text colour; borders and icons that use it always match.',
+        'Change <code>font-size</code> on <code>body</code> in a media query, and all the text follows.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'You set <code>color: navy</code> on <code>main</code>. Which elements inside turn navy by themselves?', options: ['Only direct children', 'Every element inside that has no colour of its own', 'None: you must style each one'], a: 1,
+          why: 'Colour is inherited all the way down, except where a rule (yours or the browser’s) sets a colour directly.' },
+        { q: 'Which of these is inherited?', options: ['<code>padding</code>', '<code>border</code>', '<code>line-height</code>'], a: 2,
+          why: 'Text properties such as line height are inherited; box properties are not.' },
+        { q: 'Why does a link inside a red paragraph stay blue?', options: ['Links cannot change colour', 'The browser has a rule that sets a colour on <code>a</code> directly, which beats inheritance', 'Red is not allowed for links'], a: 1,
+          why: 'Any direct rule beats an inherited value. <code>a { color: inherit; }</code> fixes it.' },
+        { q: 'What does <code>border: 2px solid currentColor</code> do?', options: ['Draws a black border', 'Draws a border in the element’s text colour', 'Draws the parent’s border'], a: 1,
+          why: '<code>currentColor</code> is the text colour, so the border follows any colour change.' },
+        { q: 'Buttons on your page use a tiny font. The best fix is…', options: ['<code>button { font: inherit; }</code>', 'A font size on every button class', '<code>!important</code> on body'], a: 0,
+          why: 'It makes buttons take the font family, size and weight of their parent.' },
+        { q: 'A paragraph seems to have its parent’s blue background. Is background inherited?', options: ['Yes', 'No: the paragraph is transparent, so the parent shows through'], a: 1,
+          why: 'Background is not inherited. Its default is transparent.' },
+      ] },
+    ],
+  },
+  ch18: {
+    sub: 'Combinators and attribute selectors: choose elements by where they are and by what they say',
+    blocks: [
+      { type: 'lead', html: 'So far you have chosen elements by their name, class or id. CSS can also choose them by their <b>place in the page</b> (“links inside the menu”, “the paragraph right after a heading”) and by their <b>attributes</b> (“links to PDF files”, “phone number links”). These selectors let you style a page without adding a class to everything.' },
+
+      { type: 'h', text: 'Combinators: selectors by position' },
+      { type: 'p', html: 'A <b>combinator</b> joins two selectors and says how the elements are related. There are four:' },
+      { type: 'table', head: ['Selector', 'Name', 'Chooses'], rows: [
+        ['<code>nav a</code>', 'descendant (a space)', 'Every <code>a</code> anywhere inside a <code>nav</code>, however deep.'],
+        ['<code>ul &gt; li</code>', 'child', 'Only <code>li</code> elements that are <b>direct</b> children of a <code>ul</code>.'],
+        ['<code>h2 + p</code>', 'next sibling', 'The <code>p</code> that comes <b>right after</b> an <code>h2</code>, with the same parent.'],
+        ['<code>h2 ~ p</code>', 'later siblings', 'Every <code>p</code> that comes after an <code>h2</code>, with the same parent.'],
+      ] },
+      { type: 'p', html: 'Read a selector from <b>right to left</b>: the last part is what gets styled, and the parts before it are conditions. <code>.menu &gt; li &gt; a</code> means: style the <code>a</code>, but only if it is a child of an <code>li</code> that is a child of <code>.menu</code>.' },
+      { type: 'playground', title: 'descendant or child?', tab: 'css', height: 260,
+        html: '<ul class="menu">\n  <li>Islands\n    <ul>\n      <li>Crete</li>\n      <li>Rhodes</li>\n    </ul>\n  </li>\n  <li>Mountains</li>\n  <li>Cities</li>\n</ul>',
+        css: '.menu li {\n  font-weight: bold;\n  color: #b23a48;\n}',
+      },
+      { type: 'tip', title: 'Try this', html: 'With a space, <code>.menu li</code> also catches Crete and Rhodes in the inner list. Change it to <code>.menu &gt; li</code>. Now only the top-level items are chosen… but Crete and Rhodes are still red and bold! They <i>inherit</i> colour and weight from their parent <code>li</code> (chapter 17). Add <code>.menu ul li { font-weight: normal; color: black; }</code> to see the difference.' },
+
+      { type: 'h', text: 'Siblings: the lead paragraph and the stack' },
+      { type: 'p', html: '<code>h2 + p</code> is a classic: style the first paragraph after each heading as an introduction, without touching the HTML.' },
+      { type: 'example', title: 'a lead paragraph with +', height: 230, code: '<h2>Our village</h2>\n<p>Two hundred people, one bakery and a thousand olive trees.</p>\n<p>The square fills up every evening at seven.</p>\n<p>On Sundays the whole village eats together.</p>', css: 'h2 + p {\n  font-size: 1.25rem;\n  color: #555;\n}' },
+      { type: 'p', html: 'Another famous pattern uses <code>+</code> to put space <b>between</b> items, never before the first one: <code>.stack &gt; * + *</code> means “every child of .stack that comes after another child”.' },
+      { type: 'code', lang: 'css', code: '.stack > * + * {\n  margin-top: 1rem;   /* space between items, none above the first */\n}' },
+
+      { type: 'h', text: 'Attribute selectors' },
+      { type: 'p', html: 'Square brackets choose elements by their attributes. The most useful forms:' },
+      { type: 'table', head: ['Selector', 'Chooses'], rows: [
+        ['<code>[alt]</code>', 'Elements that have an <code>alt</code> attribute at all.'],
+        ['<code>[type="email"]</code>', 'An attribute with exactly this value.'],
+        ['<code>[href^="https"]</code>', 'A value that <b>starts</b> with “https” (^ is the start).'],
+        ['<code>[href$=".pdf"]</code>', 'A value that <b>ends</b> with “.pdf” ($ is the end).'],
+        ['<code>[href*="maps"]</code>', 'A value that <b>contains</b> “maps” anywhere.'],
+      ] },
+      { type: 'p', html: 'You can join them with an element: <code>a[href$=".pdf"]</code> is a link to a PDF file; <code>input[type="checkbox"]</code> is a checkbox. An attribute selector counts like a class for specificity (0, 1, 0).' },
+      { type: 'playground', title: 'links that show what they are', tab: 'css', height: 240,
+        html: '<ul class="links">\n  <li><a href="menu.pdf">Our menu</a></li>\n  <li><a href="https://maps.example.com/taverna">How to find us</a></li>\n  <li><a href="mailto:hello@taverna.example">Email us</a></li>\n  <li><a href="tel:+302810123456">Call 2810 123 456</a></li>\n</ul>',
+        css: '.links a[href$=".pdf"] {\n  color: #b3261e;\n}\n.links a[href*="maps"] {\n  color: #1e7b34;\n}\n.links a[href^="mailto:"] {\n  font-style: italic;\n}',
+      },
+
+      { type: 'h', text: 'Attribute selectors on a phone' },
+      { type: 'phone', title: 'Make phone numbers easy to tap', html: 'A link with <code>href="tel:…"</code> starts a phone call on a mobile. That is a main action on a phone, so it deserves to be a big button, without adding a class to every phone link on the site: <code>a[href^="tel:"]</code> finds them all. On a desktop, where few people call from the browser, the same link can stay a normal line of text.' },
+
+      { type: 'buildalong', title: 'A contact block for phone and desktop', cssMode: true, height: 300,
+        html: '<section class="contact">\n  <h2>Visit us</h2>\n  <p>Agiou Titou 14, Heraklion</p>\n  <p><a href="tel:+302810123456">Call 2810 123 456</a></p>\n  <p><a href="mailto:hello@taverna.example">hello@taverna.example</a></p>\n  <p><a href="https://maps.example.com/taverna">Open in maps</a></p>\n</section>',
+        steps: [
+          { title: 'A lead line after the heading', text: '<code>h2 + p</code> styles the address, the paragraph right after the heading, without a class.', css: '.contact h2 + p {\n  font-size: 1.15rem;\n  font-weight: bold;\n}' },
+          { title: 'The phone link becomes a button', text: '<code>a[href^="tel:"]</code> finds every phone link. As a block with padding, it fills the width of the phone: easy to hit with a thumb.', css: '.contact h2 + p {\n  font-size: 1.15rem;\n  font-weight: bold;\n}\n.contact a[href^="tel:"] {\n  display: block;\n  padding: 0.75rem;\n  border-radius: 8px;\n  background: #1e7b34;\n  color: white;\n  text-align: center;\n  text-decoration: none;\n}' },
+          { title: 'The other links', text: 'The email address is long, so it may break anywhere on a narrow screen (chapter 9). The maps link gets a colour that says “outside link”.', css: '.contact h2 + p {\n  font-size: 1.15rem;\n  font-weight: bold;\n}\n.contact a[href^="tel:"] {\n  display: block;\n  padding: 0.75rem;\n  border-radius: 8px;\n  background: #1e7b34;\n  color: white;\n  text-align: center;\n  text-decoration: none;\n}\n.contact a[href^="mailto:"] {\n  overflow-wrap: anywhere;\n}\n.contact a[href*="maps"] {\n  color: #8a4b08;\n}' },
+          { title: 'A normal link on desktop', text: 'On a wide screen the phone link goes back to being a link in the text. Same selector, inside a media query that comes later (chapter 16). Compare Phone and Desktop.', css: '.contact h2 + p {\n  font-size: 1.15rem;\n  font-weight: bold;\n}\n.contact a[href^="tel:"] {\n  display: block;\n  padding: 0.75rem;\n  border-radius: 8px;\n  background: #1e7b34;\n  color: white;\n  text-align: center;\n  text-decoration: none;\n}\n.contact a[href^="mailto:"] {\n  overflow-wrap: anywhere;\n}\n.contact a[href*="maps"] {\n  color: #8a4b08;\n}\n@media (min-width: 768px) {\n  .contact a[href^="tel:"] {\n    display: inline;\n    padding: 0;\n    background: none;\n    color: #1e7b34;\n    text-decoration: underline;\n  }\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch18-e1', kind: 'practice', title: 'Only the top level', tab: 'css', height: 260,
+        task: '<p>In this site map, only the <b>top-level</b> items should be uppercase (<code>text-transform: uppercase</code>). Right now the rule also changes the inner items. Fix the selector with the child combinator <code>&gt;</code>.</p><p>Note: <code>text-transform</code> is inherited, so also add a rule that sets the inner items back to <code>none</code>.</p>',
+        html: '<ul class="sitemap">\n  <li>Shop\n    <ul>\n      <li>Olive oil</li>\n      <li>Honey</li>\n    </ul>\n  </li>\n  <li>About us</li>\n</ul>',
+        css: '.sitemap li {\n  text-transform: uppercase;\n}',
+        hint: '<code>.sitemap &gt; li { text-transform: uppercase; }</code> and <code>.sitemap ul li { text-transform: none; }</code>. Or, shorter: <code>.sitemap li li { text-transform: none; }</code>.',
+        solution: { css: '.sitemap > li {\n  text-transform: uppercase;\n}\n.sitemap li li {\n  text-transform: none;\n}' },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('.sitemap > li')].every((li) => CK.cs(li, 'text-transform') === 'uppercase'), msg: 'The top-level items are uppercase.' },
+          { t: (d) => [...d.querySelectorAll('.sitemap li li')].every((li) => CK.cs(li, 'text-transform') === 'none'), msg: 'The inner items (Olive oil, Honey) are not.' },
+          { t: (d) => [...d.querySelectorAll('style')].some((s) => />/.test(s.textContent)), msg: 'The CSS uses the child combinator <code>&gt;</code>.' },
+        ] },
+      { type: 'exercise', id: 'ch18-e2', kind: 'target', title: 'Download links', tab: 'css', height: 280,
+        task: '<p>Style the links with attribute selectors only (no new classes):</p><ul><li>links to <b>PDF</b> files (ending in <code>.pdf</code>) are <code>#b3261e</code> and bold;</li><li>the <b>phone</b> link (starting with <code>tel:</code>) is a block, as wide as the page, with background <code>#1e7b34</code>, white text and <code>0.75rem</code> padding;</li><li>on screens 768px or wider, the phone link is <code>display: inline-block</code>, so it is only as wide as its text.</li></ul>',
+        html: '<h1>Paros Sailing School</h1>\n<p><a href="prices-2026.pdf">Prices 2026</a></p>\n<p><a href="safety-rules.pdf">Safety rules</a></p>\n<p><a href="about.html">About the school</a></p>\n<p><a href="tel:+302284012345">Call the school</a></p>',
+        css: '',
+        hint: '<code>a[href$=".pdf"] { … }</code>, <code>a[href^="tel:"] { display: block; … }</code>, and inside <code>@media (min-width: 768px) { … }</code> the same <code>a[href^="tel:"]</code> selector with <code>display: inline-block</code>.',
+        solution: { css: 'a[href$=".pdf"] {\n  color: #b3261e;\n  font-weight: bold;\n}\na[href^="tel:"] {\n  display: block;\n  background: #1e7b34;\n  color: white;\n  padding: 0.75rem;\n}\n@media (min-width: 768px) {\n  a[href^="tel:"] {\n    display: inline-block;\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => [...d.querySelectorAll('a[href$=".pdf"]')].every((a) => CK.isColor(a, 'color', '#b3261e') && +CK.cs(a, 'font-weight') >= 600), msg: 'Both PDF links are red (#b3261e) and bold.' },
+          { w: 360, t: (d) => { const a = d.querySelector('a[href="about.html"]'); return !CK.isColor(a, 'color', '#b3261e') && +CK.cs(a, 'font-weight') < 600; }, msg: 'The normal link is unchanged.' },
+          { w: 360, t: (d) => { const a = d.querySelector('a[href^="tel:"]'); return CK.isColor(a, 'background-color', '#1e7b34') && CK.isColor(a, 'color', 'white') && CK.cs(a, 'padding-top') === '12px'; }, msg: 'The phone link is green with white text and 0.75rem padding.' },
+          { w: 360, t: (d) => { const a = d.querySelector('a[href^="tel:"]'); return Math.abs(CK.width(a) - CK.width(d.body)) < 2; }, msg: 'On a phone the phone link is as wide as the page.' },
+          { w: 1280, t: (d) => { const a = d.querySelector('a[href^="tel:"]'); return CK.cs(a, 'display') === 'inline-block' && CK.width(a) < 300; }, msg: 'On a desktop the phone link is inline-block, only as wide as its text.' },
+        ] },
+      { type: 'exercise', id: 'ch18-e3', kind: 'fix', title: 'Every paragraph is a lead', tab: 'css', height: 280,
+        task: '<p>Only the <b>first paragraph after each heading</b> should be large (<code>1.25rem</code>) and gray. Now every paragraph in the article is. Fix the selector, without changing the HTML.</p>',
+        html: '<article class="post">\n  <h2>Getting there</h2>\n  <p>The ferry from Piraeus takes four hours.</p>\n  <p>Book early in August: boats fill up fast.</p>\n  <h2>Where to stay</h2>\n  <p>Small family hotels line the old port.</p>\n  <p>Most close from November to March.</p>\n</article>',
+        css: '.post p {\n  font-size: 1.25rem;\n  color: #555;\n}',
+        hint: 'You need the next-sibling combinator: <code>.post h2 + p</code> chooses a <code>p</code> only when it comes right after an <code>h2</code>.',
+        solution: { css: '.post h2 + p {\n  font-size: 1.25rem;\n  color: #555;\n}' },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('.post h2 + p')].every((p) => CK.cs(p, 'font-size') === '20px' && CK.isColor(p, 'color', '#555')), msg: 'The paragraph after each heading is 1.25rem and gray.' },
+          { t: (d) => [...d.querySelectorAll('.post p')].filter((p) => p.previousElementSibling && p.previousElementSibling.tagName === 'P').every((p) => CK.cs(p, 'font-size') === '16px'), msg: 'The other paragraphs are normal size.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'A space chooses descendants at any depth; <code>&gt;</code> chooses direct children only.',
+        '<code>+</code> chooses the very next sibling; <code>~</code> chooses all later siblings.',
+        'Read selectors from right to left: the last part is styled, the rest are conditions.',
+        '<code>[attr]</code>, <code>[attr="v"]</code>, <code>^=</code> starts with, <code>$=</code> ends with, <code>*=</code> contains.',
+        'Attribute selectors count like classes in specificity.',
+        'On phones, <code>a[href^="tel:"]</code> can turn every phone link into a big, easy button.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>article &gt; p</code> choose?', options: ['Every p inside an article', 'Only p elements that are direct children of an article', 'The p right after an article'], a: 1,
+          why: '<code>&gt;</code> is the child combinator: one level down only.' },
+        { q: 'Which selector chooses the paragraph right after an h1?', options: ['<code>h1 p</code>', '<code>h1 + p</code>', '<code>h1 ~ p</code>'], a: 1,
+          why: '<code>+</code> is the next sibling only; <code>~</code> would choose every later paragraph.' },
+        { q: 'Which links does <code>a[href$=".pdf"]</code> choose?', options: ['Links whose address starts with .pdf', 'Links whose address ends with .pdf', 'Links that contain the word pdf anywhere'], a: 1,
+          why: '<code>$=</code> means “ends with”; <code>^=</code> is “starts with” and <code>*=</code> is “contains”.' },
+        { q: 'In <code>.card .title a</code>, which element gets the styles?', options: ['.card', '.title', 'a'], a: 2,
+          why: 'The last part is always the element that is styled.' },
+        { q: 'What is the specificity of <code>input[type="email"]</code>?', options: ['(0, 0, 1)', '(0, 1, 1)', '(1, 0, 1)'], a: 1,
+          why: 'The attribute selector counts like a class, and input is one element.' },
+        { q: 'What does <code>.stack &gt; * + *</code> give a margin to?', options: ['Every child', 'Every child except the first', 'Only the first child'], a: 1,
+          why: 'Each chosen child must come right after another child, so the first one is never chosen.' },
+      ] },
+    ],
+  },
+  ch19: {
+    sub: 'Style elements by their state (hover, focus, checked) or their place in a list, and add content that is not in the HTML',
+    blocks: [
+      { type: 'lead', html: 'A <b>pseudo-class</b> chooses elements in a certain <b>state</b> or <b>position</b>: a link under the mouse, the field you are typing in, the first item of a list, every second row of a table. A <b>pseudo-element</b> styles a <b>part</b> of an element, or adds a small piece of decoration before or after it. One colon for pseudo-classes, two for pseudo-elements.' },
+
+      { type: 'h', text: 'States: hover, focus and active' },
+      { type: 'table', head: ['Pseudo-class', 'When it applies'], rows: [
+        ['<code>:hover</code>', 'The mouse pointer is over the element.'],
+        ['<code>:focus</code>', 'The element has the keyboard focus: the field you type in, or the link or button you reached with Tab.'],
+        ['<code>:focus-visible</code>', 'It has focus <b>and</b> the browser thinks a focus ring should show: usually after keyboard use, not after a mouse click.'],
+        ['<code>:active</code>', 'The element is being pressed, right now.'],
+        ['<code>:visited</code>', 'A link to a page you have already opened. Only colours can be changed, for privacy.'],
+      ] },
+      { type: 'playground', title: 'a button with states', tab: 'css', height: 200,
+        html: '<p>Point at the button, press it, or reach it with the Tab key.</p>\n<button class="btn" type="button">Add to basket</button>',
+        css: '.btn {\n  font: inherit;\n  background: #3a5bd9;\n  color: white;\n  border: 0;\n  border-radius: 8px;\n  min-height: 44px;\n  padding: 0 1.25rem;\n}\n.btn:hover {\n  background: #2c46ad;\n}\n.btn:active {\n  transform: translateY(1px);\n}\n.btn:focus-visible {\n  outline: 3px solid #f4b400;\n  outline-offset: 3px;\n}',
+      },
+      { type: 'trap', title: 'Common mistake: outline: none', html: 'The focus ring can look untidy, so many sites remove it with <code>outline: none</code>. Then people who use a keyboard (and many people with disabilities do) cannot see where they are on the page. <b>Never remove the focus outline without adding a clear replacement</b>, such as the <code>:focus-visible</code> rule above.' },
+      { type: 'phone', title: 'There is no hover on a phone', html: 'A finger cannot “point at” something without tapping it. So <code>:hover</code> styles are a nice extra for mouse users, and <b>never</b> the only way to see something. A price that only appears on hover, or a menu that only opens on hover, simply does not exist for phone users. On a phone, a tap may also leave a hover style “stuck” on a button. In chapter 28 you will meet <code>@media (hover: hover)</code>, which applies hover styles only on devices that really have a pointer.' },
+
+      { type: 'h', text: 'Position: first, last and nth' },
+      { type: 'table', head: ['Pseudo-class', 'Chooses'], rows: [
+        ['<code>:first-child</code>', 'An element that is the first child of its parent.'],
+        ['<code>:last-child</code>', 'An element that is the last child.'],
+        ['<code>:nth-child(2)</code>', 'The second child.'],
+        ['<code>:nth-child(odd)</code>, <code>:nth-child(even)</code>', 'Every first, third, fifth… or second, fourth, sixth… child.'],
+        ['<code>:nth-child(3n)</code>', 'Every third child: 3, 6, 9…'],
+      ] },
+      { type: 'playground', title: 'a striped list', tab: 'css', height: 260,
+        html: '<ul class="results">\n  <li>Olympiacos · 61 points</li>\n  <li>AEK · 58 points</li>\n  <li>PAOK · 55 points</li>\n  <li>Panathinaikos · 52 points</li>\n  <li>Aris · 41 points</li>\n</ul>',
+        css: '.results {\n  list-style: none;\n  padding: 0;\n}\n.results li {\n  padding: 0.5rem;\n  border-bottom: 1px solid #ddd;\n}\n.results li:nth-child(odd) {\n  background: #f2f4f8;\n}\n.results li:first-child {\n  font-weight: bold;\n}\n.results li:last-child {\n  border-bottom: 0;\n}',
+      },
+      { type: 'tip', title: 'Try this', html: 'Change <code>odd</code> to <code>even</code>, then to <code>3n</code>. Then try <code>:nth-child(-n + 3)</code>: it chooses the first three items, the places that win a medal.' },
+
+      { type: 'h', text: 'Logic: :not() and :is()' },
+      { type: 'p', html: '<code>:not(…)</code> chooses elements that do <b>not</b> match. <code>li:not(:last-child)</code> is every item except the last, perfect for lines <i>between</i> items. <code>:is(…)</code> groups options inside a selector: <code>:is(h1, h2, h3) a</code> is shorter than <code>h1 a, h2 a, h3 a</code>.' },
+      { type: 'code', lang: 'css', code: '.menu li:not(:last-child) {\n  border-bottom: 1px solid #ddd;   /* a line between items, not after the last */\n}\n:is(h1, h2, h3) {\n  line-height: 1.2;\n}' },
+
+      { type: 'h', text: 'Form states' },
+      { type: 'p', html: 'Forms have their own pseudo-classes, and they work together with the validation you learned in chapter 14:' },
+      { type: 'table', head: ['Pseudo-class', 'Chooses'], rows: [
+        ['<code>:checked</code>', 'A ticked checkbox or a chosen radio button.'],
+        ['<code>:disabled</code>', 'A field or button with the <code>disabled</code> attribute.'],
+        ['<code>:required</code>', 'A field with <code>required</code>.'],
+        ['<code>:invalid</code>', 'A field whose value breaks its rules, even before the user types.'],
+        ['<code>:user-invalid</code>', 'The same, but only after the user has changed the field. Kinder: no red boxes on an empty, fresh form.'],
+      ] },
+      { type: 'playground', title: 'a field that reacts', tab: 'css', height: 220,
+        html: '<label for="mail">Email (required)</label>\n<input id="mail" type="email" required placeholder="name@example.com">\n<p class="help">Type something that is not an email, then click outside the box.</p>',
+        css: 'label {\n  display: block;\n  font-weight: bold;\n}\ninput {\n  box-sizing: border-box;\n  width: 100%;\n  font: inherit;\n  min-height: 44px;\n  padding: 0.4rem;\n  border: 2px solid #999;\n  border-radius: 6px;\n}\ninput:focus {\n  border-color: #3a5bd9;\n}\ninput:user-invalid {\n  border-color: #c62828;\n  background: #fdecea;\n}\ninput::placeholder {\n  color: #777;\n}',
+      },
+
+      { type: 'h', text: 'Pseudo-elements: ::before and ::after' },
+      { type: 'p', html: '<code>::before</code> and <code>::after</code> create a small extra box at the start or the end of an element’s content. They need the <code>content</code> property, even if it is empty (<code>content: ""</code>), or they do not appear at all.' },
+      { type: 'example', title: 'decoration with ::before and ::after', height: 170, code: '<p class="tick">Free cancellation</p>\n<p class="tick">Breakfast included</p>\n<p><a class="ext" href="https://example.com">Read the reviews</a></p>', css: '.tick::before {\n  content: "✓ ";\n  color: #1e7b34;\n  font-weight: bold;\n}\n.ext::after {\n  content: " ↗";\n}' },
+      { type: 'trap', title: 'Common mistake: real content in ::before', html: 'Text added with <code>content</code> is not part of the HTML. It cannot be selected or copied in most browsers, and screen readers may or may not read it. Use it only for <b>decoration</b> (icons, quotes, small symbols). A price, a warning or a label belongs in the HTML.' },
+      { type: 'p', html: 'A few more pseudo-elements are handy:' },
+      { type: 'table', head: ['Pseudo-element', 'Styles'], rows: [
+        ['<code>::first-line</code>', 'The first line of a paragraph, however long that line is on this screen.'],
+        ['<code>::first-letter</code>', 'The first letter, for a large “drop cap”.'],
+        ['<code>::marker</code>', 'The bullet or number of a list item.'],
+        ['<code>::placeholder</code>', 'The placeholder text in an input.'],
+        ['<code>::selection</code>', 'Text the user has selected.'],
+      ] },
+
+      { type: 'buildalong', title: 'A price list with states and decoration', cssMode: true, height: 330,
+        html: '<ul class="prices">\n  <li><a href="#">Single room <span>45 €</span></a></li>\n  <li><a href="#">Double room <span>60 €</span></a></li>\n  <li><a href="#">Family room <span>85 €</span></a></li>\n  <li><a href="#">Suite with sea view <span>120 €</span></a></li>\n</ul>',
+        steps: [
+          { title: 'A clean list', text: 'Remove the bullets and make each link a block, at least 44px tall: on a phone the whole row is easy to tap.', css: '.prices {\n  list-style: none;\n  padding: 0;\n  max-width: 30rem;\n}\n.prices a {\n  display: block;\n  padding: 0.75rem;\n  color: inherit;\n  text-decoration: none;\n}' },
+          { title: 'Lines between items', text: '<code>:not(:last-child)</code> draws a line under every item except the last.', css: '.prices {\n  list-style: none;\n  padding: 0;\n  max-width: 30rem;\n}\n.prices a {\n  display: block;\n  padding: 0.75rem;\n  color: inherit;\n  text-decoration: none;\n}\n.prices li:not(:last-child) {\n  border-bottom: 1px solid #ddd;\n}' },
+          { title: 'The price on the right', text: 'The span floats to the right, and is bold. It is always visible: no hover needed to see a price.', css: '.prices {\n  list-style: none;\n  padding: 0;\n  max-width: 30rem;\n}\n.prices a {\n  display: block;\n  padding: 0.75rem;\n  color: inherit;\n  text-decoration: none;\n}\n.prices li:not(:last-child) {\n  border-bottom: 1px solid #ddd;\n}\n.prices span {\n  float: right;\n  font-weight: bold;\n}' },
+          { title: 'Hover and focus', text: 'A soft background on hover for mouse users, and a clear ring for keyboard users. Try the Tab key in the preview.', css: '.prices {\n  list-style: none;\n  padding: 0;\n  max-width: 30rem;\n}\n.prices a {\n  display: block;\n  padding: 0.75rem;\n  color: inherit;\n  text-decoration: none;\n}\n.prices li:not(:last-child) {\n  border-bottom: 1px solid #ddd;\n}\n.prices span {\n  float: right;\n  font-weight: bold;\n}\n.prices a:hover {\n  background: #eef3fb;\n}\n.prices a:focus-visible {\n  outline: 3px solid #3a5bd9;\n  outline-offset: -3px;\n}' },
+          { title: 'A small decoration', text: '<code>::before</code> adds a bed symbol before each room, and <code>:last-child</code> makes the suite stand out. All without touching the HTML.', css: '.prices {\n  list-style: none;\n  padding: 0;\n  max-width: 30rem;\n}\n.prices a {\n  display: block;\n  padding: 0.75rem;\n  color: inherit;\n  text-decoration: none;\n}\n.prices li:not(:last-child) {\n  border-bottom: 1px solid #ddd;\n}\n.prices span {\n  float: right;\n  font-weight: bold;\n}\n.prices a:hover {\n  background: #eef3fb;\n}\n.prices a:focus-visible {\n  outline: 3px solid #3a5bd9;\n  outline-offset: -3px;\n}\n.prices a::before {\n  content: "🛏 ";\n}\n.prices li:last-child a {\n  background: #fff6e0;\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch19-e1', kind: 'practice', title: 'A striped timetable', tab: 'css', height: 260,
+        task: '<p>Make the long table easier to read:</p><ul><li>every <b>even</b> row in the <code>tbody</code> gets the background <code>#f2f4f8</code>;</li><li>the <b>first</b> row in the <code>tbody</code> is bold: it is the next ferry.</li></ul>',
+        html: '<table>\n  <thead>\n    <tr><th>Ferry</th><th>Leaves</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Blue Star Delos</td><td>07:25</td></tr>\n    <tr><td>Seajets Champion</td><td>09:00</td></tr>\n    <tr><td>Blue Star Naxos</td><td>12:30</td></tr>\n    <tr><td>Golden Star</td><td>15:00</td></tr>\n    <tr><td>Minoan Kydon</td><td>17:45</td></tr>\n  </tbody>\n</table>',
+        css: 'table {\n  border-collapse: collapse;\n  width: 100%;\n}\nth, td {\n  text-align: left;\n  padding: 0.5rem;\n}',
+        hint: '<code>tbody tr:nth-child(even) { background: #f2f4f8; }</code> and <code>tbody tr:first-child { font-weight: bold; }</code>.',
+        solution: { css: 'table {\n  border-collapse: collapse;\n  width: 100%;\n}\nth, td {\n  text-align: left;\n  padding: 0.5rem;\n}\ntbody tr:nth-child(even) {\n  background: #f2f4f8;\n}\ntbody tr:first-child {\n  font-weight: bold;\n}' },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('tbody tr')].every((tr, i) => (i % 2 === 1) === CK.isColor(tr, 'background-color', '#f2f4f8')), msg: 'Rows 2 and 4 are striped, the others are not.' },
+          { t: (d) => +CK.cs(d.querySelector('tbody tr td'), 'font-weight') >= 600, msg: 'The first ferry is bold.' },
+          { t: (d) => +CK.cs(d.querySelectorAll('tbody tr')[1].querySelector('td'), 'font-weight') < 600, msg: 'The other ferries are not bold.' },
+        ] },
+      { type: 'exercise', id: 'ch19-e2', kind: 'target', title: 'A checklist with ticks', tab: 'css', height: 300,
+        task: '<p>Style the list of what is included:</p><ul><li>no bullets and no left padding on <code>.included</code>;</li><li>before each item, a green tick with <code>::before</code>: <code>content: "✓ "</code> and colour <code>#1e7b34</code>;</li><li>a line <code>1px solid #ddd</code> under every item <b>except the last</b>, and <code>0.5rem</code> padding on each item;</li><li>on screens 768px or wider, the list stops at <code>30rem</code>.</li></ul>',
+        html: '<h2>Included in the price</h2>\n<ul class="included">\n  <li>Boat trip to Balos lagoon</li>\n  <li>Lunch on Gramvousa island</li>\n  <li>Snorkelling equipment</li>\n  <li>Hotel pick-up</li>\n</ul>',
+        css: '',
+        hint: 'Rules: <code>.included { list-style: none; padding: 0; }</code>, <code>.included li { padding: 0.5rem; }</code>, <code>.included li::before { content: "✓ "; color: #1e7b34; }</code>, <code>.included li:not(:last-child) { border-bottom: … }</code>, and a media query with <code>.included { max-width: 30rem; }</code>.',
+        solution: { css: '.included {\n  list-style: none;\n  padding: 0;\n}\n.included li {\n  padding: 0.5rem;\n}\n.included li::before {\n  content: "✓ ";\n  color: #1e7b34;\n}\n.included li:not(:last-child) {\n  border-bottom: 1px solid #ddd;\n}\n@media (min-width: 768px) {\n  .included {\n    max-width: 30rem;\n  }\n}' },
+        checks: [
+          { w: 360, t: (d) => { const u = d.querySelector('.included'); return CK.cs(u, 'list-style-type') === 'none' && CK.cs(u, 'padding-left') === '0px'; }, msg: 'The list has no bullets and no left padding.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('.included li')].every((li) => { const s = li.ownerDocument.defaultView.getComputedStyle(li, '::before'); return /✓/.test(s.content) && s.color === CK.color(d, '#1e7b34'); }), msg: 'Every item starts with a green ✓ from <code>::before</code>.' },
+          { w: 360, t: (d) => { const li = [...d.querySelectorAll('.included li')]; return li.slice(0, -1).every((x) => CK.cs(x, 'border-bottom-style') === 'solid' && CK.cs(x, 'border-bottom-width') === '1px') && CK.cs(li[li.length - 1], 'border-bottom-style') === 'none'; }, msg: 'A line under every item except the last.' },
+          { w: 360, t: (d) => CK.cs(d.querySelector('.included li'), 'padding-top') === '8px', msg: 'Each item has 0.5rem padding.' },
+          { w: 1280, t: (d) => Math.abs(CK.width(d.querySelector('.included')) - 480) < 2, msg: 'On a desktop the list stops at 30rem (480px).' },
+        ] },
+      { type: 'exercise', id: 'ch19-e3', kind: 'fix', title: 'Hidden on phones, lost on keyboards', tab: 'css', height: 260,
+        task: '<p>This product card has two problems:</p><ol><li>the price only appears on <code>:hover</code>, so <b>phone users never see it</b>. Make the price always visible;</li><li>the link’s focus outline was removed with <code>outline: none</code>. Delete that, and add a <code>:focus-visible</code> rule with an outline of <code>3px solid #3a5bd9</code>.</li></ol>',
+        html: '<article class="product">\n  <h2>Thyme honey, 450 g</h2>\n  <p class="price">12.90 €</p>\n  <a href="#">Add to basket</a>\n</article>',
+        css: '.product {\n  border: 1px solid #ddd;\n  border-radius: 8px;\n  padding: 1rem;\n}\n.product .price {\n  display: none;\n  font-weight: bold;\n}\n.product:hover .price {\n  display: block;\n}\n.product a {\n  outline: none;\n}',
+        hint: 'Remove <code>display: none;</code> (and the whole <code>:hover</code> rule, which is not needed any more). Replace the last rule with <code>.product a:focus-visible { outline: 3px solid #3a5bd9; }</code>.',
+        solution: { css: '.product {\n  border: 1px solid #ddd;\n  border-radius: 8px;\n  padding: 1rem;\n}\n.product .price {\n  font-weight: bold;\n}\n.product a:focus-visible {\n  outline: 3px solid #3a5bd9;\n}' },
+        checks: [
+          { w: 360, t: (d) => CK.cs(d.querySelector('.price'), 'display') !== 'none' && d.querySelector('.price').getBoundingClientRect().height > 0, msg: 'On a phone (no hover) the price is visible.' },
+          { w: 360, t: (d) => ![...d.querySelectorAll('style')].some((s) => /outline\s*:\s*(none|0)\s*[;}]/.test(s.textContent)), msg: 'No rule removes the outline any more.' },
+          { w: 360, t: (d) => { const sh = [...d.styleSheets].pop(); return !!sh && [...sh.cssRules].some((r) => r.selectorText && r.selectorText.includes(':focus-visible') && /solid/.test(r.style.outlineStyle) && r.style.outlineWidth === '3px'); }, msg: 'A <code>:focus-visible</code> rule draws a 3px solid outline.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Pseudo-classes (one colon) choose a state or a position; pseudo-elements (two colons) style a part or add decoration.',
+        '<code>:hover</code> is an extra for mice. Never hide information or menus behind hover: phones have none.',
+        'Never remove the focus outline without a replacement. Style <code>:focus-visible</code> instead.',
+        '<code>:first-child</code>, <code>:last-child</code>, <code>:nth-child(odd | even | 3n)</code> and <code>:not()</code> style lists and tables without extra classes.',
+        'Form states: <code>:checked</code>, <code>:disabled</code>, <code>:invalid</code> and the friendlier <code>:user-invalid</code>.',
+        '<code>::before</code> and <code>::after</code> need <code>content</code>, and are for decoration only.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which selector chooses every second row of a table body?', options: ['<code>tbody tr:nth-child(2)</code>', '<code>tbody tr:nth-child(even)</code>', '<code>tbody tr + tr</code>'], a: 1,
+          why: '<code>(2)</code> is only the second row; <code>even</code> is rows 2, 4, 6…' },
+        { q: 'A menu opens only on <code>:hover</code>. What happens on a phone?', options: ['It opens on tap, always', 'It may never open, or behave unpredictably', 'It opens automatically'], a: 1,
+          why: 'Touch screens have no real hover. Important content must not depend on it.' },
+        { q: 'Why is <code>a:focus { outline: none; }</code> harmful?', options: ['It slows the page down', 'Keyboard users can no longer see where they are', 'It removes the link'], a: 1,
+          why: 'The outline is how keyboard users see the focus. Replace it, do not remove it.' },
+        { q: 'A <code>::before</code> rule does nothing. What is the most likely cause?', options: ['It has no <code>content</code> property', 'It needs JavaScript', 'It only works on divs'], a: 0,
+          why: 'Without <code>content</code>, even an empty one, the pseudo-element is not created.' },
+        { q: 'What does <code>li:not(:last-child)</code> choose?', options: ['Only the last item', 'Every item except the last', 'No items'], a: 1,
+          why: 'It is ideal for borders between items, with none after the last.' },
+        { q: 'Why prefer <code>:user-invalid</code> to <code>:invalid</code> for red borders?', options: ['It is faster', 'It waits until the user has changed the field, so a fresh form is not all red', 'It works without HTML validation'], a: 1,
+          why: 'An empty required field is already invalid. Showing errors before the user did anything is unfriendly.' },
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -4486,6 +5001,7 @@ function renderBlock(b) {
     case 'phone': return `<aside class="callout phone"><span class="callout-title">📱 ${esc(b.title || 'On a phone')}</span><p>${b.html}</p></aside>`;
     case 'takeaways': return `<section class="takeaways"><h2>Takeaways</h2><ul>${b.items.map((x) => `<li>${x}</li>`).join('')}</ul></section>`;
     case 'playground': return `<div class="pg" data-rt="${rt(b)}"></div>`;
+    case 'specificity': return `<div class="spec" data-rt="${rt(b)}"></div>`;
     case 'buildalong': return `<div class="ba" data-rt="${rt(b)}"></div>`;
     case 'exercise': return `<div class="ex" data-rt="${rt(b)}"></div>`;
     case 'quiz': return `<section class="quiz" data-rt="${rt(b)}"></section>`;
@@ -4663,7 +5179,7 @@ function mountBuildAlong(el, b) {
     <div class="preview"></div>
     <div class="ba-nav"><button type="button" class="btn ghost prev">← Back</button><button type="button" class="btn next">Next step →</button></div>`;
   const pv = devicePreview($('.preview', el), { height: b.height || 300, width: 360, title: 'Build along result' });
-  function lineSet(code) { return new Set(code.split('\n').map((l) => l.trim()).filter(Boolean)); }
+  function lineSet(code) { return new Set(code.split('\n').map((l) => l.trimEnd()).filter((l) => l.trim())); }
   function show(k) {
     i = k; seen.add(k);
     const step = b.steps[k];
@@ -4671,7 +5187,7 @@ function mountBuildAlong(el, b) {
     const before = k ? lineSet(src(b.steps[k - 1])) : new Set();
     const lines = src(step).split('\n').map((l) => {
       const h = b.cssMode ? highlightCSS(l) : highlightHTML(l);
-      return k && l.trim() && !before.has(l.trim()) ? `<mark class="new">${h}</mark>` : h;
+      return k && l.trim() && !before.has(l.trimEnd()) ? `<mark class="new">${h}</mark>` : h;
     });
     $('pre.code code', el).innerHTML = lines.join('\n');
     const cssBox = $('.ba-css', el);
@@ -4680,7 +5196,7 @@ function mountBuildAlong(el, b) {
       const prevCss = k && b.steps[k - 1].css ? lineSet(b.steps[k - 1].css) : new Set();
       $('code', cssBox).innerHTML = (step.css || '').split('\n').map((l) => {
         const h = highlightCSS(l);
-        return k && l.trim() && !prevCss.has(l.trim()) ? `<mark class="new">${h}</mark>` : h;
+        return k && l.trim() && !prevCss.has(l.trimEnd()) ? `<mark class="new">${h}</mark>` : h;
       }).join('\n');
     }
     $('.ba-text', el).innerHTML = `<h3>Step ${k + 1} of ${b.steps.length}: ${esc(step.title)}</h3><p>${step.text}</p>`;
@@ -4736,6 +5252,7 @@ const EX_KINDS = {
   project: ['target', 'Project'],
 };
 function mountExercise(el, b) {
+  if (b.solution.html === undefined) b.solution.html = b.html; /* CSS-only solutions keep the start HTML */
   const [cls, kindName] = EX_KINDS[b.kind];
   const solved = () => state.ex && state.ex[b.id];
   el.innerHTML = `<div class="ex-head"><span class="ex-kind ${cls}">${kindName}</span><h3>${esc(b.title)}</h3><span class="solved-slot"></span></div>
@@ -4841,7 +5358,73 @@ function mountAll(root) {
     else if (b.type === 'buildalong') mountBuildAlong(el, b);
     else if (b.type === 'exercise') mountExercise(el, b);
     else if (b.type === 'quiz') mountQuiz(el, b);
+    else if (b.type === 'specificity') mountSpecificity(el, b);
   });
+}
+
+/* Specificity of a selector as [ids, classes, types].
+   :where() counts 0; :is(), :not() and :has() count their strongest argument. */
+function splitTop(list) {
+  const out = []; let depth = 0, cur = '';
+  for (const ch of list) {
+    if (ch === '(' || ch === '[') depth++;
+    if (ch === ')' || ch === ']') depth--;
+    if (ch === ',' && depth === 0) { out.push(cur); cur = ''; } else cur += ch;
+  }
+  out.push(cur);
+  return out.map((x) => x.trim()).filter(Boolean);
+}
+function cmpSpec(x, y) { for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; }
+function specificity(sel) {
+  let a = 0, b = 0, c = 0, s = sel;
+  const fn = /:(is|not|has|where)\(/i;
+  let m;
+  while ((m = fn.exec(s))) {
+    let j = m.index + m[0].length, depth = 1;
+    const start = j;
+    while (j < s.length && depth) { if (s[j] === '(') depth++; else if (s[j] === ')') depth--; j++; }
+    const inner = s.slice(start, j - 1);
+    s = s.slice(0, m.index) + s.slice(j);
+    if (m[1].toLowerCase() !== 'where') {
+      const best = splitTop(inner).map(specificity).reduce((x, y) => (cmpSpec(x, y) >= 0 ? x : y), [0, 0, 0]);
+      a += best[0]; b += best[1]; c += best[2];
+    }
+  }
+  s = s.replace(/\[[^\]]*\]/g, () => { b++; return ''; });
+  s = s.replace(/::[\w-]+(\([^)]*\))?/g, () => { c++; return ''; });
+  s = s.replace(/:(before|after|first-line|first-letter)\b/gi, () => { c++; return ''; });
+  s = s.replace(/:[\w-]+(\([^)]*\))?/g, () => { b++; return ''; });
+  s = s.replace(/#[\w-]+/g, () => { a++; return ''; });
+  s = s.replace(/\.[\w-]+/g, () => { b++; return ''; });
+  s.replace(/(^|[\s>+~])([a-zA-Z][\w-]*)/g, () => { c++; return ''; });
+  return [a, b, c];
+}
+function mountSpecificity(el, b) {
+  const row = (k, v) => `<div class="spec-row">
+      <label for="spec-${k}-${RT.indexOf(b)}">Selector ${k}</label>
+      <input id="spec-${k}-${RT.indexOf(b)}" class="spec-in" data-k="${k}" value="${esc(v)}" spellcheck="false" autocapitalize="off" autocomplete="off">
+      <div class="spec-score" data-k="${k}" aria-live="polite"></div></div>`;
+  el.innerHTML = `<div class="eyebrow">🧮 Specificity calculator</div>
+    <p class="spec-help">Type two selectors. The score has three columns: <b>ids</b>, <b>classes</b> (also attributes and pseudo-classes), and <b>elements</b> (also pseudo-elements). Compare from the left: the first column that differs decides.</p>
+    ${row('A', b.a || '.menu a')}${row('B', b.b || '#nav a')}
+    <p class="spec-verdict" aria-live="polite"></p>
+    ${b.examples ? `<div class="spec-ex"><span>Try:</span>${b.examples.map(([x, y]) => `<button type="button" class="small-btn" data-a="${esc(x)}" data-b="${esc(y)}">${esc(x)} vs ${esc(y)}</button>`).join('')}</div>` : ''}`;
+  const ins = el.querySelectorAll('.spec-in');
+  function update() {
+    const sc = {};
+    ins.forEach((i) => {
+      const v = specificity(i.value || '');
+      sc[i.dataset.k] = v;
+      $(`.spec-score[data-k="${i.dataset.k}"]`, el).innerHTML = ['ids', 'classes', 'elements'].map((n, k) => `<span><b>${v[k]}</b><small>${n}</small></span>`).join('');
+    });
+    const d = cmpSpec(sc.A, sc.B);
+    $('.spec-verdict', el).innerHTML = d === 0
+      ? `Same specificity (${sc.A.join(', ')}). The rule written <b>later</b> in the CSS wins.`
+      : `<b>${d > 0 ? 'A' : 'B'}</b> wins: (${(d > 0 ? sc.A : sc.B).join(', ')}) beats (${(d > 0 ? sc.B : sc.A).join(', ')}), wherever the rules are in the file.`;
+  }
+  ins.forEach((i) => i.addEventListener('input', update));
+  el.querySelectorAll('.spec-ex button').forEach((x) => x.addEventListener('click', () => { ins[0].value = x.dataset.a; ins[1].value = x.dataset.b; update(); }));
+  update();
 }
 
 function renderSoon(title, extra) {
