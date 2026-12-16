@@ -633,10 +633,10 @@ const COURSE = [
       { id: 'p2', n: 'P2', title: 'Project 2 · Responsive small business site', min: 150, project: true, ready: true },
     ]},
     { name: 'Part J2 · JavaScript for interactive pages', items: [
-      { id: 'js06', n: 'JS6', title: 'The DOM in depth', min: 30 },
-      { id: 'js07', n: 'JS7', title: 'Events in depth', min: 30 },
-      { id: 'js08', n: 'JS8', title: 'Arrays and objects', min: 30 },
-      { id: 'js09', n: 'JS9', title: 'Forms with JavaScript', min: 30 },
+      { id: 'js06', n: 'JS6', title: 'The DOM in depth', min: 30, ready: true },
+      { id: 'js07', n: 'JS7', title: 'Events in depth', min: 30, ready: true },
+      { id: 'js08', n: 'JS8', title: 'Arrays and objects', min: 30, ready: true },
+      { id: 'js09', n: 'JS9', title: 'Forms with JavaScript', min: 30, ready: true },
       { id: 'js10', n: 'JS10', title: 'Accessible components', min: 35 },
       { id: 'js11', n: 'JS11', title: 'Responsive JavaScript', min: 30 },
       { id: 'js12', n: 'JS12', title: 'Saving in the browser', min: 25 },
@@ -739,7 +739,16 @@ const CK = {
     el.dispatchEvent(new win.KeyboardEvent('keyup', { key, bubbles: true }));
     return CK.wait(30);
   },
-  submit: (form) => { if (form) form.requestSubmit(); return CK.wait(30); },
+  /* Sends a submit event like pressing Enter or a submit button would. The page is never
+     left, and form.__prevented says whether the script called preventDefault(). */
+  submit: (form) => {
+    if (!form) return CK.wait(0);
+    const win = form.ownerDocument.defaultView;
+    const e = new win.SubmitEvent('submit', { bubbles: true, cancelable: true });
+    form.dispatchEvent(e);
+    form.__prevented = e.defaultPrevented;
+    return CK.wait(30);
+  },
   wait: (ms) => new Promise((r) => setTimeout(r, ms)),
   /* what the learner's script wrote with console.log, and its errors */
   logs: (d) => (d.defaultView.__logs || []).map((x) => x.text),
@@ -7880,6 +7889,617 @@ th, td {
       ] },
     ],
   },
+  js06: {
+    sub: 'The page as a tree of objects: find many elements at once, read and change attributes, and build new HTML from data',
+    blocks: [
+      { type: 'lead', html: 'In Part J1 you found one element and changed its text or class. Real pages need more: change <i>every</i> price on a menu, read a value stored in an attribute, build twenty cards from a list. This chapter shows how the browser sees your page, the <b>DOM</b>, and gives you the tools to read it and change it in every way you will need.' },
+
+      { type: 'h', text: 'The DOM: your page as a tree' },
+      { type: 'p', html: 'When the browser reads your HTML, it builds a <b>Document Object Model</b>, or DOM: a tree of objects, one for each element, with the same nesting as your HTML. JavaScript does not change your HTML file; it changes this tree, and the browser redraws the page.' },
+      { type: 'code', code:
+`<ul class="tours">
+  <li class="tour" data-price="45">
+    <h3>Sunset cruise</h3>
+    <p>3 hours</p>
+  </li>
+</ul>` },
+      { type: 'table', head: ['Word', 'In the example'], rows: [
+        ['<b>Element</b> (or node)', 'Each box in the tree: the <code>ul</code>, the <code>li</code>, the <code>h3</code>, the <code>p</code>.'],
+        ['<b>Parent</b>', 'The <code>li</code> is the parent of the <code>h3</code> and the <code>p</code>.'],
+        ['<b>Children</b>', 'The <code>h3</code> and the <code>p</code> are the children of the <code>li</code>.'],
+        ['<b>Ancestor</b>', 'Any element above: the <code>li</code> and the <code>ul</code> are ancestors of the <code>h3</code>.'],
+      ] },
+
+      { type: 'h', text: 'Finding many elements: querySelectorAll' },
+      { type: 'p', html: '<code>querySelector</code> gives you the first match. <code>querySelectorAll</code> gives you <b>all</b> of them, as a list you can loop over:' },
+      { type: 'code', lang: 'js', code:
+`const prices = document.querySelectorAll('.price');
+console.log(prices.length);       // how many were found
+
+for (const price of prices) {
+  price.classList.add('highlight');
+}` },
+      { type: 'p', html: 'You can also search <b>inside</b> one element, not the whole page, and walk <b>up</b> the tree to the nearest ancestor that matches a selector with <code>closest</code>:' },
+      { type: 'code', lang: 'js', code:
+`const card = document.querySelector('.tour');
+card.querySelector('h3');          // the h3 inside this card only
+
+const button = document.querySelector('.tour button');
+button.closest('.tour');           // the card this button is in` },
+      { type: 'trap', title: 'Common mistake: changing the list instead of each item', html: '<code>document.querySelectorAll(\'.price\').textContent = \'…\'</code> does nothing useful: the list itself has no text. Loop over the list and change each element.' },
+
+      { type: 'h', text: 'Attributes' },
+      { type: 'p', html: 'Every HTML attribute can be read and changed. The general tools work for any attribute:' },
+      { type: 'table', head: ['Code', 'What it does'], rows: [
+        ['<code>el.getAttribute(\'href\')</code>', 'Reads an attribute, as text. <code>null</code> if it is missing.'],
+        ['<code>el.setAttribute(\'aria-current\', \'page\')</code>', 'Adds or changes an attribute.'],
+        ['<code>el.removeAttribute(\'hidden\')</code>', 'Takes an attribute away.'],
+        ['<code>el.hasAttribute(\'disabled\')</code>', '<code>true</code> or <code>false</code>.'],
+      ] },
+      { type: 'p', html: 'The most common attributes also have a shortcut <b>property</b> with the same name: <code>img.src</code>, <code>img.alt</code>, <code>a.href</code>, <code>input.value</code>, <code>el.id</code>, <code>el.hidden</code>, <code>button.disabled</code>. For <code>true</code>/<code>false</code> attributes like <code>hidden</code> and <code>disabled</code>, the property is the easiest way: <code>button.disabled = true;</code>' },
+
+      { type: 'h', text: 'Your own data: data-* and dataset' },
+      { type: 'p', html: 'HTML lets you store your own values on any element with attributes that start with <code>data-</code>. JavaScript reads them through <code>dataset</code>. A name with dashes becomes camelCase:' },
+      { type: 'code', lang: 'js', code:
+`// <li class="tour" data-price="45" data-tour-id="sunset">
+
+const tour = document.querySelector('.tour');
+tour.dataset.price          // '45', always a string
+tour.dataset.tourId         // 'sunset' (data-tour-id becomes tourId)
+Number(tour.dataset.price)  // 45, a number you can calculate with
+
+tour.dataset.booked = 'yes'; // adds data-booked="yes"` },
+      { type: 'tip', title: 'CSS can see data attributes too', html: 'A selector like <code>[data-booked="yes"]</code> works in CSS. So JavaScript can set a data attribute, and CSS decides how it looks, just like with classes.' },
+
+      { type: 'h', text: 'Building HTML from data' },
+      { type: 'p', html: 'In chapter JS3 you built list items. Bigger pieces are built the same way: create each element, fill it, and append children to their parent. Here a <b>list of objects</b> holds the data. An object groups several values with names, like <code>{ name: \'Sunset cruise\', hours: 3 }</code>, and <code>tour.name</code> reads one of them. Chapter JS8 covers objects properly.' },
+      { type: 'code', lang: 'js', code:
+`const tour = { name: 'Sunset cruise', hours: 3, price: 45 };
+
+const card = document.createElement('article');
+card.className = 'tour';
+card.dataset.price = tour.price;
+
+const title = document.createElement('h3');
+title.textContent = tour.name;
+
+const info = document.createElement('p');
+info.textContent = tour.hours + ' hours · €' + tour.price;
+
+card.append(title, info);                     // append can take several
+document.querySelector('#tours').append(card);` },
+      { type: 'table', head: ['Code', 'What it does'], rows: [
+        ['<code>parent.append(a, b)</code>', 'Adds at the end, inside the parent.'],
+        ['<code>parent.prepend(a)</code>', 'Adds at the start, inside the parent.'],
+        ['<code>el.before(a)</code>, <code>el.after(a)</code>', 'Adds next to an element, outside it.'],
+        ['<code>el.remove()</code>', 'Takes the element off the page.'],
+        ['<code>parent.replaceChildren()</code>', 'Empties the parent. With arguments, replaces everything inside with them.'],
+      ] },
+      { type: 'trap', title: 'innerHTML and safety', html: 'You will see <code>el.innerHTML = \'&lt;h3&gt;\' + name + \'&lt;/h3&gt;\'</code> in many tutorials. It is short, but if <code>name</code> comes from a visitor (a form, a review, a URL), they can put their own HTML, and even scripts, into your page. Use <code>textContent</code> for any text, and <code>createElement</code> for structure. Keep <code>innerHTML</code> for fixed HTML that you wrote yourself.' },
+
+      { type: 'buildalong', title: 'A list of boat tours from data', jsMode: true, height: 340,
+        html: '<h2>Boat tours from Chania</h2>\n<div id="tours" class="tours"></div>\n<p id="summary"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.tours { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }\n.tour { border: 1px solid #d0d7e2; border-radius: 12px; padding: 1rem; }\n.tour h3 { margin: 0 0 0.25rem; }\n.tour p { margin: 0; color: #555; }\n.tour[data-family="yes"] { border-color: #1a7f37; }\n.tour[data-family="yes"]::after { content: "Good for families"; display: block; margin-top: 0.5rem; color: #1a7f37; font-weight: 600; }',
+        steps: [
+          { title: 'The data', text: 'Three tours, each an object with a name, hours, price and whether it suits families. The grid in the HTML is still empty.', js: "const tours = [\n  { name: 'Sunset cruise', hours: 3, price: 45, family: false },\n  { name: 'Balos lagoon', hours: 8, price: 30, family: true },\n  { name: 'Dolphin watching', hours: 2, price: 25, family: true },\n];\n" },
+          { title: 'One card for each tour', text: 'A loop creates an <code>article</code> with an <code>h3</code> and a <code>p</code> for each tour and appends it to the grid. Try Phone and Desktop: the grid comes from the CSS, so the cards stack or sit side by side by themselves.', js: "const tours = [\n  { name: 'Sunset cruise', hours: 3, price: 45, family: false },\n  { name: 'Balos lagoon', hours: 8, price: 30, family: true },\n  { name: 'Dolphin watching', hours: 2, price: 25, family: true },\n];\nconst grid = document.querySelector('#tours');\n\nfor (const tour of tours) {\n  const card = document.createElement('article');\n  card.className = 'tour';\n  const title = document.createElement('h3');\n  title.textContent = tour.name;\n  const info = document.createElement('p');\n  info.textContent = tour.hours + ' hours · €' + tour.price;\n  card.append(title, info);\n  grid.append(card);\n}\n" },
+          { title: 'A data attribute for CSS', text: 'For family tours, the script sets <code>data-family="yes"</code>. The green border and the label come from a CSS attribute selector: JavaScript marks, CSS styles.', js: "const tours = [\n  { name: 'Sunset cruise', hours: 3, price: 45, family: false },\n  { name: 'Balos lagoon', hours: 8, price: 30, family: true },\n  { name: 'Dolphin watching', hours: 2, price: 25, family: true },\n];\nconst grid = document.querySelector('#tours');\n\nfor (const tour of tours) {\n  const card = document.createElement('article');\n  card.className = 'tour';\n  if (tour.family) {\n    card.dataset.family = 'yes';\n  }\n  const title = document.createElement('h3');\n  title.textContent = tour.name;\n  const info = document.createElement('p');\n  info.textContent = tour.hours + ' hours · €' + tour.price;\n  card.append(title, info);\n  grid.append(card);\n}\n" },
+          { title: 'Read the page back', text: 'Now that the cards exist, <code>querySelectorAll</code> can find them. The summary counts all cards and the family ones, read back from the DOM with an attribute selector.', js: "const tours = [\n  { name: 'Sunset cruise', hours: 3, price: 45, family: false },\n  { name: 'Balos lagoon', hours: 8, price: 30, family: true },\n  { name: 'Dolphin watching', hours: 2, price: 25, family: true },\n];\nconst grid = document.querySelector('#tours');\n\nfor (const tour of tours) {\n  const card = document.createElement('article');\n  card.className = 'tour';\n  if (tour.family) {\n    card.dataset.family = 'yes';\n  }\n  const title = document.createElement('h3');\n  title.textContent = tour.name;\n  const info = document.createElement('p');\n  info.textContent = tour.hours + ' hours · €' + tour.price;\n  card.append(title, info);\n  grid.append(card);\n}\n\nconst all = document.querySelectorAll('.tour').length;\nconst family = document.querySelectorAll('.tour[data-family=\"yes\"]').length;\ndocument.querySelector('#summary').textContent = all + ' tours, ' + family + ' good for families.';\n" },
+        ] },
+      { type: 'phone', title: 'Let CSS do the layout', html: 'The script above never asks how wide the screen is. It builds plain HTML, and the CSS grid with <code>auto-fit</code> from chapter 25 decides how many cards fit in a row. Keep it that way: JavaScript that sets widths or columns is harder to change and often breaks on a size you did not test.' },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'playground', tab: 'js', height: 260,
+        html: '<ul class="menu">\n  <li data-price="8.5">Greek salad <span class="price"></span></li>\n  <li data-price="12">Moussaka <span class="price"></span></li>\n  <li data-price="16">Grilled fish <span class="price"></span></li>\n</ul>\n<a id="map" href="https://www.openstreetmap.org">See the map</a>',
+        css: '.price { font-weight: 700; color: #1a7f37; }\n.dear .price { color: #c1121f; }',
+        js: "for (const item of document.querySelectorAll('.menu li')) {\n  const price = Number(item.dataset.price);\n  item.querySelector('.price').textContent = '€' + price.toFixed(2);\n  if (price > 15) {\n    item.classList.add('dear');\n  }\n}\n\nconst link = document.querySelector('#map');\nconsole.log(link.getAttribute('href'));\nlink.setAttribute('aria-label', 'See the map (opens OpenStreetMap)');\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js06-e1', kind: 'practice', tab: 'js', title: 'Fill in every price', height: 220,
+        task: '<p>Each <code>li</code> has its price in <code>data-price</code>. For <b>every</b> item:</p><ul><li>put the price into its <code>.price</code> span as <b>€8.50</b> (a euro sign and two decimals);</li><li>if the price is under 10, add the class <code>cheap</code> to the <code>li</code>.</li></ul>',
+        html: '<h2>Bakery</h2>\n<ul class="items">\n  <li data-price="1.2">Koulouri <span class="price"></span></li>\n  <li data-price="3.5">Spinach pie <span class="price"></span></li>\n  <li data-price="14">Orange cake <span class="price"></span></li>\n  <li data-price="8.5">Box of cookies <span class="price"></span></li>\n</ul>',
+        css: '.price { font-weight: 700; }\n.cheap .price { color: #1a7f37; }',
+        js: '// Your code here\n',
+        hint: "<code>for (const item of document.querySelectorAll('.items li')) { … }</code>. Inside: <code>const price = Number(item.dataset.price);</code>, then <code>item.querySelector('.price')</code> to find this item’s span.",
+        solution: { js: "for (const item of document.querySelectorAll('.items li')) {\n  const price = Number(item.dataset.price);\n  item.querySelector('.price').textContent = '€' + price.toFixed(2);\n  if (price < 10) {\n    item.classList.add('cheap');\n  }\n}\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('.price')].map(CK.text).join('|') === '€1.20|€3.50|€14.00|€8.50', msg: 'Every price shows with a euro sign and two decimals.' },
+          { t: (d) => [...d.querySelectorAll('.items li')].map((l) => l.classList.contains('cheap')).join() === 'true,true,false,true', msg: 'The three items under €10 have the class <code>cheap</code>, the cake does not.' },
+          { t: (d) => /querySelectorAll/.test(CK.js(d)) && /dataset/.test(CK.js(d)), msg: 'The code uses <code>querySelectorAll</code> and <code>dataset</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js06-e2', kind: 'target', tab: 'js', title: 'Cards for the walking trails', height: 360,
+        task: '<p>Build one card in <code>#trails</code> for each trail in the array, so the page matches the target. Each card is:</p><pre>&lt;article class="trail" data-level="easy"&gt;\n  &lt;h3&gt;Samaria Gorge&lt;/h3&gt;\n  &lt;p&gt;16 km · hard&lt;/p&gt;\n&lt;/article&gt;</pre><p>with the trail’s own name, km and level, and <code>data-level</code> set to the level. The CSS is ready: one column on a phone, three on a desktop, and a colour for each level.</p>',
+        html: '<h2>Walking trails in Crete</h2>\n<div id="trails" class="trails"></div>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.trails { display: grid; gap: 1rem; }\n@media (min-width: 700px) {\n  .trails { grid-template-columns: repeat(3, 1fr); }\n}\n.trail { border-left: 6px solid #999; background: #f6f8fb; border-radius: 8px; padding: 0.75rem 1rem; }\n.trail h3 { margin: 0; }\n.trail p { margin: 0.25rem 0 0; }\n.trail[data-level="easy"] { border-color: #1a7f37; }\n.trail[data-level="medium"] { border-color: #e0a800; }\n.trail[data-level="hard"] { border-color: #c1121f; }',
+        js: "const trails = [\n  { name: 'Samaria Gorge', km: 16, level: 'hard' },\n  { name: 'Imbros Gorge', km: 8, level: 'medium' },\n  { name: 'Agia Irini', km: 7, level: 'easy' },\n];\n\n// Build the cards here\n",
+        hint: "Inside a <code>for…of</code> loop: <code>createElement('article')</code>, set <code>className = 'trail'</code> and <code>dataset.level = trail.level</code>, create the <code>h3</code> and <code>p</code>, <code>append</code> them to the card, and the card to <code>#trails</code>.",
+        solution: { js: "const trails = [\n  { name: 'Samaria Gorge', km: 16, level: 'hard' },\n  { name: 'Imbros Gorge', km: 8, level: 'medium' },\n  { name: 'Agia Irini', km: 7, level: 'easy' },\n];\n\nconst box = document.querySelector('#trails');\nfor (const trail of trails) {\n  const card = document.createElement('article');\n  card.className = 'trail';\n  card.dataset.level = trail.level;\n  const title = document.createElement('h3');\n  title.textContent = trail.name;\n  const info = document.createElement('p');\n  info.textContent = trail.km + ' km · ' + trail.level;\n  card.append(title, info);\n  box.append(card);\n}\n" },
+        checks: [
+          { t: (d) => d.querySelectorAll('#trails > article.trail').length === 3, msg: 'There are three <code>article.trail</code> cards inside <code>#trails</code>.' },
+          { t: (d) => [...d.querySelectorAll('.trail h3')].map(CK.text).join('|') === 'Samaria Gorge|Imbros Gorge|Agia Irini', msg: 'Each card has an <code>h3</code> with the trail name, in order.' },
+          { t: (d) => [...d.querySelectorAll('.trail p')].map(CK.text).join('|') === '16 km · hard|8 km · medium|7 km · easy', msg: 'Each card has a <code>p</code> like “16 km · hard”.' },
+          { t: (d) => [...d.querySelectorAll('.trail')].map((c) => c.dataset.level).join() === 'hard,medium,easy', msg: 'Each card has the right <code>data-level</code>, so its colour shows.' },
+          { t: (d) => !/innerHTML/.test(CK.js(d)), msg: 'The cards are built with <code>createElement</code>, not <code>innerHTML</code>.' },
+          { w: 360, t: (d) => { const c = [...d.querySelectorAll('.trail')]; return c.length === 3 && c[1].getBoundingClientRect().top > c[0].getBoundingClientRect().bottom - 1; }, msg: 'On a phone, the cards stack in one column.' },
+          { w: 1280, t: (d) => { const c = [...d.querySelectorAll('.trail')]; return c.length === 3 && Math.abs(c[0].getBoundingClientRect().top - c[2].getBoundingClientRect().top) < 2; }, msg: 'On a desktop, the three cards sit in one row.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js06-e3', kind: 'fix', tab: 'js', title: 'Room types that will not show', height: 220,
+        task: '<p>Each room should show its type, read from <code>data-room-type</code>: <b>Sea view</b>, <b>Garden</b> and <b>Family suite</b>. Read the error, then fix the two mistakes.</p>',
+        html: '<ul class="rooms">\n  <li class="room" data-room-type="Sea view">Room 1: <b class="type"></b></li>\n  <li class="room" data-room-type="Garden">Room 2: <b class="type"></b></li>\n  <li class="room" data-room-type="Family suite">Room 3: <b class="type"></b></li>\n</ul>',
+        js: "const rooms = document.querySelector('.room');\n\nfor (const room of rooms) {\n  room.querySelector('.type').textContent = room.dataset.room-type;\n}\n",
+        hint: '<code>querySelector</code> finds only one element, and one element is not a list you can loop over: use <code>querySelectorAll</code>. And <code>data-room-type</code> is read as <code>dataset.roomType</code>; with a dash, JavaScript reads <code>room-type</code> as “room minus type”.',
+        solution: { js: "const rooms = document.querySelectorAll('.room');\n\nfor (const room of rooms) {\n  room.querySelector('.type').textContent = room.dataset.roomType;\n}\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('.type')].map(CK.text).join('|') === 'Sea view|Garden|Family suite', msg: 'The three rooms show “Sea view”, “Garden” and “Family suite”.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>document.querySelectorAll(\'.card\')</code> give you?', options: ['The first card', 'A list of all the cards', 'The number of cards'], a: 1,
+          why: 'A list (a NodeList) of every match. Loop over it with <code>for…of</code>; its <code>.length</code> is the number.' },
+        { q: 'An element has <code>data-tour-id="balos"</code>. How do you read it?', options: ['<code>el.dataset.tour-id</code>', '<code>el.dataset.tourId</code>', '<code>el.data.tourId</code>'], a: 1,
+          why: 'Dashes in a data attribute name become camelCase in <code>dataset</code>.' },
+        { q: 'A visitor’s name goes into a card. Which is safe?', options: ['<code>card.innerHTML = name</code>', '<code>card.textContent = name</code>', 'Both are the same'], a: 1,
+          why: '<code>textContent</code> always treats the value as plain text. With <code>innerHTML</code>, a visitor could put their own HTML into your page.' },
+        { q: 'A button is inside a card. Which finds the card from the button?', options: ['<code>button.querySelector(\'.card\')</code>', '<code>button.closest(\'.card\')</code>', '<code>document.querySelector(\'.card\')</code>'], a: 1,
+          why: '<code>closest</code> walks up the tree to the nearest ancestor that matches. <code>querySelector</code> only looks inside.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'The DOM is the page as a tree of objects. JavaScript changes the tree, and the browser redraws.',
+        '<code>querySelectorAll</code> finds all matches; loop over them. <code>el.querySelector</code> searches inside one element, <code>el.closest</code> searches up.',
+        'Read and change attributes with <code>getAttribute</code>, <code>setAttribute</code> and <code>removeAttribute</code>, or with properties like <code>src</code>, <code>href</code>, <code>hidden</code>.',
+        'Keep your own values in <code>data-*</code> attributes and read them with <code>dataset</code>; they are strings.',
+        'Build HTML with <code>createElement</code>, <code>textContent</code> and <code>append</code>. Avoid <code>innerHTML</code> for anything a visitor wrote.',
+        'Let CSS do the layout; JavaScript builds plain HTML and marks it with classes or data attributes.',
+      ] },
+    ],
+  },
+  js07: {
+    sub: 'What the browser tells you about each event, stopping its default action, the keyboard, and one listener for many elements',
+    blocks: [
+      { type: 'lead', html: 'In chapter JS5 you listened for clicks and typing. This chapter goes further. Every listener receives an <b>event object</b> full of useful facts: which element was clicked, which key was pressed. You will learn to stop the browser’s own action when you replace it, to support the keyboard properly, and a powerful pattern called <b>event delegation</b>: one listener that serves a whole gallery, menu or list.' },
+
+      { type: 'h', text: 'The event object' },
+      { type: 'p', html: 'The browser passes one argument to your listener: an object describing what happened. Its usual name is <code>event</code> (or just <code>e</code>):' },
+      { type: 'code', lang: 'js', code:
+`button.addEventListener('click', (event) => {
+  console.log(event.type);           // 'click'
+  console.log(event.target);         // the element that was really clicked
+  console.log(event.currentTarget);  // the element the listener is on
+});` },
+      { type: 'table', head: ['Property', 'What it tells you'], rows: [
+        ['<code>event.type</code>', 'Which event: <code>\'click\'</code>, <code>\'keydown\'</code>, <code>\'input\'</code>…'],
+        ['<code>event.target</code>', 'The exact element where it happened. If a button holds an icon and the icon was clicked, this is the icon.'],
+        ['<code>event.currentTarget</code>', 'The element you put the listener on.'],
+        ['<code>event.key</code>', 'For keyboard events: the key, like <code>\'Enter\'</code>, <code>\'Escape\'</code>, <code>\'ArrowRight\'</code> or <code>\'a\'</code>.'],
+      ] },
+
+      { type: 'h', text: 'Events bubble up' },
+      { type: 'p', html: 'When you click a <code>&lt;b&gt;</code> inside a <code>&lt;button&gt;</code> inside a <code>&lt;li&gt;</code> inside a <code>&lt;ul&gt;</code>, the click happens on all of them: first the <code>b</code>, then it <b>bubbles</b> up to the button, the li, the ul, and on up to the document. A listener on any of those ancestors hears it. This is what makes the next two ideas work.' },
+      { type: 'flow', items: [
+        '<code>&lt;b&gt;</code>: the click starts here. <code>event.target</code> is this element.',
+        '<code>&lt;button&gt;</code>: the click bubbles up.',
+        '<code>&lt;li&gt;</code>, then <code>&lt;ul&gt;</code>: still bubbling. A listener here still runs.',
+        '<code>document</code>: the very top. A listener here hears clicks from the whole page.',
+      ] },
+
+      { type: 'h', text: 'Event delegation: one listener for many' },
+      { type: 'p', html: 'Instead of adding a listener to each of twenty buttons, add <b>one</b> to their parent, and ask which button the click came from. <code>event.target.closest(\'button\')</code> finds the button even when an icon or a bold word inside it was clicked:' },
+      { type: 'code', lang: 'js', code:
+`const list = document.querySelector('#rooms');
+
+list.addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;              // the click was in a gap, not on a button
+  console.log('You chose', button.dataset.room);
+});` },
+      { type: 'p', html: 'Delegation has two big advantages. There is only one listener, however many items there are. And it works for items <b>added later</b> by JavaScript, like the cards you built in chapter JS6, without adding new listeners.' },
+      { type: 'trap', title: 'Common mistake: trusting event.target', html: 'With <code>&lt;button&gt;&lt;b&gt;Sea view&lt;/b&gt; €80&lt;/button&gt;</code>, a click on the words “Sea view” makes <code>event.target</code> the <code>&lt;b&gt;</code>, which has no <code>data-room</code>. Always go up to the element you want with <code>closest()</code>, and check that you found one.' },
+
+      { type: 'h', text: 'preventDefault: stop the browser’s own action' },
+      { type: 'p', html: 'Some events have a <b>default action</b>: a link goes to its address, a form sends its data and loads a new page. When your JavaScript does the job instead, stop the default with <code>event.preventDefault()</code>:' },
+      { type: 'code', lang: 'js', code:
+`// <a href="#map" class="show-map">Show the map</a>
+link.addEventListener('click', (event) => {
+  event.preventDefault();          // do not jump to #map
+  mapBox.hidden = false;           // show the map in place instead
+});` },
+      { type: 'p', html: 'Notice the <code>href</code>: without JavaScript, the link still jumps to the map. With JavaScript, it does something better. That is <b>progressive enhancement</b>: the page works first, and JavaScript improves it. You will use <code>preventDefault</code> most with forms, in chapter JS9.' },
+
+      { type: 'h', text: 'Keyboard events' },
+      { type: 'p', html: 'Not everyone uses a mouse or a touch screen. <code>keydown</code> fires when a key is pressed; <code>event.key</code> says which one. A listener on <code>document</code> hears keys pressed anywhere on the page:' },
+      { type: 'code', lang: 'js', code:
+`document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    closeMenu();
+  }
+});` },
+      { type: 'table', head: ['Key', 'event.key', 'Usual meaning'], rows: [
+        ['Esc', '<code>\'Escape\'</code>', 'Close a menu, a dialog, a popup.'],
+        ['Enter', '<code>\'Enter\'</code>', 'Do it. (Buttons already react to Enter and Space with a click.)'],
+        ['← →', '<code>\'ArrowLeft\'</code>, <code>\'ArrowRight\'</code>', 'Previous and next, in a gallery or tabs.'],
+        ['Tab', '<code>\'Tab\'</code>', 'Move to the next control. Do not change what Tab does.'],
+      ] },
+      { type: 'tip', title: 'Buttons give you the keyboard for free', html: 'A <code>click</code> listener on a real <code>&lt;button&gt;</code> already runs for Enter and Space. You only need <code>keydown</code> for extra keys like Escape and the arrows.' },
+
+      { type: 'h', text: 'Other useful events' },
+      { type: 'table', head: ['Event', 'When it fires'], rows: [
+        ['<code>click</code>', 'Click, tap, or Enter/Space on a button or link.'],
+        ['<code>input</code>', 'The text or value of a field changes, at every key.'],
+        ['<code>change</code>', 'A checkbox, radio or select is changed, or a text field is left after a change.'],
+        ['<code>submit</code>', 'A form is sent (chapter JS9).'],
+        ['<code>keydown</code>', 'A key is pressed.'],
+        ['<code>focusin</code>, <code>focusout</code>', 'An element (or one inside it) gets or loses the keyboard focus.'],
+      ] },
+      { type: 'p', html: 'A listener can also run just once, with a third argument: <code>button.addEventListener(\'click\', start, { once: true });</code>.' },
+
+      { type: 'buildalong', title: 'One listener for a whole gallery', jsMode: true, height: 400,
+        html: '<figure class="big">\n  <img id="photo" src="images/sea.svg" alt="The sea at sunset" width="640" height="400">\n  <figcaption id="caption">The sea at sunset</figcaption>\n</figure>\n<ul class="thumbs" id="thumbs">\n  <li><button type="button" aria-pressed="true" data-src="images/sea.svg"><img src="images/sea.svg" alt="The sea at sunset"></button></li>\n  <li><button type="button" aria-pressed="false" data-src="images/terrace.svg"><img src="images/terrace.svg" alt="Our terrace"></button></li>\n  <li><button type="button" aria-pressed="false" data-src="images/fish.svg"><img src="images/fish.svg" alt="Fresh fish on ice"></button></li>\n  <li><button type="button" aria-pressed="false" data-src="images/wine.svg"><img src="images/wine.svg" alt="Local wine"></button></li>\n</ul>',
+        css: 'img { max-width: 100%; height: auto; display: block; }\n.big { margin: 0 0 0.75rem; }\n.big img { border-radius: 10px; }\nfigcaption { margin-top: 0.25rem; font-weight: 600; }\n.thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; list-style: none; margin: 0; padding: 0; }\n.thumbs button { display: block; width: 100%; padding: 0; border: 3px solid transparent; border-radius: 8px; background: none; cursor: pointer; }\n.thumbs button[aria-pressed="true"] { border-color: #3a5bd9; }\n.thumbs img { border-radius: 5px; }',
+        steps: [
+          { title: 'HTML and CSS', text: 'A big photo and four thumbnails. Each thumbnail is a real <code>button</code>, holding an image with alt text, so it works with the keyboard and screen readers. Nothing happens on a click yet.', js: "// No JavaScript yet\n" },
+          { title: 'One listener on the list', text: 'One listener on the <code>ul</code> hears clicks on every thumbnail. <code>closest(\'button\')</code> goes from the clicked <code>img</code> up to its button. Click a thumbnail and look at the Console panel.', js: "const thumbs = document.querySelector('#thumbs');\n\nthumbs.addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  console.log('Show', button.dataset.src);\n});\n" },
+          { title: 'Show the photo', text: 'A function <code>show(button)</code> copies the source and the alt text into the big photo and the caption, and moves <code>aria-pressed</code> to the chosen thumbnail.', js: "const thumbs = document.querySelector('#thumbs');\nconst photo = document.querySelector('#photo');\nconst caption = document.querySelector('#caption');\n\nfunction show(button) {\n  const alt = button.querySelector('img').alt;\n  photo.src = button.dataset.src;\n  photo.alt = alt;\n  caption.textContent = alt;\n  for (const b of thumbs.querySelectorAll('button')) {\n    b.setAttribute('aria-pressed', b === button);\n  }\n}\n\nthumbs.addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  show(button);\n});\n" },
+          { title: 'Arrow keys', text: 'For keyboard users, the left and right arrows move through the photos while a thumbnail has focus. The listener is again on the list; the arrow keys find the button before or after the current one.', js: "const thumbs = document.querySelector('#thumbs');\nconst photo = document.querySelector('#photo');\nconst caption = document.querySelector('#caption');\nconst buttons = [...thumbs.querySelectorAll('button')];\n\nfunction show(button) {\n  const alt = button.querySelector('img').alt;\n  photo.src = button.dataset.src;\n  photo.alt = alt;\n  caption.textContent = alt;\n  for (const b of buttons) {\n    b.setAttribute('aria-pressed', b === button);\n  }\n}\n\nthumbs.addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  show(button);\n});\n\nthumbs.addEventListener('keydown', (event) => {\n  const i = buttons.indexOf(event.target.closest('button'));\n  if (i === -1) return;\n  let next = -1;\n  if (event.key === 'ArrowRight') next = (i + 1) % buttons.length;\n  if (event.key === 'ArrowLeft') next = (i - 1 + buttons.length) % buttons.length;\n  if (next === -1) return;\n  event.preventDefault();\n  buttons[next].focus();\n  show(buttons[next]);\n});\n" },
+        ] },
+      { type: 'tip', title: 'Two small new tools', html: '<code>[...list]</code> turns a NodeList into a real array, so <code>indexOf</code> can find a button’s position (<code>-1</code> means “not in the list”). <code>%</code> is the remainder after dividing: <code>(3 + 1) % 4</code> is 0, so after the last photo you go back to the first.' },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Click the words and the price inside each button and watch the Console panel: <code>target</code> changes, <code>closest</code> always finds the button. Press keys too.' },
+      { type: 'playground', tab: 'js', height: 240,
+        html: '<ul id="rooms">\n  <li><button type="button" data-room="sea"><b>Sea view</b> €80</button></li>\n  <li><button type="button" data-room="garden"><b>Garden</b> €65</button></li>\n</ul>\n<p id="key">Press any key…</p>',
+        css: '#rooms { list-style: none; padding: 0; display: flex; gap: 0.5rem; flex-wrap: wrap; }\nbutton { min-height: 44px; padding: 0 1rem; font: inherit; }',
+        js: "document.querySelector('#rooms').addEventListener('click', (event) => {\n  console.log('target:', event.target.tagName);\n  const button = event.target.closest('button');\n  if (!button) return;\n  console.log('room:', button.dataset.room);\n});\n\ndocument.addEventListener('keydown', (event) => {\n  document.querySelector('#key').textContent = 'You pressed: ' + event.key;\n});\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js07-e1', kind: 'practice', tab: 'js', title: 'Escape closes the notice', height: 200,
+        task: '<p>The cookie notice has a close button. Make it close (set <code>hidden</code> to <code>true</code>) in two ways:</p><ul><li>a click on the <b>Close</b> button;</li><li>the <b>Escape</b> key, pressed anywhere on the page. Other keys must not close it.</li></ul>',
+        html: '<p>Welcome to our shop.</p>\n<div id="notice" class="notice" role="region" aria-label="Notice">\n  <p>We only use the cookies needed for your basket.</p>\n  <button type="button" id="close">Close</button>\n</div>',
+        css: '.notice { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; background: #1f3a5f; color: white; padding: 0.75rem 1rem; border-radius: 10px; }\n.notice button { min-height: 44px; padding: 0 1rem; font: inherit; }',
+        js: "const notice = document.querySelector('#notice');\n\n// Your listeners here\n",
+        hint: "A click listener on <code>#close</code> sets <code>notice.hidden = true</code>. For the key: <code>document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { … } });</code>",
+        solution: { js: "const notice = document.querySelector('#notice');\n\ndocument.querySelector('#close').addEventListener('click', () => {\n  notice.hidden = true;\n});\n\ndocument.addEventListener('keydown', (event) => {\n  if (event.key === 'Escape') {\n    notice.hidden = true;\n  }\n});\n" },
+        checks: [
+          { t: async (d) => { await CK.key(d.body, 'a'); await CK.key(d.body, 'Enter'); return !d.querySelector('#notice').hidden; }, msg: 'Other keys, like A and Enter, do not close the notice.' },
+          { t: async (d) => { await CK.key(d.body, 'Escape'); return d.querySelector('#notice').hidden; }, msg: 'Escape closes the notice.' },
+          { t: async (d) => { const n = d.querySelector('#notice'); n.hidden = false; await CK.click(d.querySelector('#close')); return n.hidden; }, msg: 'The Close button closes it too.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js07-e2', kind: 'target', tab: 'js', title: 'Pick your interests with one listener', height: 240,
+        task: '<p>Using <b>one</b> listener on <code>#tags</code> (event delegation):</p><ul><li>a click on a tag button flips its <code>aria-pressed</code> between <code>"true"</code> and <code>"false"</code>;</li><li><code>#chosen</code> then lists the pressed tags, like <b>Chosen: Beaches, Hiking</b>, in the order they appear, or <b>Chosen: nothing yet</b> when none is pressed;</li><li>a click in the gap between buttons does nothing, with no error.</li></ul>',
+        html: '<p>What do you like?</p>\n<ul id="tags" class="tags">\n  <li><button type="button" aria-pressed="false">Beaches</button></li>\n  <li><button type="button" aria-pressed="false">Food</button></li>\n  <li><button type="button" aria-pressed="false">Hiking</button></li>\n  <li><button type="button" aria-pressed="false">History</button></li>\n</ul>\n<p id="chosen">Chosen: nothing yet</p>',
+        css: '.tags { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0; padding: 0.5rem; }\n.tags button { min-height: 44px; padding: 0 1rem; font: inherit; border: 2px solid #3a5bd9; border-radius: 999px; background: white; color: #3a5bd9; }\n.tags button[aria-pressed="true"] { background: #3a5bd9; color: white; }',
+        js: "const tags = document.querySelector('#tags');\nconst chosen = document.querySelector('#chosen');\n\n// One listener here\n",
+        hint: "Inside the listener: <code>const button = event.target.closest('button'); if (!button) return;</code>. Flip it with <code>button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') !== 'true')</code>. Then collect the text of <code>tags.querySelectorAll('[aria-pressed=\"true\"]')</code> into an array and use <code>.join(', ')</code>.",
+        solution: { js: "const tags = document.querySelector('#tags');\nconst chosen = document.querySelector('#chosen');\n\ntags.addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  const pressed = button.getAttribute('aria-pressed') === 'true';\n  button.setAttribute('aria-pressed', !pressed);\n\n  const names = [];\n  for (const b of tags.querySelectorAll('[aria-pressed=\"true\"]')) {\n    names.push(b.textContent);\n  }\n  if (names.length === 0) {\n    chosen.textContent = 'Chosen: nothing yet';\n  } else {\n    chosen.textContent = 'Chosen: ' + names.join(', ');\n  }\n});\n" },
+        checks: [
+          { t: async (d) => { const b = d.querySelectorAll('#tags button'); await CK.click(b[2]); await CK.click(b[0]); return b[0].getAttribute('aria-pressed') === 'true' && b[2].getAttribute('aria-pressed') === 'true' && b[1].getAttribute('aria-pressed') === 'false'; }, msg: 'Clicking Hiking and Beaches presses those two buttons.' },
+          { t: (d) => CK.text(d.querySelector('#chosen')) === 'Chosen: Beaches, Hiking', msg: '<code>#chosen</code> says “Chosen: Beaches, Hiking”, in page order.' },
+          { t: async (d) => { const b = d.querySelectorAll('#tags button'); await CK.click(b[0]); await CK.click(b[2]); return b[0].getAttribute('aria-pressed') === 'false' && CK.text(d.querySelector('#chosen')) === 'Chosen: nothing yet'; }, msg: 'Clicking them again un-presses them, and it says “Chosen: nothing yet”.' },
+          { t: async (d) => { await CK.click(d.querySelector('#tags')); return CK.errors(d).length === 0; }, msg: 'A click in the gap between buttons causes no error.' },
+          { t: (d) => (CK.js(d).match(/addEventListener/g) || []).length === 1, msg: 'There is only one listener.' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone, the tags wrap and nothing scrolls sideways.' },
+        ] },
+      { type: 'exercise', id: 'js07-e3', kind: 'fix', tab: 'js', title: 'The room picker', height: 240,
+        task: '<p>Choosing a room should press only that room’s button and say, for example, <b>You chose: Garden</b>. Now a click on the bold room name says “You chose: undefined”, and old choices stay pressed. Fix both problems. (Clicking the price, outside the bold name, works by luck.)</p>',
+        html: '<ul id="rooms" class="rooms">\n  <li><button type="button" data-name="Sea view" aria-pressed="false"><b>Sea view</b> €80</button></li>\n  <li><button type="button" data-name="Garden" aria-pressed="false"><b>Garden</b> €65</button></li>\n  <li><button type="button" data-name="Family suite" aria-pressed="false"><b>Family suite</b> €120</button></li>\n</ul>\n<p id="choice"></p>',
+        css: '.rooms { list-style: none; padding: 0; display: grid; gap: 0.5rem; }\n.rooms button { width: 100%; min-height: 44px; font: inherit; text-align: left; padding: 0.5rem 1rem; border: 2px solid #d0d7e2; border-radius: 8px; background: white; }\n.rooms button[aria-pressed="true"] { border-color: #1a7f37; background: #e9f7ee; }',
+        js: "const rooms = document.querySelector('#rooms');\n\nrooms.addEventListener('click', (event) => {\n  const button = event.target;\n  button.setAttribute('aria-pressed', 'true');\n  document.querySelector('#choice').textContent = 'You chose: ' + button.dataset.name;\n});\n",
+        hint: 'Use <code>event.target.closest(\'button\')</code>, and stop if it is <code>null</code>. Before pressing the chosen button, loop over all buttons in <code>#rooms</code> and set their <code>aria-pressed</code> to <code>"false"</code>.',
+        solution: { js: "const rooms = document.querySelector('#rooms');\n\nrooms.addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  for (const b of rooms.querySelectorAll('button')) {\n    b.setAttribute('aria-pressed', 'false');\n  }\n  button.setAttribute('aria-pressed', 'true');\n  document.querySelector('#choice').textContent = 'You chose: ' + button.dataset.name;\n});\n" },
+        checks: [
+          { t: async (d) => { await CK.click(d.querySelectorAll('#rooms b')[1]); return CK.text(d.querySelector('#choice')) === 'You chose: Garden'; }, msg: 'A click on the bold name “Garden” says “You chose: Garden”.' },
+          { t: (d) => d.querySelectorAll('#rooms button')[1].getAttribute('aria-pressed') === 'true', msg: 'The Garden button is pressed (not the bold text inside it).' },
+          { t: async (d) => { await CK.click(d.querySelectorAll('#rooms b')[2]); const p = [...d.querySelectorAll('#rooms button')].map((b) => b.getAttribute('aria-pressed')); return p.join() === 'false,false,true' && CK.text(d.querySelector('#choice')) === 'You chose: Family suite'; }, msg: 'Choosing another room leaves only that one pressed.' },
+          { t: async (d) => { await CK.click(d.querySelector('#rooms')); return CK.errors(d).length === 0 && ![...d.querySelectorAll('#rooms [aria-pressed]')].some((x) => x.tagName !== 'BUTTON'); }, msg: 'A click in a gap causes no error, and no other element gets <code>aria-pressed</code>.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'A button holds an icon. The icon is clicked. What is <code>event.target</code>?', options: ['The button', 'The icon', 'The document'], a: 1,
+          why: '<code>target</code> is where the click really happened. <code>closest(\'button\')</code> gets you up to the button.' },
+        { q: 'Why can one listener on a <code>&lt;ul&gt;</code> hear clicks on its buttons?', options: ['Clicks bubble up to every ancestor', 'Lists copy their listeners to children', 'It cannot'], a: 0,
+          why: 'Events bubble up from the target through every ancestor, so the list hears them. That is event delegation.' },
+        { q: 'A link opens a map in place with JavaScript. What else must the listener do?', options: ['Remove the href', 'Call <code>event.preventDefault()</code>', 'Nothing'], a: 1,
+          why: '<code>preventDefault()</code> stops the browser from following the link. Keep the <code>href</code>, so the link still works without JavaScript.' },
+        { q: 'How do you react to the Escape key anywhere on the page?', options: ['<code>document.addEventListener(\'keydown\', …)</code> and check <code>event.key === \'Escape\'</code>', 'A click listener on the body', '<code>window.onescape</code>'], a: 0,
+          why: 'Key events bubble to the document, and <code>event.key</code> names the key.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Every listener receives an event object: <code>type</code>, <code>target</code>, <code>currentTarget</code>, and <code>key</code> for the keyboard.',
+        'Events bubble up from the target through all its ancestors to the document.',
+        'Event delegation: one listener on a parent, <code>event.target.closest(…)</code> to find the item, and a check for <code>null</code>.',
+        'Delegation also works for items that JavaScript adds later.',
+        '<code>event.preventDefault()</code> stops the default action, such as following a link or sending a form.',
+        'Support the keyboard: real buttons for clicks, <code>keydown</code> for Escape and the arrows.',
+      ] },
+    ],
+  },
+  js08: {
+    sub: 'Describe things with objects, and use map, filter, find and sort to turn a list of data into exactly the page you need',
+    blocks: [
+      { type: 'lead', html: 'Most interactive pages follow the same pattern: <b>data</b> (a list of dishes, tours, ferries) goes through a few steps (keep only some, put them in order) and is then <b>drawn</b> as HTML. When the visitor changes something, you run the steps again and draw again. This chapter teaches the two tools for the data, <b>objects</b> and <b>array methods</b>, and the habit of a single <code>render</code> function.' },
+
+      { type: 'h', text: 'Objects: one thing, many facts' },
+      { type: 'p', html: 'An <b>object</b> groups values that belong together, each with a name, called a <b>key</b> (or property). It is written in curly brackets:' },
+      { type: 'code', lang: 'js', code:
+`const dish = {
+  name: 'Gemista',
+  price: 11.5,
+  vegetarian: true,
+  tags: ['oven', 'summer'],
+};
+
+dish.name              // 'Gemista'
+dish.price * 2         // 23
+dish.tags[0]           // 'oven'
+dish.price = 12;       // change a value
+dish.spicy = false;    // add a new key` },
+      { type: 'p', html: 'A <b>list of objects</b>, an array whose items are objects, is the most common shape for data on the web. A menu, a timetable, search results: they are all arrays of objects.' },
+      { type: 'code', lang: 'js', code:
+`const menu = [
+  { name: 'Gemista', price: 11.5, type: 'veg' },
+  { name: 'Grilled octopus', price: 16, type: 'fish' },
+  { name: 'Moussaka', price: 13, type: 'meat' },
+];
+
+menu[1].name           // 'Grilled octopus'
+menu.length            // 3` },
+      { type: 'tip', title: 'Destructuring: a shortcut', html: 'You will often see <code>const { name, price } = dish;</code>. It makes two variables, <code>name</code> and <code>price</code>, from the keys with those names. It is the same as two lines: <code>const name = dish.name;</code> and <code>const price = dish.price;</code>.' },
+
+      { type: 'h', text: 'Four array methods you will use every day' },
+      { type: 'p', html: 'Each of these takes a small function, usually an arrow function, and calls it for every item:' },
+      { type: 'table', head: ['Method', 'Gives back', 'Example'], rows: [
+        ['<code>filter(fn)</code>', 'A new array with only the items for which <code>fn</code> returns <code>true</code>.', '<code>menu.filter((d) =&gt; d.type === \'veg\')</code>'],
+        ['<code>map(fn)</code>', 'A new array of the same length, each item changed by <code>fn</code>.', '<code>menu.map((d) =&gt; d.name)</code> gives the names'],
+        ['<code>find(fn)</code>', 'The first item for which <code>fn</code> is <code>true</code>, or <code>undefined</code>.', '<code>menu.find((d) =&gt; d.name === \'Moussaka\')</code>'],
+        ['<code>sort(fn)</code>', 'The same array, put in order. <code>fn(a, b)</code> returns a negative number if <code>a</code> comes first.', '<code>menu.sort((a, b) =&gt; a.price - b.price)</code>'],
+      ] },
+      { type: 'code', lang: 'js', code:
+`const cheap = menu.filter((dish) => dish.price < 15);
+// [Gemista, Moussaka]
+
+const names = cheap.map((dish) => dish.name);
+// ['Gemista', 'Moussaka']
+
+const octopus = menu.find((dish) => dish.name === 'Grilled octopus');
+console.log(octopus.price);   // 16
+
+const byPrice = [...menu].sort((a, b) => a.price - b.price);
+// Gemista 11.5, Moussaka 13, Grilled octopus 16` },
+      { type: 'p', html: 'Methods can be <b>chained</b>: each one works on the result of the one before. Read the chain from top to bottom, like a recipe:' },
+      { type: 'code', lang: 'js', code:
+`const list = menu
+  .filter((d) => d.type !== 'meat')
+  .sort((a, b) => a.price - b.price)
+  .map((d) => d.name + ' €' + d.price);` },
+      { type: 'trap', title: 'Common mistake: sort changes the original, and sorts text', html: '<code>sort()</code> changes the array itself, so copy it first with <code>[...menu]</code> if you need the original order later. And without a function, <code>sort()</code> compares <i>as text</i>: <code>[9, 100, 12].sort()</code> gives <code>[100, 12, 9]</code>, because “1” comes before “9”. For numbers, always pass <code>(a, b) =&gt; a - b</code>. For text, use <code>(a, b) =&gt; a.name.localeCompare(b.name)</code>.' },
+      { type: 'trap', title: 'Common mistake: curly brackets without return', html: '<code>(d) =&gt; d.price &lt; 15</code> returns the answer. <code>(d) =&gt; { d.price &lt; 15 }</code>, with curly brackets, returns nothing, so <code>filter</code> keeps nothing. With curly brackets you must write <code>return</code>.' },
+
+      { type: 'h', text: 'Data in, HTML out: a render function' },
+      { type: 'p', html: 'Put all the drawing in one function. It takes a list, empties the container, and builds the HTML again. Whatever the visitor does, you work out the new list and call <code>render</code>. There is only one place where HTML is made, so the page can never show something half-updated.' },
+      { type: 'code', lang: 'js', code:
+`function render(dishes) {
+  list.replaceChildren();          // empty it
+  for (const dish of dishes) {
+    const li = document.createElement('li');
+    li.textContent = dish.name + ' · €' + dish.price.toFixed(2);
+    list.append(li);
+  }
+}
+
+render(menu);                                    // everything
+render(menu.filter((d) => d.type === 'fish'));   // only fish` },
+
+      { type: 'buildalong', title: 'A taverna menu you can filter', jsMode: true, height: 420,
+        html: '<h2>Taverna Thalassa</h2>\n<div class="filters" id="filters" role="group" aria-label="Show">\n  <button type="button" data-filter="all" aria-pressed="true">All</button>\n  <button type="button" data-filter="veg" aria-pressed="false">Vegetarian</button>\n  <button type="button" data-filter="fish" aria-pressed="false">Fish</button>\n  <button type="button" data-filter="cheap" aria-pressed="false">Under €15</button>\n</div>\n<p id="count" aria-live="polite"></p>\n<ul id="menu" class="menu"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }\n.filters button { min-height: 44px; padding: 0 1rem; font: inherit; border: 2px solid #0b5563; border-radius: 999px; background: white; color: #0b5563; }\n.filters button[aria-pressed="true"] { background: #0b5563; color: white; }\n.menu { list-style: none; padding: 0; display: grid; gap: 0.5rem; }\n.menu li { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px dashed #c8d0dc; padding: 0.4rem 0; }',
+        steps: [
+          { title: 'The data and a render function', text: 'The menu is an array of objects. <code>render</code> draws any list of dishes, sorted by price, each line with the name and the price. The first call draws everything.', js: "const dishes = [\n  { name: 'Grilled octopus', price: 16, type: 'fish' },\n  { name: 'Gemista', price: 11.5, type: 'veg' },\n  { name: 'Sea bream', price: 19, type: 'fish' },\n  { name: 'Fava', price: 7, type: 'veg' },\n  { name: 'Moussaka', price: 13, type: 'meat' },\n  { name: 'Fried calamari', price: 12, type: 'fish' },\n];\nconst menu = document.querySelector('#menu');\n\nfunction render(list) {\n  menu.replaceChildren();\n  const sorted = [...list].sort((a, b) => a.price - b.price);\n  for (const dish of sorted) {\n    const li = document.createElement('li');\n    const name = document.createElement('span');\n    name.textContent = dish.name;\n    const price = document.createElement('b');\n    price.textContent = '€' + dish.price.toFixed(2);\n    li.append(name, price);\n    menu.append(li);\n  }\n}\n\nrender(dishes);\n" },
+          { title: 'Filter functions', text: 'An object holds one small test function for each filter button, under the same name as the button’s <code>data-filter</code>. A function can be a value in an object, like a number or a string.', js: "const dishes = [\n  { name: 'Grilled octopus', price: 16, type: 'fish' },\n  { name: 'Gemista', price: 11.5, type: 'veg' },\n  { name: 'Sea bream', price: 19, type: 'fish' },\n  { name: 'Fava', price: 7, type: 'veg' },\n  { name: 'Moussaka', price: 13, type: 'meat' },\n  { name: 'Fried calamari', price: 12, type: 'fish' },\n];\nconst menu = document.querySelector('#menu');\n\nconst tests = {\n  all: () => true,\n  veg: (d) => d.type === 'veg',\n  fish: (d) => d.type === 'fish',\n  cheap: (d) => d.price < 15,\n};\n\nfunction render(list) {\n  menu.replaceChildren();\n  const sorted = [...list].sort((a, b) => a.price - b.price);\n  for (const dish of sorted) {\n    const li = document.createElement('li');\n    const name = document.createElement('span');\n    name.textContent = dish.name;\n    const price = document.createElement('b');\n    price.textContent = '€' + dish.price.toFixed(2);\n    li.append(name, price);\n    menu.append(li);\n  }\n}\n\nrender(dishes);\n" },
+          { title: 'One listener for the buttons', text: 'Event delegation from chapter JS7: one listener on the group. It finds the test for the clicked button, filters the dishes and renders again. Try the buttons.', js: "const dishes = [\n  { name: 'Grilled octopus', price: 16, type: 'fish' },\n  { name: 'Gemista', price: 11.5, type: 'veg' },\n  { name: 'Sea bream', price: 19, type: 'fish' },\n  { name: 'Fava', price: 7, type: 'veg' },\n  { name: 'Moussaka', price: 13, type: 'meat' },\n  { name: 'Fried calamari', price: 12, type: 'fish' },\n];\nconst menu = document.querySelector('#menu');\nconst filters = document.querySelector('#filters');\n\nconst tests = {\n  all: () => true,\n  veg: (d) => d.type === 'veg',\n  fish: (d) => d.type === 'fish',\n  cheap: (d) => d.price < 15,\n};\n\nfunction render(list) {\n  menu.replaceChildren();\n  const sorted = [...list].sort((a, b) => a.price - b.price);\n  for (const dish of sorted) {\n    const li = document.createElement('li');\n    const name = document.createElement('span');\n    name.textContent = dish.name;\n    const price = document.createElement('b');\n    price.textContent = '€' + dish.price.toFixed(2);\n    li.append(name, price);\n    menu.append(li);\n  }\n}\n\nfilters.addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  render(dishes.filter(tests[button.dataset.filter]));\n});\n\nrender(dishes);\n" },
+          { title: 'Show the state', text: 'Finally, the pressed button gets <code>aria-pressed="true"</code>, and a count says how many dishes are shown. The count has <code>aria-live="polite"</code> in the HTML, so screen readers announce it after each change.', js: "const dishes = [\n  { name: 'Grilled octopus', price: 16, type: 'fish' },\n  { name: 'Gemista', price: 11.5, type: 'veg' },\n  { name: 'Sea bream', price: 19, type: 'fish' },\n  { name: 'Fava', price: 7, type: 'veg' },\n  { name: 'Moussaka', price: 13, type: 'meat' },\n  { name: 'Fried calamari', price: 12, type: 'fish' },\n];\nconst menu = document.querySelector('#menu');\nconst filters = document.querySelector('#filters');\nconst count = document.querySelector('#count');\n\nconst tests = {\n  all: () => true,\n  veg: (d) => d.type === 'veg',\n  fish: (d) => d.type === 'fish',\n  cheap: (d) => d.price < 15,\n};\n\nfunction render(list) {\n  menu.replaceChildren();\n  const sorted = [...list].sort((a, b) => a.price - b.price);\n  for (const dish of sorted) {\n    const li = document.createElement('li');\n    const name = document.createElement('span');\n    name.textContent = dish.name;\n    const price = document.createElement('b');\n    price.textContent = '€' + dish.price.toFixed(2);\n    li.append(name, price);\n    menu.append(li);\n  }\n  count.textContent = list.length + ' dishes';\n}\n\nfilters.addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  for (const b of filters.querySelectorAll('button')) {\n    b.setAttribute('aria-pressed', b === button);\n  }\n  render(dishes.filter(tests[button.dataset.filter]));\n});\n\nrender(dishes);\n" },
+        ] },
+      { type: 'phone', title: 'Filters on a small screen', html: 'Four filter buttons fit on one line on a desktop. On a phone, <code>flex-wrap: wrap</code> lets them take two lines, and each button stays 44px tall for a thumb. The script does not change at all between sizes.' },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'playground', tab: 'js', height: 200,
+        html: '<ol id="out"></ol>',
+        js: "const ferries = [\n  { to: 'Naxos', hours: 5.5, price: 39 },\n  { to: 'Syros', hours: 3, price: 31 },\n  { to: 'Milos', hours: 7, price: 45 },\n];\n\nconst quick = ferries\n  .filter((f) => f.hours < 6)\n  .sort((a, b) => a.hours - b.hours)\n  .map((f) => f.to + ': ' + f.hours + ' h, €' + f.price);\n\nconsole.log(quick);\nfor (const line of quick) {\n  const li = document.createElement('li');\n  li.textContent = line;\n  document.querySelector('#out').append(li);\n}\n\nconsole.log(ferries.find((f) => f.to === 'Milos'));\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js08-e1', kind: 'practice', tab: 'js', title: 'Names and one ferry', height: 200,
+        task: '<p>Using the array <code>ferries</code>:</p><ol><li>use <code>map</code> to make an array of the destination names, and show it in <code>#names</code> joined with commas: <b>Naxos, Syros, Milos, Paros</b>;</li><li>use <code>find</code> to get the ferry to Milos, and show its hours in <code>#milos</code>: <b>Milos: 7 hours</b>.</li></ol>',
+        html: '<p id="names"></p>\n<p id="milos"></p>',
+        js: "const ferries = [\n  { to: 'Naxos', hours: 5.5 },\n  { to: 'Syros', hours: 3 },\n  { to: 'Milos', hours: 7 },\n  { to: 'Paros', hours: 4 },\n];\n\n// Your code here\n",
+        hint: "<code>ferries.map((f) => f.to).join(', ')</code>. Then <code>const milos = ferries.find((f) => f.to === 'Milos');</code> and use <code>milos.hours</code>.",
+        solution: { js: "const ferries = [\n  { to: 'Naxos', hours: 5.5 },\n  { to: 'Syros', hours: 3 },\n  { to: 'Milos', hours: 7 },\n  { to: 'Paros', hours: 4 },\n];\n\nconst names = ferries.map((f) => f.to);\ndocument.querySelector('#names').textContent = names.join(', ');\n\nconst milos = ferries.find((f) => f.to === 'Milos');\ndocument.querySelector('#milos').textContent = 'Milos: ' + milos.hours + ' hours';\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#names')) === 'Naxos, Syros, Milos, Paros', msg: '<code>#names</code> says “Naxos, Syros, Milos, Paros”.' },
+          { t: (d) => CK.text(d.querySelector('#milos')) === 'Milos: 7 hours', msg: '<code>#milos</code> says “Milos: 7 hours”.' },
+          { t: (d) => /\.map\(/.test(CK.js(d)) && /\.find\(/.test(CK.js(d)), msg: 'The code uses <code>map</code> and <code>find</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js08-e2', kind: 'target', tab: 'js', title: 'Safe beaches, nearest first', height: 260,
+        task: '<p>Show only the beaches that have a lifeguard, <b>nearest first</b>, in <code>#beaches</code>. Each <code>li</code> reads like <b>Kalamaki · 2.5 km</b>. Write a <code>render(list)</code> function and call it with your filtered, sorted list.</p>',
+        html: '<h2>Beaches with a lifeguard</h2>\n<ul id="beaches" class="beaches"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.beaches { padding-left: 1.2rem; }\n.beaches li { padding: 0.25rem 0; }',
+        js: "const beaches = [\n  { name: 'Falasarna', km: 52, lifeguard: true },\n  { name: 'Kalamaki', km: 2.5, lifeguard: true },\n  { name: 'Seitan Limania', km: 22, lifeguard: false },\n  { name: 'Agia Marina', km: 9, lifeguard: true },\n  { name: 'Marathi', km: 16, lifeguard: false },\n];\n\n// Your code here\n",
+        hint: "<code>beaches.filter((b) => b.lifeguard).sort((a, b) => a.km - b.km)</code> gives the list. In <code>render</code>, loop and create one <code>li</code> per beach with <code>b.name + ' · ' + b.km + ' km'</code>.",
+        solution: { js: "const beaches = [\n  { name: 'Falasarna', km: 52, lifeguard: true },\n  { name: 'Kalamaki', km: 2.5, lifeguard: true },\n  { name: 'Seitan Limania', km: 22, lifeguard: false },\n  { name: 'Agia Marina', km: 9, lifeguard: true },\n  { name: 'Marathi', km: 16, lifeguard: false },\n];\n\nconst list = document.querySelector('#beaches');\n\nfunction render(items) {\n  list.replaceChildren();\n  for (const beach of items) {\n    const li = document.createElement('li');\n    li.textContent = beach.name + ' · ' + beach.km + ' km';\n    list.append(li);\n  }\n}\n\nrender(beaches.filter((b) => b.lifeguard).sort((a, b) => a.km - b.km));\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#beaches li')].map(CK.text).join('|') === 'Kalamaki · 2.5 km|Agia Marina · 9 km|Falasarna · 52 km', msg: 'The list shows Kalamaki, Agia Marina and Falasarna, nearest first, like “Kalamaki · 2.5 km”.' },
+          { t: (d) => typeof CK.val(d, 'render') === 'function', msg: 'There is a <code>render</code> function.' },
+          { t: (d) => /\.filter\(/.test(CK.js(d)) && /\.sort\(/.test(CK.js(d)), msg: 'The code uses <code>filter</code> and <code>sort</code>.' },
+          { t: (d) => { try { const ul = d.querySelector('#beaches'); CK.val(d, "render([{ name: 'Test', km: 1, lifeguard: true }])"); const ok = ul.querySelectorAll('li').length === 1; return ok; } catch (e) { return false; } }, msg: '<code>render</code> empties the list first, so calling it again does not add to the old items.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js08-e3', kind: 'fix', tab: 'js', title: 'Prices in the wrong order', height: 220,
+        task: '<p>The page should show the dishes under €15, cheapest first: <b>Fava €4.5</b>, <b>Horiatiki €9</b>, <b>Gemista €12</b>. Right now the list is empty, and the sorted prices line is in a strange order. Fix the two mistakes.</p>',
+        html: '<ul id="cheap"></ul>\n<p id="prices"></p>',
+        js: "const dishes = [\n  { name: 'Gemista', price: 12 },\n  { name: 'Lamb kleftiko', price: 100 },\n  { name: 'Fava', price: 4.5 },\n  { name: 'Horiatiki', price: 9 },\n];\n\nconst cheap = dishes\n  .filter((d) => { d.price < 15 })\n  .sort((a, b) => a.price - b.price);\n\nfor (const dish of cheap) {\n  const li = document.createElement('li');\n  li.textContent = dish.name + ' €' + dish.price;\n  document.querySelector('#cheap').append(li);\n}\n\nconst prices = dishes.map((d) => d.price).sort();\ndocument.querySelector('#prices').textContent = 'All prices: ' + prices.join(', ');\n",
+        hint: 'The filter function has curly brackets but no <code>return</code>, so it keeps nothing: drop the brackets, or add <code>return</code>. <code>.sort()</code> with no function sorts numbers as text; give it <code>(a, b) =&gt; a - b</code>.',
+        solution: { js: "const dishes = [\n  { name: 'Gemista', price: 12 },\n  { name: 'Lamb kleftiko', price: 100 },\n  { name: 'Fava', price: 4.5 },\n  { name: 'Horiatiki', price: 9 },\n];\n\nconst cheap = dishes\n  .filter((d) => d.price < 15)\n  .sort((a, b) => a.price - b.price);\n\nfor (const dish of cheap) {\n  const li = document.createElement('li');\n  li.textContent = dish.name + ' €' + dish.price;\n  document.querySelector('#cheap').append(li);\n}\n\nconst prices = dishes.map((d) => d.price).sort((a, b) => a - b);\ndocument.querySelector('#prices').textContent = 'All prices: ' + prices.join(', ');\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#cheap li')].map(CK.text).join('|') === 'Fava €4.5|Horiatiki €9|Gemista €12', msg: 'The list shows Fava, Horiatiki and Gemista, cheapest first.' },
+          { t: (d) => CK.text(d.querySelector('#prices')) === 'All prices: 4.5, 9, 12, 100', msg: 'The prices line says “All prices: 4.5, 9, 12, 100”.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>menu.filter((d) =&gt; d.price &lt; 10)</code> give?', options: ['The first dish under €10', 'A new array with every dish under €10', '<code>true</code> or <code>false</code>'], a: 1,
+          why: '<code>filter</code> always gives a new array, with every item whose test returned <code>true</code>. <code>find</code> gives just the first.' },
+        { q: 'What is <code>[\'a\', \'b\'].map((x) =&gt; x.toUpperCase())</code>?', options: ['<code>[\'A\', \'B\']</code>', '<code>\'AB\'</code>', '<code>[\'a\', \'b\']</code>'], a: 0,
+          why: '<code>map</code> gives a new array of the same length, each item changed by the function.' },
+        { q: 'How do you sort numbers from smallest to largest?', options: ['<code>nums.sort()</code>', '<code>nums.sort((a, b) =&gt; a - b)</code>', '<code>nums.sort((a, b) =&gt; b - a)</code>'], a: 1,
+          why: 'Without a function, <code>sort</code> compares as text. <code>a - b</code> is negative when <code>a</code> is smaller, so <code>a</code> comes first.' },
+        { q: 'Why redraw everything with one <code>render</code> function?', options: ['It is faster than any other way', 'There is one place that makes HTML, so the page always matches the data', 'Browsers need it'], a: 1,
+          why: 'Work out the new list, then render it. The page can never be half-updated, and the code is easy to follow.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'An object groups named values: <code>{ name: \'Fava\', price: 7 }</code>. Read with <code>dish.name</code>.',
+        'Data is usually an array of objects.',
+        '<code>filter</code> keeps some items, <code>map</code> changes each item, <code>find</code> gets one item; each returns something new.',
+        '<code>sort</code> changes the array itself; copy with <code>[...list]</code>, and pass <code>(a, b) =&gt; a - b</code> for numbers.',
+        'Arrow functions with curly brackets need <code>return</code>.',
+        'Keep one <code>render(list)</code> function: empty the container, then build from the data.',
+      ] },
+    ],
+  },
+  js09: {
+    sub: 'Handle the submit event, use the browser’s own checks from JavaScript, and show friendly error messages that everyone can find',
+    blocks: [
+      { type: 'lead', html: 'In chapters 13 and 14 you built forms that the browser checks by itself: <code>required</code>, <code>type="email"</code>, <code>min</code> and <code>max</code>. That already works without any JavaScript, and it should stay that way. JavaScript adds three things on top: <b>friendlier messages</b> in your own words and style, <b>feedback while people type</b>, and sending the form <b>without leaving the page</b>.' },
+
+      { type: 'h', text: 'The submit event' },
+      { type: 'p', html: 'Listen for <code>submit</code> on the <b>form</b>, not for <code>click</code> on the button. A form can be sent by clicking the button, by pressing Enter in a field, or by a screen reader command; <code>submit</code> catches them all.' },
+      { type: 'code', lang: 'js', code:
+`const form = document.querySelector('#booking');
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();               // stay on this page
+  const name = form.elements.fullname.value;
+  console.log('Booking for', name);
+});` },
+      { type: 'p', html: '<code>form.elements</code> holds every field, by its <code>name</code> or <code>id</code>. Another way to read all fields at once is <code>new FormData(form)</code>, which you will use in Level 3 to send data to a server.' },
+      { type: 'trap', title: 'Common mistake: forgetting preventDefault', html: 'Without <code>event.preventDefault()</code>, the browser still sends the form in its old way: it loads a new page (or reloads this one), and everything your script showed is gone in a flash. If your “Thank you” message appears for a moment and vanishes, this is why.' },
+
+      { type: 'h', text: 'The browser’s checks, from JavaScript' },
+      { type: 'p', html: 'You do not need to write your own rules for “is this empty?” or “is this an email?”. The HTML attributes still do the checking; JavaScript can ask about the result through the <b>Constraint Validation API</b>:' },
+      { type: 'table', head: ['Code', 'What it tells you'], rows: [
+        ['<code>form.checkValidity()</code>', '<code>true</code> if every field in the form passes its rules.'],
+        ['<code>field.checkValidity()</code>', 'The same, for one field.'],
+        ['<code>field.validity.valueMissing</code>', '<code>true</code> if a <code>required</code> field is empty.'],
+        ['<code>field.validity.typeMismatch</code>', '<code>true</code> if, for example, <code>type="email"</code> does not hold an email address.'],
+        ['<code>field.validity.rangeUnderflow</code> / <code>rangeOverflow</code>', 'Below <code>min</code> / above <code>max</code>.'],
+        ['<code>field.validity.tooShort</code>, <code>patternMismatch</code>', 'Shorter than <code>minlength</code>; does not match <code>pattern</code>.'],
+        ['<code>field.setCustomValidity(\'…\')</code>', 'Adds your own rule (an empty string clears it).'],
+      ] },
+      { type: 'p', html: 'To show your own messages instead of the browser’s bubbles, turn the bubbles off <b>from JavaScript</b>: <code>form.noValidate = true;</code>. If the script fails to load, the attribute is never set, and the browser’s own checks still protect the form. That is progressive enhancement again.' },
+
+      { type: 'h', text: 'Error messages everyone can find' },
+      { type: 'p', html: 'A red border alone is not enough: some people cannot see colours, and screen readers do not announce borders. A good error message is:' },
+      { type: 'flow', items: [
+        '<b>Written in words</b>, next to the field, saying how to fix it: “Enter an email address like name@example.com”, not “Invalid input”.',
+        '<b>Linked to the field</b> with <code>aria-describedby="email-error"</code>, so a screen reader reads it when the field gets focus.',
+        '<b>Marked</b> with <code>aria-invalid="true"</code> on the field, so screen readers say “invalid”, and CSS can style <code>[aria-invalid="true"]</code>.',
+        '<b>Found quickly</b>: after a failed submit, move the focus to the first field with a problem.',
+      ] },
+      { type: 'code', code:
+`<label for="email">Email</label>
+<input id="email" type="email" required aria-describedby="email-hint email-error">
+<span id="email-hint">We only use it to confirm your booking.</span>
+<span id="email-error" class="error"></span>` },
+      { type: 'p', html: '<code>aria-describedby</code> can list several ids, separated by spaces: here the hint and the error are both read. While the error span is empty, there is nothing extra to read.' },
+      { type: 'tip', title: 'When to show errors', html: 'Do not shout at people while they are still typing their first letters. A kind pattern: check everything on submit; after that, re-check a field that has an error on every <code>input</code>, so the message disappears as soon as it is fixed.' },
+
+      { type: 'buildalong', title: 'A booking form with friendly errors', jsMode: true, height: 520,
+        html: '<form id="booking" class="booking">\n  <div class="field">\n    <label for="fullname">Your name</label>\n    <input id="fullname" name="fullname" required autocomplete="name" data-label="name" aria-describedby="fullname-error">\n    <span class="error" id="fullname-error"></span>\n  </div>\n  <div class="field">\n    <label for="email">Email</label>\n    <input id="email" name="email" type="email" required autocomplete="email" data-label="email address" aria-describedby="email-error">\n    <span class="error" id="email-error"></span>\n  </div>\n  <div class="field">\n    <label for="guests">Guests</label>\n    <input id="guests" name="guests" type="number" min="1" max="12" required data-label="number of guests" aria-describedby="guests-error">\n    <span class="error" id="guests-error"></span>\n  </div>\n  <button type="submit">Book a table</button>\n  <p id="done" role="status"></p>\n</form>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.booking { max-width: 30rem; display: grid; gap: 0.75rem; }\n.field { display: grid; gap: 0.25rem; }\nlabel { font-weight: 600; }\ninput { font: inherit; min-height: 44px; padding: 0 0.6rem; border: 2px solid #8a94a6; border-radius: 6px; }\ninput[aria-invalid="true"] { border-color: #c1121f; }\n.error { color: #c1121f; font-size: 0.9rem; }\n.error:not(:empty)::before { content: "⚠ "; }\nbutton { justify-self: start; min-height: 44px; padding: 0 1.25rem; font: inherit; border: 0; border-radius: 6px; background: #0b5563; color: white; }\n#done { font-weight: 600; color: #1a7f37; }',
+        steps: [
+          { title: 'HTML only', text: 'No JavaScript. Press <b>Book a table</b> with empty fields: the browser shows its own bubble. It works, but you cannot choose the words or the style. (In a real page, the browser also sends the form when everything is valid.)', js: '// No JavaScript yet\n' },
+          { title: 'Take over the submit', text: 'The script switches the bubbles off with <code>noValidate</code>, listens for <code>submit</code>, stops the page from reloading, and asks <code>form.checkValidity()</code>. Try it, and look at the Console panel.', js: "const form = document.querySelector('#booking');\nform.noValidate = true;\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  console.log('Valid?', form.checkValidity());\n});\n" },
+          { title: 'A message for each field', text: '<code>messageFor</code> turns a field’s <code>validity</code> into friendly words. <code>check</code> writes the message into the field’s error span, which is already linked with <code>aria-describedby</code>, and sets <code>aria-invalid</code>.', js: "const form = document.querySelector('#booking');\nform.noValidate = true;\n\nfunction messageFor(field) {\n  const v = field.validity;\n  if (v.valueMissing) return 'Please enter your ' + field.dataset.label + '.';\n  if (v.typeMismatch) return 'Enter an email address like name@example.com.';\n  if (v.rangeUnderflow || v.rangeOverflow) return 'We can seat from 1 to 12 guests.';\n  return '';\n}\n\nfunction check(field) {\n  const message = messageFor(field);\n  document.querySelector('#' + field.id + '-error').textContent = message;\n  field.setAttribute('aria-invalid', message !== '');\n  return message === '';\n}\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  for (const field of form.querySelectorAll('input')) {\n    check(field);\n  }\n});\n" },
+          { title: 'Focus, fix as you type, and thank', text: 'After a failed submit, the focus moves to the first field with a problem. A field with an error is checked again as the person types, so the message goes away once it is fixed. When all is well, a thank-you appears in the <code>role="status"</code> paragraph, which screen readers announce.', js: "const form = document.querySelector('#booking');\nconst done = document.querySelector('#done');\nform.noValidate = true;\n\nfunction messageFor(field) {\n  const v = field.validity;\n  if (v.valueMissing) return 'Please enter your ' + field.dataset.label + '.';\n  if (v.typeMismatch) return 'Enter an email address like name@example.com.';\n  if (v.rangeUnderflow || v.rangeOverflow) return 'We can seat from 1 to 12 guests.';\n  return '';\n}\n\nfunction check(field) {\n  const message = messageFor(field);\n  document.querySelector('#' + field.id + '-error').textContent = message;\n  field.setAttribute('aria-invalid', message !== '');\n  return message === '';\n}\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  const fields = [...form.querySelectorAll('input')];\n  const bad = fields.filter((field) => !check(field));\n  if (bad.length > 0) {\n    done.textContent = '';\n    bad[0].focus();\n    return;\n  }\n  done.textContent = 'Thank you, ' + form.elements.fullname.value + '! Your table is booked.';\n});\n\nform.addEventListener('input', (event) => {\n  if (event.target.getAttribute('aria-invalid') === 'true') {\n    check(event.target);\n  }\n});\n" },
+        ] },
+      { type: 'phone', title: 'Forms on a phone', html: 'Each field fills the width of a phone screen and is 44px tall. <code>type="email"</code> and <code>type="number"</code> bring up the right keyboard, and <code>autocomplete</code> lets the phone fill in the name and email. Error messages sit right under their field, so they are seen even on a small screen, and moving the focus scrolls the first problem into view.' },
+
+      { type: 'h', text: 'A live character counter' },
+      { type: 'p', html: 'For a text area with <code>maxlength</code>, show how many characters are left, as in chapter JS5. Link the counter with <code>aria-describedby</code> so it is read when the field gets focus. Do not make it <code>aria-live</code>: a screen reader would then read a number after every key.' },
+      { type: 'playground', tab: 'js', height: 260,
+        html: '<form id="review">\n  <label for="text">Your review</label>\n  <textarea id="text" maxlength="140" rows="3" aria-describedby="left"></textarea>\n  <p id="left">140 characters left</p>\n  <button type="submit">Send</button>\n  <p id="sent" role="status"></p>\n</form>',
+        css: 'label { display: block; font-weight: 600; }\ntextarea { width: 100%; font: inherit; padding: 0.5rem; }\n.low { color: #c1121f; font-weight: 700; }\nbutton { min-height: 44px; padding: 0 1rem; font: inherit; }',
+        js: "const form = document.querySelector('#review');\nconst text = document.querySelector('#text');\nconst left = document.querySelector('#left');\n\ntext.addEventListener('input', () => {\n  const n = text.maxLength - text.value.length;\n  left.textContent = n + ' characters left';\n  left.classList.toggle('low', n <= 20);\n});\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  document.querySelector('#sent').textContent = 'Thanks for your review!';\n  console.log(text.value);\n});\n" },
+      { type: 'tip', title: 'Checking in the browser is not enough', html: 'Everything in this chapter is for the visitor’s comfort. A server must <b>always</b> check the data again, because anyone can switch JavaScript off or send data without your page.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js09-e1', kind: 'practice', tab: 'js', title: 'Call me back', height: 300,
+        task: '<p>When the form is submitted:</p><ul><li>stay on the page (<code>preventDefault</code>);</li><li>if the form is valid, <code>#result</code> says <b>Thanks, Maria! We will call you soon.</b>, with the name from the form;</li><li>if not, it says <b>Please fill in your name and phone number.</b></li></ul><p>Also turn the browser’s bubbles off with <code>noValidate</code>, so your message shows instead.</p>',
+        html: '<form id="callback" class="callback">\n  <label for="name">Name</label>\n  <input id="name" name="name" required autocomplete="name">\n  <label for="phone">Phone</label>\n  <input id="phone" name="phone" type="tel" required autocomplete="tel">\n  <button type="submit">Call me back</button>\n  <p id="result" role="status"></p>\n</form>',
+        css: '.callback { display: grid; gap: 0.4rem; max-width: 24rem; }\nlabel { font-weight: 600; }\ninput, button { font: inherit; min-height: 44px; padding: 0 0.6rem; }',
+        js: "const form = document.querySelector('#callback');\nconst result = document.querySelector('#result');\n\n// Your code here\n",
+        hint: "<code>form.noValidate = true;</code> Then <code>form.addEventListener('submit', (event) => { event.preventDefault(); if (form.checkValidity()) { … } else { … } });</code>. The name is <code>form.elements.name.value</code> or <code>document.querySelector('#name').value</code>.",
+        solution: { js: "const form = document.querySelector('#callback');\nconst result = document.querySelector('#result');\n\nform.noValidate = true;\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  if (form.checkValidity()) {\n    const name = document.querySelector('#name').value;\n    result.textContent = 'Thanks, ' + name + '! We will call you soon.';\n  } else {\n    result.textContent = 'Please fill in your name and phone number.';\n  }\n});\n" },
+        checks: [
+          { t: (d) => d.querySelector('#callback').noValidate === true, msg: 'The browser’s bubbles are off (<code>noValidate</code>).' },
+          { t: async (d) => { const f = d.querySelector('#callback'); await CK.submit(f); return f.__prevented === true && CK.text(d.querySelector('#result')) === 'Please fill in your name and phone number.'; }, msg: 'Sending it empty stays on the page and says “Please fill in your name and phone number.”' },
+          { t: async (d) => { const f = d.querySelector('#callback'); await CK.type(d.querySelector('#name'), 'Maria'); await CK.type(d.querySelector('#phone'), '6912345678'); await CK.submit(f); return f.__prevented === true && CK.text(d.querySelector('#result')) === 'Thanks, Maria! We will call you soon.'; }, msg: 'Filled in, it says “Thanks, Maria! We will call you soon.”' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js09-e2', kind: 'target', tab: 'js', title: 'An email error everyone can find', height: 300,
+        task: '<p>The HTML already links <code>#email-error</code> to the field with <code>aria-describedby</code>. On submit (staying on the page):</p><ul><li>if the field is empty, <code>#email-error</code> says <b>Please enter your email address.</b>;</li><li>if it is not an email address, it says <b>Enter an email address like name@example.com.</b>;</li><li>in both cases, set <code>aria-invalid="true"</code> on the field and move the focus to it;</li><li>if it is fine: empty the error, set <code>aria-invalid="false"</code>, and <code>#done</code> says <b>Thanks! You are on the list.</b></li></ul>',
+        html: '<form id="signup" class="signup">\n  <label for="email">Email for our news</label>\n  <input id="email" name="email" type="email" required autocomplete="email" aria-describedby="email-error">\n  <span id="email-error" class="error"></span>\n  <button type="submit">Sign up</button>\n  <p id="done" role="status"></p>\n</form>',
+        css: '.signup { display: grid; gap: 0.4rem; max-width: 26rem; }\nlabel { font-weight: 600; }\ninput { font: inherit; min-height: 44px; padding: 0 0.6rem; border: 2px solid #8a94a6; border-radius: 6px; }\ninput[aria-invalid="true"] { border-color: #c1121f; }\n.error { color: #c1121f; }\nbutton { justify-self: start; font: inherit; min-height: 44px; padding: 0 1rem; }',
+        js: "const form = document.querySelector('#signup');\nconst email = document.querySelector('#email');\nconst error = document.querySelector('#email-error');\nconst done = document.querySelector('#done');\nform.noValidate = true;\n\n// Your submit listener here\n",
+        hint: "Inside the listener: <code>event.preventDefault();</code>, then <code>if (email.validity.valueMissing) { … } else if (email.validity.typeMismatch) { … } else { … }</code>. In the error cases, set the text, <code>email.setAttribute('aria-invalid', 'true')</code> and <code>email.focus()</code>.",
+        solution: { js: "const form = document.querySelector('#signup');\nconst email = document.querySelector('#email');\nconst error = document.querySelector('#email-error');\nconst done = document.querySelector('#done');\nform.noValidate = true;\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  let message = '';\n  if (email.validity.valueMissing) {\n    message = 'Please enter your email address.';\n  } else if (email.validity.typeMismatch) {\n    message = 'Enter an email address like name@example.com.';\n  }\n  error.textContent = message;\n  if (message) {\n    email.setAttribute('aria-invalid', 'true');\n    email.focus();\n    done.textContent = '';\n  } else {\n    email.setAttribute('aria-invalid', 'false');\n    done.textContent = 'Thanks! You are on the list.';\n  }\n});\n" },
+        checks: [
+          { t: async (d) => { const f = d.querySelector('#signup'), e = d.querySelector('#email'); await CK.submit(f); return f.__prevented === true && CK.text(d.querySelector('#email-error')) === 'Please enter your email address.' && e.getAttribute('aria-invalid') === 'true'; }, msg: 'Empty: the page stays, the error says “Please enter your email address.” and the field has <code>aria-invalid="true"</code>.' },
+          { t: async (d) => { const f = d.querySelector('#signup'), e = d.querySelector('#email'); await CK.type(e, 'maria'); e.blur(); await CK.submit(f); return CK.text(d.querySelector('#email-error')) === 'Enter an email address like name@example.com.' && e.getAttribute('aria-invalid') === 'true' && d.activeElement === e; }, msg: '“maria”: the error says “Enter an email address like name@example.com.”, and the focus moves to the field.' },
+          { t: async (d) => { const f = d.querySelector('#signup'), e = d.querySelector('#email'); await CK.type(e, 'maria@example.com'); await CK.submit(f); return CK.text(d.querySelector('#email-error')) === '' && e.getAttribute('aria-invalid') === 'false' && CK.text(d.querySelector('#done')) === 'Thanks! You are on the list.'; }, msg: 'A real address: no error, <code>aria-invalid="false"</code>, and “Thanks! You are on the list.”' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone, nothing scrolls sideways.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js09-e3', kind: 'fix', tab: 'js', title: 'The newsletter that forgets', height: 260,
+        task: '<p>Three problems with this little form. Fix them in the HTML and JS tabs:</p><ol><li>a screen reader does not read the hint under the field (look at <code>aria-describedby</code> and the hint’s <code>id</code>);</li><li>pressing <b>Enter</b> in the field does not show the thank-you message, only a click does;</li><li>the page reloads when the form is sent, so the message vanishes.</li></ol>',
+        html: '<form id="news" class="news">\n  <label for="email">Email</label>\n  <input id="email" type="email" required aria-describedby="email-help">\n  <p id="email-hint" class="hint">One email a month. No spam.</p>\n  <button type="submit" id="send">Subscribe</button>\n  <p id="sent" role="status"></p>\n</form>',
+        css: '.news { display: grid; gap: 0.4rem; max-width: 26rem; }\n.hint { margin: 0; color: #555; }\ninput, button { font: inherit; min-height: 44px; padding: 0 0.6rem; }',
+        js: "const form = document.querySelector('#news');\nconst button = document.querySelector('#send');\n\nbutton.addEventListener('click', () => {\n  document.querySelector('#sent').textContent = 'Thank you! Check your inbox.';\n});\n",
+        hint: 'Make <code>aria-describedby</code> name the hint’s real id, <code>email-hint</code>. Listen for <code>submit</code> on the form instead of <code>click</code> on the button, and call <code>event.preventDefault()</code> first.',
+        solution: { html: '<form id="news" class="news">\n  <label for="email">Email</label>\n  <input id="email" type="email" required aria-describedby="email-hint">\n  <p id="email-hint" class="hint">One email a month. No spam.</p>\n  <button type="submit" id="send">Subscribe</button>\n  <p id="sent" role="status"></p>\n</form>',
+          js: "const form = document.querySelector('#news');\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  document.querySelector('#sent').textContent = 'Thank you! Check your inbox.';\n});\n" },
+        checks: [
+          { t: (d) => { const ids = (d.querySelector('#email').getAttribute('aria-describedby') || '').split(/\s+/); return ids.some((id) => id && CK.text(d.getElementById(id)) === 'One email a month. No spam.'); }, msg: 'The field’s <code>aria-describedby</code> points to the hint.' },
+          { t: async (d) => { await CK.submit(d.querySelector('#news')); return CK.text(d.querySelector('#sent')) === 'Thank you! Check your inbox.'; }, msg: 'Sending the form in any way (Enter too) shows “Thank you! Check your inbox.”' },
+          { t: (d) => d.querySelector('#news').__prevented === true, msg: 'The page does not reload: the listener calls <code>preventDefault()</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Why listen for <code>submit</code> on the form, not <code>click</code> on the button?', options: ['It is faster', 'A form can also be sent with Enter or by a screen reader, and submit catches every way', 'Buttons cannot have listeners'], a: 1,
+          why: 'The <code>submit</code> event fires however the form is sent. A click listener misses Enter.' },
+        { q: 'How do you ask whether a required field is empty?', options: ['<code>field.value === null</code>', '<code>field.validity.valueMissing</code>', '<code>field.required</code>'], a: 1,
+          why: '<code>validity.valueMissing</code> is <code>true</code> when a <code>required</code> field has no value. <code>field.required</code> only says whether the rule exists.' },
+        { q: 'Why set <code>form.noValidate = true</code> from JavaScript instead of writing <code>novalidate</code> in the HTML?', options: ['It is shorter', 'If the script fails, the browser’s own checks still work', 'HTML does not allow novalidate'], a: 1,
+          why: 'Progressive enhancement: without JavaScript, the browser keeps checking the form by itself.' },
+        { q: 'What makes a screen reader read an error message when the field gets focus?', options: ['Red text', '<code>aria-describedby</code> on the field, naming the message’s id', 'Putting the message before the label'], a: 1,
+          why: '<code>aria-describedby</code> links the message to the field. Add <code>aria-invalid="true"</code> too, and never rely on colour alone.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Listen for <code>submit</code> on the form and call <code>event.preventDefault()</code> to stay on the page.',
+        'Keep the HTML rules (<code>required</code>, <code>type</code>, <code>min</code>…) and ask about them with <code>checkValidity()</code> and <code>validity</code>.',
+        'Turn off the bubbles with <code>form.noValidate = true</code> in JavaScript, so the form still checks itself without it.',
+        'Write errors in words, link them with <code>aria-describedby</code>, set <code>aria-invalid</code>, and focus the first problem.',
+        'Check on submit, then re-check fields with errors as people type.',
+        'The server must always check the data again.',
+      ] },
+    ],
+  },
   ch31: {
     sub: 'Menus that work with a thumb and a mouse: wrapping, scrolling and a real Menu button, without heavy JavaScript',
     blocks: [
@@ -10124,6 +10744,7 @@ function explainError(text) {
   if ((m = t.match(/Cannot set properties of (null|undefined) \(setting '([^']+)'\)/))) return `You set .${m[2]} on something that is ${m[1]}. Check that the element was found.`;
   if ((m = t.match(/(\w+) is not defined/))) return `“${m[1]}” does not exist here. Check the spelling (capitals count), or declare it with const or let first.`;
   if ((m = t.match(/([\w.]+) is not a function/))) return `${m[1]} is not a function. Check the spelling, and that you call it on the right thing.`;
+  if ((m = t.match(/(\w+) is not iterable/))) return `You looped over “${m[1]}”, but it is not a list. querySelector gives one element; querySelectorAll gives a list.`;
   if (/Assignment to constant variable/.test(t)) return 'You changed a value declared with const. Use let if it needs to change.';
   if (/Unexpected end of input/.test(t)) return 'The code ends too early: a } or ) is missing somewhere.';
   if (/Unexpected token|Invalid or unexpected token|missing \) after/.test(t)) return 'There is a typing mistake near here: check brackets, quotes and commas.';
@@ -10178,7 +10799,7 @@ function devicePreview(box, opts = {}) {
   return {
     show(doc) {
       const js = hasJS(doc);
-      frame.setAttribute('sandbox', js ? 'allow-same-origin allow-scripts allow-modals' : 'allow-same-origin');
+      frame.setAttribute('sandbox', js ? 'allow-same-origin allow-scripts allow-modals allow-forms' : 'allow-same-origin');
       if (js && !cons) {
         box.insertAdjacentHTML('beforeend', '<div class="console-head">Console</div><ul class="console" role="log" aria-label="Console messages"></ul>');
         cons = box.querySelector('.console');
