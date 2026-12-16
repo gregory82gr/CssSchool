@@ -630,16 +630,16 @@ const COURSE = [
       { id: 'ch33', n: 33, title: 'Container queries', min: 30, ready: true },
       { id: 'ch34', n: 34, title: 'Responsive tables and forms', min: 30, ready: true },
       { id: 'ch35', n: 35, title: 'Testing and fixing', min: 30, ready: true },
-      { id: 'p2', n: 'P2', title: 'Project 2 · Responsive small business site', min: 150, project: true, ready: true },
     ]},
     { name: 'Part J2 · JavaScript for interactive pages', items: [
       { id: 'js06', n: 'JS6', title: 'The DOM in depth', min: 30, ready: true },
       { id: 'js07', n: 'JS7', title: 'Events in depth', min: 30, ready: true },
       { id: 'js08', n: 'JS8', title: 'Arrays and objects', min: 30, ready: true },
       { id: 'js09', n: 'JS9', title: 'Forms with JavaScript', min: 30, ready: true },
-      { id: 'js10', n: 'JS10', title: 'Accessible components', min: 35 },
-      { id: 'js11', n: 'JS11', title: 'Responsive JavaScript', min: 30 },
-      { id: 'js12', n: 'JS12', title: 'Saving in the browser', min: 25 },
+      { id: 'js10', n: 'JS10', title: 'Accessible components', min: 35, ready: true },
+      { id: 'js11', n: 'JS11', title: 'Responsive JavaScript', min: 30, ready: true },
+      { id: 'js12', n: 'JS12', title: 'Saving in the browser', min: 25, ready: true },
+      { id: 'p2', n: 'P2', title: 'Project 2 · Responsive small business site', min: 210, project: true, ready: true },
     ]},
   ]},
   { id: 'L3', name: 'Level 3 · Advanced', goal: 'Write modern, accessible and tidy code.', parts: [
@@ -755,13 +755,22 @@ const CK = {
   errors: (d) => (d.defaultView.__errors || []).map((x) => x.text),
   /* the value of a variable or expression in the learner's script (works for const and let too) */
   val: (d, expr) => d.defaultView.eval(expr),
+  /* Open the same page again, as on a second visit (localStorage is kept). Gives the new document. */
+  revisit: async (d) => {
+    const f = d.defaultView.frameElement;
+    const nf = await renderAt(f.srcdoc, parseInt(f.style.width, 10));
+    setTimeout(() => nf.remove(), 4000);
+    return nf.contentDocument;
+  },
+  /* Change the width of the test page, as when a phone turns or a window is resized. */
+  resize: (d, w) => { d.defaultView.frameElement.style.width = w + 'px'; return CK.wait(120); },
   /* the learner's JavaScript, as written */
   js: (d) => { const s = [...d.querySelectorAll('script:not([data-js-line0])')].pop(); return s ? s.textContent : ''; },
   /* how many degrees an element is turned by its transform */
   angle: (el) => { const t = CK.cs(el, 'transform'); if (t === 'none' || !t) return 0; const m = new DOMMatrix(t); return Math.atan2(m.b, m.a) * 180 / Math.PI; },
 };
 
-/* Project 2 is built in six steps. Each step starts from the solution of the
+/* Project 2 is built in nine steps (the last three add JavaScript). Each step starts from the solution of the
    step before, so the pages and styles are put together here, piece by piece. */
 const P2 = (() => {
   const headPlain =
@@ -1149,7 +1158,205 @@ input, select, textarea {
 
   /* checks used by every step */
   const noScroll = [360, 768, 1280].map((w) => ({ w, t: CK.noSideScroll, msg: `No sideways scroll at ${w}px.` }));
-  return { start, html1, html3, html5, html6, css2, css3, css4, css5, css6, noScroll };
+  /* Steps 7 to 9 add JavaScript to the finished page (Part J2). */
+  const headJs = headPopover.replace('popovertarget="menu">', 'popovertarget="menu" aria-expanded="false" aria-controls="menu">');
+  const galleryLinks =
+`  <section id="gallery">
+    <h2>Gallery</h2>
+    <ul class="gallery">
+      <li><a href="images/fish.svg"><img src="images/fish.svg" alt="Grilled fish with lemon on a white plate" width="800" height="600"></a></li>
+      <li><a href="images/terrace.svg"><img src="images/terrace.svg" alt="A table on our terrace above the sea" width="800" height="600"></a></li>
+      <li><a href="images/bread.svg"><img src="images/bread.svg" alt="Our bread, fresh from the oven" width="800" height="600"></a></li>
+      <li><a href="images/wine.svg"><img src="images/wine.svg" alt="A bottle and a glass of local red wine" width="800" height="600"></a></li>
+    </ul>
+    <dialog id="lightbox" class="lightbox" aria-label="Photo">
+      <img alt="" width="800" height="600">
+      <p class="caption"></p>
+      <button type="button" class="close">Close</button>
+    </dialog>
+  </section>`;
+  const contactJs =
+`  <section id="contact">
+    <h2>Book a table</h2>
+    <p>Call us on <a href="tel:+302821000000">28210 00000</a> or send the form.</p>
+    <form class="booking">
+      <div class="field"><label for="name">Name</label><input id="name" autocomplete="name" required aria-describedby="name-error"><span class="error" id="name-error"></span></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel" required aria-describedby="phone-error"><span class="error" id="phone-error"></span></div>
+      <div class="field"><label for="date">Date</label><input id="date" type="date" required aria-describedby="date-error"><span class="error" id="date-error"></span></div>
+      <div class="field"><label for="people">People</label><select id="people"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5 or more</option></select></div>
+      <div class="field wide"><label for="notes">Notes</label><textarea id="notes" rows="3"></textarea></div>
+      <button type="submit" class="button">Send booking</button>
+      <p id="done" class="done" role="status"></p>
+    </form>
+  </section>`;
+  const html7 = page(headJs, galleryLinks, pricesFull, contactJs);
+  const cssJs =
+`
+/* 7. JavaScript extras */
+.menu-btn[aria-expanded="true"] {
+  background-color: white;
+  color: #0b3954;
+}
+@media (max-width: 767px) {
+  .no-popover .site {
+    flex-wrap: wrap;
+  }
+  .no-popover .menu {
+    width: 100%;
+    flex-direction: column;
+  }
+  .no-popover .menu:not(.open) {
+    display: none;
+  }
+  .no-popover .menu.open {
+    display: flex;
+  }
+}
+.gallery a {
+  display: block;
+  border-radius: 8px;
+}
+.lightbox {
+  max-width: min(48rem, 100% - 2rem);
+  max-height: 90svh;
+  overflow: auto;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 12px;
+}
+.lightbox::backdrop {
+  background: rgb(0 0 0 / 70%);
+}
+.lightbox img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.lightbox .close {
+  font: inherit;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background-color: #0b3954;
+  color: white;
+}
+.error {
+  color: #b3261e;
+  font-size: 0.9rem;
+}
+[aria-invalid="true"] {
+  border: 2px solid #b3261e;
+}
+.done {
+  grid-column: 1 / -1;
+  font-weight: bold;
+  color: #1a7f37;
+}
+`;
+  const css7 = css6 + cssJs;
+  const js7 =
+`// Step 7: the menu
+const menuButton = document.querySelector('.menu-btn');
+const menu = document.querySelector('#menu');
+const hasPopover = HTMLElement.prototype.hasOwnProperty('popover');
+
+function closeMenu() {
+  if (hasPopover) {
+    if (menu.matches(':popover-open')) menu.hidePopover();
+  } else {
+    menu.classList.remove('open');
+    menuButton.setAttribute('aria-expanded', 'false');
+  }
+}
+
+if (hasPopover) {
+  menu.addEventListener('toggle', (event) => {
+    menuButton.setAttribute('aria-expanded', event.newState === 'open');
+  });
+} else {
+  document.documentElement.classList.add('no-popover');
+  menuButton.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    menuButton.setAttribute('aria-expanded', open);
+  });
+}
+
+menu.addEventListener('click', (event) => {
+  if (event.target.closest('a')) closeMenu();
+});
+`;
+  const js8 = js7 +
+`
+// Step 8: the gallery lightbox
+const lightbox = document.querySelector('#lightbox');
+const bigPhoto = lightbox.querySelector('img');
+const caption = lightbox.querySelector('.caption');
+
+document.querySelector('.gallery').addEventListener('click', (event) => {
+  const link = event.target.closest('a');
+  if (!link) return;
+  event.preventDefault();
+  const photo = link.querySelector('img');
+  bigPhoto.src = link.getAttribute('href');
+  bigPhoto.alt = photo.alt;
+  caption.textContent = photo.alt;
+  lightbox.showModal();
+});
+
+lightbox.querySelector('.close').addEventListener('click', () => {
+  lightbox.close();
+});
+
+lightbox.addEventListener('click', (event) => {
+  if (event.target === lightbox) lightbox.close();   // a click on the backdrop
+});
+`;
+  const js9 = js8 +
+`
+// Step 9: the booking form
+const form = document.querySelector('.booking');
+const done = document.querySelector('#done');
+const dateField = document.querySelector('#date');
+form.noValidate = true;
+dateField.min = new Date().toLocaleDateString('en-CA');   // today, as YYYY-MM-DD
+
+const messages = {
+  name: 'Please enter your name.',
+  phone: 'Please enter your phone number.',
+  date: 'Please choose a date.',
+};
+
+function messageFor(field) {
+  if (field.validity.valueMissing) return messages[field.id];
+  if (field.validity.rangeUnderflow) return 'Please choose a date from today on.';
+  return '';
+}
+
+function check(field) {
+  const message = messageFor(field);
+  document.querySelector('#' + field.id + '-error').textContent = message;
+  field.setAttribute('aria-invalid', message !== '');
+  return message === '';
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const fields = [...form.querySelectorAll('[required]')];
+  const bad = fields.filter((field) => !check(field));
+  if (bad.length > 0) {
+    done.textContent = '';
+    bad[0].focus();
+    return;
+  }
+  done.textContent = 'Thank you, ' + form.querySelector('#name').value + '! We will call you to confirm.';
+});
+
+form.addEventListener('input', (event) => {
+  if (event.target.getAttribute('aria-invalid') === 'true') check(event.target);
+});
+`;
+  return { start, html1, html3, html5, html6, html7, css2, css3, css4, css5, css6, css7, js7, js8, js9, noScroll };
 })();
 
 /* Project 3 is built in five steps, like Project 2: each step starts from the
@@ -8500,6 +8707,463 @@ form.addEventListener('submit', (event) => {
       ] },
     ],
   },
+  js10: {
+    sub: 'Menus, dialogs and tabs that work with a mouse, a finger, a keyboard and a screen reader',
+    blocks: [
+      { type: 'lead', html: 'A <b>component</b> is a piece of interface that people use again and again: a menu that opens, a dialog that asks something, tabs that switch content. They are easy to make with JavaScript and very easy to make <i>badly</i>: a menu that a keyboard cannot reach, a dialog that a screen reader never notices. This chapter teaches the rule that avoids most problems, <b>use HTML first</b>, and the patterns for the parts where JavaScript is needed.' },
+
+      { type: 'h', text: 'HTML first' },
+      { type: 'p', html: 'Modern HTML already has accessible components that need little or no JavaScript. Always check this table before writing a component yourself:' },
+      { type: 'table', head: ['You need', 'Use first', 'JavaScript is needed for'], rows: [
+        ['Show and hide a section', '<code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code> (chapter 41)', 'Nothing.'],
+        ['A menu that opens on a phone', '<code>popover</code> (chapter 31)', 'Extras: closing it when a link is chosen; older browsers.'],
+        ['A dialog in front of the page', '<code>&lt;dialog&gt;</code>', 'Opening it: <code>dialog.showModal()</code>.'],
+        ['Tabs', 'Nothing in HTML yet', 'Everything: roles, states and keys.'],
+      ] },
+      { type: 'p', html: 'When you do build something, follow the <b>first rule of ARIA</b>: if a real HTML element does the job, use it. ARIA attributes only <i>describe</i> a component to screen readers; they add no behaviour. <code>role="button"</code> on a div does not make it work with the keyboard; a <code>&lt;button&gt;</code> does.' },
+
+      { type: 'h', text: 'Pattern 1: the disclosure (a button that shows and hides)' },
+      { type: 'p', html: 'You met it in chapter JS5: a button with <code>aria-expanded</code> and <code>aria-controls</code>, and a region that is shown or hidden. Two more habits make it solid:' },
+      { type: 'flow', items: [
+        '<b>Visible without JavaScript.</b> Write the HTML so the content is visible. Let the script hide it and show the button. If the script fails, nothing is lost.',
+        '<b>Escape closes, and focus comes back.</b> When an open menu is closed with Escape, put the focus back on the button, so keyboard users are not lost.',
+      ] },
+      { type: 'p', html: 'A neat way to do the first: the script adds a class <code>js</code> to the <code>&lt;html&gt;</code> element, and the CSS hides things only when that class is there. Without JavaScript, the class is never added and everything stays visible.' },
+      { type: 'code', lang: 'css', code:
+`.menu-btn { display: none; }
+
+@media (max-width: 699px) {
+  .js .menu-btn { display: inline-flex; }
+  .js .nav:not(.open) { display: none; }
+}` },
+
+      { type: 'buildalong', title: 'A JavaScript menu that never locks people out', jsMode: true, height: 300,
+        html: '<header class="top">\n  <a class="logo" href="#">Kafeneio</a>\n  <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>\n  <nav id="nav" class="nav" aria-label="Main">\n    <a href="#coffee">Coffee</a>\n    <a href="#sweets">Sweets</a>\n    <a href="#find">Find us</a>\n  </nav>\n</header>\n<p>Greek coffee and homemade sweets.</p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #1f3a5f; border-radius: 8px; }\n.top a { color: white; }\n.logo { font-weight: 700; text-decoration: none; }\n.nav { display: flex; flex-wrap: wrap; gap: 0 1rem; }\n.nav a { padding: 0.6rem 0; }\n.menu-btn { display: none; min-height: 44px; padding: 0 1rem; font: inherit; border: 2px solid white; border-radius: 6px; background: transparent; color: white; }\n@media (max-width: 699px) {\n  .js .menu-btn { display: inline-flex; align-items: center; }\n  .js .nav { width: 100%; flex-direction: column; }\n  .js .nav:not(.open) { display: none; }\n}',
+        steps: [
+          { title: 'No JavaScript: nothing is hidden', text: 'Without a script, the links simply wrap on a phone. Not as tidy, but everyone can use them. The button is hidden by the CSS, because without a script it could do nothing.', js: '// No JavaScript yet\n' },
+          { title: 'Switch on the phone menu', text: 'One line adds the class <code>js</code> to <code>&lt;html&gt;</code>. Now, on the Phone width, the CSS shows the button and hides the links. On Desktop, the links stay in a row.', js: "document.documentElement.classList.add('js');\n" },
+          { title: 'Open and close', text: 'The button toggles the class <code>open</code> and keeps <code>aria-expanded</code> true to the state, as in chapter JS5. A small function <code>setOpen</code> holds the logic, so every way of opening or closing does exactly the same thing.', js: "document.documentElement.classList.add('js');\n\nconst button = document.querySelector('.menu-btn');\nconst nav = document.querySelector('#nav');\n\nfunction setOpen(open) {\n  nav.classList.toggle('open', open);\n  button.setAttribute('aria-expanded', open);\n}\n\nbutton.addEventListener('click', () => {\n  setOpen(button.getAttribute('aria-expanded') !== 'true');\n});\n" },
+          { title: 'Escape, links and focus', text: 'Escape closes the menu and sends the focus back to the button. Choosing a link closes it too, so it does not cover the section you jumped to. The second argument of <code>toggle</code> forces the class on (<code>true</code>) or off (<code>false</code>).', js: "document.documentElement.classList.add('js');\n\nconst button = document.querySelector('.menu-btn');\nconst nav = document.querySelector('#nav');\n\nfunction setOpen(open) {\n  nav.classList.toggle('open', open);\n  button.setAttribute('aria-expanded', open);\n}\n\nbutton.addEventListener('click', () => {\n  setOpen(button.getAttribute('aria-expanded') !== 'true');\n});\n\ndocument.addEventListener('keydown', (event) => {\n  if (event.key === 'Escape' && nav.classList.contains('open')) {\n    setOpen(false);\n    button.focus();\n  }\n});\n\nnav.addEventListener('click', (event) => {\n  if (event.target.closest('a')) setOpen(false);\n});\n" },
+        ] },
+      { type: 'table', head: ['', 'Popover menu (chapter 31)', 'JavaScript menu (above)'], rows: [
+        ['Code', 'Two HTML attributes', 'About 20 lines of JavaScript'],
+        ['Escape and click outside', 'Built in', 'You write them'],
+        ['Without JavaScript', 'Works', 'Links stay visible (if you build it like this)'],
+        ['Old browsers', 'Very old ones (before 2024) ignore <code>popover</code>', 'Works everywhere'],
+        ['Use it when', 'Your default choice today', 'You need full control, or a fallback for old browsers'],
+      ] },
+
+      { type: 'h', text: 'Pattern 2: the dialog' },
+      { type: 'p', html: 'A <b>modal dialog</b> sits in front of the page and must be answered or closed before going on. <code>&lt;dialog&gt;</code> does the hard parts for you when you open it with <code>showModal()</code>:' },
+      { type: 'code', code:
+`<button type="button" id="open-hours">Opening hours</button>
+
+<dialog id="hours" aria-labelledby="hours-title">
+  <h2 id="hours-title">Opening hours</h2>
+  <p>Every day, 12:00 to 00:00.</p>
+  <button type="button" class="close">Close</button>
+</dialog>` },
+      { type: 'code', lang: 'js', code:
+`const dialog = document.querySelector('#hours');
+
+document.querySelector('#open-hours').addEventListener('click', () => {
+  dialog.showModal();
+});
+dialog.querySelector('.close').addEventListener('click', () => {
+  dialog.close();
+});` },
+      { type: 'table', head: ['What showModal() gives you', 'Why it matters'], rows: [
+        ['The focus moves into the dialog', 'Keyboard and screen reader users start in the right place.'],
+        ['The rest of the page is <b>inert</b>', 'Tab cannot wander behind the dialog, and screen readers ignore the page behind it.'],
+        ['Escape closes it', 'A key everyone expects.'],
+        ['A <code>::backdrop</code> to style', 'Dim the page behind: <code>dialog::backdrop { background: rgb(0 0 0 / 50%); }</code>.'],
+        ['The focus returns to the button that opened it', 'In current browsers, after <code>close()</code>.'],
+      ] },
+      { type: 'trap', title: 'Common mistake: show() instead of showModal()', html: '<code>dialog.show()</code> opens a <i>non-modal</i> dialog: the page behind stays active, Escape does not close it, and there is no backdrop. For something in front of the page, use <code>showModal()</code>.' },
+      { type: 'phone', title: 'Dialogs on a small screen', html: 'Give the dialog <code>max-width: min(30rem, 100% - 2rem)</code> and <code>max-height: 90svh</code> with <code>overflow: auto</code>, so it never sticks out of a phone screen and long content can scroll inside it.' },
+
+      { type: 'h', text: 'Pattern 3: tabs' },
+      { type: 'p', html: 'HTML has no tabs element, so you add the roles and states yourself. The pattern is well known, and screen reader users expect exactly this:' },
+      { type: 'code', code:
+`<div role="tablist" aria-label="Menu">
+  <button role="tab" id="t1" aria-selected="true" aria-controls="p1">Starters</button>
+  <button role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1">Mains</button>
+</div>
+<div role="tabpanel" id="p1" aria-labelledby="t1">…</div>
+<div role="tabpanel" id="p2" aria-labelledby="t2" hidden>…</div>` },
+      { type: 'flow', items: [
+        'Clicking a tab sets <code>aria-selected="true"</code> on it, <code>"false"</code> on the others, and shows only its panel.',
+        'Only the selected tab is in the Tab order (<code>tabindex="0"</code> or no tabindex); the others have <code>tabindex="-1"</code>. This is called a <b>roving tabindex</b>.',
+        'The arrow keys move between tabs (and select them). Tab moves on, into the panel.',
+      ] },
+
+      { type: 'h', text: 'Focus: where the keyboard is' },
+      { type: 'table', head: ['When', 'Do this'], rows: [
+        ['Something opens (menu, dialog)', 'Move focus into it, or leave it on the button if the content follows right after.'],
+        ['It closes', 'Put focus back on the button that opened it.'],
+        ['Content is removed', 'Do not leave focus on an element that no longer exists; move it somewhere sensible.'],
+        ['Always', 'Never remove the focus outline without a better one: <code>:focus-visible</code> (chapter 19).'],
+      ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'playground', tab: 'js', height: 300,
+        html: '<button type="button" id="open">Opening hours</button>\n\n<dialog id="hours" aria-labelledby="h-title">\n  <h2 id="h-title">Opening hours</h2>\n  <p>Every day, 12:00 to 00:00. Closed on Easter Sunday.</p>\n  <button type="button" class="close">Close</button>\n</dialog>',
+        css: 'button { min-height: 44px; padding: 0 1rem; font: inherit; }\ndialog { max-width: min(28rem, 100% - 2rem); border: 0; border-radius: 12px; padding: 1.25rem; }\ndialog::backdrop { background: rgb(0 0 0 / 50%); }',
+        js: "const dialog = document.querySelector('#hours');\n\ndocument.querySelector('#open').addEventListener('click', () => {\n  dialog.showModal();\n});\n\ndialog.querySelector('.close').addEventListener('click', () => {\n  dialog.close();\n});\n\ndialog.addEventListener('close', () => {\n  console.log('Closed. Focus is on:', document.activeElement.id);\n});\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js10-e1', kind: 'practice', tab: 'js', title: 'An allergy notice in a dialog', height: 300,
+        task: '<p>Make the <b>Allergy information</b> button open the dialog as a <b>modal</b>, and the <b>OK</b> button close it.</p>',
+        html: '<p>All our dishes are cooked fresh every day.</p>\n<button type="button" id="info">Allergy information</button>\n\n<dialog id="allergy" aria-labelledby="a-title">\n  <h2 id="a-title">Allergies</h2>\n  <p>Please tell us about any allergy. Most dishes can be made without nuts, gluten or dairy.</p>\n  <button type="button" id="ok">OK</button>\n</dialog>',
+        css: 'button { min-height: 44px; padding: 0 1rem; font: inherit; }\ndialog { max-width: min(28rem, 100% - 2rem); border: 0; border-radius: 12px; }\ndialog::backdrop { background: rgb(0 0 0 / 50%); }',
+        js: "const dialog = document.querySelector('#allergy');\n\n// Your code here\n",
+        hint: "<code>document.querySelector('#info').addEventListener('click', () => dialog.showModal());</code> and the same for <code>#ok</code> with <code>dialog.close()</code>.",
+        solution: { js: "const dialog = document.querySelector('#allergy');\n\ndocument.querySelector('#info').addEventListener('click', () => {\n  dialog.showModal();\n});\n\ndocument.querySelector('#ok').addEventListener('click', () => {\n  dialog.close();\n});\n" },
+        checks: [
+          { t: async (d) => { await CK.click(d.querySelector('#info')); const g = d.querySelector('#allergy'); return g.open && g.matches(':modal'); }, msg: 'The button opens the dialog as a modal (<code>showModal()</code>).' },
+          { t: (d) => d.querySelector('#allergy').contains(d.activeElement), msg: 'The focus is inside the open dialog.' },
+          { t: async (d) => { await CK.click(d.querySelector('#ok')); return !d.querySelector('#allergy').open; }, msg: 'OK closes it.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js10-e2', kind: 'target', tab: 'js', title: 'Menu tabs', height: 300,
+        task: '<p>Make the tabs work, following the tabs pattern above:</p><ul><li>a click on a tab selects it: <code>aria-selected="true"</code> and <code>tabindex="0"</code> on it, <code>"false"</code> and <code>"-1"</code> on the others;</li><li>only the selected tab’s panel is visible (the others get <code>hidden</code>);</li><li><b>ArrowRight</b> and <b>ArrowLeft</b> on a tab select and focus the next or previous tab, going round at the ends.</li></ul>',
+        html: '<div class="tabs">\n  <div role="tablist" aria-label="Our menu">\n    <button role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1">Starters</button>\n    <button role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" tabindex="-1">Mains</button>\n    <button role="tab" id="tab-3" aria-selected="false" aria-controls="panel-3" tabindex="-1">Desserts</button>\n  </div>\n  <div role="tabpanel" id="panel-1" aria-labelledby="tab-1"><p>Dakos, fava, tzatziki.</p></div>\n  <div role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden><p>Grilled fish, lamb, gemista.</p></div>\n  <div role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden><p>Yoghurt with honey, galaktoboureko.</p></div>\n</div>',
+        css: 'body { font-family: system-ui, sans-serif; }\n[role="tablist"] { display: flex; gap: 0.25rem; border-bottom: 2px solid #0b5563; }\n[role="tab"] { flex: 1; min-height: 44px; font: inherit; border: 0; border-radius: 8px 8px 0 0; background: #e6eef0; }\n[role="tab"][aria-selected="true"] { background: #0b5563; color: white; }\n[role="tabpanel"] { padding: 0.5rem 0.25rem; }',
+        js: "const tabs = [...document.querySelectorAll('[role=\"tab\"]')];\n\nfunction select(tab) {\n  // Your code here\n}\n\n// Your listeners here\n",
+        hint: "In <code>select(tab)</code>, loop over <code>tabs</code>: <code>const on = t === tab;</code> then set <code>aria-selected</code> to <code>on</code>, <code>tabindex</code> to <code>on ? 0 : -1</code> (or with an if), and <code>document.getElementById(t.getAttribute('aria-controls')).hidden = !on</code>. For the keys, find the index with <code>tabs.indexOf(event.target)</code> and use <code>%</code> to go round.",
+        solution: { js: "const tabs = [...document.querySelectorAll('[role=\"tab\"]')];\n\nfunction select(tab) {\n  for (const t of tabs) {\n    const on = t === tab;\n    t.setAttribute('aria-selected', on);\n    t.setAttribute('tabindex', on ? '0' : '-1');\n    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;\n  }\n}\n\nfor (const tab of tabs) {\n  tab.addEventListener('click', () => select(tab));\n  tab.addEventListener('keydown', (event) => {\n    const i = tabs.indexOf(tab);\n    let next = -1;\n    if (event.key === 'ArrowRight') next = (i + 1) % tabs.length;\n    if (event.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;\n    if (next === -1) return;\n    event.preventDefault();\n    tabs[next].focus();\n    select(tabs[next]);\n  });\n}\n" },
+        checks: [
+          { t: async (d) => { const t = d.querySelectorAll('[role="tab"]'); await CK.click(t[1]); return [...t].map((x) => x.getAttribute('aria-selected')).join() === 'false,true,false' && [...t].map((x) => x.getAttribute('tabindex')).join() === '-1,0,-1'; }, msg: 'A click on Mains selects it: <code>aria-selected</code> and <code>tabindex</code> are right on all three tabs.' },
+          { t: (d) => [...d.querySelectorAll('[role="tabpanel"]')].map((p) => p.hidden).join() === 'true,false,true', msg: 'Only the Mains panel is visible.' },
+          { t: async (d) => { const t = d.querySelectorAll('[role="tab"]'); await CK.key(t[1], 'ArrowRight'); return t[2].getAttribute('aria-selected') === 'true' && d.activeElement === t[2] && !d.querySelector('#panel-3').hidden; }, msg: 'ArrowRight on Mains selects and focuses Desserts.' },
+          { t: async (d) => { const t = d.querySelectorAll('[role="tab"]'); await CK.key(t[2], 'ArrowRight'); return t[0].getAttribute('aria-selected') === 'true' && d.activeElement === t[0]; }, msg: 'ArrowRight on the last tab goes round to Starters.' },
+          { t: async (d) => { const t = d.querySelectorAll('[role="tab"]'); await CK.key(t[0], 'ArrowLeft'); return t[2].getAttribute('aria-selected') === 'true' && d.activeElement === t[2]; }, msg: 'ArrowLeft on the first tab goes round to Desserts.' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone, nothing scrolls sideways.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js10-e3', kind: 'fix', tab: 'js', title: 'A menu that loses keyboard users', height: 280,
+        task: '<p>This phone menu opens and closes with the mouse, but it has three accessibility problems. Fix them:</p><ol><li>screen readers are never told that the menu is open: <code>aria-expanded</code> never changes;</li><li>Escape only works while the focus is on the button, not while it is on a link inside the menu;</li><li>after Escape, the focus should go back to the button.</li></ol>',
+        html: '<header class="top">\n  <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>\n  <nav id="nav" class="nav" aria-label="Main">\n    <a href="#trips">Trips</a>\n    <a href="#prices">Prices</a>\n    <a href="#book">Book</a>\n  </nav>\n</header>',
+        css: '.top { background: #0b5563; padding: 0.5rem 1rem; border-radius: 8px; }\n.top a { color: white; display: block; padding: 0.6rem 0; }\n.menu-btn { min-height: 44px; padding: 0 1rem; font: inherit; }\n.nav:not(.open) { display: none; }',
+        js: "const button = document.querySelector('.menu-btn');\nconst nav = document.querySelector('#nav');\n\nbutton.addEventListener('click', () => {\n  nav.classList.toggle('open');\n});\n\nbutton.addEventListener('keydown', (event) => {\n  if (event.key === 'Escape') {\n    nav.classList.remove('open');\n  }\n});\n",
+        hint: 'Set <code>aria-expanded</code> from what <code>toggle</code> returns. Put the keydown listener on <code>document</code>, so Escape is heard wherever the focus is, and call <code>button.focus()</code> after closing.',
+        solution: { js: "const button = document.querySelector('.menu-btn');\nconst nav = document.querySelector('#nav');\n\nbutton.addEventListener('click', () => {\n  const open = nav.classList.toggle('open');\n  button.setAttribute('aria-expanded', open);\n});\n\ndocument.addEventListener('keydown', (event) => {\n  if (event.key === 'Escape' && nav.classList.contains('open')) {\n    nav.classList.remove('open');\n    button.setAttribute('aria-expanded', 'false');\n    button.focus();\n  }\n});\n" },
+        checks: [
+          { t: async (d) => { const b = d.querySelector('.menu-btn'); await CK.click(b); return d.querySelector('#nav').classList.contains('open') && b.getAttribute('aria-expanded') === 'true'; }, msg: 'Opening the menu sets <code>aria-expanded="true"</code>.' },
+          { t: async (d) => { const a = d.querySelector('#nav a'); a.focus(); await CK.key(a, 'Escape'); return !d.querySelector('#nav').classList.contains('open') && d.querySelector('.menu-btn').getAttribute('aria-expanded') === 'false'; }, msg: 'Escape pressed on a link inside the menu closes it, and <code>aria-expanded</code> goes back to <code>"false"</code>.' },
+          { t: (d) => d.activeElement === d.querySelector('.menu-btn'), msg: 'After Escape, the focus is back on the Menu button.' },
+          { t: async (d) => { const b = d.querySelector('.menu-btn'); await CK.click(b); await CK.click(b); return b.getAttribute('aria-expanded') === 'false'; }, msg: 'Closing with the button also sets <code>aria-expanded="false"</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'You need a section that opens and closes. What do you try first?', options: ['A div with a click listener', '<code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code>', 'A dialog'], a: 1,
+          why: 'HTML first: <code>details</code> needs no JavaScript and works with every keyboard and screen reader.' },
+        { q: 'Which opens a <code>&lt;dialog&gt;</code> in front of an inert page, with Escape to close?', options: ['<code>dialog.show()</code>', '<code>dialog.showModal()</code>', '<code>dialog.open = true</code>'], a: 1,
+          why: 'Only <code>showModal()</code> makes the page behind inert, adds the backdrop and closes on Escape.' },
+        { q: 'In a tab list, which tabs have <code>tabindex="-1"</code>?', options: ['All of them', 'The selected one', 'The ones that are not selected'], a: 2,
+          why: 'Roving tabindex: only the selected tab is in the Tab order; the arrow keys move between tabs.' },
+        { q: 'A menu is closed with Escape. Where should the focus go?', options: ['Nowhere', 'Back to the button that opened it', 'To the top of the page'], a: 1,
+          why: 'Back to the button, so keyboard users continue where they were.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'HTML first: <code>details</code>, <code>popover</code> and <code>dialog</code> do most of the work for you.',
+        'ARIA describes; it does not add behaviour. Use real elements, then keep ARIA states like <code>aria-expanded</code> and <code>aria-selected</code> true.',
+        'Build menus so the links are visible without JavaScript: add a <code>js</code> class and hide only when it is there.',
+        'Open dialogs with <code>showModal()</code>: focus moves in, the page goes inert, Escape closes.',
+        'Tabs: <code>role="tablist"</code>, <code>tab</code>, <code>tabpanel</code>, a roving <code>tabindex</code> and the arrow keys.',
+        'Move focus into what opens, and back to the button when it closes.',
+      ] },
+    ],
+  },
+  js11: {
+    sub: 'When JavaScript needs to know the screen, the size of an element, or what is visible: matchMedia, ResizeObserver and IntersectionObserver',
+    blocks: [
+      { type: 'lead', html: 'Responsive design is mostly CSS, and it should stay that way: media queries, container queries, flexible grids. But sometimes your <i>script</i> must react too: a phone menu that is open should close when the screen turns wide; a heavy map should load only when someone scrolls to it. This chapter gives you the three modern tools for that, and a test for when <b>not</b> to use them.' },
+
+      { type: 'h', text: 'First question: can CSS do it?' },
+      { type: 'table', head: ['You want', 'Use', 'JavaScript?'], rows: [
+        ['A different layout on wide screens', 'Media queries (chapter 28)', 'No'],
+        ['A card that changes when its box is narrow', 'Container queries (chapter 33)', 'No'],
+        ['Images that load only when needed', '<code>loading="lazy"</code> on <code>&lt;img&gt;</code> and <code>&lt;iframe&gt;</code>', 'No'],
+        ['Behaviour that changes with the width (close the phone menu on desktop)', '<code>matchMedia</code>', 'Yes'],
+        ['Something to happen when an element comes into view', '<code>IntersectionObserver</code>', 'Yes'],
+        ['React to an element’s own size, for things CSS cannot do', '<code>ResizeObserver</code>', 'Yes'],
+      ] },
+
+      { type: 'h', text: 'matchMedia: media queries in JavaScript' },
+      { type: 'p', html: '<code>matchMedia</code> takes the same text as a CSS media query. Its <code>matches</code> says whether it is true now, and a <code>change</code> event fires whenever that changes:' },
+      { type: 'code', lang: 'js', code:
+`const wide = window.matchMedia('(min-width: 700px)');
+
+console.log(wide.matches);       // true or false, right now
+
+wide.addEventListener('change', () => {
+  if (wide.matches) {
+    closeMenu();                 // the phone menu is not needed any more
+  }
+});` },
+      { type: 'p', html: 'It works for every media feature, not just width. Two very useful ones:' },
+      { type: 'code', lang: 'js', code:
+`const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+
+if (!calm) {
+  startSlideshow();              // only animate for people who are fine with motion
+}` },
+      { type: 'trap', title: 'Common mistake: resize and innerWidth', html: 'You will see <code>window.addEventListener(\'resize\', …)</code> with <code>window.innerWidth &lt; 768</code>. It works, but the resize event fires dozens of times a second while a window is dragged, and it is easy for the number to drift away from your CSS. <code>matchMedia</code> fires only when the answer changes, and you can copy the exact media query from your CSS.' },
+
+      { type: 'h', text: 'IntersectionObserver: is it in view?' },
+      { type: 'p', html: 'An <b>IntersectionObserver</b> watches elements and calls your function when they come into view or leave it. It is far lighter than checking positions on every scroll.' },
+      { type: 'code', lang: 'js', code:
+`const observer = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);   // once is enough
+    }
+  }
+}, { threshold: 0.2 });                   // when 20% of it is visible
+
+for (const el of document.querySelectorAll('.reveal')) {
+  observer.observe(el);
+}` },
+      { type: 'table', head: ['Option', 'Meaning'], rows: [
+        ['<code>threshold: 0.2</code>', 'Call me when 20% of the element is visible. <code>0</code> means “as soon as one pixel shows”.'],
+        ['<code>rootMargin: \'200px\'</code>', 'Grow the visible area by 200px on every side, so things start before they are on screen: good for loading.'],
+      ] },
+      { type: 'phone', title: 'Reveal effects and motion', html: 'Sections that fade in as you scroll are fine, but check <code>prefers-reduced-motion</code> (in CSS or with <code>matchMedia</code>) and show the content at once for people who asked for less motion. And never hide content <i>only</i> in CSS waiting for a script: add the hiding class from JavaScript, so content stays visible if the script fails.' },
+
+      { type: 'buildalong', title: 'A gallery that loads images as you scroll', jsMode: true, height: 360,
+        html: '<p>Scroll down inside the preview.</p>\n<ul class="photos">\n  <li><img data-src="images/sea.svg" alt="The sea at sunset" width="800" height="500"></li>\n  <li><img data-src="images/terrace.svg" alt="Our terrace" width="800" height="500"></li>\n  <li><img data-src="images/fish.svg" alt="Fresh fish on ice" width="800" height="500"></li>\n  <li><img data-src="images/wine.svg" alt="Local wine" width="800" height="500"></li>\n  <li><img data-src="images/bread.svg" alt="Bread from our oven" width="800" height="500"></li>\n</ul>',
+        css: '.photos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }\n.photos img { display: block; width: 100%; height: auto; background: #dfe6ee; border-radius: 10px; }\n.photos img:not([src]) { aspect-ratio: 8 / 5; }\n.loaded { animation: fade 0.4s; }\n@keyframes fade { from { opacity: 0; } }\n@media (prefers-reduced-motion: reduce) { .loaded { animation: none; } }',
+        steps: [
+          { title: 'Images without a src', text: 'Each image keeps its address in <code>data-src</code>, so nothing loads. The grey boxes keep the right shape, thanks to the <code>width</code> and <code>height</code> attributes and <code>aspect-ratio</code>: the page does not jump later.', js: "// No JavaScript yet\n" },
+          { title: 'Watch the images', text: 'An observer watches every image. Scroll inside the preview and look at the Console panel: each image reports when it comes near.', js: "const observer = new IntersectionObserver((entries) => {\n  for (const entry of entries) {\n    if (entry.isIntersecting) {\n      console.log('Near:', entry.target.alt);\n    }\n  }\n}, { rootMargin: '200px' });\n\nfor (const img of document.querySelectorAll('img[data-src]')) {\n  observer.observe(img);\n}\n" },
+          { title: 'Load and stop watching', text: 'When an image comes near, copy <code>data-src</code> into <code>src</code> so it loads, and stop watching it. Each image now loads just before it is needed, and only once.', js: "const observer = new IntersectionObserver((entries) => {\n  for (const entry of entries) {\n    if (entry.isIntersecting) {\n      const img = entry.target;\n      img.src = img.dataset.src;\n      img.classList.add('loaded');\n      observer.unobserve(img);\n    }\n  }\n}, { rootMargin: '200px' });\n\nfor (const img of document.querySelectorAll('img[data-src]')) {\n  observer.observe(img);\n}\n" },
+          { title: 'A fallback', text: 'If a browser has no IntersectionObserver (very old ones), load everything at once instead of nothing. For plain images, <code>loading="lazy"</code> does all of this without a script; this pattern is for things HTML cannot lazy-load, like a map widget or the next page of results.', js: "function load(img) {\n  img.src = img.dataset.src;\n  img.classList.add('loaded');\n}\n\nconst images = document.querySelectorAll('img[data-src]');\n\nif ('IntersectionObserver' in window) {\n  const observer = new IntersectionObserver((entries) => {\n    for (const entry of entries) {\n      if (entry.isIntersecting) {\n        load(entry.target);\n        observer.unobserve(entry.target);\n      }\n    }\n  }, { rootMargin: '200px' });\n  for (const img of images) observer.observe(img);\n} else {\n  for (const img of images) load(img);\n}\n" },
+        ] },
+
+      { type: 'h', text: 'ResizeObserver: the size of one element' },
+      { type: 'p', html: 'A <b>ResizeObserver</b> calls your function whenever an element changes size, for any reason: the window, a sidebar opening, more text. Container queries now handle most styling cases, so keep it for things CSS cannot do, such as redrawing a chart or showing a hint when a table is too wide for its box:' },
+      { type: 'code', lang: 'js', code:
+`const wrap = document.querySelector('.table-wrap');
+
+new ResizeObserver(() => {
+  const tooWide = wrap.scrollWidth > wrap.clientWidth;
+  wrap.classList.toggle('can-scroll', tooWide);   // CSS shows "Scroll for more →"
+}).observe(wrap);` },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Drag the width slider across 700px and watch the Console panel and the text.' },
+      { type: 'playground', tab: 'js', height: 200,
+        html: '<p id="mode"></p>\n<p id="motion"></p>',
+        css: '#mode { font-size: 1.5rem; font-weight: 700; }',
+        js: "const wide = matchMedia('(min-width: 700px)');\nconst mode = document.querySelector('#mode');\n\nfunction update() {\n  mode.textContent = wide.matches ? 'Wide layout' : 'Phone layout';\n  console.log('Now:', mode.textContent);\n}\nupdate();\nwide.addEventListener('change', update);\n\nconst calm = matchMedia('(prefers-reduced-motion: reduce)').matches;\ndocument.querySelector('#motion').textContent = calm ? 'You prefer less motion.' : 'Motion is fine for you.';\n" },
+      { type: 'tip', title: 'condition ? a : b', html: 'The playground uses a short form of if/else: <code>wide.matches ? \'Wide layout\' : \'Phone layout\'</code> means “if <code>wide.matches</code>, then <i>Wide layout</i>, else <i>Phone layout</i>”.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js11-e1', kind: 'practice', tab: 'js', title: 'Phone or wide?', height: 160,
+        task: '<p>Using <code>matchMedia(\'(min-width: 700px)\')</code>, make <code>#mode</code> say <b>Wide layout</b> when the page is 700px or wider and <b>Phone layout</b> when it is narrower. It must update when the width changes: drag the slider to test. Your page is checked at 360px and 1280px, and while being resized.</p>',
+        html: '<p id="mode"></p>',
+        css: '#mode { font-size: 1.5rem; font-weight: 700; }',
+        js: '// Your code here\n',
+        hint: "Make a function <code>update()</code> that sets the text from <code>wide.matches</code>, call it once, and add it as a <code>change</code> listener: <code>wide.addEventListener('change', update);</code>",
+        solution: { js: "const wide = matchMedia('(min-width: 700px)');\nconst mode = document.querySelector('#mode');\n\nfunction update() {\n  if (wide.matches) {\n    mode.textContent = 'Wide layout';\n  } else {\n    mode.textContent = 'Phone layout';\n  }\n}\n\nupdate();\nwide.addEventListener('change', update);\n" },
+        checks: [
+          { w: 360, t: (d) => CK.text(d.querySelector('#mode')) === 'Phone layout', msg: 'At 360px it says “Phone layout”.' },
+          { w: 360, t: async (d) => { await CK.resize(d, 900); return CK.text(d.querySelector('#mode')) === 'Wide layout'; }, msg: 'When the page grows to 900px, it changes to “Wide layout”.' },
+          { w: 1280, t: (d) => CK.text(d.querySelector('#mode')) === 'Wide layout', msg: 'At 1280px it says “Wide layout”.' },
+          { w: 1280, t: async (d) => { await CK.resize(d, 500); return CK.text(d.querySelector('#mode')) === 'Phone layout'; }, msg: 'When the page shrinks to 500px, it changes to “Phone layout”.' },
+          { t: (d) => /matchMedia/.test(CK.js(d)) && !/innerWidth/.test(CK.js(d)), msg: 'The code uses <code>matchMedia</code>, not <code>innerWidth</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js11-e2', kind: 'target', tab: 'js', title: 'Sections that appear as you scroll', height: 320,
+        task: '<p>Make the sections fade in as they come into view, without ever hiding content from people whose script fails:</p><ul><li>first add the class <code>js</code> to <code>&lt;html&gt;</code> (the CSS hides <code>.js .reveal</code> until it is <code>.visible</code>);</li><li>with an <b>IntersectionObserver</b> (<code>threshold: 0.2</code>), add the class <code>visible</code> to each <code>.reveal</code> section when it comes into view, then stop watching it.</li></ul><p>Scroll inside the preview to test.</p>',
+        html: '<section class="reveal"><h2>Fresh fish</h2><p>Caught every morning by our own boat.</p></section>\n<section class="reveal"><h2>Cretan wine</h2><p>From small family vineyards near Chania.</p></section>\n<section class="reveal"><h2>Sweets</h2><p>Kalitsounia and loukoumades, made by hand.</p></section>\n<section class="reveal"><h2>The view</h2><p>Every table looks out over the old harbour.</p></section>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.reveal { min-height: 70vh; padding: 1.5rem; margin-bottom: 1rem; border-radius: 12px; background: #e6f0f2; }\n.js .reveal { opacity: 0; translate: 0 2rem; transition: opacity 0.6s, translate 0.6s; }\n.js .reveal.visible { opacity: 1; translate: 0 0; }\n@media (prefers-reduced-motion: reduce) {\n  .js .reveal { transition: none; translate: none; }\n}',
+        js: '// Your code here\n',
+        hint: "<code>document.documentElement.classList.add('js');</code> Then make the observer as in the example above, and call <code>observer.observe(section)</code> for every <code>.reveal</code>.",
+        solution: { js: "document.documentElement.classList.add('js');\n\nconst observer = new IntersectionObserver((entries) => {\n  for (const entry of entries) {\n    if (entry.isIntersecting) {\n      entry.target.classList.add('visible');\n      observer.unobserve(entry.target);\n    }\n  }\n}, { threshold: 0.2 });\n\nfor (const section of document.querySelectorAll('.reveal')) {\n  observer.observe(section);\n}\n" },
+        checks: [
+          { t: (d) => d.documentElement.classList.contains('js'), msg: 'The <code>&lt;html&gt;</code> element has the class <code>js</code>.' },
+          { t: async (d) => { await CK.wait(150); const s = d.querySelectorAll('.reveal'); return s[0].classList.contains('visible') && !s[3].classList.contains('visible'); }, msg: 'The first section is visible at once; the last one, far below, is not yet.' },
+          { t: async (d) => { d.defaultView.scrollTo(0, d.documentElement.scrollHeight); await CK.wait(250); return d.querySelectorAll('.reveal')[3].classList.contains('visible'); }, msg: 'After scrolling to the bottom, the last section is visible too.' },
+          { t: (d) => /IntersectionObserver/.test(CK.js(d)) && /unobserve/.test(CK.js(d)), msg: 'The code uses an IntersectionObserver and stops watching with <code>unobserve</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js11-e3', kind: 'fix', tab: 'js', title: 'The menu that stays open', height: 260,
+        task: '<p>Open the menu on the Phone width, then make the page wider than 700px: the menu should close (class <code>open</code> removed, <code>aria-expanded="false"</code>), because the desktop row does not use it. The script below checks the width only once, at load, and with a number that does not match the CSS. Fix it with <code>matchMedia</code> and the CSS breakpoint.</p>',
+        html: '<header class="top">\n  <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>\n  <nav id="nav" class="nav" aria-label="Main">\n    <a href="#trips">Trips</a>\n    <a href="#prices">Prices</a>\n    <a href="#book">Book</a>\n  </nav>\n</header>',
+        css: '.top { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; background: #0b5563; padding: 0.5rem 1rem; border-radius: 8px; }\n.top a { color: white; display: block; padding: 0.6rem 0; }\n.menu-btn { min-height: 44px; padding: 0 1rem; font: inherit; }\n.nav { width: 100%; }\n.nav:not(.open) { display: none; }\n@media (min-width: 700px) {\n  .menu-btn { display: none; }\n  .nav, .nav:not(.open) { display: flex; gap: 1rem; width: auto; }\n}',
+        js: "const button = document.querySelector('.menu-btn');\nconst nav = document.querySelector('#nav');\n\nbutton.addEventListener('click', () => {\n  const open = nav.classList.toggle('open');\n  button.setAttribute('aria-expanded', open);\n});\n\nif (window.innerWidth >= 768) {\n  nav.classList.remove('open');\n  button.setAttribute('aria-expanded', 'false');\n}\n",
+        hint: "Replace the last <code>if</code> with <code>const wide = matchMedia('(min-width: 700px)');</code> and a <code>change</code> listener that closes the menu when <code>wide.matches</code> is true.",
+        solution: { js: "const button = document.querySelector('.menu-btn');\nconst nav = document.querySelector('#nav');\n\nbutton.addEventListener('click', () => {\n  const open = nav.classList.toggle('open');\n  button.setAttribute('aria-expanded', open);\n});\n\nconst wide = matchMedia('(min-width: 700px)');\nwide.addEventListener('change', () => {\n  if (wide.matches) {\n    nav.classList.remove('open');\n    button.setAttribute('aria-expanded', 'false');\n  }\n});\n" },
+        checks: [
+          { w: 360, t: async (d) => { await CK.click(d.querySelector('.menu-btn')); return d.querySelector('#nav').classList.contains('open'); }, msg: 'On a phone, the menu still opens.' },
+          { w: 360, t: async (d) => { await CK.resize(d, 720); return !d.querySelector('#nav').classList.contains('open') && d.querySelector('.menu-btn').getAttribute('aria-expanded') === 'false'; }, msg: 'Growing the page to 720px closes it and sets <code>aria-expanded="false"</code>.' },
+          { t: (d) => /matchMedia\(\s*['"`]\(min-width:\s*700px\)/.test(CK.js(d)), msg: 'The script uses <code>matchMedia(\'(min-width: 700px)\')</code>, the same breakpoint as the CSS.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'You want three columns on wide screens and one on phones. Which tool?', options: ['A CSS media query or grid', '<code>matchMedia</code>', 'A ResizeObserver'], a: 0,
+          why: 'Layout is CSS’s job. Use JavaScript only for behaviour that changes with the width.' },
+        { q: 'What does <code>matchMedia(\'(min-width: 700px)\').matches</code> give?', options: ['The width in pixels', '<code>true</code> or <code>false</code>, right now', 'A list of media queries'], a: 1,
+          why: 'It answers the media query now. Listen for <code>change</code> to hear when the answer changes.' },
+        { q: 'Why call <code>observer.unobserve(el)</code> after loading an image?', options: ['To load it again later', 'It only needs to happen once, so stop watching', 'To hide it'], a: 1,
+          why: 'Once the image has its <code>src</code>, watching it more only costs work.' },
+        { q: 'What is the simplest way to lazy-load an ordinary image?', options: ['IntersectionObserver', '<code>loading="lazy"</code>', 'A resize listener'], a: 1,
+          why: 'HTML does it by itself. Keep the observer pattern for things HTML cannot lazy-load.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Ask first: can CSS do it? Layout and styling by size are CSS jobs.',
+        '<code>matchMedia</code> uses the same text as your CSS media query; read <code>.matches</code> and listen for <code>change</code>.',
+        'Use <code>matchMedia</code> for <code>prefers-reduced-motion</code> and <code>prefers-color-scheme</code> in scripts too.',
+        '<code>IntersectionObserver</code> tells you when elements come into view; use <code>rootMargin</code> to start early and <code>unobserve</code> when done.',
+        '<code>ResizeObserver</code> reacts to one element’s size, for jobs container queries cannot do.',
+        'Hide things from JavaScript (a <code>js</code> class), never only in CSS, so content survives a failed script.',
+      ] },
+    ],
+  },
+  js12: {
+    sub: 'Remember choices between visits with localStorage and JSON: a theme, a name, a list of favourites',
+    blocks: [
+      { type: 'lead', html: 'Close a tab and open it again, and every variable in your script is gone. To <b>remember</b> something between visits, such as dark mode or a list of favourite beaches, the browser gives each site a small storage space: <code>localStorage</code>. It is simple, it is in every browser, and it is enough for most small preferences.' },
+
+      { type: 'h', text: 'localStorage: four methods' },
+      { type: 'code', lang: 'js', code:
+`localStorage.setItem('theme', 'dark');      // save
+localStorage.getItem('theme');              // 'dark'
+localStorage.getItem('nothing-here');       // null: never saved
+localStorage.removeItem('theme');           // forget one
+localStorage.clear();                       // forget everything for this site` },
+      { type: 'table', head: ['Fact', 'What it means for you'], rows: [
+        ['Saved per site', 'Your site cannot read another site’s storage, and the other way round.'],
+        ['Saved per browser', 'It does not follow people to their phone or another browser.'],
+        ['Kept until removed', 'It stays after the tab, the browser and the computer are closed.'],
+        ['Text only', 'Every value is stored as a string. Numbers and lists need converting (below).'],
+        ['Small', 'About 5 MB per site. Plenty for settings, not for photos.'],
+        ['Not private', 'Any script on your page can read it. Never store passwords or secrets.'],
+      ] },
+      { type: 'tip', title: 'sessionStorage', html: '<code>sessionStorage</code> has exactly the same methods, but forgets everything when the tab is closed. Use it for things that matter only during one visit, like a half-filled form.' },
+
+      { type: 'h', text: 'Saving lists and objects: JSON' },
+      { type: 'p', html: 'Because storage holds only text, turn arrays and objects into text with <code>JSON.stringify</code> before saving, and back with <code>JSON.parse</code> after reading. <b>JSON</b> is a text format that looks just like JavaScript objects and arrays; it is also how most servers send data (chapter JS14).' },
+      { type: 'code', lang: 'js', code:
+`const favourites = ['Balos', 'Elafonisi'];
+
+localStorage.setItem('favourites', JSON.stringify(favourites));
+// stored as the text: ["Balos","Elafonisi"]
+
+const back = JSON.parse(localStorage.getItem('favourites'));
+back.length   // 2, a real array again` },
+      { type: 'trap', title: 'Common mistake: saving an object directly', html: '<code>localStorage.setItem(\'settings\', { theme: \'dark\' })</code> saves the useless text <code>"[object Object]"</code>. Always <code>JSON.stringify</code> objects and arrays.' },
+      { type: 'trap', title: 'Common mistake: forgetting the first visit', html: 'On someone’s first visit, <code>getItem</code> gives <code>null</code>. <code>JSON.parse(null)</code> is <code>null</code>, and <code>null.theme</code> is an error that stops your script. Always have a default: <code>JSON.parse(localStorage.getItem(\'favourites\')) || []</code>.' },
+
+      { type: 'h', text: 'When storage fails' },
+      { type: 'p', html: 'Storage can be full, or blocked by privacy settings. Then <code>setItem</code> throws an error. A small wrapper with <code>try</code> and <code>catch</code> keeps the rest of your page working; you will learn <code>try</code>/<code>catch</code> fully in chapter JS14:' },
+      { type: 'code', lang: 'js', code:
+`function save(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    // Storage is not available: the page still works, it just forgets.
+  }
+}
+
+function load(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch (error) {
+    return fallback;
+  }
+}` },
+      { type: 'p', html: '<code>??</code> means “if the left side is <code>null</code> or <code>undefined</code>, use the right side”. So <code>load(\'favourites\', [])</code> gives the saved list, or an empty list the first time.' },
+
+      { type: 'buildalong', title: 'A theme that is remembered', jsMode: true, height: 240,
+        html: '<button type="button" id="theme" aria-pressed="false">Dark mode</button>\n<h2>Beaches of Crete</h2>\n<p>Balos, Elafonisi, Falasarna and many more.</p>',
+        css: 'body { font-family: system-ui, sans-serif; transition: background-color 0.3s; }\nbody.dark { background: #12151c; color: #e8e8e8; }\nbutton { min-height: 44px; padding: 0 1rem; font: inherit; border-radius: 999px; border: 2px solid currentColor; background: none; color: inherit; }',
+        steps: [
+          { title: 'A switch that forgets', text: 'This is the switch from Project 1. Turn dark mode on, then press <b>Next step</b> and come back with <b>Back</b>: the preview reloads, and the choice is gone.', js: "const button = document.querySelector('#theme');\n\nfunction apply(dark) {\n  document.body.classList.toggle('dark', dark);\n  button.setAttribute('aria-pressed', dark);\n  button.textContent = dark ? 'Light mode' : 'Dark mode';\n}\n\nbutton.addEventListener('click', () => {\n  apply(!document.body.classList.contains('dark'));\n});\n" },
+          { title: 'Save on every change', text: 'Each click also saves the new choice as <code>\'dark\'</code> or <code>\'light\'</code>. Nothing reads it yet.', js: "const button = document.querySelector('#theme');\n\nfunction apply(dark) {\n  document.body.classList.toggle('dark', dark);\n  button.setAttribute('aria-pressed', dark);\n  button.textContent = dark ? 'Light mode' : 'Dark mode';\n}\n\nbutton.addEventListener('click', () => {\n  const dark = !document.body.classList.contains('dark');\n  apply(dark);\n  localStorage.setItem('theme', dark ? 'dark' : 'light');\n});\n" },
+          { title: 'Read it at the start', text: 'When the page loads, read the saved theme and apply it. Turn dark mode on, then go to step 3 again with the step buttons: the preview reloads in dark mode.', js: "const button = document.querySelector('#theme');\n\nfunction apply(dark) {\n  document.body.classList.toggle('dark', dark);\n  button.setAttribute('aria-pressed', dark);\n  button.textContent = dark ? 'Light mode' : 'Dark mode';\n}\n\napply(localStorage.getItem('theme') === 'dark');\n\nbutton.addEventListener('click', () => {\n  const dark = !document.body.classList.contains('dark');\n  apply(dark);\n  localStorage.setItem('theme', dark ? 'dark' : 'light');\n});\n" },
+          { title: 'Respect the system setting', text: 'If nothing was saved yet, follow the person’s system setting with <code>prefers-color-scheme</code> (chapter JS11). A saved choice always wins. On a real site, put this script in the <code>&lt;head&gt;</code>, so the page never flashes light before turning dark.', js: "const button = document.querySelector('#theme');\n\nfunction apply(dark) {\n  document.body.classList.toggle('dark', dark);\n  button.setAttribute('aria-pressed', dark);\n  button.textContent = dark ? 'Light mode' : 'Dark mode';\n}\n\nconst saved = localStorage.getItem('theme');\nif (saved) {\n  apply(saved === 'dark');\n} else {\n  apply(matchMedia('(prefers-color-scheme: dark)').matches);\n}\n\nbutton.addEventListener('click', () => {\n  const dark = !document.body.classList.contains('dark');\n  apply(dark);\n  localStorage.setItem('theme', dark ? 'dark' : 'light');\n});\n" },
+        ] },
+      { type: 'tip', title: 'In this course', html: 'Your scripts here have their own storage, kept apart from the course’s record of your progress. <code>localStorage.clear()</code> in a playground clears only what your playgrounds saved.' },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Add and remove favourites, then reload the page of this chapter: they are still there.' },
+      { type: 'playground', tab: 'js', height: 260,
+        html: '<ul id="beaches" class="beaches">\n  <li><button type="button" aria-pressed="false">Balos</button></li>\n  <li><button type="button" aria-pressed="false">Elafonisi</button></li>\n  <li><button type="button" aria-pressed="false">Falasarna</button></li>\n</ul>\n<p id="count"></p>',
+        css: '.beaches { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }\n.beaches button { min-height: 44px; padding: 0 1rem; font: inherit; border-radius: 999px; border: 2px solid #c27c0e; background: white; }\n.beaches button[aria-pressed="true"] { background: #c27c0e; color: white; }\n.beaches button[aria-pressed="true"]::before { content: "★ "; }',
+        js: "const list = document.querySelector('#beaches');\nlet favourites = JSON.parse(localStorage.getItem('favourites')) || [];\n\nfunction render() {\n  for (const b of list.querySelectorAll('button')) {\n    b.setAttribute('aria-pressed', favourites.includes(b.textContent));\n  }\n  document.querySelector('#count').textContent = 'Favourites: ' + favourites.length;\n}\n\nlist.addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  const name = button.textContent;\n  if (favourites.includes(name)) {\n    favourites = favourites.filter((f) => f !== name);\n  } else {\n    favourites.push(name);\n  }\n  localStorage.setItem('favourites', JSON.stringify(favourites));\n  console.log('Saved:', localStorage.getItem('favourites'));\n  render();\n});\n\nrender();\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js12-e1', kind: 'practice', tab: 'js', title: 'Welcome back', height: 220,
+        task: '<p>When <b>Save</b> is clicked, save the name from the field under the key <code>name</code>. When the page loads:</p><ul><li>if a name was saved, <code>#hello</code> says <b>Welcome back, Maria!</b> (with the saved name);</li><li>if not, it says <b>Hello, stranger!</b></li></ul><p>To test: type a name, click Save, then make any small change to the code (the preview starts again, like a new visit) or reload this page.</p>',
+        html: '<p id="hello"></p>\n<label for="name">Your name</label>\n<input id="name" autocomplete="given-name">\n<button type="button" id="save">Save</button>',
+        css: 'input, button { font: inherit; min-height: 44px; padding: 0 0.6rem; }\n#hello { font-size: 1.25rem; font-weight: 700; }',
+        js: "const hello = document.querySelector('#hello');\n\n// Your code here\n",
+        hint: "At the start: <code>const saved = localStorage.getItem('name');</code> then an <code>if</code>. In the click listener: <code>localStorage.setItem('name', document.querySelector('#name').value);</code>",
+        solution: { js: "const hello = document.querySelector('#hello');\n\nconst saved = localStorage.getItem('name');\nif (saved) {\n  hello.textContent = 'Welcome back, ' + saved + '!';\n} else {\n  hello.textContent = 'Hello, stranger!';\n}\n\ndocument.querySelector('#save').addEventListener('click', () => {\n  localStorage.setItem('name', document.querySelector('#name').value);\n});\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#hello')) === 'Hello, stranger!', msg: 'On a first visit, it says “Hello, stranger!”.' },
+          { t: async (d) => { await CK.type(d.querySelector('#name'), 'Maria'); await CK.click(d.querySelector('#save')); return d.defaultView.localStorage.getItem('name') === 'Maria'; }, msg: 'Save stores the name under the key <code>name</code>.' },
+          { t: async (d) => { const d2 = await CK.revisit(d); return CK.text(d2.querySelector('#hello')) === 'Welcome back, Maria!'; }, msg: 'On the next visit, it says “Welcome back, Maria!”.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js12-e2', kind: 'target', tab: 'js', title: 'Favourite beaches that are remembered', height: 260,
+        task: '<p>Make the star buttons work and remember them:</p><ul><li>a click flips the button’s <code>aria-pressed</code>;</li><li>the names of all pressed beaches are saved as a JSON array under the key <code>favourites</code>, like <code>["Balos","Falasarna"]</code>;</li><li><code>#count</code> says <b>Favourites: 2</b> (or 0, 1…);</li><li>on the next visit, the saved beaches are pressed again and the count is right.</li></ul>',
+        html: '<ul id="beaches" class="beaches">\n  <li><button type="button" aria-pressed="false">Balos</button></li>\n  <li><button type="button" aria-pressed="false">Elafonisi</button></li>\n  <li><button type="button" aria-pressed="false">Falasarna</button></li>\n  <li><button type="button" aria-pressed="false">Seitan Limania</button></li>\n</ul>\n<p id="count">Favourites: 0</p>',
+        css: '.beaches { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }\n.beaches button { min-height: 44px; padding: 0 1rem; font: inherit; border-radius: 999px; border: 2px solid #c27c0e; background: white; }\n.beaches button[aria-pressed="true"] { background: #c27c0e; color: white; }\n.beaches button[aria-pressed="true"]::before { content: "★ "; }',
+        js: "const list = document.querySelector('#beaches');\nconst count = document.querySelector('#count');\n\n// Your code here\n",
+        hint: "Keep <code>let favourites = JSON.parse(localStorage.getItem('favourites')) || [];</code>. Write a <code>render()</code> that sets each button’s <code>aria-pressed</code> from <code>favourites.includes(name)</code> and the count. In one delegated click listener, add or remove the name, save with <code>JSON.stringify</code>, and call <code>render()</code>.",
+        solution: { js: "const list = document.querySelector('#beaches');\nconst count = document.querySelector('#count');\nlet favourites = JSON.parse(localStorage.getItem('favourites')) || [];\n\nfunction render() {\n  for (const b of list.querySelectorAll('button')) {\n    b.setAttribute('aria-pressed', favourites.includes(b.textContent));\n  }\n  count.textContent = 'Favourites: ' + favourites.length;\n}\n\nlist.addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  const name = button.textContent;\n  if (favourites.includes(name)) {\n    favourites = favourites.filter((f) => f !== name);\n  } else {\n    favourites.push(name);\n  }\n  localStorage.setItem('favourites', JSON.stringify(favourites));\n  render();\n});\n\nrender();\n" },
+        checks: [
+          { t: async (d) => { const b = d.querySelectorAll('#beaches button'); await CK.click(b[0]); await CK.click(b[2]); return b[0].getAttribute('aria-pressed') === 'true' && b[2].getAttribute('aria-pressed') === 'true' && CK.text(d.querySelector('#count')) === 'Favourites: 2'; }, msg: 'Clicking Balos and Falasarna presses them, and the count says “Favourites: 2”.' },
+          { t: (d) => { try { const v = JSON.parse(d.defaultView.localStorage.getItem('favourites')); return Array.isArray(v) && v.slice().sort().join() === 'Balos,Falasarna'; } catch (e) { return false; } }, msg: 'They are saved as a JSON array under <code>favourites</code>.' },
+          { t: async (d) => { const d2 = await CK.revisit(d); const b = d2.querySelectorAll('#beaches button'); return [...b].map((x) => x.getAttribute('aria-pressed')).join() === 'true,false,true,false' && CK.text(d2.querySelector('#count')) === 'Favourites: 2'; }, msg: 'On the next visit, Balos and Falasarna are pressed again and the count is right.' },
+          { t: async (d) => { const b = d.querySelectorAll('#beaches button'); await CK.click(b[0]); const v = JSON.parse(d.defaultView.localStorage.getItem('favourites') || '[]'); return b[0].getAttribute('aria-pressed') === 'false' && v.join() === 'Falasarna' && CK.text(d.querySelector('#count')) === 'Favourites: 1'; }, msg: 'Clicking Balos again removes it, from the page and from storage.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js12-e3', kind: 'fix', tab: 'js', title: 'Settings that crash', height: 200,
+        task: '<p>This page saves a settings object. On a first visit it crashes (read the Console panel), and when that is fixed, the saved setting is never read back correctly. Fix both problems so that: the first visit has no error and a light page; after clicking <b>Big text</b>, the next visit has the class <code>big</code> on the body.</p>',
+        html: '<button type="button" id="big">Big text</button>\n<p>Ferries leave from Piraeus every morning at 7:00.</p>',
+        css: 'body.big { font-size: 1.4rem; }\nbutton { min-height: 44px; padding: 0 1rem; font: inherit; }',
+        js: "const settings = JSON.parse(localStorage.getItem('settings'));\nif (settings.bigText) {\n  document.body.classList.add('big');\n}\n\ndocument.querySelector('#big').addEventListener('click', () => {\n  document.body.classList.add('big');\n  localStorage.setItem('settings', { bigText: true });\n});\n",
+        hint: 'On a first visit, <code>getItem</code> gives <code>null</code>: add a default with <code>|| {}</code>. And objects must be saved with <code>JSON.stringify(…)</code>, or they are stored as the text “[object Object]”.',
+        solution: { js: "const settings = JSON.parse(localStorage.getItem('settings')) || {};\nif (settings.bigText) {\n  document.body.classList.add('big');\n}\n\ndocument.querySelector('#big').addEventListener('click', () => {\n  document.body.classList.add('big');\n  localStorage.setItem('settings', JSON.stringify({ bigText: true }));\n});\n" },
+        checks: [
+          { t: (d) => CK.errors(d).length === 0 && !d.body.classList.contains('big'), msg: 'A first visit has no error, and normal text.' },
+          { t: async (d) => { await CK.click(d.querySelector('#big')); return d.body.classList.contains('big') && d.defaultView.localStorage.getItem('settings') === '{"bigText":true}'; }, msg: 'Big text is saved as JSON: <code>{"bigText":true}</code>.' },
+          { t: async (d) => { const d2 = await CK.revisit(d); return d2.body.classList.contains('big') && CK.errors(d2).length === 0; }, msg: 'On the next visit, the body has the class <code>big</code>.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>localStorage.getItem(\'theme\')</code> give if nothing was saved?', options: ['<code>\'\'</code>', '<code>undefined</code>', '<code>null</code>'], a: 2,
+          why: 'A missing key gives <code>null</code>. Plan for it with a default.' },
+        { q: 'How do you save the array <code>[\'Balos\', \'Elafonisi\']</code>?', options: ['<code>setItem(\'fav\', list)</code>', '<code>setItem(\'fav\', JSON.stringify(list))</code>', '<code>setItem(JSON(list))</code>'], a: 1,
+          why: 'Storage keeps only text. <code>JSON.stringify</code> turns the array into text; <code>JSON.parse</code> turns it back.' },
+        { q: 'Which is a bad thing to keep in localStorage?', options: ['A dark mode choice', 'A list of favourite beaches', 'A password'], a: 2,
+          why: 'Any script on the page can read localStorage. Keep only harmless preferences there.' },
+        { q: 'What is the difference between localStorage and sessionStorage?', options: ['sessionStorage is forgotten when the tab closes', 'sessionStorage is bigger', 'There is none'], a: 0,
+          why: 'Same methods; sessionStorage lasts only for the tab, localStorage until it is removed.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        '<code>localStorage</code> remembers text per site and per browser, until it is removed.',
+        '<code>setItem</code>, <code>getItem</code> (gives <code>null</code> if missing), <code>removeItem</code>, <code>clear</code>.',
+        'Save arrays and objects with <code>JSON.stringify</code>; read them with <code>JSON.parse</code>, with a default for the first visit.',
+        'Storage can fail: wrap it in <code>try</code>/<code>catch</code> so the page still works.',
+        'A saved choice wins; with nothing saved, follow system settings like <code>prefers-color-scheme</code>.',
+        'Never store passwords or private data in the browser.',
+      ] },
+    ],
+  },
   ch31: {
     sub: 'Menus that work with a thumb and a mouse: wrapping, scrolling and a real Menu button, without heavy JavaScript',
     blocks: [
@@ -9036,7 +9700,7 @@ form.addEventListener('submit', (event) => {
     ],
   },
   p2: {
-    sub: 'Put Level 2 together: a complete website for a small business, built in six steps and checked at three widths',
+    sub: 'Put Level 2 together: a complete website for a small business, built in nine steps (six with HTML and CSS, three with JavaScript) and checked at three widths',
     blocks: [
       { type: 'lead', html: 'In this project you build the website of <b>Taverna Thalassa</b>, a family restaurant by the harbour in Chania. It has everything a real small business site needs: a header with a menu that folds on phones, a big hero, cards, a photo gallery, a price table and a booking form. You build it in <b>six steps</b>. Each step starts from the finished result of the step before, and each one is checked on a <b>phone (360px)</b>, a <b>tablet (768px)</b> and a <b>desktop (1280px)</b>. Plan about two and a half hours; you can stop after any step, your work is saved.' },
 
@@ -9048,6 +9712,9 @@ form.addEventListener('submit', (event) => {
         ['4', 'The hero with a photo, and a grid of cards that needs no media query', '22 to 24, 32, 35'],
         ['5', 'A square photo gallery and a price table that turns into cards', '24, 30, 34'],
         ['6', 'The booking form and the footer', '14, 34'],
+        ['7', 'JavaScript: a menu that closes after a choice, with a fallback for old browsers', 'JS7, JS10'],
+        ['8', 'JavaScript: a photo lightbox in a dialog', 'JS7, JS10'],
+        ['9', 'JavaScript: friendly checks for the booking form', 'JS9'],
       ] },
       { type: 'tip', title: 'Work like a professional', html: 'After every small change, press <b>Phone</b>, <b>Tablet</b> and <b>Desktop</b>, or drag the slider. Fix problems as soon as they appear: a bug found at once takes a minute, a bug found at the end can take an hour.' },
 
@@ -9167,6 +9834,58 @@ form.addEventListener('submit', (event) => {
           { w: 1280, t: (d) => { const p = [...d.querySelectorAll('.site-footer p')].map((x) => x.getBoundingClientRect()); return Math.abs(p[0].top - p[1].top) < 1; }, msg: 'On a desktop the footer is a row.' },
           { w: 360, t: (d) => { const p = [...d.querySelectorAll('.site-footer p')].map((x) => x.getBoundingClientRect()); return p[1].top > p[0].bottom - 1; }, msg: 'On a phone the footer is a column.' },
           ...P2.noScroll,
+        ] },
+
+      { type: 'h', text: 'Steps 7 to 9 · JavaScript' },
+      { type: 'p', html: 'The site works without any script: the menu is a popover, the photos are links, the form is plain HTML. Now use Part J2 to make each of them better. Every step keeps the page working if JavaScript fails. The HTML has small additions for these steps (links around the photos, a <code>&lt;dialog&gt;</code>, error spans in the form), and the CSS has a new part 7.' },
+
+      { type: 'h', text: 'Step 7 · A smarter menu' },
+      { type: 'p', html: 'The popover menu from step 3 has two small problems. When you choose a link, the menu stays open over the section you jumped to. And a few older browsers (from before 2024) do not know <code>popover</code> at all. Fix both, and keep <code>aria-expanded</code> on the button true to the state (chapters JS7 and JS10).' },
+      { type: 'exercise', id: 'p2-s7', kind: 'project', title: 'Step 7 · A smarter menu', tab: 'js', height: 460,
+        task: '<ul><li>Find out whether the browser supports popovers: <code>HTMLElement.prototype.hasOwnProperty(\'popover\')</code>.</li><li><b>With popover:</b> listen for the menu’s <code>toggle</code> event and set the button’s <code>aria-expanded</code> to <code>event.newState === \'open\'</code>.</li><li><b>Without popover:</b> add the class <code>no-popover</code> to <code>&lt;html&gt;</code> (the CSS is ready), and make the button toggle the class <code>open</code> on the menu and set <code>aria-expanded</code>.</li><li>In both cases, a click on a link inside the menu closes it (<code>menu.hidePopover()</code> when it is open, or remove <code>open</code>).</li></ul>',
+        html: P2.html7, css: P2.css7, js: '// Step 7: the menu\n',
+        hint: 'Write a <code>closeMenu()</code> function with an <code>if (hasPopover)</code> inside, and call it from one click listener on the menu: <code>if (event.target.closest(\'a\')) closeMenu();</code>. To check that a popover is open: <code>menu.matches(\':popover-open\')</code>.',
+        solution: { js: P2.js7 },
+        checks: [
+          { w: 360, t: async (d) => { const b = d.querySelector('.menu-btn'); await CK.click(b); await CK.wait(30); return d.querySelector('#menu').matches(':popover-open') && b.getAttribute('aria-expanded') === 'true'; }, msg: 'On a phone, Menu opens the menu and sets <code>aria-expanded="true"</code>.' },
+          { w: 360, t: async (d) => { await CK.click(d.querySelector('#menu a[href="#prices"]')); await CK.wait(30); return !d.querySelector('#menu').matches(':popover-open') && d.querySelector('.menu-btn').getAttribute('aria-expanded') === 'false'; }, msg: 'Choosing a link closes the menu, and <code>aria-expanded</code> goes back to <code>"false"</code>.' },
+          { w: 360, t: (d) => /hasOwnProperty\(\s*['"]popover['"]\s*\)|['"]popover['"]\s+in\s/.test(CK.js(d)) && /no-popover/.test(CK.js(d)) && /classList\.toggle\(\s*['"]open['"]/.test(CK.js(d)), msg: 'The script checks for popover support, with a fallback that adds <code>no-popover</code> and toggles <code>open</code>.' },
+          { w: 1280, t: async (d) => { await CK.click(d.querySelector('#menu a[href="#food"]')); return CK.errors(d).length === 0 && CK.cs(d.querySelector('#menu'), 'display') === 'flex'; }, msg: 'On a desktop, the links still sit in a row, and clicking one causes no error.' },
+          ...P2.noScroll,
+          { w: 360, t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'h', text: 'Step 8 · A photo lightbox' },
+      { type: 'p', html: 'Each photo is now a link to the image file. Without JavaScript, a tap opens the photo on its own. With JavaScript, show it large in a modal <code>&lt;dialog&gt;</code> instead, over a dark backdrop (chapters JS7 and JS10).' },
+      { type: 'exercise', id: 'p2-s8', kind: 'project', title: 'Step 8 · A photo lightbox', tab: 'js', height: 460,
+        task: '<ul><li>One listener on <code>.gallery</code> (event delegation) finds the clicked link with <code>closest(\'a\')</code> and stops it from leaving the page.</li><li>It copies the link’s <code>href</code> into the dialog’s image <code>src</code>, and the small photo’s <code>alt</code> into the big image’s <code>alt</code> and into <code>.caption</code>.</li><li>It opens <code>#lightbox</code> with <code>showModal()</code>.</li><li><b>Close</b> closes the dialog, and so does a click on the backdrop (when <code>event.target</code> is the dialog itself). Escape works by itself.</li></ul>',
+        html: P2.html7, css: P2.css7, js: P2.js7 + '\n// Step 8: the gallery lightbox\n',
+        hint: 'Follow the gallery build-along of chapter JS7, with <code>event.preventDefault()</code> because these are links. <code>link.getAttribute(\'href\')</code> gives the address as written.',
+        solution: { js: P2.js8 },
+        checks: [
+          { w: 360, t: async (d) => { await CK.click(d.querySelectorAll('.gallery img')[1]); const g = d.querySelector('#lightbox'); return g.open && g.matches(':modal'); }, msg: 'A click on a photo opens the lightbox as a modal dialog, and the page does not change.' },
+          { w: 360, t: (d) => { const g = d.querySelector('#lightbox'), i = g.querySelector('img'); return /terrace\.svg$/.test(i.getAttribute('src') || '') && i.alt === 'A table on our terrace above the sea' && CK.text(g.querySelector('.caption')) === i.alt; }, msg: 'It shows the photo that was clicked, with its alt text and a caption.' },
+          { w: 360, t: async (d) => { await CK.click(d.querySelector('#lightbox .close')); return !d.querySelector('#lightbox').open; }, msg: 'Close closes it.' },
+          { w: 360, t: async (d) => { await CK.click(d.querySelectorAll('.gallery a')[3]); const g = d.querySelector('#lightbox'); const opened = g.open && /wine\.svg$/.test(g.querySelector('img').getAttribute('src') || ''); await CK.click(g); return opened && !g.open; }, msg: 'Another photo opens too, and a click on the backdrop closes the dialog.' },
+          { w: 360, t: (d) => { const g = d.querySelector('#lightbox'); return CK.width(g) <= d.documentElement.clientWidth; }, msg: 'The dialog fits a phone screen.' },
+          ...P2.noScroll,
+          { w: 360, t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'h', text: 'Step 9 · Booking form checks' },
+      { type: 'p', html: 'The name, phone and date fields are now <code>required</code>, each with an error span linked by <code>aria-describedby</code>. Show friendly messages on submit, and do not accept a date in the past (chapter JS9).' },
+      { type: 'exercise', id: 'p2-s9', kind: 'project', title: 'Step 9 · Booking form checks', tab: 'js', height: 460,
+        task: '<ul><li>Turn the browser’s bubbles off (<code>noValidate</code>), and set the date field’s <code>min</code> to today: <code>new Date().toLocaleDateString(\'en-CA\')</code> gives today as <code>2026-12-16</code>.</li><li>On submit, stay on the page and check each <code>[required]</code> field. Messages: <b>Please enter your name.</b>, <b>Please enter your phone number.</b>, <b>Please choose a date.</b>, and for a past date <b>Please choose a date from today on.</b></li><li>Write each message into the field’s <code>-error</code> span and set <code>aria-invalid</code>; move the focus to the first problem.</li><li>When all is well, <code>#done</code> says <b>Thank you, Maria! We will call you to confirm.</b>, with the name from the form.</li></ul>',
+        html: P2.html7, css: P2.css7, js: P2.js8 + '\n// Step 9: the booking form\n',
+        hint: 'Reuse the booking build-along from chapter JS9. A date before <code>min</code> sets <code>field.validity.rangeUnderflow</code>, so you do not need to compare dates yourself.',
+        solution: { js: P2.js9 },
+        checks: [
+          { w: 360, t: async (d) => { const f = d.querySelector('.booking'); await CK.submit(f); return f.__prevented === true && ['name', 'phone', 'date'].map((id) => CK.text(d.querySelector('#' + id + '-error'))).join('|') === 'Please enter your name.|Please enter your phone number.|Please choose a date.'; }, msg: 'Sent empty, the page stays and each required field shows its message.' },
+          { w: 360, t: (d) => ['name', 'phone', 'date'].every((id) => d.querySelector('#' + id).getAttribute('aria-invalid') === 'true') && d.activeElement === d.querySelector('#name'), msg: 'The three fields have <code>aria-invalid="true"</code>, and the focus is on Name.' },
+          { w: 360, t: async (d) => { await CK.type(d.querySelector('#name'), 'Maria'); await CK.type(d.querySelector('#phone'), '6912345678'); await CK.type(d.querySelector('#date'), '2020-05-01'); await CK.submit(d.querySelector('.booking')); return CK.text(d.querySelector('#date-error')) === 'Please choose a date from today on.' && CK.text(d.querySelector('#name-error')) === '' && d.activeElement === d.querySelector('#date'); }, msg: 'A date in the past says “Please choose a date from today on.”, and the focus moves to Date.' },
+          { w: 360, t: async (d) => { const t = new Date(Date.now() + 3 * 864e5).toLocaleDateString('en-CA'); await CK.type(d.querySelector('#date'), t); await CK.submit(d.querySelector('.booking')); return CK.text(d.querySelector('#date-error')) === '' && d.querySelector('#date').getAttribute('aria-invalid') === 'false' && CK.text(d.querySelector('#done')) === 'Thank you, Maria! We will call you to confirm.'; }, msg: 'With a future date, the errors are gone and it says “Thank you, Maria! We will call you to confirm.”' },
+          ...P2.noScroll,
+          { w: 360, t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
         ] },
 
       { type: 'h', text: 'Before you call it finished' },
@@ -10719,6 +11438,27 @@ const hasJS = (doc) => doc.includes('data-js-line0=');
 const JS_PRELUDE = `<script data-js-line0="0">(function () {
   var line0 = +document.currentScript.getAttribute('data-js-line0');
   window.__logs = []; window.__errors = [];
+  /* localStorage for the learner: kept apart from the course's own data.
+     Previews keep it in the real localStorage under "cs-play:"; checks keep it in memory. */
+  try {
+    var fe = window.frameElement, P = 'cs-play:', real = parent.localStorage;
+    var mem = fe && fe.getAttribute('data-store') === 'check' ? (parent.__checkStore = parent.__checkStore || {}) : null;
+    var keys = function () {
+      if (mem) return Object.keys(mem);
+      var out = [];
+      for (var i = 0; i < real.length; i++) { var k = real.key(i); if (k && k.indexOf(P) === 0) out.push(k.slice(P.length)); }
+      return out;
+    };
+    var shim = {
+      getItem: function (k) { k = String(k); if (mem) return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; return real.getItem(P + k); },
+      setItem: function (k, v) { if (mem) mem[String(k)] = String(v); else real.setItem(P + k, String(v)); },
+      removeItem: function (k) { if (mem) delete mem[String(k)]; else real.removeItem(P + k); },
+      clear: function () { keys().forEach(function (k) { shim.removeItem(k); }); },
+      key: function (i) { return keys()[i] || null; },
+      get length() { return keys().length; }
+    };
+    Object.defineProperty(window, 'localStorage', { value: shim, configurable: true });
+  } catch (e) {}
   function show(v) {
     if (typeof v === 'string') return v;
     try { return v instanceof Element ? '<' + v.tagName.toLowerCase() + (v.id ? '#' + v.id : '') + (v.className && typeof v.className === 'string' ? '.' + v.className.trim().split(/\\s+/).join('.') : '') + '>' : JSON.stringify(v); } catch (e) { return String(v); }
@@ -10733,6 +11473,15 @@ const JS_PRELUDE = `<script data-js-line0="0">(function () {
     console[k] = function () { send(k === 'info' ? 'log' : k, [].map.call(arguments, show).join(' ')); try { orig.apply(console, arguments); } catch (e) {} };
   });
   window.addEventListener('error', function (e) { send('error', e.message, e.lineno >= line0 ? e.lineno - line0 + 1 : 0); });
+  /* Links to "#id" would load the course page inside the preview (its base address is the course's).
+     Scroll to the target instead, unless the learner's own script already handled the click. */
+  window.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a || e.defaultPrevented) return;
+    e.preventDefault();
+    var t = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+    if (t) t.scrollIntoView();
+  });
   window.addEventListener('unhandledrejection', function (e) { send('error', 'Uncaught (in promise) ' + (e.reason && e.reason.message || e.reason), 0); });
 })();<\/script>`;
 
@@ -10930,13 +11679,17 @@ function renderAt(doc, w) {
     f.setAttribute('sandbox', hasJS(doc) ? 'allow-same-origin allow-scripts' : 'allow-same-origin');
     f.setAttribute('aria-hidden', 'true');
     f.tabIndex = -1;
-    f.style.cssText = `position:fixed;left:-30000px;top:0;width:${w}px;height:800px;border:0;visibility:hidden`;
+    /* Kept inside the window (scaled down, invisible), so IntersectionObserver works in checks. */
+    const k = Math.min(1, innerWidth / w, innerHeight / 800);
+    f.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:800px;border:0;visibility:hidden;pointer-events:none;z-index:-1;transform-origin:0 0;transform:scale(${k})`;
+    f.setAttribute('data-store', 'check');
     f.addEventListener('load', () => setTimeout(() => resolve(f), 40), { once: true });
     f.srcdoc = doc;
     document.body.appendChild(f);
   });
 }
 async function runChecks(doc, checks) {
+  window.__checkStore = {}; /* each check run starts with empty learner storage */
   const widths = [...new Set(checks.map((c) => c.w || 360))];
   const out = [];
   for (const w of widths) {
