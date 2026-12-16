@@ -1,0 +1,15 @@
+{
+  "about": "Pretend server data for Web School chapter 64: usernames that are already taken.",
+  "taken": [
+    "eleni",
+    "nikos",
+    "maria",
+    "giorgos",
+    "sofia",
+    "kostas",
+    "anna",
+    "admin",
+    "webschool",
+    "dimitris"
+  ]
+}

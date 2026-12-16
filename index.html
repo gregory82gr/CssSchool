@@ -1034,6 +1034,7 @@ const COURSE = [
       { id: 'js17', n: 61, title: 'JavaScript and accessibility', min: 30, ready: true },
       { id: 'js18', n: 62, title: 'Debugging and quality', min: 30, ready: true },
       { id: 'js19', n: 63, title: 'Form validation I: rules and messages', min: 40, ready: true },
+      { id: 'js20', n: 64, title: 'Form validation II: real-world forms', min: 45, ready: true },
       { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 160, project: true, ready: true },
     ]},
     { name: 'Part M · TypeScript', items: [
@@ -11410,6 +11411,200 @@ repeat.addEventListener('input', compare);` },
       ] },
     ],
   },
+  js20: {
+    sub: 'A reusable validator, checks that ask a server, answers from the server, forms in steps, and data from real people all over the world',
+    blocks: [
+      { type: 'lead', html: 'Chapter 63 gave you a method: the right moment, a message for every rule, an error summary. Real forms add new problems. Some answers can only be checked by a <b>server</b> (“is this username free?”). The server can still say <b>no</b> after Send. Long forms come in <b>steps</b>. And real people have names with accents, one-word names, and phone numbers with a plus and spaces. This chapter makes your forms ready for all of that.' },
+
+      { type: 'h', text: 'Rules as data: a small validator' },
+      { type: 'p', html: 'HTML attributes cover most rules. For the rest, and for pages where you need the same rules in many places, keep the rules as <b>data</b>: a list of tests, each with its message. One small function works for every field. Put it in a module (chapter 57), so any page can import it.' },
+      { type: 'code', lang: 'js', code:
+`// validate.js
+export function validate(value, rules) {
+  for (const rule of rules) {
+    if (!rule.test(value)) {
+      return rule.message;        // the FIRST rule that fails
+    }
+  }
+  return '';                      // every rule passed
+}
+
+export const rules = {
+  phone: [
+    { test: (v) => v.trim() !== '', message: 'Enter your phone number.' },
+    { test: (v) => /^\\+?[0-9 ()-]{7,}$/.test(v), message: 'Enter a phone number like +30 694 123 4567.' },
+  ],
+};` },
+      { type: 'code', lang: 'js', code:
+`// main.js
+import { validate, rules } from './validate.js';
+
+const phone = document.querySelector('#phone');
+const message = validate(phone.value, rules.phone);
+phone.setCustomValidity(message);   // the rest of chapter 63 works as before` },
+      { type: 'p', html: 'The <b>order</b> of the rules is the order of the questions: first “is there anything?”, then “is it the right shape?”. Return the first failure, so an empty field says “Enter your phone number.”, not “wrong format”. Because <code>validate</code> is a pure function, it is easy to test with <code>console.assert</code> (chapter 62).' },
+
+      { type: 'h', text: 'Asking the server, while people type' },
+      { type: 'p', html: 'Is the username free? Only the server knows. Asking it on every key would send a request for “e”, “el”, “ele”… and the answers could even come back in the wrong order. Three tools fix this:' },
+      { type: 'flow', items: [
+        '<b>Debounce</b> (chapter 60): wait until typing pauses for about 400 milliseconds, then ask once.',
+        '<b>Show the state</b>: “Checking…” in a <code>role="status"</code> element, so everyone knows something is happening.',
+        '<b>Cancel old questions</b> with an <code>AbortController</code>: when a new question starts, the old request is stopped, so a slow old answer can never overwrite a new one.',
+      ] },
+      { type: 'code', lang: 'js', code:
+`let timer;
+let controller;
+
+user.addEventListener('input', () => {
+  clearTimeout(timer);
+  status.textContent = 'Checking…';
+  timer = setTimeout(ask, 400);
+});
+
+async function ask() {
+  controller?.abort();                       // stop the previous question
+  controller = new AbortController();
+  try {
+    const response = await fetch('/api/username?name=' + user.value, { signal: controller.signal });
+    const answer = await response.json();
+    // … show the answer
+  } catch (error) {
+    if (error.name === 'AbortError') return;  // we stopped it ourselves: not a problem
+    status.textContent = 'We could not check the name. You can still send the form.';
+  }
+}` },
+      { type: 'trap', title: 'Common mistake: blocking the form when the check fails', html: 'If the network is slow or down, the check cannot answer. Do not stop the person from sending the form because of that. Say that the name could not be checked, and let the server decide on Send. The quick check is a <b>comfort</b>, not the real rule.' },
+
+      { type: 'buildalong', title: 'A username that checks itself', jsMode: true, height: 300,
+        html: '<form id="join" class="join">\n  <label for="user">Choose a username</label>\n  <input id="user" name="user" required minlength="3" autocomplete="username" spellcheck="false" aria-describedby="user-status">\n  <p id="user-status" role="status"></p>\n</form>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.join { display: grid; gap: 0.3rem; max-width: 24rem; }\nlabel { font-weight: 600; }\ninput { font: inherit; min-height: 44px; padding: 0 0.6rem; border: 2px solid #8a94a6; border-radius: 6px; }\n#user-status { margin: 0; min-height: 1.5em; }\n.taken { color: #c1121f; font-weight: 600; }\n.free { color: #1a7f37; font-weight: 600; }',
+        steps: [
+          { title: 'Ask on every key (too much)', text: 'This first version asks the server on every key. Type <b>nikolas</b> and watch the Console: seven requests for one name. On a phone network, that is slow and wasteful.', js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\n\nuser.addEventListener('input', async () => {\n  console.log('Asking about', user.value);\n  const response = await fetch('data/usernames.json');\n  const data = await response.json();\n  const taken = data.taken.includes(user.value.toLowerCase());\n  status.textContent = taken ? 'Sorry, ' + user.value + ' is taken.' : user.value + ' is free.';\n});\n" },
+          { title: 'Wait for a pause', text: 'Now the question waits until typing stops for 400 ms. Type quickly: one request. Names shorter than 3 letters are not checked at all, and meanwhile the status says <b>Checking…</b>.', js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\n\nuser.addEventListener('input', () => {\n  clearTimeout(timer);\n  if (user.value.length < 3) {\n    status.textContent = '';\n    return;\n  }\n  status.textContent = 'Checking…';\n  timer = setTimeout(ask, 400);\n});\n\nasync function ask() {\n  console.log('Asking about', user.value);\n  const response = await fetch('data/usernames.json');\n  const data = await response.json();\n  const taken = data.taken.includes(user.value.toLowerCase());\n  status.textContent = taken ? 'Sorry, ' + user.value + ' is taken.' : user.value + ' is free.';\n}\n" },
+          { title: 'Cancel the old question', text: 'Each new question aborts the one before, with an <code>AbortController</code>. A stopped request throws an <code>AbortError</code>, which we ignore on purpose. Any other error gets a calm message.', js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\nlet controller;\n\nuser.addEventListener('input', () => {\n  clearTimeout(timer);\n  if (user.value.length < 3) {\n    status.textContent = '';\n    return;\n  }\n  status.textContent = 'Checking…';\n  timer = setTimeout(ask, 400);\n});\n\nasync function ask() {\n  controller?.abort();\n  controller = new AbortController();\n  try {\n    const response = await fetch('data/usernames.json', { signal: controller.signal });\n    const data = await response.json();\n    const taken = data.taken.includes(user.value.toLowerCase());\n    status.textContent = taken ? 'Sorry, ' + user.value + ' is taken.' : user.value + ' is free.';\n  } catch (error) {\n    if (error.name === 'AbortError') return;\n    status.textContent = 'We could not check the name. You can still send the form.';\n  }\n}\n" },
+          { title: 'Make it a real rule', text: 'A taken name becomes a custom error with <code>setCustomValidity</code>, so the form’s Send check (chapter 63) knows about it. Classes add colour, but the words carry the meaning.', js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\nlet controller;\n\nfunction say(text, kind) {\n  status.textContent = text;\n  status.className = kind;\n}\n\nuser.addEventListener('input', () => {\n  clearTimeout(timer);\n  user.setCustomValidity('');\n  if (user.value.length < 3) {\n    say('', '');\n    return;\n  }\n  say('Checking…', '');\n  timer = setTimeout(ask, 400);\n});\n\nasync function ask() {\n  controller?.abort();\n  controller = new AbortController();\n  const name = user.value;\n  try {\n    const response = await fetch('data/usernames.json', { signal: controller.signal });\n    const data = await response.json();\n    if (data.taken.includes(name.toLowerCase())) {\n      user.setCustomValidity('Sorry, ' + name + ' is taken.');\n      say('Sorry, ' + name + ' is taken. Try ' + name + '2027?', 'taken');\n    } else {\n      say('Good news: ' + name + ' is free.', 'free');\n    }\n  } catch (error) {\n    if (error.name === 'AbortError') return;\n    say('We could not check the name. You can still send the form.', '');\n  }\n}\n" },
+        ] },
+
+      { type: 'h', text: 'When the server says no' },
+      { type: 'p', html: 'Everything in the browser can be switched off or skipped, so the server <b>always</b> checks the data again. Sometimes it finds something the browser could not know: “this email already has an account”, “this ferry is now full”. A good server answers with a message <b>for each field</b>, for example:' },
+      { type: 'code', lang: 'js', code:
+`{ "ok": false,
+  "errors": { "email": "There is already an account with this email. Log in instead." } }` },
+      { type: 'p', html: 'Show these messages in <b>exactly the same places</b> as your own: under the field, with <code>aria-invalid</code>, in the summary, with the focus on the first problem. And <b>keep everything the person typed</b>. Clearing a long form because of one problem is the fastest way to lose a customer.' },
+      { type: 'code', lang: 'js', code:
+`form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (sending) return;                 // a second click does not send twice
+  sending = true;
+  status.textContent = 'Sending…';
+  try {
+    const answer = await send(new FormData(form));
+    if (answer.ok) {
+      status.textContent = 'Account created. Welcome!';
+    } else {
+      showErrors(answer.errors);       // same places as your own messages
+    }
+  } finally {
+    sending = false;
+  }
+});` },
+
+      { type: 'h', text: 'Forms in steps' },
+      { type: 'p', html: 'A long form (a booking: trip, passengers, payment) feels lighter in steps. The rules stay the same, with three additions:' },
+      { type: 'flow', items: [
+        'Put each step in its own <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code>, and say where people are: “Step 2 of 3: Passengers”.',
+        'On <b>Next</b>, check only the fields of this step: <code>[...step.querySelectorAll(\'input, select\')].every((f) => f.checkValidity())</code>, and use the error summary if it fails.',
+        'Keep every answer when people go <b>Back</b>, and move the focus to the new step’s heading, so screen reader users know the page changed.',
+      ] },
+
+      { type: 'h', text: 'Real people, real data' },
+      { type: 'p', html: 'Many “clever” rules reject real people. Your form will be used by Eleni Papadopoulou, by Zoë O’Brien, by 김민준, and by someone whose whole name is one word. Check less, and accept more:' },
+      { type: 'table', head: ['Field', 'Do not', 'Do'], rows: [
+        ['Name', 'Allow only A–Z, ask for “first” and “last” name, demand at least 2 letters.', 'One field, <b>Full name</b>, <code>autocomplete="name"</code>. Accept any letters, spaces, apostrophes and hyphens. Only check that it is not empty.'],
+        ['Phone', 'Demand exactly 10 digits, or one format like 694-123-4567.', '<code>type="tel"</code> and <code>autocomplete="tel"</code>. Accept <code>+</code>, spaces, brackets and dashes. The server can clean it up.'],
+        ['Email', 'Write your own long regular expression.', '<code>type="email"</code> is enough. To be sure an address is real, send it a message.'],
+        ['Date of birth', 'Three drop-downs with 100 years each.', 'Three short number fields (day, month, year) with labels, or <code>type="date"</code>.'],
+        ['Postcode', 'Use the rules of one country.', 'Accept letters, numbers and spaces, unless the form is only for one country.'],
+      ] },
+      { type: 'h', text: 'A password strength meter everyone can use' },
+      { type: 'p', html: 'A coloured bar alone says nothing to a screen reader or to someone who cannot see colours. Pair a <code>&lt;meter&gt;</code> with <b>words</b>, and update the words only when typing pauses, so a screen reader is not interrupted after every key:' },
+      { type: 'playground', title: 'Password strength', tab: 'js', height: 270,
+        html: '<label for="pw">New password</label>\n<input id="pw" type="password" autocomplete="new-password" aria-describedby="pw-strength pw-tip">\n<meter id="meter" min="0" max="4" low="2" high="3" optimum="4" value="0"></meter>\n<p id="pw-strength" aria-live="polite"></p>\n<p id="pw-tip" class="tip">Tip: three or four random words make a long, strong password.</p>',
+        css: 'body { font-family: system-ui, sans-serif; }\nlabel { display: block; font-weight: 600; }\ninput { font: inherit; min-height: 44px; padding: 0 0.6rem; width: 100%; max-width: 22rem; box-sizing: border-box; }\nmeter { display: block; width: 100%; max-width: 22rem; height: 12px; margin-top: 0.4rem; }\n#pw-strength { font-weight: 600; margin: 0.3rem 0; }\n.tip { color: #555; margin: 0; }',
+        js: "const pw = document.querySelector('#pw');\nconst meter = document.querySelector('#meter');\nconst words = document.querySelector('#pw-strength');\nconst names = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'];\nlet timer;\n\nfunction score(text) {\n  let s = 0;\n  if (text.length >= 8) s++;\n  if (text.length >= 14) s++;\n  if (/[0-9]/.test(text) && /[a-zA-Z]/.test(text)) s++;\n  if (/[^a-zA-Z0-9]/.test(text) || text.split(/[ -]/).length >= 3) s++;\n  return s;\n}\n\npw.addEventListener('input', () => {\n  const s = score(pw.value);\n  meter.value = s;\n  clearTimeout(timer);\n  timer = setTimeout(() => {\n    words.textContent = pw.value ? 'Strength: ' + names[s] : '';\n  }, 600);\n});\n" },
+      { type: 'phone', title: 'Real forms on a phone', html: 'On a phone, people often fill a form in two sittings: the bus arrives, the screen locks. Keep long forms short per step, keep their answers if the page reloads (chapter 47 showed <code>localStorage</code>; never store passwords or card numbers), and let the phone fill in what it knows with the right <code>autocomplete</code> values: <code>name</code>, <code>email</code>, <code>tel</code>, <code>street-address</code>, <code>postal-code</code>, <code>one-time-code</code>.' },
+      { type: 'tip', title: 'Checking in the browser is not security', html: 'Anyone can open the developer tools, delete <code>required</code>, and press Send, or send data to your server without your page at all. Browser checks are for <b>comfort and speed</b>. The server must check every field again, every time, and the server’s answer is the one that counts.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js20-e1', kind: 'practice', tab: 'js', title: 'Is this username free?', height: 230,
+        task: '<p><code>isTaken(name, signal)</code> is ready: it asks the (pretend) server and gives back <code>true</code> or <code>false</code>. Write the <code>input</code> listener and <code>ask()</code> so that:</p><ul><li>names shorter than 3 letters are not checked: the status is empty;</li><li>otherwise the status says <b>Checking…</b> at once, and the question is asked only after typing pauses for <b>400 ms</b> (one question for a quick “nikos”, not three);</li><li>each new question aborts the previous one with an <code>AbortController</code>, and an <code>AbortError</code> is ignored;</li><li>a taken name: the status says <b>Sorry, eleni is taken.</b> (with the name) and the field gets the same text with <code>setCustomValidity</code>;</li><li>a free name: <b>Good news: zoe-k is free.</b> and no custom error.</li></ul>',
+        html: '<form id="join" class="join">\n  <label for="user">Choose a username</label>\n  <input id="user" name="user" required minlength="3" autocomplete="username" spellcheck="false" aria-describedby="user-status">\n  <p id="user-status" role="status"></p>\n</form>',
+        css: '.join { display: grid; gap: 0.3rem; max-width: 24rem; font-family: system-ui, sans-serif; }\nlabel { font-weight: 600; }\ninput { font: inherit; min-height: 44px; padding: 0 0.6rem; }\n#user-status { margin: 0; min-height: 1.5em; }',
+        js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\nlet controller;\n\n// Ready for you: asks the server, gives back true or false\nasync function isTaken(name, signal) {\n  const response = await fetch('data/usernames.json', { signal });\n  const data = await response.json();\n  return data.taken.includes(name.toLowerCase());\n}\n\n// Your input listener and ask() here\n",
+        hint: "In the listener: <code>clearTimeout(timer); user.setCustomValidity('');</code>, then the length test, then <code>status.textContent = 'Checking…'; timer = setTimeout(ask, 400);</code>. In <code>ask</code>: <code>controller?.abort(); controller = new AbortController();</code> and <code>try { const taken = await isTaken(user.value, controller.signal); … } catch (error) { if (error.name === 'AbortError') return; }</code>",
+        solution: { js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\nlet controller;\n\n// Ready for you: asks the server, gives back true or false\nasync function isTaken(name, signal) {\n  const response = await fetch('data/usernames.json', { signal });\n  const data = await response.json();\n  return data.taken.includes(name.toLowerCase());\n}\n\nuser.addEventListener('input', () => {\n  clearTimeout(timer);\n  user.setCustomValidity('');\n  if (user.value.length < 3) {\n    status.textContent = '';\n    return;\n  }\n  status.textContent = 'Checking…';\n  timer = setTimeout(ask, 400);\n});\n\nasync function ask() {\n  controller?.abort();\n  controller = new AbortController();\n  const name = user.value;\n  try {\n    if (await isTaken(name, controller.signal)) {\n      const message = 'Sorry, ' + name + ' is taken.';\n      user.setCustomValidity(message);\n      status.textContent = message;\n    } else {\n      user.setCustomValidity('');\n      status.textContent = 'Good news: ' + name + ' is free.';\n    }\n  } catch (error) {\n    if (error.name === 'AbortError') return;\n    status.textContent = 'We could not check the name. You can still send the form.';\n  }\n}\n" },
+        checks: [
+          { t: async (d) => { await CK.type(d.querySelector('#user'), 'el'); await CK.wait(500); return CK.text(d.querySelector('#user-status')) === ''; }, msg: 'Two letters: nothing is checked, the status stays empty.' },
+          { t: async (d) => { await CK.type(d.querySelector('#user'), 'eleni'); return CK.text(d.querySelector('#user-status')) === 'Checking…'; }, msg: 'Typing “eleni” shows “Checking…” at once.' },
+          { t: async (d) => { const u = d.querySelector('#user'); await CK.type(u, 'eleni'); const ok = await CK.until(() => CK.text(d.querySelector('#user-status')) === 'Sorry, eleni is taken.'); return ok && u.validity.customError && u.validationMessage === 'Sorry, eleni is taken.'; }, msg: '“eleni” is taken: the status and the field’s custom error say “Sorry, eleni is taken.”' },
+          { t: async (d) => { const u = d.querySelector('#user'); await CK.type(u, 'eleni'); await CK.until(() => /taken/.test(CK.text(d.querySelector('#user-status')))); await CK.type(u, 'zoe-k'); const ok = await CK.until(() => CK.text(d.querySelector('#user-status')) === 'Good news: zoe-k is free.'); return ok && u.validity.valid; }, msg: 'Then “zoe-k”: “Good news: zoe-k is free.”, and the field is valid again.' },
+          { t: async (d) => { const w = d.defaultView, real = w.fetch; let n = 0; w.fetch = (...a) => { n++; return real.apply(w, a); }; const u = d.querySelector('#user'); for (const v of ['nik', 'niko', 'nikos']) await CK.type(u, v); await CK.until(() => /nikos/.test(CK.text(d.querySelector('#user-status')))); w.fetch = real; return n === 1; }, msg: 'Typing “nik”, “niko”, “nikos” quickly asks the server only once.' },
+          { t: async (d) => { const u = d.querySelector('#user'); await CK.type(u, 'maria'); await CK.wait(450); await CK.type(u, 'mariam'); await CK.until(() => /mariam/.test(CK.text(d.querySelector('#user-status')))); await CK.wait(100); return CK.errors(d).length === 0 && CK.text(d.querySelector('#user-status')) === 'Good news: mariam is free.'; }, msg: 'A question that is replaced by a newer one causes no error, and the newest answer wins.' },
+        ] },
+      { type: 'exercise', id: 'js20-e2', kind: 'target', tab: 'js', title: 'When the server says no', height: 330,
+        task: '<p><code>send(data)</code> is a pretend server: after a short wait it answers <code>{ ok: true }</code> or <code>{ ok: false, errors: { field: message } }</code>. Write the <code>submit</code> listener (stay on the page):</p><ul><li>at once, <code>#status</code> says <b>Sending…</b>;</li><li>then <code>await send(new FormData(form))</code>;</li><li>if the answer has errors: put each message in its field’s error element (<code>#email-error</code> for <code>email</code>), set <code>aria-invalid="true"</code> on those fields, move the focus to the first one, and <code>#status</code> says <b>Please check the form.</b> Keep what was typed!</li><li>if it is ok: clear all errors (<code>aria-invalid="false"</code>) and <code>#status</code> says <b>Account created. Welcome!</b></li></ul>',
+        html: '<form id="account" class="account">\n  <label for="name">Full name</label>\n  <input id="name" name="name" autocomplete="name" aria-describedby="name-error">\n  <p class="error" id="name-error"></p>\n  <label for="email">Email</label>\n  <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error">\n  <p class="error" id="email-error"></p>\n  <button type="submit">Create account</button>\n  <p id="status" role="status"></p>\n</form>',
+        css: '.account { display: grid; gap: 0.25rem; max-width: 26rem; font-family: system-ui, sans-serif; }\nlabel { font-weight: 600; margin-top: 0.3rem; }\ninput { font: inherit; min-height: 44px; padding: 0 0.6rem; border: 2px solid #8a94a6; border-radius: 6px; }\ninput[aria-invalid="true"] { border-color: #c1121f; }\n.error { margin: 0; color: #c1121f; font-weight: 600; }\nbutton { justify-self: start; font: inherit; min-height: 44px; padding: 0 1rem; margin-top: 0.4rem; }\n#status { font-weight: 600; }',
+        js: "const form = document.querySelector('#account');\nconst status = document.querySelector('#status');\nform.noValidate = true;\n\n// A pretend server. A real one would be: fetch('/api/account', { method: 'POST', body: data })\nfunction send(data) {\n  return new Promise((resolve) => {\n    setTimeout(() => {\n      const errors = {};\n      if (String(data.get('name')).trim() === '') errors.name = 'Enter your full name.';\n      if (data.get('email') === 'taken@example.com') errors.email = 'There is already an account with this email. Log in instead.';\n      resolve(Object.keys(errors).length ? { ok: false, errors } : { ok: true });\n    }, 200);\n  });\n}\n\n// Your submit listener here\n",
+        hint: "<code>form.addEventListener('submit', async (event) => { event.preventDefault(); status.textContent = 'Sending…'; const answer = await send(new FormData(form)); … });</code>. Clear every field first (<code>for (const f of form.querySelectorAll('input'))</code>), then for each <code>[name, message]</code> of <code>Object.entries(answer.errors)</code>, fill <code>'#' + name + '-error'</code>.",
+        solution: { js: "const form = document.querySelector('#account');\nconst status = document.querySelector('#status');\nform.noValidate = true;\n\n// A pretend server. A real one would be: fetch('/api/account', { method: 'POST', body: data })\nfunction send(data) {\n  return new Promise((resolve) => {\n    setTimeout(() => {\n      const errors = {};\n      if (String(data.get('name')).trim() === '') errors.name = 'Enter your full name.';\n      if (data.get('email') === 'taken@example.com') errors.email = 'There is already an account with this email. Log in instead.';\n      resolve(Object.keys(errors).length ? { ok: false, errors } : { ok: true });\n    }, 200);\n  });\n}\n\nform.addEventListener('submit', async (event) => {\n  event.preventDefault();\n  status.textContent = 'Sending…';\n  const answer = await send(new FormData(form));\n\n  for (const field of form.querySelectorAll('input')) {\n    document.querySelector('#' + field.id + '-error').textContent = '';\n    field.setAttribute('aria-invalid', 'false');\n  }\n\n  if (answer.ok) {\n    status.textContent = 'Account created. Welcome!';\n    return;\n  }\n\n  const names = Object.keys(answer.errors);\n  for (const name of names) {\n    document.querySelector('#' + name + '-error').textContent = answer.errors[name];\n    form.elements[name].setAttribute('aria-invalid', 'true');\n  }\n  form.elements[names[0]].focus();\n  status.textContent = 'Please check the form.';\n});\n" },
+        checks: [
+          { t: async (d) => { await CK.type(d.querySelector('#name'), 'Eleni Pappa'); await CK.type(d.querySelector('#email'), 'taken@example.com'); const f = d.querySelector('#account'); await CK.submit(f); return f.__prevented === true && CK.text(d.querySelector('#status')) === 'Sending…'; }, msg: 'Send stays on the page and says “Sending…” at once.' },
+          { t: async (d) => { await CK.until(() => CK.text(d.querySelector('#status')) !== 'Sending…'); const e = d.querySelector('#email'); await CK.type(d.querySelector('#name'), 'Eleni Pappa'); await CK.type(e, 'taken@example.com'); await CK.submit(d.querySelector('#account')); const ok = await CK.until(() => CK.text(d.querySelector('#status')) === 'Please check the form.'); return ok && CK.text(d.querySelector('#email-error')) === 'There is already an account with this email. Log in instead.' && e.getAttribute('aria-invalid') === 'true' && d.activeElement === e && e.value === 'taken@example.com' && d.querySelector('#name').value === 'Eleni Pappa'; }, msg: 'The server’s email message appears under the email field, which is marked invalid and focused, and nothing typed is lost.' },
+          { t: async (d) => { await CK.until(() => CK.text(d.querySelector('#status')) !== 'Sending…'); await CK.type(d.querySelector('#name'), ''); await CK.type(d.querySelector('#email'), 'zoe@example.com'); await CK.submit(d.querySelector('#account')); await CK.until(() => CK.text(d.querySelector('#status')) === 'Please check the form.'); return CK.text(d.querySelector('#name-error')) === 'Enter your full name.' && d.activeElement === d.querySelector('#name'); }, msg: 'Without a name, the server’s name message appears and the name field gets the focus.' },
+          { t: async (d) => { await CK.until(() => CK.text(d.querySelector('#status')) !== 'Sending…'); const e = d.querySelector('#email'); await CK.type(d.querySelector('#name'), 'Eleni Pappa'); await CK.type(e, 'taken@example.com'); await CK.submit(d.querySelector('#account')); await CK.until(() => CK.text(d.querySelector('#status')) === 'Please check the form.'); await CK.type(e, 'eleni@example.com'); await CK.submit(d.querySelector('#account')); const ok = await CK.until(() => CK.text(d.querySelector('#status')) === 'Account created. Welcome!'); return ok && CK.text(d.querySelector('#email-error')) === '' && e.getAttribute('aria-invalid') === 'false'; }, msg: 'After fixing the email, Send gives “Account created. Welcome!” and the old error is gone.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js20-e3', kind: 'fix', tab: 'f:validate.js', title: 'A validator that rejects real people', height: 300,
+        task: '<p>This call-back form uses the validator module from this chapter, but people complain. Fix the three bugs in <b>validate.js</b> (main.js is fine):</p><ol><li>an empty phone field says “Enter a phone number like…” instead of <b>Enter your phone number.</b>: <code>validate</code> must give back the <b>first</b> rule that fails;</li><li><b>Zoë O’Brien</b> is told her name is wrong: a name only has to be filled in;</li><li><b>+30 694 123 4567</b> is refused: accept a <code>+</code> at the start, and spaces, brackets and dashes, with at least 7 characters.</li></ol>',
+        html: '<form id="call" class="call">\n  <label for="name">Full name</label>\n  <input id="name" name="name" autocomplete="name" aria-describedby="name-error">\n  <p class="error" id="name-error"></p>\n  <label for="phone">Phone</label>\n  <input id="phone" name="phone" type="tel" autocomplete="tel" aria-describedby="phone-error">\n  <p class="error" id="phone-error"></p>\n  <button type="submit">Call me back</button>\n  <p id="status" role="status"></p>\n</form>',
+        css: '.call { display: grid; gap: 0.25rem; max-width: 26rem; font-family: system-ui, sans-serif; }\nlabel { font-weight: 600; margin-top: 0.3rem; }\ninput { font: inherit; min-height: 44px; padding: 0 0.6rem; }\n.error { margin: 0; color: #c1121f; font-weight: 600; }\nbutton { justify-self: start; font: inherit; min-height: 44px; padding: 0 1rem; margin-top: 0.4rem; }',
+        js: "import { validate, rules } from './validate.js';\n\nconst form = document.querySelector('#call');\nform.noValidate = true;\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  let allGood = true;\n  for (const field of form.querySelectorAll('input')) {\n    const message = validate(field.value, rules[field.name]);\n    document.querySelector('#' + field.id + '-error').textContent = message;\n    field.setAttribute('aria-invalid', message !== '');\n    if (message) allGood = false;\n  }\n  document.querySelector('#status').textContent = allGood ? 'Thanks! We will call you soon.' : '';\n});\n",
+        files: { 'validate.js': "export function validate(value, rules) {\n  let message = '';\n  for (const rule of rules) {\n    if (!rule.test(value)) {\n      message = rule.message;\n    }\n  }\n  return message;\n}\n\nexport const rules = {\n  name: [\n    { test: (v) => v.trim() !== '', message: 'Enter your full name.' },\n    { test: (v) => /^[A-Za-z ]+$/.test(v), message: 'Use only letters in your name.' },\n  ],\n  phone: [\n    { test: (v) => v.trim() !== '', message: 'Enter your phone number.' },\n    { test: (v) => /^[0-9]{10}$/.test(v), message: 'Enter a phone number like +30 694 123 4567.' },\n  ],\n};\n" },
+        hint: 'In <code>validate</code>, <code>return rule.message;</code> inside the <code>if</code>, and <code>return \'\';</code> after the loop. Delete the second name rule. For the phone: <code>/^\\+?[0-9 ()-]{7,}$/</code>.',
+        solution: { files: { 'validate.js': "export function validate(value, rules) {\n  for (const rule of rules) {\n    if (!rule.test(value)) {\n      return rule.message;\n    }\n  }\n  return '';\n}\n\nexport const rules = {\n  name: [\n    { test: (v) => v.trim() !== '', message: 'Enter your full name.' },\n  ],\n  phone: [\n    { test: (v) => v.trim() !== '', message: 'Enter your phone number.' },\n    { test: (v) => /^\\+?[0-9 ()-]{7,}$/.test(v), message: 'Enter a phone number like +30 694 123 4567.' },\n  ],\n};\n" } },
+        checks: [
+          { t: async (d) => { await CK.submit(d.querySelector('#call')); return CK.text(d.querySelector('#phone-error')) === 'Enter your phone number.' && CK.text(d.querySelector('#name-error')) === 'Enter your full name.'; }, msg: 'Empty: “Enter your full name.” and “Enter your phone number.”' },
+          { t: async (d) => { await CK.type(d.querySelector('#name'), 'Zoë O’Brien'); await CK.type(d.querySelector('#phone'), '+30 694 123 4567'); await CK.submit(d.querySelector('#call')); return CK.text(d.querySelector('#name-error')) === '' && CK.text(d.querySelector('#phone-error')) === '' && CK.text(d.querySelector('#status')) === 'Thanks! We will call you soon.'; }, msg: '“Zoë O’Brien” with “+30 694 123 4567” is accepted.' },
+          { t: async (d) => { await CK.type(d.querySelector('#name'), '김민준'); await CK.type(d.querySelector('#phone'), '(210) 555-0199'); await CK.submit(d.querySelector('#call')); return CK.text(d.querySelector('#status')) === 'Thanks! We will call you soon.'; }, msg: '“김민준” with “(210) 555-0199” is accepted too.' },
+          { t: async (d) => { await CK.type(d.querySelector('#name'), 'Nikos'); await CK.type(d.querySelector('#phone'), 'call me'); await CK.submit(d.querySelector('#call')); return CK.text(d.querySelector('#phone-error')) === 'Enter a phone number like +30 694 123 4567.'; }, msg: '“call me” is still refused with “Enter a phone number like +30 694 123 4567.”' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'A validator has the rules “not empty” and “right shape”. The field is empty. Which message should appear?', options: ['The shape message', '“Enter your phone number.”: the first rule that fails', 'Both messages'], a: 1,
+          why: 'Rules are questions in order. Return the first one that fails.' },
+        { q: 'Why wait about 400 ms after the last key before asking the server about a username?', options: ['To make the page feel slower', 'So one question is sent when typing pauses, not one per key', 'Servers cannot answer faster'], a: 1,
+          why: 'That is debouncing: fewer requests, and answers that match what the person finally typed.' },
+        { q: 'What does an AbortController protect you from?', options: ['A slow old answer overwriting a newer one', 'Typing mistakes', 'Forms sent twice'], a: 0,
+          why: 'Aborting the previous request means only the newest question can answer.' },
+        { q: 'The server says the email already has an account. What should the page do?', options: ['Clear the form so they can start again', 'Show the message under the email field, mark it invalid, focus it, and keep everything typed', 'Show an alert() box'], a: 1,
+          why: 'Server messages go in the same places as your own, and nothing typed is lost.' },
+        { q: 'Which rule for a name field is best?', options: ['Only the letters A to Z', 'First name and last name, at least 2 letters each', 'One “Full name” field that only has to be filled in'], a: 2,
+          why: 'Real names have accents, apostrophes, other alphabets, and sometimes just one word.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Keep extra rules as data, in order, and return the first failing message from one pure <code>validate</code> function in a module.',
+        'Checks that need a server: debounce, show “Checking…”, cancel old requests with <code>AbortController</code>, ignore <code>AbortError</code>.',
+        'If a quick check cannot answer, never block the form: the server decides on Send.',
+        'The server always checks again. Show its messages in the same places as yours, focus the first, and keep everything typed.',
+        'Long forms: one <code>fieldset</code> per step, check only that step on Next, keep answers, focus the new heading.',
+        'Accept real people: one full-name field, phones with + and spaces, <code>type="email"</code>, the right <code>autocomplete</code>.',
+        'A strength meter needs words, not only colour.',
+      ] },
+    ],
+  },
   ts01: {
     sub: 'What TypeScript adds to JavaScript, how it finds bugs before the page runs, and how to read a type error',
     blocks: [
@@ -15459,6 +15654,8 @@ function mountLab(page) {
 }
 
 const GLOSSARY = [
+  ['AbortController', 'Lets you cancel a fetch: pass its signal to fetch, then call abort(). The cancelled fetch throws an AbortError.', 'js20'],
+  ['server-side validation', 'Checks the server makes on every request. Browser checks can be skipped, so the server’s answer is the one that counts.', 'js20'],
   ['error summary', 'A box at the top of a form, shown after a failed Send, that lists every problem as a link to its field. It gets the focus.', 'js19'],
   ['ValidityState', 'The object in field.validity: one true/false flag for each rule (valueMissing, typeMismatch, patternMismatch, tooShort and more).', 'js19'],
   ['setCustomValidity', 'Adds your own error to a field, for rules HTML cannot express, like two passwords that must match. An empty string clears it.', 'js19'],
