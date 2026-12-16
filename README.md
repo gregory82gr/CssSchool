@@ -26,3 +26,13 @@ Progress is saved in the browser only. There is no account, no tracking and no b
 ## Licence
 
 MIT, see `LICENSE`.
+
+## Install it as an app
+
+Web School is a Progressive Web App. Open https://gregory82gr.github.io/CssSchool/ and install it:
+
+- **Chrome or Edge** (computer, Android, ChromeOS): the install button at the top of the page, or the install icon in the address bar.
+- **Safari on iPhone or iPad**: Share → Add to Home Screen.
+- **Safari on a Mac**: File → Add to Dock.
+
+Once opened, it works offline (`sw.js` saves the page, images, data and the TypeScript compiler). When files change, bump `VERSION` in `sw.js`.

@@ -1,0 +1,76 @@
+/* Web School service worker: makes the course work offline.
+   - The page itself: network first, so updates arrive; the saved copy when offline.
+   - Everything else (icons, images, data, the TypeScript compiler): saved copy first,
+     refreshed in the background.
+   Change VERSION when files change, so old copies are cleared. */
+const VERSION = 'web-school-v1';
+const CORE = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icons/icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/maskable-512.png',
+  './icons/apple-touch-icon.png',
+  './data/timetable.json',
+  './data/islands.json',
+  './images/avatar.svg', './images/bread.svg', './images/fish.svg', './images/logo.svg',
+  './images/sea.svg', './images/terrace.svg', './images/wine.svg',
+  './images/sea-480.jpg', './images/sea-960.jpg', './images/sea-1600.jpg',
+  './images/bay-wide.jpg', './images/bay-square.jpg',
+  './media/harbour.jpg', './media/harbour.vtt', './media/weather.html',
+];
+/* Big files, saved too, so TypeScript chapters work offline */
+const EXTRA = ['./vendor/typescript.min.js', './vendor/ts-libs.json'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    await cache.addAll(CORE);
+    await cache.addAll(EXTRA).catch(() => { /* saved later, when first used */ });
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('web-school-') && k !== VERSION).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+  /* Only our own files; video and audio stream in ranges, so leave them to the network */
+  if (req.method !== 'GET' || url.origin !== location.origin || req.headers.has('range')) return;
+
+  if (req.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const res = await fetch(req);
+        if (res.ok) (await caches.open(VERSION)).put('./index.html', res.clone());
+        return res;
+      } catch (e) {
+        return (await caches.match('./index.html')) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  event.respondWith((async () => {
+    const cache = await caches.open(VERSION);
+    const saved = await cache.match(req, { ignoreSearch: true });
+    const fresh = fetch(req).then((res) => {
+      if (res.ok && res.type === 'basic') cache.put(req, res.clone());
+      return res;
+    }).catch(() => null);
+    if (saved) {
+      event.waitUntil(fresh);
+      return saved;
+    }
+    return (await fresh) || Response.error();
+  })());
+});

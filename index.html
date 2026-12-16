@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Web School · Learn HTML, CSS, JavaScript and TypeScript, step by step</title>
 <meta name="description" content="A free course that teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, with responsive design at its heart.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#fbf8ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Web School">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 /* ============================================================
    Web School · one page, no install
@@ -870,6 +878,19 @@ h2, h3 { font-weight: 600; }
   .gl-letters a { min-width: 44px; min-height: 44px; }
   .nav-link, .nav-level summary { min-height: 44px; }
 }
+/* Snackbar (Material 3) */
+.snackbar {
+  position: fixed; left: 50%; bottom: calc(var(--bb) + 1rem); z-index: 80; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 0.75rem; width: max-content; max-width: min(36rem, calc(100vw - 2rem));
+  padding: 0.5rem 0.5rem 0.5rem 1rem; min-height: 48px; border-radius: 4px; box-shadow: var(--elev-3);
+  background: #303036; color: #f2eff7; font-size: 0.9rem;
+}
+.snackbar[hidden] { display: none; }
+:root[data-theme="dark"] .snackbar { background: #e4e1e9; color: #303036; }
+.sb-action { min-height: 40px; padding: 0 0.75rem; border: 0; border-radius: 999px; background: transparent; color: #b9c3ff; font: inherit; font-weight: 700; cursor: pointer; }
+:root[data-theme="dark"] .sb-action { color: #3953c9; }
+.offline-state { color: var(--good); font-weight: 600; }
+@media (display-mode: standalone) { .topbar { padding-top: max(0.5rem, env(safe-area-inset-top)); height: calc(64px + env(safe-area-inset-top)); } }
 </style>
 </head>
 <body>
@@ -879,10 +900,12 @@ h2, h3 { font-weight: 600; }
   <button class="icon-btn menu-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false" aria-label="Open the course menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
   <a class="brand" href="#overview"><span class="brand-mark">&lt;/&gt;</span><span>Web School</span></a>
   <span class="spacer"></span>
+  <button class="icon-btn" id="installBtn" hidden aria-label="Install Web School as an app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></button>
   <button class="icon-btn" id="themeBtn" aria-label="Switch between light and dark theme"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.4 5.4 0 0 1-9.8-3.14c0-1.81.89-3.42 2.26-4.4A9.1 9.1 0 0 0 12 3z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg><span class="theme-label">Theme</span></button>
 </header>
 
 <nav class="rail" id="rail" aria-label="Main"></nav>
+<div class="snackbar" id="snackbar" role="status" aria-live="polite" hidden><span class="sb-text"></span><button type="button" class="sb-action" hidden></button></div>
 
 <nav class="sidebar" id="sidebar" aria-label="Course"></nav>
 <div class="scrim" id="scrim"></div>
@@ -14030,6 +14053,7 @@ function applyTheme() {
   const sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   const theme = state.theme || sys;
   document.documentElement.dataset.theme = theme;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = theme === 'dark' ? '#121318' : '#fbf8ff'; });
   $('.theme-label').textContent = theme === 'dark' ? 'Light' : 'Dark';
 }
 $('#themeBtn').addEventListener('click', () => {
@@ -14116,6 +14140,58 @@ document.addEventListener('pointerdown', (e) => {
   el.appendChild(dot);
   dot.addEventListener('animationend', () => dot.remove());
 });
+
+/* Snackbar: a short message at the bottom, with an optional action */
+let sbTimer;
+function snackbar(text, action, onAction) {
+  const bar = $('#snackbar'), btn = $('.sb-action', bar);
+  $('.sb-text', bar).textContent = text;
+  btn.hidden = !action;
+  btn.textContent = action || '';
+  btn.onclick = () => { bar.hidden = true; if (onAction) onAction(); };
+  bar.hidden = false;
+  clearTimeout(sbTimer);
+  sbTimer = setTimeout(() => { bar.hidden = true; }, action ? 10000 : 5000);
+}
+
+/* Install as an app (PWA) and work offline */
+let installEvent = null;
+function paintInstall() {
+  $('#installBtn').hidden = !installEvent;
+  const here = $('.install-here');
+  if (here) here.innerHTML = installEvent ? ' <button type="button" class="small-btn install-now">Install now</button>' : '';
+  const st = $('.offline-state');
+  if (st) {
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const saved = 'serviceWorker' in navigator && navigator.serviceWorker.controller;
+    st.textContent = standalone ? '✓ You are using the installed app.' : saved ? '✓ This browser has saved Web School for offline use.' : '';
+  }
+}
+async function install() {
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice.catch(() => null);
+  installEvent = null;
+  paintInstall();
+}
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; paintInstall(); });
+addEventListener('appinstalled', () => { installEvent = null; paintInstall(); snackbar('Web School is installed. You can open it like any app.'); });
+$('#installBtn').addEventListener('click', install);
+document.addEventListener('click', (e) => { if (e.target.closest('.install-now')) install(); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w.addEventListener('statechange', () => {
+        if (w.state !== 'activated') return;
+        /* First visit: no message (Help shows the offline state). Later: offer the new version. */
+        if (hadController) snackbar('A new version of Web School is ready.', 'Reload', () => location.reload());
+        paintInstall();
+      });
+    });
+  }).catch(() => { /* offline mode is a bonus: the course works without it */ });
+}
 
 /* Mobile menu: open and close the sidebar */
 const menuBtn = $('#menuBtn'), sidebar = $('#sidebar'), scrim = $('#scrim');
@@ -15325,9 +15401,10 @@ function renderHelp() {
 
   <h2>Finding your way</h2>
   <ul>
-    <li>The menu lists every chapter, grouped in <b>three levels</b> and thirteen parts. On a phone, open it with the <b>☰ Menu</b> button at the top.</li>
+    <li>The menu lists every chapter, grouped in <b>three levels</b> and thirteen parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
+    <li>The bar at the side (on a wide screen) or at the bottom (on a phone) takes you to <b>Home</b>, <b>Learn</b> (the chapter you are on, or the next one to do), the <b>Lab</b>, the <b>Glossary</b> and <b>Help</b>. On a phone it hides while you read down and comes back when you scroll up.</li>
     <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
-    <li>The <b>Theme</b> button at the top switches between light and dark.</li>
+    <li>The moon and sun button at the top switches between dark and light.</li>
   </ul>
 
   <h2>Playgrounds and previews</h2>
@@ -15337,8 +15414,18 @@ function renderHelp() {
     <li>TypeScript is checked in <b>strict mode</b> by the real TypeScript compiler, which loads the first time you open a TypeScript page (it takes a moment). Type errors appear in the Console, marked <b>Type error</b>, with their number (such as TS2345) and an explanation. The page still runs, so you can see what would happen.</li>
     <li>Under every result: <b>📱 Phone</b> (360px), <b>Tablet</b> (768px) and <b>🖥 Desktop</b> (1280px), and a slider for any width. The page is really drawn at that width; on a small screen it is shrunk to fit, and a note says by how much.</li>
     <li>In a code box, <kbd>Tab</kbd> adds two spaces. To leave the box with the keyboard, press <kbd>Shift</kbd>+<kbd>Tab</kbd>, or click outside it.</li>
-    <li>A <b>Build along</b> shows a page growing step by step. New lines are marked; use the step buttons to go back and forth.</li>
+    <li>A <b>Build along</b> shows a page growing step by step. New lines are marked; use the step buttons to go back and forth. On a phone you can also swipe the step text left or right.</li>
+    <li>On a phone or tablet, <b>⛶ Full screen</b> gives the code and the result the whole screen. Switch between <b>Code</b>, <b>Result</b> and (in target exercises) <b>Target</b> at the top; in an exercise, <b>Check</b> is there too.</li>
   </ul>
+
+  <h2>Install it as an app</h2>
+  <p>Web School can be installed on a computer, a tablet or a phone. It then opens in its own window, like an app, and <b>works without internet</b>: every chapter, exercise and check, the Lab and the glossary. (Only the harbour video and the sea sound need the internet.)</p>
+  <ul>
+    <li><b>Chrome or Edge</b> (Windows, Mac, Linux, Android, ChromeOS): press the <b>install</b> button (an arrow pointing down) at the top of this page, or use the install icon in the address bar.<span class="install-here"></span></li>
+    <li><b>Safari on iPhone and iPad</b>: press <b>Share</b>, then <b>Add to Home Screen</b>.</li>
+    <li><b>Safari on a Mac</b>: <b>File</b> → <b>Add to Dock</b>.</li>
+  </ul>
+  <p class="offline-state" role="status"></p>
 
   <h2>Exercises</h2>
   <ul>
@@ -15364,6 +15451,7 @@ function renderHelp() {
   <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
 }
 function mountHelp(page) {
+  paintInstall();
   const btn = $('#resetProgress', page);
   let armed = false;
   btn.addEventListener('click', () => {
