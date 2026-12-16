@@ -316,6 +316,33 @@ pre.code {
 .words dt { font-weight: 700; font-family: var(--mono); font-size: 0.92rem; }
 .words dd { margin: 0; color: var(--muted); }
 
+.lab-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 1rem 0; }
+.lab-bar select { font: inherit; min-height: 2.25rem; padding: 0 0.5rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); }
+.lab-bar a.small-btn { text-decoration: none; display: inline-flex; align-items: center; }
+.lab-msg { color: var(--muted); font-size: 0.9rem; }
+.lab-saved { color: var(--muted); font-size: 0.8rem; }
+.lab-multi { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+.lab-mini { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+.lab-mini figcaption { padding: 0.45rem 0.75rem; font-size: 0.85rem; background: var(--panel-2); border-bottom: 1px solid var(--line); }
+.lab-frame { position: relative; overflow: hidden; background: #fff; }
+.lab-frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+.lab-checks { list-style: none; margin: 0; padding: 0.5rem 0.75rem; font-size: 0.85rem; border-top: 1px solid var(--line); }
+.lab-checks li.ok { color: var(--good); }
+.lab-checks li.warn { color: #b26a00; }
+.lab-checks li.bad { color: #c1121f; }
+:root[data-theme="dark"] .lab-checks li.warn { color: #ffbf47; }
+:root[data-theme="dark"] .lab-checks li.bad { color: #ff8a8a; }
+.gl-search { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 1rem 0 0.5rem; }
+.gl-search input { font: inherit; flex: 1 1 14rem; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); }
+.gl-count { color: var(--muted); font-size: 0.9rem; }
+.gl-letters { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 1rem; }
+.gl-letters a { min-width: 2.25rem; min-height: 2.25rem; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; font-weight: 700; }
+.glossary { margin: 0; }
+.gl-item { padding: 0.75rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: 5rem; }
+.gl-item dt { font-weight: 700; }
+.gl-item dd { margin: 0.2rem 0 0; }
+.gl-item dd a { font-size: 0.85rem; white-space: nowrap; }
+.reset-msg { color: var(--muted); margin-left: 0.5rem; }
 .soon-box { text-align: center; padding: 2.5rem 1rem; }
 .soon-box .big { font-size: 2.5rem; }
 footer.site { margin-top: 3rem; font-size: 0.82rem; color: var(--muted); text-align: center; }
@@ -8936,7 +8963,7 @@ function renderSidebar(active) {
   });
   html += '<div class="nav-section">More</div>';
   EXTRA.forEach((x) => {
-    html += `<a class="nav-link soon ${x.id === active ? 'active' : ''}" href="#${x.id}"><span class="num">${x.icon}</span><span class="label">${esc(x.title)}</span><span class="state">soon</span></a>`;
+    html += `<a class="nav-link ${x.id === active ? 'active' : ''}" href="#${x.id}" ${x.id === active ? 'aria-current="page"' : ''}><span class="num">${x.icon}</span><span class="label">${esc(x.title)}</span></a>`;
   });
   nav.innerHTML = html;
 }
@@ -9497,6 +9524,305 @@ function mountExplorer(el, b) {
   update();
 }
 
+/* ============================================================
+   6c. The extra pages: Responsive Lab, Glossary, Help, About
+   ============================================================ */
+const LAB_PRESETS = [
+  { id: 'blank', name: 'Empty page', html: '<h1>My page</h1>\n<p>Write your HTML here, and your CSS in the CSS tab.</p>\n', css: '*, *::before, *::after {\n  box-sizing: border-box;\n}\nimg {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}\n' },
+  { id: 'cards', name: 'Card grid', html: '<h1>Day trips</h1>\n<div class="cards">\n  <article class="card"><img src="images/fish.svg" alt="" width="800" height="600"><h2>Fishing village</h2><p>Lunch by the boats.</p></article>\n  <article class="card"><img src="images/terrace.svg" alt="" width="800" height="600"><h2>Sunset terrace</h2><p>Dinner above the sea.</p></article>\n  <article class="card"><img src="images/wine.svg" alt="" width="800" height="600"><h2>Wine tasting</h2><p>Three local vineyards.</p></article>\n</div>\n', css: '*, *::before, *::after {\n  box-sizing: border-box;\n}\nimg {\n  max-width: 100%;\n  height: auto;\n  display: block;\n}\n.cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));\n  gap: 1rem;\n}\n.card {\n  padding: 0.75rem;\n  border-radius: 12px;\n  background: #eef1f6;\n}\n.card h2 {\n  margin: 0.5rem 0 0;\n  font-size: 1.2rem;\n}\n' },
+  { id: 'sidebar', name: 'Sidebar layout', html: '<div class="layout">\n  <aside class="side">\n    <h2>Filters</h2>\n    <p>Island, price, date…</p>\n  </aside>\n  <main class="content">\n    <h1>Ferries to Naxos</h1>\n    <p>Twelve departures today. The sidebar goes above the content on a phone and beside it on wide screens.</p>\n  </main>\n</div>\n', css: '*, *::before, *::after {\n  box-sizing: border-box;\n}\n.layout {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.side {\n  flex: 1 1 14rem;\n  padding: 1rem;\n  border-radius: 10px;\n  background: #eef1f6;\n}\n.content {\n  flex: 999 1 20rem;\n}\n' },
+  { id: 'nav', name: 'Header with a menu', html: '<header class="site">\n  <a class="logo" href="#">Island Tours</a>\n  <button type="button" class="menu-btn" popovertarget="menu">☰ Menu</button>\n  <nav id="menu" class="menu" popover aria-label="Main">\n    <a href="#">Tours</a>\n    <a href="#">Prices</a>\n    <a href="#">Contact</a>\n  </nav>\n</header>\n<p>Open the menu on Phone, then switch to Desktop.</p>\n', css: '.site {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 0.5rem 1rem;\n  background: #0b3954;\n}\n.site a {\n  color: white;\n  text-decoration: none;\n}\n.menu-btn {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n  border: 2px solid white;\n  border-radius: 8px;\n  background: transparent;\n  color: white;\n}\n.menu {\n  inset: 3.5rem 0.5rem auto auto;\n  margin: 0;\n  padding: 0.5rem;\n  border: 0;\n  border-radius: 10px;\n  background: #0b3954;\n}\n.menu:popover-open {\n  display: flex;\n  flex-direction: column;\n}\n.menu a {\n  padding: 0.75rem 1rem;\n}\n@media (min-width: 768px) {\n  .menu-btn {\n    display: none;\n  }\n  .menu {\n    display: flex;\n    position: static;\n    inset: auto;\n    padding: 0;\n    background: none;\n  }\n}\n' },
+  { id: 'broken', name: 'A broken page to fix', html: '<div class="page">\n  <h1>Sunset kayak tours</h1>\n  <img src="images/bay-wide.jpg" alt="A wide bay" width="1600" height="640">\n  <p>Questions? Write to reservations.and.questions@chaniasunsetkayaktours.example.com</p>\n  <a class="book" href="#">Book</a>\n</div>\n', css: '.page {\n  width: 700px;\n}\n.book {\n  font-size: 12px;\n}\n' },
+];
+const LAB_WIDTHS = [360, 768, 1280];
+
+function renderLab() {
+  return `
+  <div class="eyebrow">More</div>
+  <h1>Responsive Lab</h1>
+  <p class="sub">Your own workbench: write any HTML and CSS, and see it on a phone, a tablet and a desktop at the same time, with a quick responsive check for each.</p>
+  <div class="lab-bar">
+    <label for="labPreset">Start from</label>
+    <select id="labPreset">${LAB_PRESETS.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+    <button type="button" class="small-btn" id="labLoad">Load</button>
+    <button type="button" class="small-btn" id="labCopy">Copy as a page</button>
+    <a class="small-btn" id="labDownload" download="my-page.html" href="#">Download .html</a>
+    <span class="lab-msg" role="status"></span>
+  </div>
+  <div class="pg lab-editor">
+    <div class="pg-head"><span class="title">🧪 Your code</span><span class="tabs-slot"></span><span class="lab-saved">Saved in this browser</span></div>
+    <div class="editors"></div>
+  </div>
+  <h2>All three at once</h2>
+  <div class="lab-multi">${LAB_WIDTHS.map((w) => `
+    <figure class="lab-mini" data-w="${w}">
+      <figcaption><b>${w === 360 ? '📱 Phone' : w === 768 ? 'Tablet' : '🖥 Desktop'}</b> · ${w}px</figcaption>
+      <div class="lab-frame"><iframe sandbox="allow-same-origin" tabindex="-1" title="Preview at ${w} pixels" style="width:${w}px"></iframe></div>
+      <ul class="lab-checks" aria-live="polite"></ul>
+    </figure>`).join('')}
+  </div>
+  <h2>One width, in detail</h2>
+  <p>Drag the slider slowly from narrow to wide and watch for the moment something breaks: that is where a breakpoint is needed.</p>
+  <div class="pg"><div class="preview lab-big"></div></div>
+  <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
+}
+
+function mountLab(page) {
+  const saved = state.lab || LAB_PRESETS[1];
+  const pv = devicePreview($('.lab-big', page), { height: 460, width: 360, title: 'Lab preview' });
+  const minis = [...page.querySelectorAll('.lab-mini')];
+  let timer;
+  const ed = makeEditors($('.lab-editor .editors', page), { html: saved.html, css: saved.css, tab: 'css' }, () => { clearTimeout(timer); timer = setTimeout(update, 200); });
+  $('.lab-editor .tabs-slot', page).outerHTML = ed.tabs;
+  ed.bindTabs(page);
+  $('#labPreset', page).value = saved.preset || saved.id || 'cards';
+  const fullDoc = () => { const c = ed.get(); return `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>My page</title>\n  <style>\n${c.css}\n  </style>\n</head>\n<body>\n${c.html}\n</body>\n</html>\n`; };
+  function scale() {
+    minis.forEach((m) => {
+      const box = $('.lab-frame', m), f = $('iframe', m), w = +m.dataset.w;
+      const s = Math.min(1, (box.clientWidth || w) / w);
+      f.style.transform = `scale(${s})`;
+      f.style.height = Math.round(480 / s) + 'px';
+      box.style.height = '480px';
+    });
+  }
+  function quickCheck(m) {
+    const d = $('iframe', m).contentDocument, list = $('.lab-checks', m);
+    if (!d || !d.body) return;
+    const out = [];
+    const over = d.documentElement.scrollWidth - d.documentElement.clientWidth;
+    out.push(over > 1 ? ['bad', `Scrolls sideways by ${over}px`] : ['ok', 'No sideways scroll']);
+    const sizes = [...d.body.querySelectorAll('p, li, a, span, td, label, button, input, figcaption, dd')]
+      .filter((e) => e.textContent.trim() && e.getClientRects().length).map((e) => parseFloat(d.defaultView.getComputedStyle(e).fontSize));
+    if (sizes.length) { const min = Math.min(...sizes); out.push(min < 14 ? ['bad', `Smallest text ${Math.round(min)}px`] : min < 16 ? ['warn', `Smallest text ${Math.round(min)}px`] : ['ok', `Text ${Math.round(min)}px or more`]); }
+    const targets = [...d.body.querySelectorAll('button, input, select, a')].filter((e) => {
+      const cs = d.defaultView.getComputedStyle(e);
+      if (e.tagName === 'A' && cs.display === 'inline') return false;
+      const r = e.getBoundingClientRect();
+      return r.width && r.height < 44;
+    });
+    out.push(targets.length ? ['warn', `${targets.length} tap target${targets.length > 1 ? 's' : ''} under 44px`] : ['ok', 'Tap targets 44px or more']);
+    list.innerHTML = out.map(([k, t]) => `<li class="${k}">${k === 'ok' ? '✓' : '⚠'} ${esc(t)}</li>`).join('');
+  }
+  function update() {
+    const c = ed.get();
+    state.lab = { html: c.html, css: c.css, preset: (state.lab && state.lab.preset) || 'cards' }; save();
+    const doc = buildDoc(c.html, c.css);
+    pv.show(doc);
+    minis.forEach((m) => {
+      const f = $('iframe', m);
+      f.addEventListener('load', () => setTimeout(() => quickCheck(m), 60), { once: true });
+      f.srcdoc = doc;
+    });
+    const dl = $('#labDownload', page);
+    if (dl.dataset.url) URL.revokeObjectURL(dl.dataset.url);
+    dl.dataset.url = URL.createObjectURL(new Blob([fullDoc()], { type: 'text/html' }));
+    dl.href = dl.dataset.url;
+  }
+  const msg = (t) => { $('.lab-msg', page).textContent = t; setTimeout(() => { $('.lab-msg', page).textContent = ''; }, 2500); };
+  $('#labLoad', page).addEventListener('click', () => {
+    const p = LAB_PRESETS.find((x) => x.id === $('#labPreset', page).value);
+    state.lab = { preset: p.id }; ed.set(p); update(); msg(`Loaded “${p.name}”.`);
+  });
+  $('#labCopy', page).addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(fullDoc()); msg('Copied: paste it into an empty .html file.'); } catch (e) { msg('Copying is not allowed here. Use Download instead.'); }
+  });
+  if (window.ResizeObserver) new ResizeObserver(scale).observe($('.lab-multi', page));
+  scale();
+  update();
+}
+
+const GLOSSARY = [
+  ['accessibility tree', 'The simple list of roles, names and states that the browser builds from your HTML for screen readers.', 'ch41'],
+  ['alt text', 'The text in an image’s alt attribute, read aloud or shown when the image cannot be seen. Empty for decoration.', 'ch04'],
+  ['animation', 'Motion that runs on its own, described with @keyframes and attached with the animation property.', 'ch37'],
+  ['ARIA', 'Attributes (aria-*, role) that add names and states for assistive technology. They add no behaviour.', 'ch41'],
+  ['aspect-ratio', 'A property that keeps a box at a shape, such as 16 / 9, whatever its width.', 'ch30'],
+  ['attribute', 'Extra information inside an opening tag, such as href on a link.', 'ch01'],
+  ['BEM', 'A naming convention: block, block__element, block--modifier.', 'ch44'],
+  ['block element', 'An element that starts on a new line and takes the full width, such as p or div.', 'ch20'],
+  ['border-box', 'The box-sizing value where width includes padding and border. Use it everywhere.', 'ch10'],
+  ['box model', 'Every element is a box: content, padding, border and margin.', 'ch10'],
+  ['breakpoint', 'A width at which the layout changes, written as a media query.', 'ch28'],
+  ['cascade', 'The rules that decide which declaration wins: origin, layers, specificity, then order.', 'ch16'],
+  ['cascade layer', 'A named group of rules (@layer). A later layer beats an earlier one, whatever the specificity.', 'ch39'],
+  ['clamp()', 'A function that picks a value between a minimum and a maximum, often used for fluid text.', 'ch29'],
+  ['color-scheme', 'Tells the browser which colour schemes the page supports, so its own parts match.', 'ch40'],
+  ['combinator', 'A sign between selectors that describes a relationship: space, >, + or ~.', 'ch18'],
+  ['container query', 'A rule that applies when a container (not the screen) is wide or narrow enough: @container.', 'ch33'],
+  ['contrast ratio', 'How different two colours are in lightness, from 1 : 1 to 21 : 1. Normal text needs 4.5 : 1.', 'ch42'],
+  ['custom property', 'A value with a name, like --brand, used with var(). Also called a CSS variable.', 'ch38'],
+  ['declaration', 'One property and its value, such as color: navy;.', 'ch07'],
+  ['device mode', 'A DevTools view that shows the page at phone and tablet sizes.', 'ch35'],
+  ['dvh, svh, lvh', 'Viewport height units that take the phone browser’s bars into account.', 'ch35'],
+  ['element', 'One piece of a page: an opening tag, content and a closing tag.', 'ch01'],
+  ['em', 'A unit relative to the font size of the element (or its parent, for font-size).', 'ch08'],
+  ['fallback', 'A value used when the first choice is not available, as in var(--x, 1rem).', 'ch38'],
+  ['flexbox', 'A layout for one direction: a row or a column of items that share the space.', 'ch22'],
+  ['fluid', 'Sizes that grow and shrink smoothly with the screen, instead of jumping at breakpoints.', 'ch27'],
+  ['focus', 'The element that receives the keyboard. :focus-visible styles it for keyboard users.', 'ch19'],
+  ['fr', 'A grid unit: one share of the free space.', 'ch24'],
+  ['grid', 'A layout in rows and columns at the same time.', 'ch24'],
+  ['inheritance', 'Some properties, mostly text properties, pass from a parent to its children.', 'ch17'],
+  ['inline element', 'An element that sits inside a line of text, such as a or strong. Width and height do not apply.', 'ch20'],
+  ['keyframes', 'The named steps of an animation, written with @keyframes.', 'ch37'],
+  ['landmark', 'A big region of a page that assistive technology can jump to: header, nav, main, footer.', 'ch05'],
+  ['media query', 'A condition, such as (min-width: 768px), that applies CSS only when it is true.', 'ch28'],
+  ['mobile first', 'Writing the phone styles first, then adding to them for wider screens with min-width.', 'ch26'],
+  ['Open Graph', 'og: meta tags that build the preview card when a link is shared.', 'ch43'],
+  ['overflow', 'Content that does not fit its box, and the property that controls what happens to it.', 'ch20'],
+  ['popover', 'An HTML attribute that turns an element into a panel opened by a button, without JavaScript.', 'ch31'],
+  ['position', 'The property that lets you move a box from its normal place: relative, absolute, fixed, sticky.', 'ch21'],
+  ['prefers-reduced-motion', 'A media feature that is true when the user asked their device for less motion.', 'ch37'],
+  ['pseudo-class', 'A selector for a state or a place, such as :hover or :first-child.', 'ch19'],
+  ['pseudo-element', 'A part of an element that is not in the HTML, such as ::before or ::first-line.', 'ch19'],
+  ['rem', 'A unit relative to the root font size, normally 16px. It follows the user’s text size setting.', 'ch08'],
+  ['responsive', 'A page that adapts its layout to the screen and the person, so it is easy to use everywhere.', 'ch26'],
+  ['screen reader', 'Software that reads the page aloud, used by blind and low-vision people.', 'ch41'],
+  ['selector', 'The part of a rule that chooses which elements it styles.', 'ch07'],
+  ['semantic HTML', 'Using elements for what they mean (nav, button, h2), not for how they look.', 'ch05'],
+  ['shorthand', 'A property that sets several others at once, such as margin or background. It resets what it does not mention.', 'ch44'],
+  ['skip link', 'The first link on a page, which jumps past the menu to the main content.', 'ch41'],
+  ['specificity', 'The weight of a selector, counted as ids, classes and elements.', 'ch16'],
+  ['srcset', 'An image attribute that offers several files, so the browser can pick the right size.', 'ch30'],
+  ['token', 'A named design decision (a colour, a size, a space) stored in a custom property.', 'ch38'],
+  ['transform', 'A property that moves, turns or scales a box without changing the layout.', 'ch36'],
+  ['transition', 'A smooth change between two values of a property, over a short time.', 'ch36'],
+  ['viewport', 'The part of the screen where the page is drawn.', 'ch02'],
+  ['viewport meta tag', 'The head line width=device-width, initial-scale=1 that makes phones show the page at its real width.', 'ch02'],
+  ['visually hidden', 'A CSS pattern that hides text from the eyes but not from screen readers.', 'ch42'],
+  ['vw, vh', 'Units of 1% of the viewport’s width or height.', 'ch08'],
+  ['WCAG', 'The Web Content Accessibility Guidelines, the international standard for accessible pages.', 'ch42'],
+];
+
+function renderGlossary() {
+  const title = (id) => { const it = findItem(id); return it ? `${it.n}. ${it.title}` : ''; };
+  const letters = [...new Set(GLOSSARY.map(([t]) => t[0].toUpperCase()))];
+  return `
+  <div class="eyebrow">More</div>
+  <h1>Glossary</h1>
+  <p class="sub">Every important word in the course, in one place, with a short meaning and the chapter where you learn it.</p>
+  <div class="gl-search">
+    <label for="glFilter">Find a word</label>
+    <input id="glFilter" type="search" placeholder="for example: flexbox" autocomplete="off">
+    <span class="gl-count" role="status">${GLOSSARY.length} words</span>
+  </div>
+  <nav class="gl-letters" aria-label="Letters">${letters.map((l) => `<a href="#glossary" data-l="${l}">${l}</a>`).join('')}</nav>
+  <dl class="glossary">${GLOSSARY.map(([t, d, ch]) => `
+    <div class="gl-item" data-t="${esc(t.toLowerCase())} ${esc(d.toLowerCase())}" data-l="${esc(t[0].toUpperCase())}">
+      <dt>${esc(t)}</dt>
+      <dd>${esc(d)} <a href="#${ch}">${esc(title(ch))}</a></dd>
+    </div>`).join('')}
+  </dl>
+  <p class="gl-none" hidden>No word matches. Try a shorter search.</p>
+  <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
+}
+function mountGlossary(page) {
+  const input = $('#glFilter', page), items = [...page.querySelectorAll('.gl-item')];
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let n = 0;
+    items.forEach((it) => { const show = !q || it.dataset.t.includes(q); it.hidden = !show; if (show) n++; });
+    $('.gl-count', page).textContent = `${n} word${n === 1 ? '' : 's'}`;
+    $('.gl-none', page).hidden = n > 0;
+  });
+  page.querySelectorAll('.gl-letters a').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    input.value = ''; input.dispatchEvent(new Event('input'));
+    const first = items.find((it) => it.dataset.l === a.dataset.l);
+    if (first) { first.scrollIntoView({ block: 'start' }); first.querySelector('dt').setAttribute('tabindex', '-1'); first.querySelector('dt').focus({ preventScroll: true }); }
+  }));
+}
+
+function renderHelp() {
+  return `
+  <div class="eyebrow">More</div>
+  <h1>Help</h1>
+  <p class="sub">How to use CSS School: moving around, the interactive parts, and your saved progress.</p>
+
+  <h2>Finding your way</h2>
+  <ul>
+    <li>The menu lists every chapter, grouped in <b>three levels</b> and nine parts. On a phone, open it with the <b>☰ Menu</b> button at the top.</li>
+    <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
+    <li>The <b>Theme</b> button at the top switches between light and dark.</li>
+  </ul>
+
+  <h2>Playgrounds and previews</h2>
+  <ul>
+    <li>Change the code in a <b>🧪 Playground</b> and the result updates by itself. Use the <b>HTML</b> and <b>CSS</b> tabs to switch between the two languages, and <b>Reset</b> to get the original code back.</li>
+    <li>Under every result: <b>📱 Phone</b> (360px), <b>Tablet</b> (768px) and <b>🖥 Desktop</b> (1280px), and a slider for any width. The page is really drawn at that width; on a small screen it is shrunk to fit, and a note says by how much.</li>
+    <li>In a code box, <kbd>Tab</kbd> adds two spaces. To leave the box with the keyboard, press <kbd>Shift</kbd>+<kbd>Tab</kbd>, or click outside it.</li>
+    <li>A <b>Build along</b> shows a page growing step by step. New lines are marked; use the step buttons to go back and forth.</li>
+  </ul>
+
+  <h2>Exercises</h2>
+  <ul>
+    <li><b>Practice</b>: a small task to try the new idea. <b>Match the target</b>: make your result look like the target at every width. <b>Fix it</b>: find and repair the bugs. <b>Project</b>: a bigger page in steps.</li>
+    <li>Press <b>Check my answer</b>. Your page is tested at real widths, and each check shows ✓ or ✗ with a short reason.</li>
+    <li>Stuck? Open the <b>Hint</b> first. The <b>Solution</b> is always there, but you learn the most by trying first.</li>
+    <li>Exercises you solved are marked ✓ and remembered.</li>
+  </ul>
+
+  <h2>Your own experiments</h2>
+  <p>The <a href="#lab">Responsive Lab</a> is a free workbench. It shows your code at three widths at once, checks for sideways scrolling, small text and small tap targets, and saves your work in this browser. You can download the result as an <code>.html</code> file.</p>
+
+  <h2>Your progress</h2>
+  <p>Chapters you marked as done, solved exercises, your Lab code and your theme are saved <b>in this browser only</b>. Nothing is sent anywhere and there is no account. Another browser or device starts fresh, and clearing your browser data removes it.</p>
+  <p><button type="button" class="btn ghost" id="resetProgress">Reset all my progress</button> <span class="reset-msg" role="status"></span></p>
+
+  <h2>Something does not work?</h2>
+  <ul>
+    <li>Use an up-to-date browser: Chrome, Edge, Firefox or Safari. A few modern features (popover, container queries, :has()) need a recent version.</li>
+    <li>If a preview looks empty, check your code for a missing <code>&gt;</code>, <code>}</code> or closing quote. A small mistake can hide everything after it.</li>
+  </ul>
+  <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
+}
+function mountHelp(page) {
+  const btn = $('#resetProgress', page);
+  let armed = false;
+  btn.addEventListener('click', () => {
+    if (!armed) { armed = true; btn.textContent = 'Click again to delete all progress'; $('.reset-msg', page).textContent = 'This cannot be undone.'; return; }
+    ['done', 'ex', 'lab'].forEach((k) => delete state[k]);
+    state.done = {};
+    save();
+    renderSidebar('help');
+    btn.textContent = 'Reset all my progress'; armed = false;
+    $('.reset-msg', page).textContent = 'Your progress has been deleted.';
+  });
+}
+
+function renderAbout() {
+  const count = (lv) => { let c = 0, p = 0; lv.parts.forEach((pt) => pt.items.forEach((i) => (i.project ? p++ : c++))); return [c, p]; };
+  return `
+  <div class="eyebrow">More</div>
+  <h1>About CSS School</h1>
+  <p class="sub">A free course in HTML and CSS, in clear and simple English, with responsive design in every chapter.</p>
+
+  <h2>Who it is for</h2>
+  <p>For anyone who wants to build web pages: complete beginners, people who know a little and want to do it properly, and people whose English is a second language. You need only a browser.</p>
+
+  <h2>What is inside</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Level</th><th>Chapters</th><th>Project</th></tr></thead>
+    <tbody>${COURSE.map((lv) => { const [c, p] = count(lv); return `<tr><td><b>${esc(lv.name)}</b><br>${esc(lv.goal)}</td><td>${c}</td><td>${p}</td></tr>`; }).join('')}</tbody>
+  </table></div>
+
+  <h2>How it teaches</h2>
+  <ul>
+    <li><b>Responsive from the first day.</b> Every preview can show a phone, a tablet and a desktop, and every example is written mobile first.</li>
+    <li><b>Learning by doing.</b> Playgrounds, build alongs and three kinds of exercises in every chapter, checked automatically at real screen widths.</li>
+    <li><b>HTML first, then CSS,</b> in each level, so you always style something that is well built.</li>
+    <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
+  </ul>
+
+  <h2>How it is built</h2>
+  <p>The whole course is one HTML file with plain CSS and JavaScript: no frameworks, no tracking, no account. Your progress stays in your browser. The pictures are simple drawings made for the course.</p>
+
+  <h2>Licence</h2>
+  <p>The code is published under the MIT licence. You may use and share it; please keep the copyright line.</p>
+  <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
+}
+
 function renderSoon(title, extra) {
   return `<div class="soon-box">
     <div class="big">🚧</div>
@@ -9535,7 +9861,9 @@ function route() {
     title = it.title;
   } else if (EXTRA.find((x) => x.id === id)) {
     const x = EXTRA.find((e) => e.id === id);
-    page.innerHTML = renderSoon(x.title);
+    const pages = { lab: [renderLab, mountLab], glossary: [renderGlossary, mountGlossary], help: [renderHelp, mountHelp], about: [renderAbout, null] };
+    page.innerHTML = pages[id][0]();
+    if (pages[id][1]) pages[id][1](page);
     title = x.title;
   } else {
     page.innerHTML = renderOverview();
