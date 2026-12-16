@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Web School · Learn HTML, CSS, JavaScript and TypeScript, step by step</title>
 <meta name="description" content="A free course that teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, with responsive design at its heart.">
+<meta name="author" content="Agathangelidis Grigorios">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -891,6 +892,12 @@ h2, h3 { font-weight: 600; }
 :root[data-theme="dark"] .sb-action { color: #3953c9; }
 .offline-state { color: var(--good); font-weight: 600; }
 @media (display-mode: standalone) { .topbar { padding-top: max(0.5rem, env(safe-area-inset-top)); height: calc(64px + env(safe-area-inset-top)); } }
+/* Creator credit */
+.creator { display: flex; align-items: center; gap: 1rem; margin: 1.2rem 0; }
+.creator-mark { flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--m3-primary-container); color: var(--m3-on-primary-container); font-weight: 700; font-size: 1.15rem; }
+.creator-name { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.creator-note { margin: 0.1rem 0 0; color: var(--muted); }
+.nav-credit { margin: 1.5rem 0.85rem 0; padding-top: 1rem; border-top: 1px solid var(--m3-outline-variant); font-size: 0.8rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -14094,6 +14101,7 @@ function renderSidebar(active) {
   EXTRA.forEach((x) => {
     html += `<a class="nav-link ${x.id === active ? 'active' : ''}" href="#${x.id}" ${x.id === active ? 'aria-current="page"' : ''}><span class="num">${icon(x.id)}</span><span class="label">${esc(x.title)}</span></a>`;
   });
+  html += '<p class="nav-credit">Created by <a href="#about">Agathangelidis Grigorios</a></p>';
   nav.innerHTML = html;
   renderRail(active);
 }
@@ -14265,7 +14273,7 @@ function renderOverview() {
 
   <h2>Your progress</h2>
   <p>Your progress is saved in this browser only. Nothing is sent anywhere, and you do not need an account. Mark a chapter as done at the end of it, and a ✓ appears in the menu.</p>
-  <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
+  <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
 }
 
 function renderBlock(b) {
@@ -14337,7 +14345,7 @@ function renderChapter(it) {
     <button class="btn ${done ? 'done' : ''}" id="doneBtn" aria-pressed="${done}">${done ? '✓ Marked as done' : 'Mark this chapter as done'}</button>
   </div>
   ${next ? `<a class="card next-card" href="#${next.id}"><div class="eyebrow">Next${next.ready ? '' : ' · coming soon'}</div><b>${next.project ? '' : `Chapter ${next.n}, `}${esc(next.title)}</b></a>` : ''}
-  <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
+  <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
 }
 
 /* ============================================================
@@ -15161,7 +15169,7 @@ function renderLab() {
   <h2>One width, in detail</h2>
   <p>Drag the slider slowly from narrow to wide and watch for the moment something breaks: that is where a breakpoint is needed.</p>
   <div class="pg"><div class="preview lab-big"></div></div>
-  <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
+  <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
 }
 
 function mountLab(page) {
@@ -15374,7 +15382,7 @@ function renderGlossary() {
     </div>`).join('')}
   </dl>
   <p class="gl-none" hidden>No word matches. Try a shorter search.</p>
-  <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
+  <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
 }
 function mountGlossary(page) {
   const input = $('#glFilter', page), items = [...page.querySelectorAll('.gl-item')];
@@ -15448,7 +15456,7 @@ function renderHelp() {
     <li>If a preview looks empty, check your code for a missing <code>&gt;</code>, <code>}</code> or closing quote. A small mistake can hide everything after it.</li>
     <li>If your JavaScript does nothing, look at the <b>Console</b> panel first: the first error is the one to fix. Chapter <a href="#js18">JS18</a> shows a method for any bug.</li>
   </ul>
-  <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
+  <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
 }
 function mountHelp(page) {
   paintInstall();
@@ -15474,6 +15482,11 @@ function renderAbout() {
   <h1>About Web School</h1>
   <p class="sub">A free course in HTML, CSS, JavaScript and TypeScript, in clear and simple English, with responsive design in every chapter.</p>
 
+  <div class="card creator">
+    <span class="creator-mark" aria-hidden="true">AG</span>
+    <div><div class="eyebrow">Created by</div><p class="creator-name">Agathangelidis Grigorios</p><p class="creator-note">Author and creator of Web School: the course, the exercises and the app.</p></div>
+  </div>
+
   <h2>Who it is for</h2>
   <p>For anyone who wants to build web pages: complete beginners, people who know a little and want to do it properly, and people whose English is a second language. You need only a browser.</p>
 
@@ -15496,7 +15509,7 @@ function renderAbout() {
 
   <h2>Licence</h2>
   <p>The code is published under the MIT licence. You may use and share it; please keep the copyright line.</p>
-  <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
+  <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
 }
 
 function renderSoon(title, extra) {

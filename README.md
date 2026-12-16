@@ -36,3 +36,7 @@ Web School is a Progressive Web App. Open https://gregory82gr.github.io/CssSchoo
 - **Safari on a Mac**: File → Add to Dock.
 
 Once opened, it works offline (`sw.js` saves the page, images, data and the TypeScript compiler). When files change, bump `VERSION` in `sw.js`.
+
+## Author
+
+Created by **Agathangelidis Grigorios**.
