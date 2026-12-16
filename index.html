@@ -657,15 +657,15 @@ const COURSE = [
       { id: 'ch42', n: 42, title: 'Accessible CSS', min: 20, ready: true },
       { id: 'ch43', n: 43, title: 'Meta, SEO and sharing', min: 15, ready: true },
       { id: 'ch44', n: 44, title: 'Tidy and debuggable CSS', min: 25, ready: true },
-      { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 120, project: true, ready: true },
     ]},
     { name: 'Part J3 · Modern JavaScript', items: [
-      { id: 'js13', n: 'JS13', title: 'Modules and tidy code', min: 30 },
-      { id: 'js14', n: 'JS14', title: 'Fetch and async', min: 30 },
-      { id: 'js15', n: 'JS15', title: 'Working with data', min: 30 },
-      { id: 'js16', n: 'JS16', title: 'Performance', min: 25 },
-      { id: 'js17', n: 'JS17', title: 'JavaScript and accessibility', min: 30 },
-      { id: 'js18', n: 'JS18', title: 'Debugging and quality', min: 30 },
+      { id: 'js13', n: 'JS13', title: 'Modules and tidy code', min: 30, ready: true },
+      { id: 'js14', n: 'JS14', title: 'Fetch and async', min: 30, ready: true },
+      { id: 'js15', n: 'JS15', title: 'Working with data', min: 30, ready: true },
+      { id: 'js16', n: 'JS16', title: 'Performance', min: 25, ready: true },
+      { id: 'js17', n: 'JS17', title: 'JavaScript and accessibility', min: 30, ready: true },
+      { id: 'js18', n: 'JS18', title: 'Debugging and quality', min: 30, ready: true },
+      { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 160, project: true, ready: true },
       { id: 'p4', n: 'P4', title: 'Project 4 · Ferry timetable app', min: 120, project: true },
     ]},
   ]},
@@ -750,6 +750,12 @@ const CK = {
     return CK.wait(30);
   },
   wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+  /* Wait until fn() is true (for example, until data has loaded), at most ms milliseconds. */
+  until: async (fn, ms = 3000) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) { try { if (fn()) return true; } catch (e) { /* not yet */ } await CK.wait(40); }
+    return false;
+  },
   /* what the learner's script wrote with console.log, and its errors */
   logs: (d) => (d.defaultView.__logs || []).map((x) => x.text),
   errors: (d) => (d.defaultView.__errors || []).map((x) => x.text),
@@ -1800,7 +1806,191 @@ ${extra}</head>`;
 }
 `;
   const noScroll = [360, 768, 1280].map((w) => ({ w, t: CK.noSideScroll, msg: `No sideways scroll at ${w}px.` }));
-  return { start, html, css2, css3, css4, css5, noScroll };
+
+  /* Steps 6 and 7 add JavaScript: a saved theme switch, and a ferry search that loads data/timetable.json. */
+  const html6 = html
+    .replace('    <a class="btn btn--small" href="#get">Get the app</a>',
+`    <button type="button" class="theme-btn" aria-pressed="false" aria-label="Dark mode"><span aria-hidden="true">🌙</span></button>
+    <a class="btn btn--small" href="#get">Get the app</a>`)
+    .replace('    <section class="quote">',
+`    <section class="routes" aria-labelledby="routes-title" hidden>
+      <h2 id="routes-title">Find a ferry</h2>
+      <label for="route-search">Where to?</label>
+      <input id="route-search" type="search" placeholder="Naxos, Paros, Chania…" autocomplete="off">
+      <p id="route-status" role="status"></p>
+      <ul id="route-list" class="route-list"></ul>
+    </section>
+    <section class="quote">`);
+  const css6 = css5 +
+`
+/* Step 6: the theme button and the ferry search */
+@layer components {
+  .theme-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    margin-right: 0.5rem;
+    border: 2px solid var(--brand);
+    border-radius: 50%;
+    background: transparent;
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+  .theme-btn[aria-pressed="true"] {
+    background: var(--brand);
+  }
+  .routes label {
+    display: block;
+    font-weight: bold;
+  }
+  .routes input {
+    width: 100%;
+    max-width: 24rem;
+    min-height: 44px;
+    margin-block: 0.25rem 0.5rem;
+    padding: 0 0.75rem;
+    border: 2px solid var(--muted);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+  .route-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .route {
+    padding: 0.75rem var(--space);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .route h3 {
+    font-size: 1.1rem;
+  }
+  .route p {
+    color: var(--muted);
+  }
+}
+
+/* A choice made with the button wins over the system setting */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f151d;
+  --surface: #1a2430;
+  --text: #e6ebf1;
+  --muted: #a9b4c2;
+  --brand: #6cc4ee;
+  --on-brand: #0f151d;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #eef3f8;
+  --text: #1b2430;
+  --muted: #4f5b6b;
+  --brand: #0b6e99;
+  --on-brand: #ffffff;
+}
+`;
+  const js6 =
+`// Step 6: light and dark mode, saved for the next visit
+const root = document.documentElement;
+const themeButton = document.querySelector('.theme-btn');
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+
+function isDark() {
+  const chosen = root.dataset.theme;
+  return chosen ? chosen === 'dark' : darkQuery.matches;
+}
+
+function showTheme() {
+  themeButton.setAttribute('aria-pressed', isDark());
+}
+
+const savedTheme = localStorage.getItem('kaiki-theme');
+if (savedTheme) {
+  root.dataset.theme = savedTheme;
+}
+showTheme();
+
+themeButton.addEventListener('click', () => {
+  const next = isDark() ? 'light' : 'dark';
+  root.dataset.theme = next;
+  localStorage.setItem('kaiki-theme', next);
+  showTheme();
+});
+darkQuery.addEventListener('change', showTheme);
+`;
+  const js7 = js6 +
+`
+// Step 7: find a ferry
+const routes = document.querySelector('.routes');
+const search = document.querySelector('#route-search');
+const routeStatus = document.querySelector('#route-status');
+const routeList = document.querySelector('#route-list');
+let timetable = [];
+
+// The search needs JavaScript, so the section is shown only now
+routes.hidden = false;
+
+function debounce(fn, ms) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+}
+
+function routeItem(route) {
+  const li = document.createElement('li');
+  li.className = 'route';
+  const title = document.createElement('h3');
+  title.textContent = route.from + ' → ' + route.to;
+  const details = document.createElement('p');
+  details.textContent = route.depart + ' · ' + route.hours + ' h · €' + route.price;
+  li.append(title, details);
+  return li;
+}
+
+function showRoutes() {
+  const query = search.value.trim().toLowerCase();
+  const found = timetable.filter((route) => route.to.toLowerCase().includes(query));
+  routeList.replaceChildren(...found.map(routeItem));
+  const word = found.length === 1 ? ' ferry' : ' ferries';
+  if (!query) {
+    routeStatus.textContent = found.length + word + '.';
+  } else if (found.length === 0) {
+    routeStatus.textContent = 'No ferries to “' + query + '”.';
+  } else {
+    routeStatus.textContent = found.length + word + ' to “' + query + '”.';
+  }
+}
+
+async function loadTimetable() {
+  routeStatus.textContent = 'Loading the timetable…';
+  try {
+    const response = await fetch('data/timetable.json');
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+    const data = await response.json();
+    timetable = data.routes;
+    showRoutes();
+  } catch (error) {
+    routeStatus.textContent = 'Sorry, the timetable could not be loaded. Please try again later.';
+  }
+}
+
+search.addEventListener('input', debounce(showRoutes, 200));
+loadTimetable();
+`;
+  return { start, html, css2, css3, css4, css5, html6, css6, js6, js7, noScroll };
 })();
 
 const CHAPTERS = {
@@ -9164,6 +9354,871 @@ function load(key, fallback) {
       ] },
     ],
   },
+  js13: {
+    sub: 'Split a growing script into files with import and export, and write code that you can still read in six months',
+    blocks: [
+      { type: 'lead', html: 'Your scripts are getting longer. A menu, a gallery, a form, some saved settings: in one file, that is soon hundreds of lines where everything can touch everything. Professional code is split into <b>modules</b>, small files that each do one job and say clearly what they share. This chapter shows how modules work in the browser, and the habits that keep code tidy.' },
+
+      { type: 'h', text: 'One file per job' },
+      { type: 'code', code:
+`index.html
+js/
+  main.js        ← starts everything
+  menu.js        ← the phone menu
+  format.js      ← money(), hours(): small helpers
+  data.js        ← the list of dishes` },
+      { type: 'p', html: 'Each file is a <b>module</b>. What is inside a module is private unless the module <b>exports</b> it. Another module <b>imports</b> what it needs, by name:' },
+      { type: 'code', lang: 'js', code:
+`// format.js
+export function money(amount) {
+  return '€' + amount.toFixed(2);
+}
+export const VAT = 0.24;
+
+// main.js
+import { money, VAT } from './format.js';
+console.log(money(10 * (1 + VAT)));   // €12.40` },
+      { type: 'p', html: 'In the HTML, load only the first module, with <code>type="module"</code>. The browser follows the imports and loads the other files by itself:' },
+      { type: 'code', code: '<script type="module" src="js/main.js"><\/script>' },
+      { type: 'table', head: ['Modules are different', 'What it means'], rows: [
+        ['Deferred by default', 'They run after the HTML is read, like <code>defer</code>. You can put the script in the head.'],
+        ['Their own scope', 'A <code>const</code> at the top of a module is not global. Two modules can both have a <code>list</code>.'],
+        ['Strict mode', 'Some old sloppy code is an error, such as using a variable you never declared. That is good.'],
+        ['Loaded once', 'If three modules import <code>format.js</code>, it runs only once.'],
+        ['Top-level await', 'You can use <code>await</code> at the top of a module (chapter JS14).'],
+      ] },
+      { type: 'trap', title: 'Common mistake: opening the file directly', html: 'Modules do not load from a file opened by double-click (an address starting with <code>file://</code>): the console shows a <i>CORS</i> error. Use a small local server, such as the <b>Live Server</b> extension in VS Code, or run <code>python3 -m http.server</code> in the folder and open <code>http://localhost:8000</code>.' },
+      { type: 'trap', title: 'Common mistake: the path', html: 'In the browser, write the full path with <code>./</code> and the <code>.js</code> ending: <code>\'./format.js\'</code>. <code>\'format\'</code> or <code>\'format.js\'</code> alone does not work without extra tools.' },
+      { type: 'tip', title: 'Modules in this course', html: 'From here on, some playgrounds and exercises have extra tabs named like files, such as <b>format.js</b>. The <b>JS</b> tab is <code>main.js</code>: it is loaded as a module and can import from the other tabs with <code>\'./format.js\'</code>.' },
+      { type: 'p', html: 'There is also a <b>default export</b>, one main thing per file, imported without curly brackets: <code>export default function setupMenu() {…}</code> and <code>import setupMenu from \'./menu.js\';</code>. Named exports are easier to search for and to rename, so many teams use only those.' },
+
+      { type: 'h', text: 'Habits of tidy code' },
+      { type: 'table', head: ['Habit', 'Example'], rows: [
+        ['Names say what things are', '<code>departureTime</code>, not <code>dt</code>; <code>isOpen</code> for a boolean; a verb for a function: <code>renderList</code>.'],
+        ['Small functions with one job', 'If you need “and” to describe a function, split it.'],
+        ['Fixed settings in one place', '<code>const MAX_GUESTS = 12;</code> at the top, in capitals, instead of the number 12 in three places.'],
+        ['Always <code>===</code>', 'Never <code>==</code> (chapter JS3).'],
+        ['Return early', '<code>if (!button) return;</code> instead of wrapping everything in an <code>if</code>.'],
+        ['Comments say why', '<code>// The API sends prices in cents</code>, not <code>// divide by 100</code>.'],
+      ] },
+      { type: 'h', text: 'Pure functions' },
+      { type: 'p', html: 'A <b>pure</b> function only uses its parameters and only gives back a result: it does not read the page, change variables outside itself, or save anything. Given the same input, it always gives the same output. Pure functions are easy to test, to reuse and to trust; keep as much of your code pure as you can, and the page-changing parts small.' },
+      { type: 'table', head: ['Pure', 'Not pure'], rows: [
+        ['<code>const total = (items) =&gt; items.reduce((sum, i) =&gt; sum + i.price, 0);</code>', '<code>function total() { return Number(document.querySelector(\'#sum\').textContent); }</code> reads the page.'],
+        ['<code>const cheapFirst = (list) =&gt; [...list].sort((a, b) =&gt; a.price - b.price);</code>', '<code>const cheapFirst = (list) =&gt; list.sort(…);</code> changes the list it was given.'],
+      ] },
+      { type: 'tip', title: 'reduce', html: '<code>reduce</code>, above, walks through an array and builds one value: <code>(sum, i) =&gt; sum + i.price</code> is called for every item, starting with <code>sum = 0</code>.' },
+
+      { type: 'buildalong', title: 'Split the menu script into modules', jsMode: true, height: 260,
+        html: '<h2>Taverna Thalassa</h2>\n<ul id="menu"></ul>\n<p id="total"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#menu { padding-left: 1.2rem; }',
+        files: { 'data.js': '// Step 2 moves the data here\n', 'format.js': '// Step 3 moves the helpers here\n' },
+        steps: [
+          { title: 'Everything in one file', text: 'Data, helpers and drawing are all in <code>main.js</code> (the JS tab). It works, but every new feature makes this file longer.', js: "const dishes = [\n  { name: 'Fava', price: 7 },\n  { name: 'Gemista', price: 11.5 },\n  { name: 'Grilled octopus', price: 16 },\n];\n\nfunction money(amount) {\n  return '€' + amount.toFixed(2);\n}\n\nconst list = document.querySelector('#menu');\nfor (const dish of dishes) {\n  const li = document.createElement('li');\n  li.textContent = dish.name + ' · ' + money(dish.price);\n  list.append(li);\n}\n" },
+          { title: 'Move the data out', text: 'The array moves to <code>data.js</code>, which exports it. <code>main.js</code> imports it at the top. The other files are shown under <code>main.js</code>, with their new lines marked too.', files: { 'data.js': "export const dishes = [\n  { name: 'Fava', price: 7 },\n  { name: 'Gemista', price: 11.5 },\n  { name: 'Grilled octopus', price: 16 },\n];\n", 'format.js': '// Step 3 moves the helpers here\n' }, js: "import { dishes } from './data.js';\n\nfunction money(amount) {\n  return '€' + amount.toFixed(2);\n}\n\nconst list = document.querySelector('#menu');\nfor (const dish of dishes) {\n  const li = document.createElement('li');\n  li.textContent = dish.name + ' · ' + money(dish.price);\n  list.append(li);\n}\n" },
+          { title: 'Move the helpers out', text: '<code>money</code> and a new pure function <code>total</code> live in <code>format.js</code>. They do not touch the page, so any other module can use them.', files: { 'data.js': "export const dishes = [\n  { name: 'Fava', price: 7 },\n  { name: 'Gemista', price: 11.5 },\n  { name: 'Grilled octopus', price: 16 },\n];\n", 'format.js': "export function money(amount) {\n  return '€' + amount.toFixed(2);\n}\n\nexport function total(items) {\n  return items.reduce((sum, item) => sum + item.price, 0);\n}\n" }, js: "import { dishes } from './data.js';\nimport { money, total } from './format.js';\n\nconst list = document.querySelector('#menu');\nfor (const dish of dishes) {\n  const li = document.createElement('li');\n  li.textContent = dish.name + ' · ' + money(dish.price);\n  list.append(li);\n}\n\ndocument.querySelector('#total').textContent = 'All three: ' + money(total(dishes));\n" },
+        ] },
+      { type: 'p', html: 'The three files of the last step:' },
+      { type: 'code', lang: 'js', code:
+`// data.js
+export const dishes = [ … ];
+
+// format.js
+export function money(amount) { … }
+export function total(items) { … }
+
+// main.js
+import { dishes } from './data.js';
+import { money, total } from './format.js';
+// … only the page work is left here` },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Open the <b>ferry.js</b> tab: it exports two helpers. Add a third and use it from the JS tab.' },
+      { type: 'playground', tab: 'js', height: 200,
+        html: '<p id="out"></p>',
+        js: "import { hours, fare } from './ferry.js';\n\nconst trip = { to: 'Naxos', hours: 5.5, price: 39 };\ndocument.querySelector('#out').textContent = trip.to + ': ' + hours(trip.hours) + ', ' + fare(trip.price, 2);\n",
+        files: { 'ferry.js': "// Pure helpers: no page, no globals.\nexport function hours(h) {\n  const whole = Math.floor(h);\n  const minutes = Math.round((h - whole) * 60);\n  return minutes ? whole + ' h ' + minutes + ' min' : whole + ' h';\n}\n\nexport function fare(price, people) {\n  return '€' + (price * people).toFixed(2) + ' for ' + people;\n}\n" } },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js13-e1', kind: 'practice', tab: 'f:format.js', title: 'Your first module', height: 160,
+        task: '<p>In the <b>format.js</b> tab, write and <b>export</b> a function <code>money(amount)</code> that returns, for example, <b>€9.50</b>. The JS tab (main.js) already imports and uses it; do not change it.</p>',
+        html: '<p id="price"></p>',
+        js: "import { money } from './format.js';\n\ndocument.querySelector('#price').textContent = 'Today: ' + money(9.5);\n",
+        files: { 'format.js': '// Write and export money() here\n' },
+        hint: "<code>export function money(amount) { return '€' + amount.toFixed(2); }</code>",
+        solution: { files: { 'format.js': "export function money(amount) {\n  return '€' + amount.toFixed(2);\n}\n" } },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#price')) === 'Today: €9.50', msg: 'The page says “Today: €9.50”.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console (an import of something not exported is an error).' },
+        ] },
+      { type: 'exercise', id: 'js13-e2', kind: 'target', tab: 'js', title: 'Data, helpers and the page', height: 240,
+        task: '<p>The files are ready: <b>islands.js</b> exports <code>islands</code>, and <b>format.js</b> exports <code>hours(h)</code> and <code>byTime(list)</code> (a pure function that gives a new list, quickest first). In the JS tab, <b>import</b> what you need and fill <code>#list</code> with one <code>li</code> per island, quickest first, like <b>Kea · 1 h</b>.</p>',
+        html: '<h2>From Athens by ferry</h2>\n<ol id="list"></ol>',
+        css: 'body { font-family: system-ui, sans-serif; }',
+        js: '// Import from the other files, then build the list\n',
+        files: {
+          'islands.js': "export const islands = [\n  { name: 'Naxos', hours: 5.5 },\n  { name: 'Kea', hours: 1 },\n  { name: 'Syros', hours: 3 },\n  { name: 'Milos', hours: 7 },\n];\n",
+          'format.js': "export function hours(h) {\n  const whole = Math.floor(h);\n  const minutes = Math.round((h - whole) * 60);\n  return minutes ? whole + ' h ' + minutes + ' min' : whole + ' h';\n}\n\nexport function byTime(list) {\n  return [...list].sort((a, b) => a.hours - b.hours);\n}\n",
+        },
+        hint: "<code>import { islands } from './islands.js';</code> and <code>import { hours, byTime } from './format.js';</code>. Then loop over <code>byTime(islands)</code>.",
+        solution: { js: "import { islands } from './islands.js';\nimport { hours, byTime } from './format.js';\n\nconst list = document.querySelector('#list');\nfor (const island of byTime(islands)) {\n  const li = document.createElement('li');\n  li.textContent = island.name + ' · ' + hours(island.hours);\n  list.append(li);\n}\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#list li')].map(CK.text).join('|') === 'Kea · 1 h|Syros · 3 h|Naxos · 5 h 30 min|Milos · 7 h', msg: 'The list shows Kea, Syros, Naxos and Milos, quickest first, with the times from <code>hours()</code>.' },
+          { t: (d) => /import\s*\{[^}]*\bislands\b[^}]*\}\s*from\s*['"](\.\/|cs:)islands\.js['"]/.test(CK.js(d)) && /import\s*\{[^}]*\bbyTime\b[^}]*\}\s*from\s*['"](\.\/|cs:)format\.js['"]/.test(CK.js(d)), msg: 'main.js imports <code>islands</code> and <code>byTime</code> from the other files.' },
+          { t: (d) => !/Naxos|Milos/.test(CK.js(d)), msg: 'The data stays in islands.js, not copied into main.js.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js13-e3', kind: 'fix', tab: 'f:cart.js', title: 'An impure total', height: 200,
+        task: '<p>The page should say <b>Total: €27.50 · Items: Fava, Gemista, Octopus</b>, with the items in the order they were added. Instead the console shows an error, and when that is fixed, the items come out in the wrong order. Fix the three problems in <b>cart.js</b> (main.js is fine):</p><ol><li><code>total</code> is never exported;</li><li><code>total</code> should be pure and use its parameter, not read the page;</li><li><code>sorted</code> changes the list it is given; it should sort a copy.</li></ol>',
+        html: '<p id="sum" data-total="0"></p>\n<p id="items"></p>',
+        js: "import { total, sorted } from './cart.js';\n\nconst cart = [\n  { name: 'Fava', price: 7 },\n  { name: 'Gemista', price: 11.5 },\n  { name: 'Octopus', price: 9 },\n];\n\nconst cheapest = sorted(cart)[0];\nconsole.log('Cheapest:', cheapest.name);\n\ndocument.querySelector('#sum').textContent = 'Total: €' + total(cart).toFixed(2) + ' · Items: ' + cart.map((i) => i.name).join(', ');\n",
+        files: { 'cart.js': "function total(items) {\n  return Number(document.querySelector('#sum').dataset.total);\n}\n\nexport function sorted(items) {\n  return items.sort((a, b) => a.price - b.price);\n}\n" },
+        hint: 'Add <code>export</code> in front of <code>function total</code>, and make it add up the prices of <code>items</code> (a loop, or <code>reduce</code>). In <code>sorted</code>, sort <code>[...items]</code> instead of <code>items</code>.',
+        solution: { files: { 'cart.js': "export function total(items) {\n  return items.reduce((sum, item) => sum + item.price, 0);\n}\n\nexport function sorted(items) {\n  return [...items].sort((a, b) => a.price - b.price);\n}\n" } },
+        explain: 'Both bugs in <code>cart.js</code> came from functions that were not pure: one read the page, the other changed its input. Pure functions only take parameters and give back a result.',
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#sum')) === 'Total: €27.50 · Items: Fava, Gemista, Octopus', msg: 'The page says “Total: €27.50 · Items: Fava, Gemista, Octopus”.' },
+          { t: (d) => CK.logs(d).includes('Cheapest: Fava'), msg: 'The console still shows “Cheapest: Fava”.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'How do you load a module script in HTML?', options: ['<code>&lt;script src="main.js" module&gt;</code>', '<code>&lt;script type="module" src="main.js"&gt;</code>', '<code>&lt;module src="main.js"&gt;</code>'], a: 1,
+          why: '<code>type="module"</code>. It also makes the script deferred, so it can go in the head.' },
+        { q: 'A module has <code>const list = [];</code> at the top. Can another module use <code>list</code>?', options: ['Yes, it is global', 'Only if it is exported and imported', 'Never'], a: 1,
+          why: 'Each module has its own scope. Only exported names can be imported elsewhere.' },
+        { q: 'Which function is pure?', options: ['<code>(a, b) =&gt; a + b</code>', '<code>() =&gt; input.value</code>', '<code>(list) =&gt; list.sort()</code>'], a: 0,
+          why: 'It uses only its parameters and changes nothing. The others read the page or change their input.' },
+        { q: 'Modules work on your server but not when you double-click index.html. Why?', options: ['A typing mistake', 'Browsers block module loading from file:// addresses', 'Modules need jQuery'], a: 1,
+          why: 'Use a local server, such as Live Server or <code>python3 -m http.server</code>.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Split code into modules: one file per job, each exporting only what others need.',
+        '<code>export</code> in one file, <code>import { name } from \'./file.js\'</code> in another, and <code>&lt;script type="module"&gt;</code> in the HTML.',
+        'Modules are deferred, have their own scope and run in strict mode. They need a server, not <code>file://</code>.',
+        'Good names, small functions, settings in one place, <code>===</code>, early returns, and comments that say why.',
+        'Prefer pure functions; keep the code that touches the page small.',
+      ] },
+    ],
+  },
+  js14: {
+    sub: 'Load data from a file or a server with fetch, wait for it with async and await, and show loading, error and success states',
+    blocks: [
+      { type: 'lead', html: 'Until now, all your data was written inside the script. Real sites <b>load</b> it: ferry times from a timetable file, the weather from a server, products from a shop’s database. Loading takes time, from a few milliseconds to several seconds on a slow phone, and it can fail. This chapter teaches how to ask for data with <code>fetch</code>, how to wait for it without freezing the page, and how to tell people what is happening.' },
+
+      { type: 'h', text: 'Waiting without freezing' },
+      { type: 'p', html: 'JavaScript does one thing at a time. If it stopped and waited three seconds for a file, the whole page would freeze: no scrolling, no clicks. So slow jobs are <b>asynchronous</b>: you start them, the page carries on, and your code continues when the result arrives.' },
+      { type: 'p', html: 'A slow job gives you a <b>promise</b> straight away: like the ticket with a number you get at a bakery counter. It is not the bread yet, but it promises the bread, or a message that something went wrong. With <code>await</code>, your code waits for the promise to be kept, without blocking the page:' },
+      { type: 'code', lang: 'js', code:
+`async function loadIslands() {
+  const response = await fetch('data/islands.json');   // wait for the reply
+  const islands = await response.json();                // wait for the body, as data
+  console.log(islands.length, 'islands');
+}
+
+loadIslands();
+console.log('This line runs first!');` },
+      { type: 'table', head: ['Word', 'Meaning'], rows: [
+        ['<code>async function</code>', 'A function that may wait. You can only use <code>await</code> inside one (or at the top of a module, chapter JS13).'],
+        ['<code>await promise</code>', 'Pause this function until the promise has a result, then give the result.'],
+        ['<code>fetch(url)</code>', 'Ask for a file or a server address. Gives a promise of a <b>response</b>.'],
+        ['<code>response.json()</code>', 'Read the response body and turn the JSON into arrays and objects. Also a promise.'],
+      ] },
+      { type: 'tip', title: 'The older way: then()', html: 'You will also see promises used with <code>.then()</code>: <code>fetch(url).then((r) =&gt; r.json()).then((data) =&gt; …)</code>. It does the same thing; <code>async</code>/<code>await</code> just reads more like normal code. You used <code>.then</code> and <code>.catch</code> for the clipboard in Project 1.' },
+      { type: 'trap', title: 'Common mistake: forgetting await', html: 'Without <code>await</code>, you get the promise, not the result: <code>const response = fetch(url);</code> holds a ticket, and <code>response.json</code> is not a function on a ticket. If a value looks like <code>[object Promise]</code> or a property is missing, look for a missing <code>await</code>.' },
+
+      { type: 'h', text: 'When things go wrong: ok, try and catch' },
+      { type: 'p', html: 'Two kinds of failure can happen, and you must handle both:' },
+      { type: 'table', head: ['Failure', 'What fetch does', 'How to notice'], rows: [
+        ['No network, wrong server name', 'The promise is <b>rejected</b>: <code>await</code> throws an error.', '<code>try</code> / <code>catch</code>'],
+        ['The server answers “not found” (404) or “server error” (500)', 'The promise is kept! You get a response, but it is not what you wanted.', 'Check <code>response.ok</code> (true for 200–299)'],
+      ] },
+      { type: 'code', lang: 'js', code:
+`async function loadIslands() {
+  try {
+    const response = await fetch('data/islands.json');
+    if (!response.ok) {
+      throw new Error('Server said ' + response.status);
+    }
+    const islands = await response.json();
+    show(islands);
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'Sorry, the islands could not be loaded.';
+  } finally {
+    list.setAttribute('aria-busy', 'false');   // runs in both cases
+  }
+}` },
+      { type: 'p', html: '<code>try</code> runs the code; if any line <b>throws</b> an error, the rest of <code>try</code> is skipped and <code>catch</code> runs with the error. <code>throw new Error(…)</code> lets you throw your own error, here to treat a 404 like any other failure. <code>finally</code> runs at the end either way.' },
+      { type: 'trap', title: 'Common mistake: fetch from a file opened by double-click', html: 'Like modules, <code>fetch</code> needs a web server: from a <code>file://</code> address it fails. Use Live Server or <code>python3 -m http.server</code>, as in chapter JS13.' },
+
+      { type: 'h', text: 'JSON files' },
+      { type: 'p', html: 'JSON looks like JavaScript, with stricter rules: keys and strings in <b>double</b> quotes, no comments, no comma after the last item. Here is the start of <code>data/timetable.json</code>, which this course uses:' },
+      { type: 'code', lang: 'js', code:
+`{
+  "updated": "2026-12-01",
+  "routes": [
+    { "from": "Piraeus", "to": "Naxos", "depart": "07:25", "hours": 5.5, "price": 39, "company": "Blue Star" },
+    { "from": "Piraeus", "to": "Paros", "depart": "07:25", "hours": 4, "price": 36, "company": "Blue Star" }
+  ]
+}` },
+      { type: 'p', html: 'After <code>const data = await response.json();</code>, <code>data.updated</code> is the text <code>"2026-12-01"</code> and <code>data.routes</code> is an array of objects, ready for <code>filter</code>, <code>map</code> and your <code>render</code> function from chapter JS8.' },
+
+      { type: 'h', text: 'Four states: loading, error, empty, done' },
+      { type: 'p', html: 'Anything that loads has more than one state, and each needs something on the screen. Plan all four:' },
+      { type: 'table', head: ['State', 'Show', 'For screen readers'], rows: [
+        ['Loading', '“Loading the timetable…”', 'A <code>role="status"</code> message; <code>aria-busy="true"</code> on the list being filled.'],
+        ['Error', 'What happened in plain words, and what to do: “Try again”.', 'The same status message.'],
+        ['Empty', '“No ferries today.” Never just a blank space.', 'The status message.'],
+        ['Done', 'The data, and perhaps how much: “12 ferries”.', 'The status message; <code>aria-busy="false"</code>.'],
+      ] },
+      { type: 'phone', title: 'Slow phones and bad networks', html: 'On a train or a ferry, a file that loads in 50 ms on your Wi-Fi can take 5 seconds, or fail. Show the loading state at once, keep the rest of the page usable while you wait, and give a <b>Try again</b> button on errors. In DevTools, the Network panel can simulate a slow connection: test with it.' },
+
+      { type: 'buildalong', title: 'Load ferry times from a JSON file', jsMode: true, height: 380,
+        html: '<h2>Ferries from Piraeus and Rafina</h2>\n<p id="status" role="status"></p>\n<ul id="routes" class="routes"></ul>\n<button type="button" id="retry" hidden>Try again</button>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.routes { list-style: none; padding: 0; display: grid; gap: 0.4rem; }\n.routes li { background: #eef3f8; border-radius: 8px; padding: 0.5rem 0.75rem; }\n#status { color: #4f5b6b; }\nbutton { min-height: 44px; padding: 0 1rem; font: inherit; }',
+        steps: [
+          { title: 'Ask for the file', text: 'An <code>async</code> function fetches the JSON file and logs what it got. Look at the Console panel: an object with <code>updated</code> and an array of 12 <code>routes</code>.', js: "async function loadTimetable() {\n  const response = await fetch('data/timetable.json');\n  const data = await response.json();\n  console.log(data);\n}\n\nloadTimetable();\n" },
+          { title: 'Show the data', text: 'A <code>render</code> function draws one <code>li</code> per route, as in chapter JS8. The status says when the timetable was last updated.', js: "const status = document.querySelector('#status');\nconst list = document.querySelector('#routes');\n\nfunction render(routes) {\n  list.replaceChildren();\n  for (const r of routes) {\n    const li = document.createElement('li');\n    li.textContent = r.depart + ' · ' + r.from + ' → ' + r.to + ' · €' + r.price;\n    list.append(li);\n  }\n}\n\nasync function loadTimetable() {\n  const response = await fetch('data/timetable.json');\n  const data = await response.json();\n  render(data.routes);\n  status.textContent = data.routes.length + ' ferries · updated ' + data.updated;\n}\n\nloadTimetable();\n" },
+          { title: 'A loading state', text: 'Before fetching, the status says “Loading…” and the list is marked busy. On a fast connection you barely see it; on a slow phone it is the difference between “broken?” and “wait a moment”.', js: "const status = document.querySelector('#status');\nconst list = document.querySelector('#routes');\n\nfunction render(routes) {\n  list.replaceChildren();\n  for (const r of routes) {\n    const li = document.createElement('li');\n    li.textContent = r.depart + ' · ' + r.from + ' → ' + r.to + ' · €' + r.price;\n    list.append(li);\n  }\n}\n\nasync function loadTimetable() {\n  status.textContent = 'Loading the timetable…';\n  list.setAttribute('aria-busy', 'true');\n  const response = await fetch('data/timetable.json');\n  const data = await response.json();\n  render(data.routes);\n  status.textContent = data.routes.length + ' ferries · updated ' + data.updated;\n  list.setAttribute('aria-busy', 'false');\n}\n\nloadTimetable();\n" },
+          { title: 'Errors and Try again', text: 'Now everything is inside <code>try</code>. A failed request or a 404 shows a plain message and a <b>Try again</b> button. To see it, change the file name to <code>data/nothing.json</code> in the playground below.', js: "const status = document.querySelector('#status');\nconst list = document.querySelector('#routes');\nconst retry = document.querySelector('#retry');\n\nfunction render(routes) {\n  list.replaceChildren();\n  for (const r of routes) {\n    const li = document.createElement('li');\n    li.textContent = r.depart + ' · ' + r.from + ' → ' + r.to + ' · €' + r.price;\n    list.append(li);\n  }\n}\n\nasync function loadTimetable() {\n  status.textContent = 'Loading the timetable…';\n  retry.hidden = true;\n  list.setAttribute('aria-busy', 'true');\n  try {\n    const response = await fetch('data/timetable.json');\n    if (!response.ok) throw new Error('Server said ' + response.status);\n    const data = await response.json();\n    render(data.routes);\n    status.textContent = data.routes.length + ' ferries · updated ' + data.updated;\n  } catch (error) {\n    console.error(error);\n    status.textContent = 'Sorry, the timetable could not be loaded.';\n    retry.hidden = false;\n  } finally {\n    list.setAttribute('aria-busy', 'false');\n  }\n}\n\nretry.addEventListener('click', loadTimetable);\nloadTimetable();\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Change the address to <code>data/nothing.json</code> to see the error state, or to <code>data/timetable.json</code> to load something else.' },
+      { type: 'playground', tab: 'js', height: 240,
+        html: '<p id="status" role="status"></p>\n<ul id="groups"></ul>',
+        js: "async function load() {\n  const status = document.querySelector('#status');\n  status.textContent = 'Loading…';\n  try {\n    const response = await fetch('data/islands.json');\n    if (!response.ok) throw new Error('Server said ' + response.status);\n    const islands = await response.json();\n    status.textContent = islands.length + ' islands loaded.';\n\n    const groups = [...new Set(islands.map((i) => i.group))];\n    for (const g of groups) {\n      const li = document.createElement('li');\n      li.textContent = g + ': ' + islands.filter((i) => i.group === g).length;\n      document.querySelector('#groups').append(li);\n    }\n  } catch (error) {\n    console.error(error.message);\n    status.textContent = 'Sorry, the islands could not be loaded.';\n  }\n}\n\nload();\n" },
+      { type: 'tip', title: 'Set: no duplicates', html: '<code>new Set(list)</code> keeps each value once. <code>[...new Set(islands.map((i) =&gt; i.group))]</code> gives the list of different groups.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js14-e1', kind: 'practice', tab: 'js', title: 'How many islands?', height: 160,
+        task: '<p>Write an <code>async</code> function that fetches <code>data/islands.json</code> (an array of islands) and shows <b>We know 15 islands.</b> in <code>#count</code>, using the length of the array. Call it.</p>',
+        html: '<p id="count">…</p>',
+        js: '// Your code here\n',
+        hint: "<code>const response = await fetch('data/islands.json');</code> then <code>const islands = await response.json();</code> inside an <code>async function</code>.",
+        solution: { js: "async function countIslands() {\n  const response = await fetch('data/islands.json');\n  const islands = await response.json();\n  document.querySelector('#count').textContent = 'We know ' + islands.length + ' islands.';\n}\n\ncountIslands();\n" },
+        checks: [
+          { t: (d) => CK.until(() => CK.text(d.querySelector('#count')) === 'We know 15 islands.'), msg: 'The page says “We know 15 islands.”' },
+          { t: (d) => /fetch\(\s*['"`]data\/islands\.json/.test(CK.js(d)) && /await/.test(CK.js(d)), msg: 'The code fetches <code>data/islands.json</code> with <code>await</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js14-e2', kind: 'target', tab: 'js', title: 'The timetable, with states', height: 340,
+        task: '<p>Load <code>data/timetable.json</code> and match the target:</p><ul><li>first, <code>#status</code> says <b>Loading the timetable…</b> and the list has <code>aria-busy="true"</code>;</li><li>then one <code>li</code> per route in <code>#routes</code>, like <b>07:25 · Piraeus → Naxos</b>;</li><li><code>#status</code> says <b>12 ferries · updated 2026-12-01</b>, from the data;</li><li>and <code>aria-busy</code> goes back to <code>"false"</code>.</li></ul>',
+        html: '<h2>Today’s ferries</h2>\n<p id="status" role="status"></p>\n<ul id="routes"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#routes { padding-left: 1.2rem; }',
+        js: "const status = document.querySelector('#status');\nconst list = document.querySelector('#routes');\n\n// Your code here\n",
+        hint: 'Follow the build-along: set the loading text and <code>aria-busy</code>, <code>await fetch</code>, <code>await response.json()</code>, then loop over <code>data.routes</code>.',
+        solution: { js: "const status = document.querySelector('#status');\nconst list = document.querySelector('#routes');\n\nasync function loadTimetable() {\n  status.textContent = 'Loading the timetable…';\n  list.setAttribute('aria-busy', 'true');\n  const response = await fetch('data/timetable.json');\n  const data = await response.json();\n  for (const r of data.routes) {\n    const li = document.createElement('li');\n    li.textContent = r.depart + ' · ' + r.from + ' → ' + r.to;\n    list.append(li);\n  }\n  status.textContent = data.routes.length + ' ferries · updated ' + data.updated;\n  list.setAttribute('aria-busy', 'false');\n}\n\nloadTimetable();\n" },
+        checks: [
+          { t: async (d) => { await CK.until(() => d.querySelectorAll('#routes li').length === 12); return d.querySelectorAll('#routes li').length === 12 && CK.text(d.querySelector('#routes li')) === '07:25 · Piraeus → Naxos'; }, msg: 'The list has 12 routes, the first being “07:25 · Piraeus → Naxos”.' },
+          { t: (d) => CK.until(() => CK.text(d.querySelector('#status')) === '12 ferries · updated 2026-12-01'), msg: 'The status says “12 ferries · updated 2026-12-01”.' },
+          { t: (d) => /Loading the timetable…|Loading the timetable\.\.\./.test(CK.js(d)) && /aria-busy['"`]\s*,\s*['"`]true/.test(CK.js(d)), msg: 'While loading, the code shows “Loading the timetable…” and sets <code>aria-busy="true"</code>.' },
+          { t: (d) => CK.until(() => d.querySelector('#routes').getAttribute('aria-busy') === 'false'), msg: 'At the end, <code>aria-busy</code> is <code>"false"</code>.' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone, nothing scrolls sideways.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js14-e3', kind: 'fix', tab: 'js', title: 'Always “Sorry”', height: 160,
+        task: '<p>This page always says “Sorry, the islands could not be loaded.”, even though the file exists. Fix it so that it says <b>15 islands loaded.</b> Then make sure real failures are still caught: <code>loadIslands(\'data/missing.json\')</code> must show the Sorry message. Check <code>response.ok</code>, so a 404 is treated as an error.</p>',
+        html: '<p id="status" role="status"></p>',
+        js: "async function loadIslands(url) {\n  const status = document.querySelector('#status');\n  try {\n    const response = fetch(url);\n    const islands = response.json();\n    status.textContent = islands.length + ' islands loaded.';\n  } catch (error) {\n    status.textContent = 'Sorry, the islands could not be loaded.';\n  }\n}\n\nloadIslands('data/islands.json');\n",
+        hint: 'Both <code>fetch</code> and <code>response.json()</code> give promises: put <code>await</code> in front of each. After the first, add <code>if (!response.ok) throw new Error(\'Server said \' + response.status);</code>.',
+        solution: { js: "async function loadIslands(url) {\n  const status = document.querySelector('#status');\n  try {\n    const response = await fetch(url);\n    if (!response.ok) throw new Error('Server said ' + response.status);\n    const islands = await response.json();\n    status.textContent = islands.length + ' islands loaded.';\n  } catch (error) {\n    status.textContent = 'Sorry, the islands could not be loaded.';\n  }\n}\n\nloadIslands('data/islands.json');\n" },
+        checks: [
+          { t: (d) => CK.until(() => CK.text(d.querySelector('#status')) === '15 islands loaded.'), msg: 'The page says “15 islands loaded.”' },
+          { t: async (d) => { await d.defaultView.loadIslands('data/missing.json'); return CK.text(d.querySelector('#status')) === 'Sorry, the islands could not be loaded.'; }, msg: 'With a missing file, it says “Sorry, the islands could not be loaded.”' },
+          { t: (d) => /\.ok\b/.test(CK.js(d)), msg: 'The code checks <code>response.ok</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>fetch(\'data/islands.json\')</code> give you straight away?', options: ['The islands', 'A promise of a response', 'An error'], a: 1,
+          why: 'A promise. <code>await</code> it to get the response, then <code>await response.json()</code> to get the data.' },
+        { q: 'The server answers 404 Not Found. What does fetch do?', options: ['Throws an error', 'Gives a response with <code>ok</code> false', 'Waits forever'], a: 1,
+          why: 'fetch only rejects when there is no answer at all. Check <code>response.ok</code> for answers like 404 and 500.' },
+        { q: 'Where can you use <code>await</code>?', options: ['Anywhere', 'Inside an <code>async</code> function, or at the top of a module', 'Only inside try'], a: 1,
+          why: 'In a normal script, <code>await</code> must be inside an <code>async function</code>. Modules allow it at the top level too.' },
+        { q: 'Which is a valid JSON object?', options: ['<code>{ name: \'Naxos\' }</code>', '<code>{ "name": "Naxos" }</code>', '<code>{ "name": "Naxos", }</code>'], a: 1,
+          why: 'JSON needs double quotes around keys and strings, and no comma after the last item.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Slow jobs are asynchronous: they give a promise, and the page keeps working while you wait.',
+        '<code>const response = await fetch(url); const data = await response.json();</code> inside an <code>async function</code>.',
+        'Check <code>response.ok</code>, and wrap the whole job in <code>try</code> / <code>catch</code>.',
+        'JSON: double quotes, no comments, no trailing commas.',
+        'Plan four states: loading, error (with Try again), empty, and done; announce them with <code>role="status"</code>.',
+        'fetch and modules need a server, not a file opened by double-click.',
+      ] },
+    ],
+  },
+  js15: {
+    sub: 'Search as you type, filters and sorting together, empty states, and results that screen readers hear',
+    blocks: [
+      { type: 'lead', html: 'Once data is loaded, people want to find things in it: “ferries to Naxos”, “only the Ionian islands”, “cheapest first”. This chapter puts together what you know (events, <code>filter</code>, <code>sort</code>, <code>render</code>, <code>fetch</code>) into one clear pattern for search and filters that feels instant, works on a phone and tells screen reader users what happened.' },
+
+      { type: 'h', text: 'One pattern: state → results → render' },
+      { type: 'p', html: 'Keep everything the visitor has chosen in one <b>state</b> object. Every control only updates the state and calls <code>update()</code>. <code>update</code> works out the results from the data and the state, and renders them. There is one path from choice to screen, so the controls can never disagree with each other.' },
+      { type: 'code', lang: 'js', code:
+`const state = { query: '', group: 'all', sort: 'name' };
+
+function results() {
+  const q = state.query.trim().toLowerCase();
+  return islands
+    .filter((i) => i.name.toLowerCase().includes(q))
+    .filter((i) => state.group === 'all' || i.group === state.group)
+    .sort(state.sort === 'name'
+      ? (a, b) => a.name.localeCompare(b.name)
+      : (a, b) => a.hours - b.hours);
+}
+
+function update() {
+  render(results());
+}
+
+search.addEventListener('input', () => { state.query = search.value; update(); });
+groupSelect.addEventListener('change', () => { state.group = groupSelect.value; update(); });` },
+
+      { type: 'h', text: 'Search that forgives' },
+      { type: 'table', head: ['People type', 'Make it match by', 'Code'], rows: [
+        ['<code>naxos</code>, <code>NAXOS</code>', 'Ignoring capitals', '<code>.toLowerCase()</code> on both sides'],
+        ['<code>naxos </code> (a space at the end)', 'Ignoring spaces at the ends', '<code>.trim()</code>'],
+        ['<code>nax</code>', 'Matching part of the word', '<code>.includes(q)</code>'],
+        ['<code>Ηράκλειο</code>, <code>heraklion</code>', 'Searching more than one field', 'Keep a few names per item and check them all with <code>some</code>.'],
+      ] },
+      { type: 'tip', title: 'localeCompare', html: '<code>a.name.localeCompare(b.name)</code> sorts text the way people expect, for any language, including Greek and accented letters. Plain <code>&lt;</code> on strings puts every capital before every small letter.' },
+
+      { type: 'h', text: 'Empty states' },
+      { type: 'p', html: 'When nothing matches, say so and help: <b>No islands match “xyz”.</b> and perhaps a button to clear the search. A blank area looks broken.' },
+
+      { type: 'h', text: 'Results that everyone hears' },
+      { type: 'p', html: 'A sighted visitor sees the list change. A screen reader user hears nothing, unless you tell them. Keep a <b>status</b> element with <code>role="status"</code> in the HTML from the start, and update its text after each change: “4 islands found.” Screen readers read it at the next pause, without moving the focus away from the search field.' },
+      { type: 'trap', title: 'Common mistake: announcing every key', html: 'With search as you type, every key changes the results. Most screen readers handle a polite status well, but keep the message short, and in chapter JS16 you will learn to wait until the typing pauses (debounce), which also helps here.' },
+      { type: 'phone', title: 'Search on a phone', html: 'Use <code>type="search"</code>: phones show a search key on the keyboard, and some add a clear (×) button. Add <code>autocomplete="off"</code> if old entries get in the way. Keep the filters above the results, wrapping onto several lines, and the count right under them, so people see the effect without scrolling.' },
+
+      { type: 'buildalong', title: 'A searchable ferry timetable', jsMode: true, height: 460,
+        html: '<form class="tools" role="search" id="tools">\n  <div>\n    <label for="q">Island</label>\n    <input id="q" type="search" placeholder="Naxos, Mykonos…" autocomplete="off">\n  </div>\n  <div>\n    <label for="sort">Sort by</label>\n    <select id="sort">\n      <option value="depart">Departure</option>\n      <option value="price">Price</option>\n      <option value="hours">Journey time</option>\n    </select>\n  </div>\n</form>\n<p id="status" role="status"></p>\n<ul id="routes" class="routes"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.tools { display: flex; flex-wrap: wrap; gap: 0.75rem; }\n.tools > div { display: grid; gap: 0.2rem; flex: 1 1 10rem; }\nlabel { font-weight: 600; }\ninput, select { font: inherit; min-height: 44px; padding: 0 0.5rem; }\n.routes { list-style: none; padding: 0; display: grid; gap: 0.4rem; }\n.routes li { background: #eef3f8; border-radius: 8px; padding: 0.5rem 0.75rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }\n#status { font-weight: 600; }',
+        steps: [
+          { title: 'Load and render everything', text: 'The timetable is loaded with <code>fetch</code> (chapter JS14) and drawn by <code>render</code>. No search yet.', js: "const list = document.querySelector('#routes');\nconst status = document.querySelector('#status');\nlet routes = [];\n\nfunction render(items) {\n  list.replaceChildren();\n  for (const r of items) {\n    const li = document.createElement('li');\n    const where = document.createElement('b');\n    where.textContent = r.from + ' → ' + r.to;\n    const when = document.createElement('span');\n    when.textContent = r.depart + ' · ' + r.hours + ' h · €' + r.price;\n    li.append(where, when);\n    list.append(li);\n  }\n}\n\nasync function load() {\n  const response = await fetch('data/timetable.json');\n  routes = (await response.json()).routes;\n  render(routes);\n}\nload();\n" },
+          { title: 'State and update', text: 'A <code>state</code> object holds the search text and the sort order. <code>results()</code> works out what to show; <code>update()</code> renders it. Type in the search field and change the sort.', js: "const list = document.querySelector('#routes');\nconst status = document.querySelector('#status');\nconst search = document.querySelector('#q');\nconst sortSelect = document.querySelector('#sort');\nlet routes = [];\nconst state = { query: '', sort: 'depart' };\n\nconst sorters = {\n  depart: (a, b) => a.depart.localeCompare(b.depart),\n  price: (a, b) => a.price - b.price,\n  hours: (a, b) => a.hours - b.hours,\n};\n\nfunction results() {\n  const q = state.query.trim().toLowerCase();\n  return routes\n    .filter((r) => r.to.toLowerCase().includes(q))\n    .sort(sorters[state.sort]);\n}\n\nfunction render(items) {\n  list.replaceChildren();\n  for (const r of items) {\n    const li = document.createElement('li');\n    const where = document.createElement('b');\n    where.textContent = r.from + ' → ' + r.to;\n    const when = document.createElement('span');\n    when.textContent = r.depart + ' · ' + r.hours + ' h · €' + r.price;\n    li.append(where, when);\n    list.append(li);\n  }\n}\n\nfunction update() {\n  render(results());\n}\n\nsearch.addEventListener('input', () => { state.query = search.value; update(); });\nsortSelect.addEventListener('change', () => { state.sort = sortSelect.value; update(); });\n\nasync function load() {\n  const response = await fetch('data/timetable.json');\n  routes = (await response.json()).routes;\n  update();\n}\nload();\n" },
+          { title: 'Count, empty state and no reload', text: 'The status now says how many ferries were found, or that none were, and screen readers hear it. Pressing Enter in the search field would send the form and reload the page, so the submit is stopped: the results are already on screen.', js: "const list = document.querySelector('#routes');\nconst status = document.querySelector('#status');\nconst search = document.querySelector('#q');\nconst sortSelect = document.querySelector('#sort');\nlet routes = [];\nconst state = { query: '', sort: 'depart' };\n\nconst sorters = {\n  depart: (a, b) => a.depart.localeCompare(b.depart),\n  price: (a, b) => a.price - b.price,\n  hours: (a, b) => a.hours - b.hours,\n};\n\nfunction results() {\n  const q = state.query.trim().toLowerCase();\n  return routes\n    .filter((r) => r.to.toLowerCase().includes(q))\n    .sort(sorters[state.sort]);\n}\n\nfunction render(items) {\n  list.replaceChildren();\n  for (const r of items) {\n    const li = document.createElement('li');\n    const where = document.createElement('b');\n    where.textContent = r.from + ' → ' + r.to;\n    const when = document.createElement('span');\n    when.textContent = r.depart + ' · ' + r.hours + ' h · €' + r.price;\n    li.append(where, when);\n    list.append(li);\n  }\n  if (items.length === 0) {\n    status.textContent = 'No ferries to “' + state.query.trim() + '”.';\n  } else {\n    status.textContent = items.length + ' ferries found.';\n  }\n}\n\nfunction update() {\n  render(results());\n}\n\nsearch.addEventListener('input', () => { state.query = search.value; update(); });\nsortSelect.addEventListener('change', () => { state.sort = sortSelect.value; update(); });\ndocument.querySelector('#tools').addEventListener('submit', (event) => event.preventDefault());\n\nasync function load() {\n  const response = await fetch('data/timetable.json');\n  routes = (await response.json()).routes;\n  update();\n}\nload();\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Search for an island and pick a group. Then add a sort select, following the build-along.' },
+      { type: 'playground', tab: 'js', height: 320,
+        html: '<label for="q">Island</label>\n<input id="q" type="search" autocomplete="off">\n<label for="group">Group</label>\n<select id="group">\n  <option value="all">All</option>\n  <option>Cyclades</option>\n  <option>Ionian</option>\n  <option>Crete</option>\n  <option>Dodecanese</option>\n</select>\n<p id="status" role="status"></p>\n<ul id="list"></ul>',
+        css: 'input, select { font: inherit; min-height: 44px; display: block; margin-bottom: 0.5rem; }',
+        js: "const state = { query: '', group: 'all' };\nlet islands = [];\n\nfunction update() {\n  const q = state.query.trim().toLowerCase();\n  const found = islands\n    .filter((i) => i.name.toLowerCase().includes(q))\n    .filter((i) => state.group === 'all' || i.group === state.group);\n  const list = document.querySelector('#list');\n  list.replaceChildren(...found.map((i) => {\n    const li = document.createElement('li');\n    li.textContent = i.name + ' (' + i.group + ')';\n    return li;\n  }));\n  document.querySelector('#status').textContent = found.length ? found.length + ' islands' : 'No islands match.';\n}\n\ndocument.querySelector('#q').addEventListener('input', (e) => { state.query = e.target.value; update(); });\ndocument.querySelector('#group').addEventListener('change', (e) => { state.group = e.target.value; update(); });\n\nfetch('data/islands.json').then((r) => r.json()).then((data) => { islands = data; update(); });\n" },
+      { type: 'tip', title: 'replaceChildren with many', html: '<code>list.replaceChildren(...items)</code> swaps everything inside the list for the new elements in one go. The <code>...</code> spreads an array into separate arguments.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js15-e1', kind: 'practice', tab: 'js', title: 'Search the beaches', height: 260,
+        task: '<p>As people type in <code>#q</code>, show only the beaches whose name contains the text, ignoring capitals and spaces at the ends. Use the <code>render</code> function that is ready. Typing <b>AL</b> should leave Balos, Falasarna and Kalamaki.</p>',
+        html: '<label for="q">Search beaches</label>\n<input id="q" type="search" autocomplete="off">\n<ul id="list"></ul>',
+        css: 'input { font: inherit; min-height: 44px; width: 100%; max-width: 20rem; }',
+        js: "const beaches = ['Balos', 'Elafonisi', 'Falasarna', 'Kalamaki', 'Lagonisi', 'Myrtos', 'Navagio'];\nconst list = document.querySelector('#list');\n\nfunction render(items) {\n  list.replaceChildren(...items.map((name) => {\n    const li = document.createElement('li');\n    li.textContent = name;\n    return li;\n  }));\n}\n\nrender(beaches);\n\n// Your search here\n",
+        hint: "<code>document.querySelector('#q').addEventListener('input', (event) => { const q = event.target.value.trim().toLowerCase(); render(beaches.filter((b) => b.toLowerCase().includes(q))); });</code>",
+        solution: { js: "const beaches = ['Balos', 'Elafonisi', 'Falasarna', 'Kalamaki', 'Lagonisi', 'Myrtos', 'Navagio'];\nconst list = document.querySelector('#list');\n\nfunction render(items) {\n  list.replaceChildren(...items.map((name) => {\n    const li = document.createElement('li');\n    li.textContent = name;\n    return li;\n  }));\n}\n\nrender(beaches);\n\ndocument.querySelector('#q').addEventListener('input', (event) => {\n  const q = event.target.value.trim().toLowerCase();\n  render(beaches.filter((b) => b.toLowerCase().includes(q)));\n});\n" },
+        checks: [
+          { t: async (d) => { await CK.type(d.querySelector('#q'), 'AL'); return [...d.querySelectorAll('#list li')].map(CK.text).join() === 'Balos,Falasarna,Kalamaki'; }, msg: 'Typing “AL” leaves Balos, Falasarna and Kalamaki.' },
+          { t: async (d) => { await CK.type(d.querySelector('#q'), '  myrtos '); return [...d.querySelectorAll('#list li')].map(CK.text).join() === 'Myrtos'; }, msg: '“  myrtos ” (with spaces) finds Myrtos.' },
+          { t: async (d) => { await CK.type(d.querySelector('#q'), ''); return d.querySelectorAll('#list li').length === 7; }, msg: 'An empty search shows all seven beaches again.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js15-e2', kind: 'target', tab: 'js', title: 'Islands by group, sorted', height: 360,
+        task: '<p>The islands are loaded for you into <code>islands</code>, and <code>update()</code> is called. Complete <code>results()</code> and the listeners so that:</p><ul><li>the <b>Group</b> select (<code>change</code>) shows only that group, or all;</li><li>the <b>Sort</b> select orders by name (A to Z) or by journey time (shortest first);</li><li><code>#status</code> says <b>4 islands</b>, or <b>No islands in this group.</b> when there are none (the Sporades are not in this data).</li></ul>',
+        html: '<div class="tools">\n  <label>Group\n    <select id="group">\n      <option value="all">All</option>\n      <option>Cyclades</option>\n      <option>Ionian</option>\n      <option>Crete</option>\n      <option>Dodecanese</option>\n      <option>Sporades</option>\n    </select>\n  </label>\n  <label>Sort\n    <select id="sort">\n      <option value="name">Name</option>\n      <option value="hours">Journey time</option>\n    </select>\n  </label>\n</div>\n<p id="status" role="status"></p>\n<ol id="list"></ol>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.tools { display: flex; flex-wrap: wrap; gap: 1rem; }\nlabel { display: grid; font-weight: 600; }\nselect { font: inherit; min-height: 44px; }',
+        js: "const state = { group: 'all', sort: 'name' };\nlet islands = [];\n\nfunction results() {\n  // Filter by state.group and sort by state.sort\n  return islands;\n}\n\nfunction update() {\n  const found = results();\n  document.querySelector('#list').replaceChildren(...found.map((i) => {\n    const li = document.createElement('li');\n    li.textContent = i.name + ' · ' + i.hours + ' h';\n    return li;\n  }));\n  // The status message here\n}\n\n// Your listeners here\n\nfetch('data/islands.json').then((r) => r.json()).then((data) => { islands = data; update(); });\n",
+        hint: "In <code>results</code>: <code>islands.filter((i) => state.group === 'all' || i.group === state.group)</code>, then <code>.sort(…)</code> with <code>localeCompare</code> for names or <code>a.hours - b.hours</code>. Listeners: <code>change</code> on each select sets the state and calls <code>update()</code>.",
+        solution: { js: "const state = { group: 'all', sort: 'name' };\nlet islands = [];\n\nfunction results() {\n  return islands\n    .filter((i) => state.group === 'all' || i.group === state.group)\n    .sort(state.sort === 'name' ? (a, b) => a.name.localeCompare(b.name) : (a, b) => a.hours - b.hours);\n}\n\nfunction update() {\n  const found = results();\n  document.querySelector('#list').replaceChildren(...found.map((i) => {\n    const li = document.createElement('li');\n    li.textContent = i.name + ' · ' + i.hours + ' h';\n    return li;\n  }));\n  document.querySelector('#status').textContent = found.length ? found.length + ' islands' : 'No islands in this group.';\n}\n\ndocument.querySelector('#group').addEventListener('change', (e) => { state.group = e.target.value; update(); });\ndocument.querySelector('#sort').addEventListener('change', (e) => { state.sort = e.target.value; update(); });\n\nfetch('data/islands.json').then((r) => r.json()).then((data) => { islands = data; update(); });\n" },
+        checks: [
+          { t: async (d) => { await CK.until(() => d.querySelectorAll('#list li').length === 15); await CK.type(d.querySelector('#group'), 'Ionian'); return [...d.querySelectorAll('#list li')].map(CK.text).join('|') === 'Corfu · 1.5 h|Kefalonia · 1.5 h|Zakynthos · 1 h' && CK.text(d.querySelector('#status')) === '3 islands'; }, msg: 'Group Ionian shows Corfu, Kefalonia and Zakynthos, by name, and “3 islands”.' },
+          { t: async (d) => { await CK.type(d.querySelector('#sort'), 'hours'); return CK.text(d.querySelector('#list li')) === 'Zakynthos · 1 h'; }, msg: 'Sort by journey time puts Zakynthos (1 h) first.' },
+          { t: async (d) => { await CK.type(d.querySelector('#group'), 'Sporades'); return d.querySelectorAll('#list li').length === 0 && CK.text(d.querySelector('#status')) === 'No islands in this group.'; }, msg: 'Sporades (none in the data) shows “No islands in this group.”' },
+          { t: async (d) => { await CK.type(d.querySelector('#group'), 'all'); await CK.type(d.querySelector('#sort'), 'name'); const li = [...d.querySelectorAll('#list li')]; return li.length === 15 && CK.text(li[0]).startsWith('Andros') && CK.text(d.querySelector('#status')) === '15 islands'; }, msg: 'All, by name: 15 islands, starting with Andros.' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone, nothing scrolls sideways.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js15-e3', kind: 'fix', tab: 'js', title: 'A search that misses things', height: 260,
+        task: '<p>Four problems with this search. Fix them in the JS and HTML tabs:</p><ol><li><b>naxos</b> finds nothing (but <b>Naxos</b> does);</li><li><b>Naxos </b> with a space at the end finds nothing;</li><li>when nothing matches, the status should say <b>No islands match.</b>, but it says “0 found”;</li><li>screen readers never hear the status: it needs <code>role="status"</code> in the HTML.</li></ol>',
+        html: '<label for="q">Island</label>\n<input id="q" type="search" autocomplete="off">\n<p id="status"></p>\n<ul id="list"></ul>',
+        js: "const islands = ['Andros', 'Milos', 'Naxos', 'Paros', 'Syros', 'Tinos'];\nconst status = document.querySelector('#status');\n\ndocument.querySelector('#q').addEventListener('input', (event) => {\n  const q = event.target.value;\n  const found = islands.filter((name) => name.includes(q));\n  document.querySelector('#list').replaceChildren(...found.map((name) => {\n    const li = document.createElement('li');\n    li.textContent = name;\n    return li;\n  }));\n  status.textContent = found.length + ' found';\n});\n",
+        hint: 'Compare <code>name.toLowerCase()</code> with <code>q.trim().toLowerCase()</code>. For the status, use an <code>if</code> on <code>found.length === 0</code>. In the HTML: <code>&lt;p id="status" role="status"&gt;</code>.',
+        solution: { html: '<label for="q">Island</label>\n<input id="q" type="search" autocomplete="off">\n<p id="status" role="status"></p>\n<ul id="list"></ul>',
+          js: "const islands = ['Andros', 'Milos', 'Naxos', 'Paros', 'Syros', 'Tinos'];\nconst status = document.querySelector('#status');\n\ndocument.querySelector('#q').addEventListener('input', (event) => {\n  const q = event.target.value.trim().toLowerCase();\n  const found = islands.filter((name) => name.toLowerCase().includes(q));\n  document.querySelector('#list').replaceChildren(...found.map((name) => {\n    const li = document.createElement('li');\n    li.textContent = name;\n    return li;\n  }));\n  if (found.length === 0) {\n    status.textContent = 'No islands match.';\n  } else {\n    status.textContent = found.length + ' found';\n  }\n});\n" },
+        checks: [
+          { t: async (d) => { await CK.type(d.querySelector('#q'), 'naxos'); return [...d.querySelectorAll('#list li')].map(CK.text).join() === 'Naxos'; }, msg: '“naxos” finds Naxos.' },
+          { t: async (d) => { await CK.type(d.querySelector('#q'), 'Naxos '); return [...d.querySelectorAll('#list li')].map(CK.text).join() === 'Naxos'; }, msg: '“Naxos ” with a space finds Naxos.' },
+          { t: async (d) => { await CK.type(d.querySelector('#q'), 'crete'); return d.querySelectorAll('#list li').length === 0 && CK.text(d.querySelector('#status')) === 'No islands match.'; }, msg: 'With no matches, the status says “No islands match.”' },
+          { t: (d) => d.querySelector('#status').getAttribute('role') === 'status', msg: 'The status has <code>role="status"</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Why keep the visitor’s choices in one state object?', options: ['It is faster', 'Every control goes through one update(), so the results always match all the choices', 'Browsers require it'], a: 1,
+          why: 'Controls only change the state; one function turns state into results. Nothing can get out of step.' },
+        { q: 'Which finds “Naxos” when someone types “ nax”?', options: ['<code>name.includes(q)</code>', '<code>name.toLowerCase().includes(q.trim().toLowerCase())</code>', '<code>name === q</code>'], a: 1,
+          why: 'Ignore capitals on both sides and spaces at the ends.' },
+        { q: 'How does a screen reader user learn that the results changed?', options: ['They cannot', 'A <code>role="status"</code> element whose text you update', 'Moving the focus to the first result after every key'], a: 1,
+          why: 'A status message is read politely without moving the focus away from the search field.' },
+        { q: 'What should the page show when nothing matches?', options: ['Nothing', 'A message such as “No islands match.”', 'All items'], a: 1,
+          why: 'An empty area looks broken. Say what happened, and if you can, how to fix it.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Keep the visitor’s choices in a <code>state</code> object; controls update it and call <code>update()</code>.',
+        '<code>results()</code> filters and sorts the data from the state; <code>render()</code> draws it.',
+        'Search with <code>trim()</code>, <code>toLowerCase()</code> and <code>includes()</code>; sort text with <code>localeCompare</code>.',
+        'Always design the empty state.',
+        'Announce counts in a <code>role="status"</code> element that exists from the start.',
+        'Use <code>type="search"</code>, stop the form from reloading, and keep filters wrapping on phones.',
+      ] },
+    ],
+  },
+  js16: {
+    sub: 'Load scripts the right way, do less work while people type, update the page in one go, and measure before you fix',
+    blocks: [
+      { type: 'lead', html: 'A page that is quick on your laptop can feel slow on a cheap phone, which may be five or ten times slower at running JavaScript. Most slowness comes from a few habits: scripts that block the page, code that runs on every key press, and changes to the page made one tiny piece at a time. This chapter fixes each one, and shows you how to <b>measure</b>, so you fix what is really slow.' },
+
+      { type: 'h', text: '1. Load scripts without blocking' },
+      { type: 'table', head: ['How', 'When it runs', 'Use for'], rows: [
+        ['<code>&lt;script src&gt;</code> in the head', 'At once: the browser stops reading the HTML until the script is downloaded and run.', 'Almost nothing today.'],
+        ['<code>&lt;script src defer&gt;</code>', 'After the HTML is read, in order.', 'Your normal scripts.'],
+        ['<code>&lt;script type="module"&gt;</code>', 'Like <code>defer</code>.', 'Modern code split into modules (chapter JS13).'],
+        ['<code>&lt;script src async&gt;</code>', 'As soon as it is downloaded, in any order.', 'Independent extras, such as statistics.'],
+      ] },
+      { type: 'p', html: 'Code that is needed only sometimes, like a big map or a photo editor, can be loaded only when needed with <b>dynamic import</b>:' },
+      { type: 'code', lang: 'js', code:
+`mapButton.addEventListener('click', async () => {
+  const { showMap } = await import('./map.js');   // downloaded on the first click only
+  showMap(document.querySelector('#map'));
+});` },
+
+      { type: 'h', text: '2. Debounce: wait until the typing stops' },
+      { type: 'p', html: 'Search as you type runs your code on every key. For a short list that is fine. For a long list, or a request to a server, it is wasteful: typing “Santorini” sends nine searches when only the last one matters. A <b>debounced</b> function waits until there has been a short pause, then runs once:' },
+      { type: 'code', lang: 'js', code:
+`function debounce(fn, ms) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);                       // a new key: cancel the waiting run
+    timer = setTimeout(() => fn(...args), ms); // and wait again
+  };
+}
+
+search.addEventListener('input', debounce(update, 250));` },
+      { type: 'p', html: '<code>debounce</code> gives back a <b>new function</b>. Each call cancels the timer of the call before, so <code>update</code> runs only when no new call came for 250 milliseconds. <code>...args</code> passes on whatever arguments it receives. 200 to 300 ms feels instant to people.' },
+      { type: 'tip', title: 'setTimeout', html: '<code>setTimeout(fn, 250)</code> runs <code>fn</code> once, 250 milliseconds later, and gives back a number. <code>clearTimeout(number)</code> cancels it if it has not run yet.' },
+
+      { type: 'h', text: '3. Change the page in one go' },
+      { type: 'p', html: 'Each change to the page can make the browser work out the layout again. Two habits keep that cheap:' },
+      { type: 'flow', items: [
+        '<b>Build first, insert once.</b> Make all the new elements, then put them on the page with one <code>replaceChildren(...items)</code> or one <code>append</code> of a <code>DocumentFragment</code>, not one <code>append</code> per item into the live page.',
+        '<b>Read, then write.</b> Reading a size, like <code>offsetHeight</code> or <code>getBoundingClientRect()</code>, right after a change forces the browser to do the layout at once. In a loop of change, read, change, read, it does the layout every time: this is called <b>layout thrashing</b>. Read everything you need first, then make all the changes.',
+      ] },
+      { type: 'code', lang: 'js', code:
+`// Slow: the live list changes 500 times
+for (const r of routes) {
+  const li = document.createElement('li');
+  li.textContent = r.to;
+  list.append(li);
+}
+
+// Fast: build everything, then one change
+const items = routes.map((r) => {
+  const li = document.createElement('li');
+  li.textContent = r.to;
+  return li;
+});
+list.replaceChildren(...items);` },
+      { type: 'tip', title: 'Smooth animation', html: 'Animate <code>transform</code> and <code>opacity</code> (chapter 37): the browser can move them without doing the layout again. For JavaScript animation, use <code>requestAnimationFrame(fn)</code>, which runs <code>fn</code> just before the next frame is drawn.' },
+
+      { type: 'h', text: '4. Load less' },
+      { type: 'table', head: ['Do', 'Why'], rows: [
+        ['<code>loading="lazy"</code> on images and iframes below the fold', 'They load only when people scroll near them (chapter JS11).'],
+        ['<code>width</code> and <code>height</code> on every image', 'Space is kept, so the page does not jump when it loads.'],
+        ['Fewer libraries', 'A 100 KB library for one small job costs every visitor on every visit. Modern JavaScript often needs none.'],
+        ['<code>fetch</code> only what you show', 'Ask the server for one page of results, not ten thousand.'],
+      ] },
+
+      { type: 'h', text: '5. Measure first' },
+      { type: 'p', html: 'Never guess. Measure, change one thing, measure again:' },
+      { type: 'table', head: ['Tool', 'What it tells you'], rows: [
+        ['<code>console.time(\'search\')</code> … <code>console.timeEnd(\'search\')</code>', 'How long a piece of your code took.'],
+        ['<code>performance.now()</code>', 'An exact time in milliseconds; subtract two of them.'],
+        ['DevTools → <b>Performance</b>', 'A recording of everything the browser did, with slow parts in red.'],
+        ['DevTools → <b>Lighthouse</b>', 'A report with scores for performance, accessibility and more, and advice. Run it in phone mode.'],
+        ['DevTools → CPU throttling', 'Makes your fast computer behave like a slow phone. Test with it.'],
+      ] },
+
+      { type: 'buildalong', title: 'Make the island search fast on a slow phone', jsMode: true, height: 340,
+        html: '<label for="q">Island</label>\n<input id="q" type="search" autocomplete="off">\n<p id="info"></p>\n<ul id="list"></ul>',
+        css: 'input { font: inherit; min-height: 44px; width: 100%; max-width: 20rem; }\n#info { color: #4f5b6b; }',
+        steps: [
+          { title: 'A search on every key', text: 'Type “Santorini” and watch the Console panel: one search per key, and each one rebuilds the list item by item.', js: "const islands = ['Andros', 'Corfu', 'Kea', 'Milos', 'Mykonos', 'Naxos', 'Paros', 'Rhodes', 'Santorini', 'Syros', 'Tinos'];\nconst list = document.querySelector('#list');\nlet searches = 0;\n\nfunction update(q) {\n  searches = searches + 1;\n  console.log('Search', searches, 'for', q);\n  list.replaceChildren();\n  for (const name of islands.filter((n) => n.toLowerCase().includes(q.toLowerCase()))) {\n    const li = document.createElement('li');\n    li.textContent = name;\n    list.append(li);\n  }\n}\n\ndocument.querySelector('#q').addEventListener('input', (e) => update(e.target.value));\n" },
+          { title: 'Debounce', text: 'The listener now calls a debounced version of <code>update</code>. Type quickly: one search when you stop, not nine.', js: "const islands = ['Andros', 'Corfu', 'Kea', 'Milos', 'Mykonos', 'Naxos', 'Paros', 'Rhodes', 'Santorini', 'Syros', 'Tinos'];\nconst list = document.querySelector('#list');\nlet searches = 0;\n\nfunction debounce(fn, ms) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}\n\nfunction update(q) {\n  searches = searches + 1;\n  console.log('Search', searches, 'for', q);\n  list.replaceChildren();\n  for (const name of islands.filter((n) => n.toLowerCase().includes(q.toLowerCase()))) {\n    const li = document.createElement('li');\n    li.textContent = name;\n    list.append(li);\n  }\n}\n\nconst slowUpdate = debounce(update, 250);\ndocument.querySelector('#q').addEventListener('input', (e) => slowUpdate(e.target.value));\n" },
+          { title: 'Build, then insert once', text: 'The list is built with <code>map</code> and put on the page with one <code>replaceChildren</code>. <code>console.time</code> measures how long it took; on a list this small it is far under a millisecond, but the habit scales.', js: "const islands = ['Andros', 'Corfu', 'Kea', 'Milos', 'Mykonos', 'Naxos', 'Paros', 'Rhodes', 'Santorini', 'Syros', 'Tinos'];\nconst list = document.querySelector('#list');\nlet searches = 0;\n\nfunction debounce(fn, ms) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}\n\nfunction update(q) {\n  searches = searches + 1;\n  console.time('search');\n  const items = islands\n    .filter((n) => n.toLowerCase().includes(q.trim().toLowerCase()))\n    .map((name) => {\n      const li = document.createElement('li');\n      li.textContent = name;\n      return li;\n    });\n  list.replaceChildren(...items);\n  console.timeEnd('search');\n  document.querySelector('#info').textContent = searches + ' searches so far';\n}\n\nconst slowUpdate = debounce(update, 250);\ndocument.querySelector('#q').addEventListener('input', (e) => slowUpdate(e.target.value));\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Compare the two ways of building a list of 2,000 items. The Console panel shows the times.' },
+      { type: 'playground', tab: 'js', height: 220,
+        html: '<ul id="a"></ul>\n<ul id="b"></ul>',
+        css: 'ul { height: 4rem; overflow: auto; }',
+        js: "const n = 2000;\nconst a = document.querySelector('#a');\nconst b = document.querySelector('#b');\n\nlet t = performance.now();\nfor (let i = 0; i < n; i++) {\n  const li = document.createElement('li');\n  li.textContent = 'Item ' + i;\n  a.append(li);\n  a.offsetHeight; // reading a size after each change: thrashing!\n}\nconsole.log('One by one, with reads:', Math.round(performance.now() - t), 'ms');\n\nt = performance.now();\nconst items = [];\nfor (let i = 0; i < n; i++) {\n  const li = document.createElement('li');\n  li.textContent = 'Item ' + i;\n  items.push(li);\n}\nb.replaceChildren(...items);\nconsole.log('Built, then inserted once:', Math.round(performance.now() - t), 'ms');\n" },
+      { type: 'tip', title: 'console.time in this course', html: 'The Console panel here shows <code>console.log</code>, <code>warn</code>, <code>error</code>, <code>table</code>, <code>count</code> and <code>assert</code>. <code>console.time</code> results appear in your browser’s own console (F12).' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js16-e1', kind: 'practice', tab: 'js', title: 'Write debounce', height: 150,
+        task: '<p>Write the function <code>debounce(fn, ms)</code>: it returns a new function that, when called many times quickly, calls <code>fn</code> only once, <code>ms</code> milliseconds after the last call, with the last call’s arguments.</p><p>The checks call your debounce with a counter, five times in a row, and look at the result.</p>',
+        html: '<p>Write <code>debounce</code> in the JS tab.</p>',
+        js: "function debounce(fn, ms) {\n  // Your code here\n}\n",
+        hint: 'Keep <code>let timer;</code> outside the returned function. Inside it: <code>clearTimeout(timer); timer = setTimeout(() =&gt; fn(...args), ms);</code>',
+        solution: { js: "function debounce(fn, ms) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}\n" },
+        checks: [
+          { t: (d) => typeof CK.val(d, 'debounce(() => {}, 10)') === 'function', msg: '<code>debounce</code> returns a function.' },
+          { t: async (d) => { const w = d.defaultView; w.__calls = []; const f = CK.val(d, 'debounce((x) => window.__calls.push(x), 60)'); f(1); f(2); f(3); f(4); f(5); await CK.wait(20); const early = w.__calls.length; await CK.wait(150); return early === 0 && w.__calls.join() === '5'; }, msg: 'Five quick calls run <code>fn</code> once, after the pause, with the last argument (5).' },
+          { t: async (d) => { const w = d.defaultView; w.__calls = []; const f = CK.val(d, 'debounce((x) => window.__calls.push(x), 40)'); f('a'); await CK.wait(100); f('b'); await CK.wait(100); return w.__calls.join() === 'a,b'; }, msg: 'Two calls with a long pause between them both run.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js16-e2', kind: 'target', tab: 'js', title: 'A search that waits for a pause', height: 300,
+        task: '<p>Make the search debounced, with <b>300 ms</b>:</p><ul><li>typing quickly runs <code>search()</code> only once, after the typing stops;</li><li>each run adds 1 to <code>#runs</code>, which starts at 0;</li><li>the list shows the islands that contain the text.</li></ul><p><code>debounce</code> is ready to use.</p>',
+        html: '<label for="q">Island</label>\n<input id="q" type="search" autocomplete="off">\n<p>Searches run: <span id="runs">0</span></p>\n<ul id="list"></ul>',
+        css: 'input { font: inherit; min-height: 44px; width: 100%; max-width: 20rem; }',
+        js: "function debounce(fn, ms) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}\n\nconst islands = ['Andros', 'Kea', 'Milos', 'Mykonos', 'Naxos', 'Paros', 'Santorini', 'Syros', 'Tinos'];\nlet runs = 0;\n\nfunction search(q) {\n  // Count the run, then show the matching islands\n}\n\n// Your listener here\n",
+        hint: "In <code>search</code>: <code>runs = runs + 1;</code>, update <code>#runs</code>, filter and <code>replaceChildren</code>. Then <code>const later = debounce(search, 300);</code> and call <code>later(event.target.value)</code> in the input listener.",
+        solution: { js: "function debounce(fn, ms) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}\n\nconst islands = ['Andros', 'Kea', 'Milos', 'Mykonos', 'Naxos', 'Paros', 'Santorini', 'Syros', 'Tinos'];\nlet runs = 0;\n\nfunction search(q) {\n  runs = runs + 1;\n  document.querySelector('#runs').textContent = runs;\n  const items = islands\n    .filter((name) => name.toLowerCase().includes(q.trim().toLowerCase()))\n    .map((name) => {\n      const li = document.createElement('li');\n      li.textContent = name;\n      return li;\n    });\n  document.querySelector('#list').replaceChildren(...items);\n}\n\nconst later = debounce(search, 300);\ndocument.querySelector('#q').addEventListener('input', (event) => later(event.target.value));\n" },
+        checks: [
+          { t: async (d) => { const q = d.querySelector('#q'), w = d.defaultView; for (const s of ['s', 'sy', 'syr', 'syro', 'syros']) { q.value = s; q.dispatchEvent(new w.Event('input', { bubbles: true })); await CK.wait(20); } await CK.wait(100); const early = CK.text(d.querySelector('#runs')); await CK.wait(400); return early === '0' && CK.text(d.querySelector('#runs')) === '1'; }, msg: 'Typing “syros” quickly runs the search once, after a pause (not before 300 ms).' },
+          { t: (d) => [...d.querySelectorAll('#list li')].map(CK.text).join() === 'Syros', msg: 'The list then shows Syros.' },
+          { t: async (d) => { const q = d.querySelector('#q'), w = d.defaultView; q.value = 'os'; q.dispatchEvent(new w.Event('input', { bubbles: true })); await CK.wait(450); return CK.text(d.querySelector('#runs')) === '2' && [...d.querySelectorAll('#list li')].map(CK.text).join() === 'Andros,Milos,Mykonos,Naxos,Paros,Syros,Tinos'; }, msg: 'A second search after a pause runs again (2) and shows the seven islands with “os”.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js16-e3', kind: 'fix', tab: 'js', title: 'A list that thrashes', height: 220,
+        task: '<p><code>render(names)</code> works, but it is slow with long lists: it changes the live list once per item and reads a size after each change. Rewrite it so that it builds all the items first and changes the page <b>once</b>, and never reads <code>offsetHeight</code>. The page must still show the same list.</p>',
+        html: '<ul id="list"></ul>\n<p id="height"></p>',
+        js: "const list = document.querySelector('#list');\n\nfunction render(names) {\n  list.replaceChildren();\n  for (const name of names) {\n    const li = document.createElement('li');\n    li.textContent = name;\n    list.append(li);\n    console.log('List height now', list.offsetHeight);\n  }\n}\n\nrender(['Naxos', 'Paros', 'Syros', 'Tinos']);\n",
+        hint: 'Use <code>names.map(…)</code> to make the <code>li</code> elements, then <code>list.replaceChildren(...items)</code>. Remove the <code>console.log</code> with <code>offsetHeight</code>.',
+        solution: { js: "const list = document.querySelector('#list');\n\nfunction render(names) {\n  const items = names.map((name) => {\n    const li = document.createElement('li');\n    li.textContent = name;\n    return li;\n  });\n  list.replaceChildren(...items);\n}\n\nrender(['Naxos', 'Paros', 'Syros', 'Tinos']);\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#list li')].map(CK.text).join() === 'Naxos,Paros,Syros,Tinos', msg: 'The list shows Naxos, Paros, Syros and Tinos.' },
+          { t: async (d) => { const w = d.defaultView, list = d.querySelector('#list'); let n = 0; const mo = new w.MutationObserver((recs) => { n += recs.length; }); mo.observe(list, { childList: true }); w.render(['A', 'B', 'C', 'D', 'E', 'F']); await CK.wait(30); mo.disconnect(); return n === 1 && list.children.length === 6; }, msg: '<code>render</code> changes the list in one go (one change, not one per item).' },
+          { t: (d) => !/offsetHeight|getBoundingClientRect/.test(CK.js(d)), msg: 'It does not read sizes while building.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which script tag is best for your normal scripts?', options: ['<code>&lt;script src&gt;</code> in the head', '<code>&lt;script src defer&gt;</code> or <code>type="module"</code>', '<code>&lt;script src async&gt;</code>'], a: 1,
+          why: '<code>defer</code> and modules run after the HTML is read, in order, and never block the page.' },
+        { q: 'Someone types “Naxos” quickly into a debounced search (300 ms). How many times does the search run?', options: ['5', '1', '0'], a: 1,
+          why: 'Each key cancels the waiting run; only the call after the pause runs.' },
+        { q: 'What is layout thrashing?', options: ['A CSS bug', 'Changing the page and reading sizes in turn, so the browser does the layout again and again', 'Too many images'], a: 1,
+          why: 'Read first, then write; or build everything and insert once.' },
+        { q: 'Before optimising, what should you do?', options: ['Rewrite everything', 'Measure, for example with the Performance panel or Lighthouse', 'Add a library'], a: 1,
+          why: 'Measure, change one thing, measure again. Fix what is really slow.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Load scripts with <code>defer</code> or <code>type="module"</code>; load rare, heavy code with <code>import()</code> when needed.',
+        'Debounce work that runs on every key, such as searches and server requests.',
+        'Build new elements first and insert them once; do not mix reading sizes and changing the page.',
+        'Animate <code>transform</code> and <code>opacity</code>; use <code>requestAnimationFrame</code> for JavaScript animation.',
+        'Lazy-load images, give them sizes, and use fewer libraries.',
+        'Measure with <code>console.time</code>, the Performance panel and Lighthouse, on a throttled “slow phone”.',
+      ] },
+    ],
+  },
+  js17: {
+    sub: 'Make dynamic pages work for everyone: live regions, keyboard patterns, focus after changes, and less motion when people ask for it',
+    blocks: [
+      { type: 'lead', html: 'HTML is accessible by default. JavaScript is where accessibility is most often <i>lost</i>: content appears without anyone being told, an item is deleted and the keyboard focus vanishes with it, a custom widget cannot be used without a mouse. You already know many fixes (real buttons, <code>aria-expanded</code>, dialogs, status messages). This chapter brings them together and adds the last patterns you need.' },
+
+      { type: 'h', text: 'The four questions for every script' },
+      { type: 'table', head: ['Ask', 'If not, fix it with'], rows: [
+        ['Can I do everything with the keyboard alone?', 'Real buttons and links; <code>keydown</code> for arrows and Escape; never a click-only <code>div</code>.'],
+        ['Does a screen reader user hear what changed?', 'A live region (<code>role="status"</code>), or moving the focus to the new content.'],
+        ['Do I always know where the focus is?', 'Move it on purpose when you open, close, remove or replace things.'],
+        ['Does it respect people’s settings?', '<code>prefers-reduced-motion</code>, zoom, larger text, dark mode.'],
+      ] },
+
+      { type: 'h', text: 'Live regions' },
+      { type: 'p', html: 'A <b>live region</b> is an element whose text changes are read aloud automatically. Use the right strength:' },
+      { type: 'table', head: ['Markup', 'Read', 'Use for'], rows: [
+        ['<code>role="status"</code> (same as <code>aria-live="polite"</code>)', 'At the next pause', 'Results counts, “Saved”, “Added to basket”: almost everything.'],
+        ['<code>role="alert"</code> (same as <code>aria-live="assertive"</code>)', 'At once, interrupting', 'Only urgent problems: “Your session will end in 1 minute”.'],
+      ] },
+      { type: 'flow', items: [
+        'Put the empty live region in the HTML <b>from the start</b>. A region that is created together with its text is often not announced.',
+        'Change only its <b>text</b>. Keep messages short and complete: “Fava added. 2 items in your basket.”',
+        'To repeat the same message, clear the text first and set it again a moment later.',
+      ] },
+
+      { type: 'h', text: 'Focus after changes' },
+      { type: 'table', head: ['Change', 'Move the focus to'], rows: [
+        ['A dialog or menu opens', 'Inside it (dialogs do this by themselves).'],
+        ['It closes', 'The button that opened it.'],
+        ['An item is deleted', 'The next item’s button, or the previous one, or the list heading if the list is now empty.'],
+        ['New “page” content replaces old (single-page apps)', 'The new main heading, with <code>tabindex="-1"</code> so it can take focus.'],
+        ['A form has errors', 'The first field with a problem (chapter JS9).'],
+      ] },
+      { type: 'code', lang: 'js', code:
+`// <h2 id="saved-title" tabindex="-1">Saved trips</h2>
+// tabindex="-1": JavaScript can focus it, but Tab does not stop on it.
+document.querySelector('#saved-title').focus();` },
+
+      { type: 'h', text: 'Keyboard patterns for widgets' },
+      { type: 'p', html: 'Groups of controls, such as a toolbar, tabs or a list of options, are one stop for the Tab key, and the <b>arrow keys</b> move inside them. You used the roving tabindex for tabs in chapter JS10. A second technique is <code>aria-activedescendant</code>: the focus stays on one element (often a text field), and this attribute names the option that is “active”, by its id. Screen readers then read that option. It is the heart of an <b>autocomplete</b>, also called a <b>combobox</b>.' },
+      { type: 'code', code:
+`<label for="island">Island</label>
+<input id="island" role="combobox" aria-autocomplete="list"
+       aria-expanded="false" aria-controls="island-options">
+<ul id="island-options" role="listbox" hidden>
+  <li role="option" id="opt-naxos">Naxos</li>
+  <li role="option" id="opt-paros" aria-selected="true">Paros</li>
+</ul>
+<!-- while Paros is active: aria-activedescendant="opt-paros" on the input -->` },
+
+      { type: 'h', text: 'Motion in JavaScript' },
+      { type: 'p', html: 'Your CSS already turns animations off for <code>prefers-reduced-motion: reduce</code> (chapter 37). JavaScript animation and smooth scrolling must ask too:' },
+      { type: 'code', lang: 'js', code:
+`const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+topButton.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+});` },
+
+      { type: 'buildalong', title: 'An accessible autocomplete for island names', jsMode: true, height: 360,
+        html: '<label for="island">Island</label>\n<div class="combo">\n  <input id="island" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options" autocomplete="off">\n  <ul id="options" role="listbox" aria-label="Islands" hidden></ul>\n</div>\n<p id="status" role="status"></p>\n<p id="chosen"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\nlabel { font-weight: 600; display: block; }\n.combo { position: relative; max-width: 20rem; }\ninput { font: inherit; min-height: 44px; width: 100%; padding: 0 0.5rem; }\n[role="listbox"] { list-style: none; margin: 0; padding: 0.25rem; border: 1px solid #8a94a6; border-radius: 6px; background: white; }\n[role="option"] { padding: 0.6rem 0.5rem; border-radius: 4px; cursor: pointer; }\n[role="option"][aria-selected="true"] { background: #0b6e99; color: white; }\n#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }',
+        steps: [
+          { title: 'Show matches as you type', text: 'Typing shows the islands that start with the text in a <code>role="listbox"</code>. <code>aria-expanded</code> on the input says whether the list is showing. The status (visually hidden) tells screen readers how many suggestions there are.', js: "const islands = ['Andros', 'Corfu', 'Kea', 'Kefalonia', 'Milos', 'Mykonos', 'Naxos', 'Paros', 'Santorini', 'Syros', 'Tinos', 'Zakynthos'];\nconst input = document.querySelector('#island');\nconst box = document.querySelector('#options');\nconst status = document.querySelector('#status');\nlet matches = [];\n\nfunction show() {\n  const q = input.value.trim().toLowerCase();\n  matches = q ? islands.filter((n) => n.toLowerCase().startsWith(q)) : [];\n  box.replaceChildren(...matches.map((name, i) => {\n    const li = document.createElement('li');\n    li.id = 'opt-' + i;\n    li.setAttribute('role', 'option');\n    li.textContent = name;\n    return li;\n  }));\n  box.hidden = matches.length === 0;\n  input.setAttribute('aria-expanded', !box.hidden);\n  status.textContent = q ? matches.length + ' suggestions' : '';\n}\n\ninput.addEventListener('input', show);\n" },
+          { title: 'Arrow keys and an active option', text: 'ArrowDown and ArrowUp move an “active” option. The focus stays in the text field; <code>aria-activedescendant</code> names the active option by its id, and <code>aria-selected</code> marks it, so screen readers read it.', js: "const islands = ['Andros', 'Corfu', 'Kea', 'Kefalonia', 'Milos', 'Mykonos', 'Naxos', 'Paros', 'Santorini', 'Syros', 'Tinos', 'Zakynthos'];\nconst input = document.querySelector('#island');\nconst box = document.querySelector('#options');\nconst status = document.querySelector('#status');\nlet matches = [];\nlet active = -1;\n\nfunction show() {\n  const q = input.value.trim().toLowerCase();\n  matches = q ? islands.filter((n) => n.toLowerCase().startsWith(q)) : [];\n  active = -1;\n  box.replaceChildren(...matches.map((name, i) => {\n    const li = document.createElement('li');\n    li.id = 'opt-' + i;\n    li.setAttribute('role', 'option');\n    li.textContent = name;\n    return li;\n  }));\n  box.hidden = matches.length === 0;\n  input.setAttribute('aria-expanded', !box.hidden);\n  input.removeAttribute('aria-activedescendant');\n  status.textContent = q ? matches.length + ' suggestions' : '';\n}\n\nfunction setActive(i) {\n  active = i;\n  box.querySelectorAll('[role=\"option\"]').forEach((li, k) => li.setAttribute('aria-selected', k === i));\n  input.setAttribute('aria-activedescendant', 'opt-' + i);\n}\n\ninput.addEventListener('input', show);\ninput.addEventListener('keydown', (event) => {\n  if (box.hidden) return;\n  if (event.key === 'ArrowDown') {\n    event.preventDefault();\n    setActive((active + 1) % matches.length);\n  } else if (event.key === 'ArrowUp') {\n    event.preventDefault();\n    setActive((active - 1 + matches.length) % matches.length);\n  }\n});\n" },
+          { title: 'Choose, close and click', text: 'Enter chooses the active island, Escape closes the list, and a click on an option chooses it too. After a choice the list closes and the text field keeps the focus, so people can go on with Tab.', js: "const islands = ['Andros', 'Corfu', 'Kea', 'Kefalonia', 'Milos', 'Mykonos', 'Naxos', 'Paros', 'Santorini', 'Syros', 'Tinos', 'Zakynthos'];\nconst input = document.querySelector('#island');\nconst box = document.querySelector('#options');\nconst status = document.querySelector('#status');\nlet matches = [];\nlet active = -1;\n\nfunction show() {\n  const q = input.value.trim().toLowerCase();\n  matches = q ? islands.filter((n) => n.toLowerCase().startsWith(q)) : [];\n  active = -1;\n  box.replaceChildren(...matches.map((name, i) => {\n    const li = document.createElement('li');\n    li.id = 'opt-' + i;\n    li.setAttribute('role', 'option');\n    li.textContent = name;\n    return li;\n  }));\n  box.hidden = matches.length === 0;\n  input.setAttribute('aria-expanded', !box.hidden);\n  input.removeAttribute('aria-activedescendant');\n  status.textContent = q ? matches.length + ' suggestions' : '';\n}\n\nfunction setActive(i) {\n  active = i;\n  box.querySelectorAll('[role=\"option\"]').forEach((li, k) => li.setAttribute('aria-selected', k === i));\n  input.setAttribute('aria-activedescendant', 'opt-' + i);\n}\n\nfunction close() {\n  box.hidden = true;\n  input.setAttribute('aria-expanded', 'false');\n  input.removeAttribute('aria-activedescendant');\n}\n\nfunction choose(name) {\n  input.value = name;\n  close();\n  document.querySelector('#chosen').textContent = 'You chose ' + name + '.';\n}\n\ninput.addEventListener('input', show);\ninput.addEventListener('keydown', (event) => {\n  if (box.hidden) return;\n  if (event.key === 'ArrowDown') {\n    event.preventDefault();\n    setActive((active + 1) % matches.length);\n  } else if (event.key === 'ArrowUp') {\n    event.preventDefault();\n    setActive((active - 1 + matches.length) % matches.length);\n  } else if (event.key === 'Enter' && active >= 0) {\n    event.preventDefault();\n    choose(matches[active]);\n  } else if (event.key === 'Escape') {\n    close();\n  }\n});\nbox.addEventListener('click', (event) => {\n  const option = event.target.closest('[role=\"option\"]');\n  if (option) {\n    choose(option.textContent);\n    input.focus();\n  }\n});\n" },
+        ] },
+      { type: 'tip', title: 'Before you build one', html: 'For a simple list of suggestions, HTML has <code>&lt;datalist&gt;</code>, with no JavaScript at all. Build a custom combobox only when you need more, and test it with a real screen reader (VoiceOver on a Mac or iPhone, NVDA on Windows, TalkBack on Android).' },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Remove trips and watch where the focus goes (the Console panel names the focused element).' },
+      { type: 'playground', tab: 'js', height: 280,
+        html: '<h2 id="saved" tabindex="-1">Saved trips</h2>\n<ul id="trips">\n  <li>Naxos, 3 July <button type="button">Remove</button></li>\n  <li>Paros, 10 July <button type="button">Remove</button></li>\n</ul>\n<p id="status" role="status"></p>',
+        css: 'button { min-height: 44px; padding: 0 0.75rem; font: inherit; margin-left: 0.5rem; }',
+        js: "const list = document.querySelector('#trips');\nconst status = document.querySelector('#status');\n\nlist.addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  const item = button.closest('li');\n  const next = item.nextElementSibling || item.previousElementSibling;\n  const name = item.firstChild.textContent.trim();\n  item.remove();\n  status.textContent = name + ' removed.';\n  if (next) {\n    next.querySelector('button').focus();\n  } else {\n    document.querySelector('#saved').focus();\n  }\n  console.log('Focus is on:', document.activeElement.textContent.trim());\n});\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js17-e1', kind: 'practice', tab: 'js', title: 'Tell them it was added', height: 220,
+        task: '<p>Each <b>Add</b> button adds a dish to the basket. After each click, the live region <code>#status</code> must say, for example, <b>Fava added. 2 items in your basket.</b> (and <b>1 item</b>, without an s, for one).</p>',
+        html: '<ul class="dishes">\n  <li>Fava <button type="button" data-dish="Fava">Add</button></li>\n  <li>Gemista <button type="button" data-dish="Gemista">Add</button></li>\n</ul>\n<p id="status" role="status"></p>',
+        css: 'button { min-height: 44px; padding: 0 0.75rem; font: inherit; margin-left: 0.5rem; }',
+        js: "let count = 0;\n\n// Your listener here\n",
+        hint: "One listener on <code>.dishes</code>: find the button, add 1 to <code>count</code>, then build the text with <code>count === 1 ? 'item' : 'items'</code>.",
+        solution: { js: "let count = 0;\n\ndocument.querySelector('.dishes').addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  count = count + 1;\n  const word = count === 1 ? 'item' : 'items';\n  document.querySelector('#status').textContent = button.dataset.dish + ' added. ' + count + ' ' + word + ' in your basket.';\n});\n" },
+        checks: [
+          { t: async (d) => { await CK.click(d.querySelector('[data-dish="Gemista"]')); return CK.text(d.querySelector('#status')) === 'Gemista added. 1 item in your basket.'; }, msg: 'After one click: “Gemista added. 1 item in your basket.”' },
+          { t: async (d) => { await CK.click(d.querySelector('[data-dish="Fava"]')); return CK.text(d.querySelector('#status')) === 'Fava added. 2 items in your basket.'; }, msg: 'After a second: “Fava added. 2 items in your basket.”' },
+          { t: (d) => d.querySelectorAll('[role="status"], [aria-live]').length === 1, msg: 'The message goes into the existing live region (no new ones are made).' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js17-e2', kind: 'target', tab: 'js', title: 'Remove without losing the focus', height: 300,
+        task: '<p>Each <b>Remove</b> button deletes its trip. Then:</p><ul><li>the focus moves to the <b>next</b> trip’s Remove button, or the previous one if it was the last;</li><li>if no trips are left, the focus goes to the heading <code>#saved</code> (it has <code>tabindex="-1"</code>) and <code>#status</code> says <b>No saved trips.</b>;</li><li>otherwise <code>#status</code> says, for example, <b>Paros removed.</b> (the button’s <code>data-name</code>).</li></ul>',
+        html: '<h2 id="saved" tabindex="-1">Saved trips</h2>\n<ul id="trips" class="trips">\n  <li>Naxos, 3 July <button type="button" data-name="Naxos">Remove</button></li>\n  <li>Paros, 10 July <button type="button" data-name="Paros">Remove</button></li>\n  <li>Syros, 14 July <button type="button" data-name="Syros">Remove</button></li>\n</ul>\n<p id="status" role="status"></p>',
+        css: '.trips { padding-left: 1.2rem; }\n.trips li { margin-bottom: 0.4rem; }\nbutton { min-height: 44px; padding: 0 0.75rem; font: inherit; margin-left: 0.5rem; }',
+        js: "const list = document.querySelector('#trips');\nconst status = document.querySelector('#status');\n\n// Your listener here\n",
+        hint: 'Before <code>item.remove()</code>, keep <code>const next = item.nextElementSibling || item.previousElementSibling;</code>. After removing, focus <code>next.querySelector(\'button\')</code>, or the heading when <code>next</code> is <code>null</code>.',
+        solution: { js: "const list = document.querySelector('#trips');\nconst status = document.querySelector('#status');\n\nlist.addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  const item = button.closest('li');\n  const next = item.nextElementSibling || item.previousElementSibling;\n  item.remove();\n  if (next) {\n    status.textContent = button.dataset.name + ' removed.';\n    next.querySelector('button').focus();\n  } else {\n    status.textContent = 'No saved trips.';\n    document.querySelector('#saved').focus();\n  }\n});\n" },
+        checks: [
+          { t: async (d) => { await CK.click(d.querySelector('[data-name="Paros"]')); return !d.querySelector('[data-name="Paros"]') && d.activeElement === d.querySelector('[data-name="Syros"]') && CK.text(d.querySelector('#status')) === 'Paros removed.'; }, msg: 'Removing Paros moves the focus to Syros’s button and says “Paros removed.”' },
+          { t: async (d) => { await CK.click(d.querySelector('[data-name="Syros"]')); return d.activeElement === d.querySelector('[data-name="Naxos"]'); }, msg: 'Removing the last trip (Syros) moves the focus back to Naxos.' },
+          { t: async (d) => { await CK.click(d.querySelector('[data-name="Naxos"]')); return d.querySelectorAll('#trips li').length === 0 && d.activeElement === d.querySelector('#saved') && CK.text(d.querySelector('#status')) === 'No saved trips.'; }, msg: 'Removing the only trip left focuses the heading and says “No saved trips.”' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone, nothing scrolls sideways.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js17-e3', kind: 'fix', tab: 'js', title: 'Back to top, for everyone', height: 260,
+        task: '<p>Three accessibility problems. Fix them in the HTML and JS tabs:</p><ol><li>the “Back to top” control is a <code>div</code>: make it a real <code>&lt;button type="button"&gt;</code> (keep the id);</li><li>it always scrolls smoothly: use <code>\'auto\'</code> when <code>prefers-reduced-motion: reduce</code> matches;</li><li>each click creates a <b>new</b> status element, which screen readers often miss: write the message into the existing <code>#msg</code> instead.</li></ol>',
+        html: '<p style="height: 120vh">A long page about the islands…</p>\n<div id="top" class="top">Back to top</div>\n<p id="msg" role="status"></p>',
+        css: '.top { display: inline-block; min-height: 44px; padding: 0.6rem 1rem; font: inherit; background: #0b6e99; color: white; border: 0; border-radius: 999px; cursor: pointer; }',
+        js: "document.querySelector('#top').addEventListener('click', () => {\n  window.scrollTo({ top: 0, behavior: 'smooth' });\n  const note = document.createElement('p');\n  note.setAttribute('role', 'status');\n  note.textContent = 'Back at the top of the page.';\n  document.body.append(note);\n});\n",
+        hint: "In the HTML: <code>&lt;button type=\"button\" id=\"top\" class=\"top\"&gt;Back to top&lt;/button&gt;</code>. In the JS: <code>const calm = matchMedia('(prefers-reduced-motion: reduce)');</code> and <code>behavior: calm.matches ? 'auto' : 'smooth'</code>; then <code>document.querySelector('#msg').textContent = …</code>.",
+        solution: { html: '<p style="height: 120vh">A long page about the islands…</p>\n<button type="button" id="top" class="top">Back to top</button>\n<p id="msg" role="status"></p>',
+          js: "const calm = matchMedia('(prefers-reduced-motion: reduce)');\n\ndocument.querySelector('#top').addEventListener('click', () => {\n  window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });\n  document.querySelector('#msg').textContent = 'Back at the top of the page.';\n});\n" },
+        checks: [
+          { t: (d) => d.querySelector('#top')?.tagName === 'BUTTON' && d.querySelector('#top').type === 'button', msg: '“Back to top” is a real <code>&lt;button type="button"&gt;</code>.' },
+          { t: async (d) => { await CK.click(d.querySelector('#top')); await CK.click(d.querySelector('#top')); return CK.text(d.querySelector('#msg')) === 'Back at the top of the page.' && d.querySelectorAll('[role="status"]').length === 1; }, msg: 'Clicks write the message into <code>#msg</code>; no new status elements appear.' },
+          { t: (d) => /prefers-reduced-motion/.test(CK.js(d)) && /['"`]auto['"`]/.test(CK.js(d)), msg: 'The scroll uses <code>\'auto\'</code> when reduced motion is asked for.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'You show “Saved” after a click. How will a screen reader user know?', options: ['They will see it', 'Write it into a <code>role="status"</code> element that is already in the page', 'Use <code>alert()</code>'], a: 1,
+          why: 'A polite live region present from the start is read at the next pause, without stealing the focus.' },
+        { q: 'When should you use <code>role="alert"</code>?', options: ['For every message', 'Only for urgent problems', 'Never'], a: 1,
+          why: 'Alerts interrupt whatever is being read. Keep them for things that cannot wait.' },
+        { q: 'The focused item is deleted. Where should the focus go?', options: ['Nowhere: the browser handles it', 'To the next item (or the previous, or the heading if the list is empty)', 'To the top of the page'], a: 1,
+          why: 'If the focused element disappears, keyboard users are dropped at the top of the page. Move the focus somewhere useful first.' },
+        { q: 'In a combobox, what does <code>aria-activedescendant</code> do?', options: ['It moves the focus to the option', 'It names the active option while the focus stays in the field', 'It selects the text'], a: 1,
+          why: 'The focus stays in the text field, so typing still works, and screen readers read the option named by the id.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Test every script with four questions: keyboard, announcements, focus, people’s settings.',
+        'Announce changes in a live region that is in the HTML from the start: <code>role="status"</code> usually, <code>role="alert"</code> rarely.',
+        'Move the focus on purpose when things open, close, are removed or replaced; use <code>tabindex="-1"</code> on headings you focus.',
+        'Groups of controls: one Tab stop, arrow keys inside; roving tabindex or <code>aria-activedescendant</code>.',
+        'Ask <code>prefers-reduced-motion</code> before smooth scrolling or animating in JavaScript.',
+        'Prefer HTML (<code>datalist</code>, <code>dialog</code>, <code>details</code>) and test with a real screen reader.',
+      ] },
+    ],
+  },
+  js18: {
+    sub: 'Find bugs fast and keep them away: read errors, use the debugger, lint and format your code, and write your first tests',
+    blocks: [
+      { type: 'lead', html: 'Every programmer writes bugs, every day. The difference between a beginner and a professional is not fewer bugs; it is a <b>method</b> for finding them, and tools that catch many of them before anyone runs the page. This chapter gives you both.' },
+
+      { type: 'h', text: 'A method for any bug' },
+      { type: 'flow', items: [
+        '<b>Reproduce</b>: find the exact steps that make it happen every time.',
+        '<b>Read</b> the error message and its line number, if there is one.',
+        '<b>Look</b> at the values: where does what you expected become what you got?',
+        '<b>Fix</b> the cause, not the symptom, with the smallest change.',
+        '<b>Check</b> again, and add a test so it never comes back.',
+      ] },
+
+      { type: 'h', text: 'Reading an error' },
+      { type: 'code', lang: 'js', code:
+`Uncaught TypeError: Cannot read properties of null (reading 'addEventListener')
+    at main.js:4:28
+    at init (main.js:12:3)` },
+      { type: 'table', head: ['Part', 'What it tells you'], rows: [
+        ['<code>TypeError</code>', 'The kind: a value was the wrong type (here <code>null</code>). Others: <code>ReferenceError</code> (a name does not exist), <code>SyntaxError</code> (the code cannot even be read).'],
+        ['The message', 'What happened: something you used was <code>null</code>, so <code>querySelector</code> found nothing. Check the selector and when the script runs.'],
+        ['<code>main.js:4:28</code>', 'File, line and column. Start there.'],
+        ['The lines below (the <b>stack</b>)', 'Which functions called which, newest first. The bug is often a line or two further down.'],
+      ] },
+      { type: 'trap', title: 'Silent bugs', html: 'The worst bugs show no error at all: <code>"10" + 2</code> gives <code>"102"</code>, a loop runs one time too many and gives <code>undefined</code>, data is used before it has loaded. For these, look at the values.' },
+
+      { type: 'h', text: 'Looking at values: the Console and the debugger' },
+      { type: 'table', head: ['Tool', 'Use it to'], rows: [
+        ['<code>console.log(\'total\', total)</code>', 'Print a value with a label. Quick, and works everywhere.'],
+        ['<code>console.table(list)</code>', 'See an array of objects as a table.'],
+        ['<code>console.warn()</code> / <code>console.error()</code>', 'Messages that stand out (yellow / red).'],
+        ['<code>console.assert(ok, \'message\')</code>', 'Print the message only when <code>ok</code> is false.'],
+        ['<code>console.count(\'render\')</code>', 'Count how often a line runs.'],
+        ['A <b>breakpoint</b> (DevTools › Sources, click a line number)', 'Pause there. Hover any variable to see its value; <b>Step over</b> runs one line at a time; <b>Watch</b> keeps an expression in view.'],
+        ['<code>debugger;</code> in your code', 'A breakpoint written in code: the page pauses there when DevTools is open.'],
+      ] },
+      { type: 'tip', title: 'Remove them', html: 'Logs and <code>debugger;</code> lines are scaffolding: take them out before you share the code. A linter can remind you.' },
+
+      { type: 'h', text: 'Tools that catch bugs before you run the page' },
+      { type: 'trio', items: [
+        { title: 'ESLint', html: 'A <b>linter</b>: reads your code and warns about likely bugs, such as a variable that is never used, a name that does not exist, or <code>==</code> where you meant <code>===</code>.' },
+        { title: 'Prettier', html: 'A <b>formatter</b>: rewrites spacing, quotes and line breaks in one standard style, so nobody argues about it and diffs stay small.' },
+        { title: 'Tests', html: 'Small programs that call your functions with known inputs and check the outputs. Run them after every change.' },
+      ] },
+      { type: 'code', lang: 'js', code:
+`// In a project folder, with Node.js installed:
+//   npm init -y
+//   npm install --save-dev eslint prettier
+//   npx eslint --init         (answer the questions)
+//   npx eslint .              (list problems)
+//   npx prettier --write .    (format every file)
+// Most editors run both for you as you type and when you save.` },
+
+      { type: 'h', text: 'Your first test' },
+      { type: 'p', html: 'A test is just code that compares what a function <b>gives</b> with what it <b>should give</b>. You can start without any library:' },
+      { type: 'code', lang: 'js', code:
+`function check(label, actual, expected) {
+  if (actual === expected) {
+    console.log('✓ ' + label);
+  } else {
+    console.error('✗ ' + label + ': expected ' + expected + ', got ' + actual);
+  }
+}
+
+check('money(9.5)', money(9.5), '€9.50');
+check('money(0)', money(0), '€0.00');` },
+      { type: 'p', html: 'Real projects use a <b>test runner</b> such as Vitest, Jest or the one built into Node.js (<code>node --test</code>). They work the same way, with nicer output: <code>expect(money(9.5)).toBe(\'€9.50\')</code>. Pure functions (chapter JS13) are the easiest to test, which is one more reason to write them.' },
+
+      { type: 'buildalong', title: 'Find three bugs in a broken script', jsMode: true, height: 260,
+        html: '<h2>Your basket</h2>\n<ul id="items"></ul>\n<p id="total"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#total { font-weight: 700; font-size: 1.2rem; }',
+        steps: [
+          { title: 'The broken script', text: 'The basket should list three dishes and say <b>Total: €27.50</b>. Instead the Console shows an error. Read it: <i>Cannot read properties of undefined (reading \'name\')</i>. Something in the loop is <code>undefined</code>…', js: "const basket = [\n  { name: 'Fava', price: 6.5 },\n  { name: 'Gemista', price: 9 },\n  { name: 'Octopus', price: 12 },\n];\n\nlet total = '0';\nfor (let i = 0; i <= basket.length; i++) {\n  const li = document.createElement('li');\n  li.textContent = basket[i].name;\n  document.querySelector('#items').append(li);\n  total = total + basket[i].price;\n}\ndocument.querySelector('#total').textContent = 'Total: ' + total;\n" },
+          { title: 'Bug 1: one step too many', text: 'With <code>i &lt;= basket.length</code>, the loop runs for <code>i = 3</code>, but the last index is 2, so <code>basket[3]</code> is <code>undefined</code>. Use <code>&lt;</code>. The error is gone, but the total says <b>Total: 06.5912</b>. No error now: a silent bug.', js: "const basket = [\n  { name: 'Fava', price: 6.5 },\n  { name: 'Gemista', price: 9 },\n  { name: 'Octopus', price: 12 },\n];\n\nlet total = '0';\nfor (let i = 0; i < basket.length; i++) {\n  const li = document.createElement('li');\n  li.textContent = basket[i].name;\n  document.querySelector('#items').append(li);\n  total = total + basket[i].price;\n}\ndocument.querySelector('#total').textContent = 'Total: ' + total;\n" },
+          { title: 'Bug 2: text, not a number', text: 'A <code>console.log(typeof total)</code> would say <code>string</code>: <code>total</code> started as the text <code>\'0\'</code>, so <code>+</code> glued the prices on as text. Start from the number <code>0</code>. Now the total is <b>Total: 27.5</b>: right value, wrong format.', js: "const basket = [\n  { name: 'Fava', price: 6.5 },\n  { name: 'Gemista', price: 9 },\n  { name: 'Octopus', price: 12 },\n];\n\nlet total = 0;\nfor (let i = 0; i < basket.length; i++) {\n  const li = document.createElement('li');\n  li.textContent = basket[i].name;\n  document.querySelector('#items').append(li);\n  total = total + basket[i].price;\n}\ndocument.querySelector('#total').textContent = 'Total: ' + total;\n" },
+          { title: 'Bug 3: show money as money, and test it', text: 'Use <code>toFixed(2)</code> and the euro sign. Then add two quick tests, so these bugs cannot come back without someone noticing. The Console shows ✓ twice.', js: "const basket = [\n  { name: 'Fava', price: 6.5 },\n  { name: 'Gemista', price: 9 },\n  { name: 'Octopus', price: 12 },\n];\n\nfunction money(n) {\n  return '€' + n.toFixed(2);\n}\n\nfunction sum(list) {\n  return list.reduce((acc, item) => acc + item.price, 0);\n}\n\nfor (const item of basket) {\n  const li = document.createElement('li');\n  li.textContent = item.name;\n  document.querySelector('#items').append(li);\n}\ndocument.querySelector('#total').textContent = 'Total: ' + money(sum(basket));\n\n// Tests\nconsole.assert(sum(basket) === 27.5, 'sum is wrong');\nconsole.log(money(27.5) === '€27.50' ? '✓ money' : '✗ money');\nconsole.log(sum([]) === 0 ? '✓ empty basket' : '✗ empty basket');\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Try the Console methods, then make a test fail on purpose by changing <code>money</code>.' },
+      { type: 'playground', tab: 'js', height: 200,
+        html: '<p>Open the Console panel below.</p>',
+        css: '',
+        js: "function money(n) {\n  return '€' + n.toFixed(2);\n}\n\nconsole.table([{ dish: 'Fava', price: 6.5 }, { dish: 'Octopus', price: 12 }]);\nconsole.count('run');\nconsole.warn('This is a warning');\nconsole.assert(money(1) === '€1.00', 'money(1) should be €1.00');\nconsole.log(money(2.5) === '€2.50' ? '✓ money(2.5)' : '✗ money(2.5)');\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js18-e1', kind: 'practice', tab: 'js', title: 'Write a check() helper', height: 160,
+        task: '<p>Write <code>check(label, actual, expected)</code>: when <code>actual === expected</code> it does <code>console.log(\'✓ \' + label)</code>, otherwise <code>console.error(\'✗ \' + label + …)</code>. Then call it three times to test <code>money</code> with <code>9.5</code>, <code>0</code> and <code>12</code> (expected <code>\'€9.50\'</code>, <code>\'€0.00\'</code>, <code>\'€12.00\'</code>).</p>',
+        html: '<p>Tests run in the Console.</p>',
+        css: '',
+        js: "function money(n) {\n  return '€' + n.toFixed(2);\n}\n\n// Your check() function and three checks here\n",
+        hint: "Three calls such as <code>check('money(9.5)', money(9.5), '€9.50');</code>",
+        solution: { js: "function money(n) {\n  return '€' + n.toFixed(2);\n}\n\nfunction check(label, actual, expected) {\n  if (actual === expected) {\n    console.log('✓ ' + label);\n  } else {\n    console.error('✗ ' + label + ': expected ' + expected + ', got ' + actual);\n  }\n}\n\ncheck('money(9.5)', money(9.5), '€9.50');\ncheck('money(0)', money(0), '€0.00');\ncheck('money(12)', money(12), '€12.00');\n" },
+        checks: [
+          { t: (d) => typeof d.defaultView.check === 'function', msg: 'There is a function called <code>check</code>.' },
+          { t: (d) => CK.logs(d).filter((t) => t.startsWith('✓')).length >= 3, msg: 'Three checks pass and log lines starting with ✓.' },
+          { t: (d) => { const before = CK.errors(d).length; d.defaultView.check('wrong on purpose', 1, 2); return CK.errors(d).length === before + 1 && CK.errors(d).pop().startsWith('✗'); }, msg: 'A failing check logs an error starting with ✗.' },
+          { t: (d) => { const n = CK.logs(d).length; d.defaultView.check('same', 'a', 'a'); return CK.logs(d).length === n + 1; }, msg: 'A passing check logs one line.' },
+        ] },
+      { type: 'exercise', id: 'js18-e2', kind: 'target', tab: 'js', title: 'Make the tests pass', height: 200,
+        task: '<p>The tests are already written. Write <code>ticketPrice(age, base)</code> so all four pass:</p><ul><li>under 5: free (0);</li><li>under 18: half price;</li><li>65 or older: 30% off;</li><li>everyone else: the base price.</li></ul><p>The page then says <b>4 of 4 tests passed</b>.</p>',
+        html: '<p id="result" role="status"></p>',
+        css: '#result { font-weight: 700; font-size: 1.2rem; }',
+        js: "function ticketPrice(age, base) {\n  return base;\n}\n\n// Tests: do not change them\nconst tests = [\n  ['child of 3', ticketPrice(3, 40), 0],\n  ['teenager of 12', ticketPrice(12, 40), 20],\n  ['adult of 30', ticketPrice(30, 40), 40],\n  ['senior of 70', ticketPrice(70, 40), 28],\n];\nlet passed = 0;\nfor (const [label, actual, expected] of tests) {\n  console.assert(actual === expected, label + ': expected ' + expected + ', got ' + actual);\n  if (actual === expected) passed++;\n}\ndocument.querySelector('#result').textContent = passed + ' of ' + tests.length + ' tests passed';\n",
+        hint: 'Use <code>if (age &lt; 5) return 0;</code> first, then <code>age &lt; 18</code>, then <code>age &gt;= 65</code> (return <code>base * 0.7</code>), and <code>return base;</code> at the end. The order matters.',
+        solution: { js: "function ticketPrice(age, base) {\n  if (age < 5) return 0;\n  if (age < 18) return base / 2;\n  if (age >= 65) return base * 0.7;\n  return base;\n}\n\n// Tests: do not change them\nconst tests = [\n  ['child of 3', ticketPrice(3, 40), 0],\n  ['teenager of 12', ticketPrice(12, 40), 20],\n  ['adult of 30', ticketPrice(30, 40), 40],\n  ['senior of 70', ticketPrice(70, 40), 28],\n];\nlet passed = 0;\nfor (const [label, actual, expected] of tests) {\n  console.assert(actual === expected, label + ': expected ' + expected + ', got ' + actual);\n  if (actual === expected) passed++;\n}\ndocument.querySelector('#result').textContent = passed + ' of ' + tests.length + ' tests passed';\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#result')) === '4 of 4 tests passed', msg: 'The page says “4 of 4 tests passed”.' },
+          { t: (d) => { const f = d.defaultView.ticketPrice; return typeof f === 'function' && f(4, 10) === 0 && f(5, 10) === 5 && f(17, 10) === 5 && f(18, 10) === 10 && Math.abs(f(65, 10) - 7) < 1e-9; }, msg: 'The edges are right too: 4 is free, 5 and 17 pay half, 18 pays full, 65 gets 30% off.' },
+          { t: (d) => /\['senior of 70', ticketPrice\(70, 40\), 28\]/.test(CK.js(d)), msg: 'The tests are unchanged.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'No assertion fails.' },
+        ] },
+      { type: 'exercise', id: 'js18-e3', kind: 'fix', tab: 'js', title: 'Find the three bugs', height: 240,
+        task: '<p>This script has three bugs. When they are fixed, the page says <b>Total: €37.00</b> (ticket prices 12 + 8 + 15, plus the booking fee of 2 from the field) and <b>15 islands</b> (loaded from <code>data/islands.json</code>), with no errors. Use the method: read the errors, log the values.</p>',
+        html: '<label for="fee">Booking fee (€)</label>\n<input id="fee" type="number" value="2">\n<p id="total"></p>\n<p id="count"></p>',
+        css: 'input { font: inherit; min-height: 44px; width: 6rem; }\np { font-weight: 700; }',
+        js: "const prices = [12, 8, 15];\nconst fee = document.querySelector('#fee').value;\n\nlet total = 0;\nfor (let i = 0; i <= prices.length; i++) {\n  total = total + prices[i];\n}\ntotal = total + fee;\ndocument.querySelector('#total').textContent = 'Total: €' + Number(total).toFixed(2);\n\nlet islands = [];\nfetch('data/islands.json')\n  .then((response) => response.json())\n  .then((data) => { islands = data; });\ndocument.querySelector('#count').textContent = islands.length + ' islands';\n",
+        hint: 'Bug 1: the loop goes one step too far (<code>prices[3]</code> is <code>undefined</code>, so the total becomes <code>NaN</code>). Bug 2: <code>.value</code> is always text; use <code>Number(…)</code>. Bug 3: the count is written before the data has arrived; write it inside the last <code>.then</code> (or use <code>async</code>/<code>await</code>).',
+        solution: { js: "const prices = [12, 8, 15];\nconst fee = Number(document.querySelector('#fee').value);\n\nlet total = 0;\nfor (let i = 0; i < prices.length; i++) {\n  total = total + prices[i];\n}\ntotal = total + fee;\ndocument.querySelector('#total').textContent = 'Total: €' + total.toFixed(2);\n\nasync function showCount() {\n  const response = await fetch('data/islands.json');\n  const islands = await response.json();\n  document.querySelector('#count').textContent = islands.length + ' islands';\n}\nshowCount();\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#total')) === 'Total: €37.00', msg: 'The page says “Total: €37.00”.' },
+          { t: async (d) => CK.until(() => CK.text(d.querySelector('#count')) === '15 islands'), msg: 'Once the data arrives, the page says “15 islands”.' },
+          { t: (d) => !/<=\s*prices\.length/.test(CK.js(d)), msg: 'The loop stops at the last price (no <code>&lt;=</code>).' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'An error says <code>Cannot read properties of null</code>. What is the most likely cause?', options: ['A typo in a CSS file', '<code>querySelector</code> found nothing', 'The internet is down'], a: 1,
+          why: 'Something you used is <code>null</code>; most often a selector that matched no element, or a script that runs before the HTML exists.' },
+        { q: 'What does a breakpoint do?', options: ['It stops the page for ever', 'It pauses the script at that line so you can see every value', 'It removes the line'], a: 1,
+          why: 'While paused, you can hover variables, step one line at a time and watch expressions.' },
+        { q: 'Which tool would warn you about a variable that is never used?', options: ['Prettier', 'ESLint', 'Lighthouse'], a: 1,
+          why: 'ESLint looks for likely bugs. Prettier only formats; Lighthouse measures the page.' },
+        { q: 'Why are pure functions easy to test?', options: ['They are short', 'The same input always gives the same output, with no page needed', 'They run faster'], a: 1,
+          why: 'You just call them and compare the result. No clicks, no DOM, no waiting.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Method: reproduce, read the error, look at the values, fix the cause, check and add a test.',
+        'An error gives the kind, the message and the file:line; the stack shows how you got there.',
+        'Silent bugs (text instead of numbers, off-by-one, data not loaded yet) need logs or breakpoints.',
+        '<code>console.table</code>, <code>assert</code>, <code>count</code> and <code>debugger;</code> are your microscopes.',
+        'ESLint finds likely bugs; Prettier formats; editors run both as you type.',
+        'A test compares what a function gives with what it should give. Start with a small <code>check()</code>, then use Vitest or <code>node --test</code>.',
+      ] },
+    ],
+  },
   ch31: {
     sub: 'Menus that work with a thumb and a mouse: wrapping, scrolling and a real Menu button, without heavy JavaScript',
     blocks: [
@@ -11002,7 +12057,7 @@ function load(key, fallback) {
   p3: {
     sub: 'The final project: a modern, accessible, responsive landing page for an app, using everything in the course',
     blocks: [
-      { type: 'lead', html: 'This is the last project. You build the landing page of <b>Kaiki</b>, an app for buying Greek ferry tickets. A landing page has one job: explain a product quickly and lead people to one action, here “Get the app”. You will use Level 3 in full: design tokens and dark mode, cascade layers, motion that respects the user, accessible HTML and a professional head. Each of the <b>five steps</b> starts from the result of the one before and is checked at <b>360</b>, <b>768</b> and <b>1280px</b>. Plan about two hours.' },
+      { type: 'lead', html: 'This is the last project. You build the landing page of <b>Kaiki</b>, an app for buying Greek ferry tickets. A landing page has one job: explain a product quickly and lead people to one action, here “Get the app”. You will use Level 3 in full: design tokens and dark mode, cascade layers, motion that respects the user, accessible HTML and a professional head. Each of the <b>seven steps</b> starts from the result of the one before and is checked at <b>360</b>, <b>768</b> and <b>1280px</b>: five steps of HTML and CSS, then two of JavaScript. Plan about three hours.' },
 
       { type: 'h', text: 'The plan' },
       { type: 'table', head: ['Step', 'You build', 'Chapters'], rows: [
@@ -11011,6 +12066,8 @@ function load(key, fallback) {
         ['3', 'The header, a button component with variants, and a hero that becomes two columns', '24, 28, 36'],
         ['4', 'Feature cards, a quote and the plans, with a featured plan', '25, 32, 38'],
         ['5', 'Questions that open and close, the final call to action, the footer, and motion', '22, 37, 40'],
+        ['6', 'JavaScript: a light and dark switch that is saved for the next visit', 'JS3, JS10, JS12'],
+        ['7', 'JavaScript: a ferry search that loads real data and announces its results', 'JS14–JS17'],
       ] },
       { type: 'tip', title: 'A professional workflow', html: 'Check each step with the keyboard too: press <kbd>Tab</kbd> from the top of the preview. The skip link should appear first, then every link and button with a visible focus ring. If your device can switch to dark mode, try that as well.' },
 
@@ -11116,9 +12173,47 @@ function load(key, fallback) {
           ...P3.noScroll,
         ] },
 
+      { type: 'h', text: 'Step 6 · Light and dark mode, saved' },
+      { type: 'p', html: 'Your page already follows the system setting with <code>prefers-color-scheme</code>. Now people can choose for themselves with a button in the header, and the page remembers the choice. The CSS is ready in the CSS tab: rules for <code>:root[data-theme="dark"]</code> and <code>:root[data-theme="light"]</code> set the same tokens. Their selectors are more specific than plain <code>:root</code>, so a choice made with the button wins over the system setting. Your JavaScript only has to set <code>data-theme</code> on the <code>&lt;html&gt;</code> element (chapters JS3, JS10 and JS12).' },
+      { type: 'code', lang: 'js', code: "document.documentElement.dataset.theme = 'dark';   // <html data-theme=\"dark\">\nlocalStorage.setItem('kaiki-theme', 'dark');" },
+      { type: 'exercise', id: 'p3-s6', kind: 'project', full: true, title: 'Step 6 · Light and dark mode, saved', tab: 'js', height: 460,
+        task: '<p>In the JS tab, make the round button <code>.theme-btn</code> in the header switch the theme:</p><ul><li>a function <code>isDark()</code>: if <code>data-theme</code> is set on <code>&lt;html&gt;</code>, it decides; otherwise <code>matchMedia(\'(prefers-color-scheme: dark)\').matches</code> does;</li><li>the button’s <code>aria-pressed</code> is always <code>isDark()</code> (it is a toggle named “Dark mode”);</li><li>a click sets <code>data-theme</code> to the other theme and saves it in <code>localStorage</code> under <code>kaiki-theme</code>;</li><li>on load, a saved theme is put back first.</li></ul>',
+        html: P3.html6, css: P3.css6, js: '// Step 6: light and dark mode, saved for the next visit\n',
+        hint: 'Start with <code>const root = document.documentElement;</code>. <code>setAttribute(\'aria-pressed\', isDark())</code> turns the true or false into text for you.',
+        solution: { js: P3.js6 },
+        checks: [
+          { t: (d) => { const b = d.querySelector('.theme-btn'); const dark = d.defaultView.matchMedia('(prefers-color-scheme: dark)').matches; return b.getAttribute('aria-pressed') === String(dark); }, msg: 'On load, the button’s <code>aria-pressed</code> matches the system setting.' },
+          { t: async (d) => { const b = d.querySelector('.theme-btn'); const before = b.getAttribute('aria-pressed'); await CK.click(b); const now = b.getAttribute('aria-pressed'); return now !== before && d.documentElement.dataset.theme === (now === 'true' ? 'dark' : 'light'); }, msg: 'A click switches <code>data-theme</code> on <code>&lt;html&gt;</code> and updates <code>aria-pressed</code>.' },
+          { t: async (d) => { const b = d.querySelector('.theme-btn'); if (d.documentElement.dataset.theme !== 'dark') await CK.click(b); return d.documentElement.dataset.theme === 'dark' && CK.isColor(d.body, 'background-color', '#0f151d') && b.getAttribute('aria-pressed') === 'true'; }, msg: 'In dark mode, the page uses the dark colours.' },
+          { t: async (d) => { const b = d.querySelector('.theme-btn'); if (d.documentElement.dataset.theme !== 'dark') await CK.click(b); const d2 = await CK.revisit(d); return d2.documentElement.dataset.theme === 'dark' && d2.querySelector('.theme-btn').getAttribute('aria-pressed') === 'true' && CK.isColor(d2.body, 'background-color', '#0f151d'); }, msg: 'On the next visit, the page is still dark and the button is pressed.' },
+          { t: async (d) => { const b = d.querySelector('.theme-btn'); await CK.click(b); await CK.click(b); const t = d.documentElement.dataset.theme; const d2 = await CK.revisit(d); return d2.documentElement.dataset.theme === t; }, msg: 'Every click is saved, light as well as dark.' },
+          ...P3.noScroll,
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'h', text: 'Step 7 · Find a ferry' },
+      { type: 'p', html: 'Last step: a real search. The section <b>Find a ferry</b> is already in the HTML, but with <code>hidden</code>: without JavaScript it could not work, so the script shows it (this is called <b>progressive enhancement</b>). The script loads <code>data/timetable.json</code> (chapter JS14), shows the routes and filters them as people type, with a debounce (chapters JS15 and JS16), and tells screen reader users how many ferries it found (chapter JS17). The JSON file looks like this:' },
+      { type: 'code', lang: 'js', code: '{\n  "updated": "2026-12-01",\n  "routes": [\n    { "from": "Piraeus", "to": "Naxos", "depart": "07:25", "hours": 5.5, "price": 39, "company": "Blue Star" },\n    …\n  ]\n}' },
+      { type: 'exercise', id: 'p3-s7', kind: 'project', full: true, title: 'Step 7 · Find a ferry', tab: 'js', height: 460,
+        task: '<p>Below your step 6 code:</p><ul><li>show the section <code>.routes</code> (<code>hidden = false</code>);</li><li>while loading, <code>#route-status</code> says <b>Loading the timetable…</b>; on failure it says <b>Sorry, the timetable could not be loaded. Please try again later.</b>;</li><li>show each route as <code>&lt;li class="route"&gt;</code> in <code>#route-list</code>, with an <code>&lt;h3&gt;</code> like <b>Piraeus → Naxos</b> and a <code>&lt;p&gt;</code> like <b>07:25 · 5.5 h · €39</b>;</li><li>filter by destination (<code>to</code>), ignoring case and spaces, 200 ms after the last key press;</li><li>the status says <b>12 ferries.</b>, <b>2 ferries to “nax”.</b>, <b>1 ferry to “kea”.</b> or <b>No ferries to “zzz”.</b></li></ul>',
+        html: P3.html6, css: P3.css6, js: P3.js6 + '\n// Step 7: find a ferry\n',
+        hint: 'Reuse the timetable build-along of chapter JS15 and the <code>debounce</code> function of chapter JS16. Keep the loaded routes in a variable, and let one function <code>showRoutes()</code> draw the list and the status from it.',
+        solution: { js: P3.js7 },
+        checks: [
+          { t: (d) => d.querySelector('.routes') && !d.querySelector('.routes').hidden, msg: 'The search section is shown.' },
+          { t: async (d) => (await CK.until(() => d.querySelectorAll('#route-list li.route').length === 12)) && CK.text(d.querySelector('#route-status')) === '12 ferries.', msg: 'Once loaded, 12 routes are listed and the status says “12 ferries.”' },
+          { t: async (d) => { await CK.until(() => d.querySelectorAll('#route-list li.route').length === 12); const li = d.querySelector('#route-list li.route'); return CK.text(li.querySelector('h3')) === 'Piraeus → Naxos' && CK.text(li.querySelector('p')) === '07:25 · 5.5 h · €39'; }, msg: 'Each route shows “Piraeus → Naxos” and “07:25 · 5.5 h · €39”.' },
+          { t: async (d) => { await CK.until(() => d.querySelectorAll('#route-list li.route').length === 12); await CK.type(d.querySelector('#route-search'), ' NAX '); await CK.wait(60); const early = d.querySelectorAll('#route-list li').length; await CK.wait(350); return early === 12 && d.querySelectorAll('#route-list li').length === 2 && CK.text(d.querySelector('#route-status')) === '2 ferries to “nax”.'; }, msg: 'Typing “ NAX ” shows 2 ferries after a short pause (debounced), and the status says so.' },
+          { t: async (d) => { await CK.until(() => d.querySelectorAll('#route-list li.route').length === 12); await CK.type(d.querySelector('#route-search'), 'kea'); await CK.wait(400); const one = CK.text(d.querySelector('#route-status')) === '1 ferry to “kea”.'; await CK.type(d.querySelector('#route-search'), 'zzz'); await CK.wait(400); return one && d.querySelectorAll('#route-list li').length === 0 && CK.text(d.querySelector('#route-status')) === 'No ferries to “zzz”.'; }, msg: 'One result says “1 ferry”; no results say “No ferries to “zzz”.”' },
+          { t: (d) => d.querySelector('#route-status').getAttribute('role') === 'status' && /Loading the timetable…/.test(CK.js(d)) && /Sorry, the timetable could not be loaded/.test(CK.js(d)) && /catch/.test(CK.js(d)), msg: 'There is a loading message, and errors are caught with a friendly message.' },
+          { t: async (d) => { const b = d.querySelector('.theme-btn'); const before = b.getAttribute('aria-pressed'); await CK.click(b); return b.getAttribute('aria-pressed') !== before; }, msg: 'The theme button from step 6 still works.' },
+          ...P3.noScroll,
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
       { type: 'h', text: 'You did it' },
-      { type: 'p', html: 'Look at your page at every width, in light and dark mode, with the keyboard, and with the checklist of chapter 35. It is responsive to the screen <i>and</i> to the person, accessible, ready for search and sharing, and organised so that you or someone else can change it next year. That is professional front-end work. <b>Congratulations on finishing CSS School!</b>' },
-      { type: 'p', html: 'Where to go next: put your three projects online (GitHub Pages and Netlify are free), keep the <b>Responsive Lab</b> open while you work on your own pages, and read MDN Web Docs whenever you meet a property you do not know. Then learn JavaScript, the third language of the web.' },
+      { type: 'p', html: 'Look at your page at every width, in light and dark mode, with the keyboard, and with the checklist of chapter 35. It is responsive to the screen <i>and</i> to the person, accessible, ready for search and sharing, and organised so that you or someone else can change it next year. With the theme switch and the ferry search it also <i>does</i> things, loads real data and stays usable for everyone. That is professional front-end work. <b>Congratulations on finishing the main course!</b>' },
+      { type: 'p', html: 'Where to go next: put your projects online (GitHub Pages and Netlify are free), keep the <b>Responsive Lab</b> open while you work on your own pages, and read MDN Web Docs whenever you meet something you do not know. For one more challenge, build the optional <b>Project 4</b>: a full ferry timetable app.' },
       { type: 'takeaways', items: [
         'A landing page explains one product quickly and leads to one action.',
         'Write the full HTML first, with the head, landmarks and real elements; then style in layers.',
@@ -11414,7 +12509,7 @@ const BASE_CSS = '@layer preview-base{body{font-family:system-ui,-apple-system,"
 
 /* Turn the learner's code into a full document for an iframe.
    full: the code is already a whole page (chapter 2 onwards), so do not wrap it. */
-function buildDoc(html, css, full, js) {
+function buildDoc(html, css, full, js, files) {
   const style = `<style>${BASE_CSS}</style>` + (css ? `<style>${css}</style>` : '') + (js !== undefined ? JS_PRELUDE : '');
   let doc;
   if (full) {
@@ -11427,7 +12522,19 @@ function buildDoc(html, css, full, js) {
   /* The learner's script goes last in the body. Its first line number is passed on,
      so error messages can say "line 3" of their own code. */
   const at = /<\/body>/i.test(doc) ? doc.search(/<\/body>/i) : doc.length;
-  const before = doc.slice(0, at) + '<script>\n';
+  /* With extra files, the learner's script is a module, and an import map serves each
+     file (as a data: URL) under its own name, so import … from './format.js' works. */
+  let map = '';
+  if (files && Object.keys(files).length) {
+    /* './x.js' cannot be resolved from inside a data: URL, so every import of one of
+       the files is pointed at a made-up address, cs:x.js, which the import map serves. */
+    const fix = (src) => src.replace(/((?:from|import)\s*\(?\s*)(['"])\.\/([\w.-]+)\2/g, (m, a, q, n) => (n in files ? `${a}${q}cs:${n}${q}` : m));
+    const imports = {};
+    for (const [name, src] of Object.entries(files)) imports['cs:' + name] = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(fix(src));
+    js = fix(js);
+    map = `<script type="importmap">${JSON.stringify({ imports }).replace(/<\//g, '<\\/')}<\/script>`;
+  }
+  const before = doc.slice(0, at) + map + (map ? '<script type="module">\n' : '<script>\n');
   const line0 = before.split('\n').length;
   return before.replace('data-js-line0="0"', `data-js-line0="${line0}"`) + js.replace(/<\/script/gi, '<\\/script') + '\n<\/script>' + doc.slice(at);
 }
@@ -11472,7 +12579,21 @@ const JS_PRELUDE = `<script data-js-line0="0">(function () {
     var orig = console[k];
     console[k] = function () { send(k === 'info' ? 'log' : k, [].map.call(arguments, show).join(' ')); try { orig.apply(console, arguments); } catch (e) {} };
   });
-  window.addEventListener('error', function (e) { send('error', e.message, e.lineno >= line0 ? e.lineno - line0 + 1 : 0); });
+  console.table = function (v) { send('log', show(v)); };
+  console.assert = function (ok) { if (!ok) send('error', 'Assertion failed: ' + [].slice.call(arguments, 1).map(show).join(' ')); };
+  var counts = {};
+  console.count = function (l) { l = l === undefined ? 'default' : String(l); counts[l] = (counts[l] || 0) + 1; send('log', l + ': ' + counts[l]); };
+  window.addEventListener('error', function (e) {
+    var where = e.lineno >= line0 ? e.lineno - line0 + 1 : 0;
+    if (e.filename && e.filename.indexOf('data:') === 0) {
+      /* an error inside one of the extra files: name the file */
+      try {
+        var m = JSON.parse(document.querySelector('script[type=importmap]').textContent).imports;
+        for (var k in m) if (m[k] === e.filename) { send('error', e.message + ' (in ' + k.slice(3) + ', line ' + e.lineno + ')', 0); return; }
+      } catch (x) {}
+    }
+    send('error', e.message, where);
+  });
   /* Links to "#id" would load the course page inside the preview (its base address is the course's).
      Scroll to the target instead, unless the learner's own script already handled the click. */
   window.addEventListener('click', function (e) {
@@ -11489,7 +12610,7 @@ const JS_PRELUDE = `<script data-js-line0="0">(function () {
 function explainError(text) {
   const t = String(text);
   let m;
-  if ((m = t.match(/Cannot read properties of (null|undefined) \(reading '([^']+)'\)/))) return `You used .${m[2]} on something that is ${m[1]}. Often a querySelector found nothing: check the selector, and that the element exists in the HTML.`;
+  if ((m = t.match(/Cannot read properties of (null|undefined) \(reading '([^']+)'\)/))) return `You used .${m[2]} on something that is ${m[1]}. ` + (m[1] === 'null' ? 'Often a querySelector found nothing: check the selector, and that the element exists in the HTML.' : 'Often a list index is past the end (the last index is length - 1), or a property or variable was never set.');
   if ((m = t.match(/Cannot set properties of (null|undefined) \(setting '([^']+)'\)/))) return `You set .${m[2]} on something that is ${m[1]}. Check that the element was found.`;
   if ((m = t.match(/(\w+) is not defined/))) return `“${m[1]}” does not exist here. Check the spelling (capitals count), or declare it with const or let first.`;
   if ((m = t.match(/([\w.]+) is not a function/))) return `${m[1]} is not a function. Check the spelling, and that you call it on the right thing.`;
@@ -11564,17 +12685,21 @@ function devicePreview(box, opts = {}) {
 
 /* Code editors: one textarea per language, with tabs when there are two. */
 function makeEditors(box, code, onChange) {
-  const langs = ['html', ...(code.css !== undefined ? ['css'] : []), ...(code.js !== undefined ? ['js'] : [])];
+  /* Extra JavaScript files (modules) get a tab each, named after the file: "f:format.js". */
+  const fileNames = Object.keys(code.files || {});
+  const langs = ['html', ...(code.css !== undefined ? ['css'] : []), ...(code.js !== undefined ? ['js'] : []), ...fileNames.map((n) => 'f:' + n)];
   const first = langs.includes(code.tab) ? code.tab : langs[0];
+  const label = (l) => (l.startsWith('f:') ? l.slice(2) : l.toUpperCase());
   const tabs = langs.length > 1
-    ? `<div class="pg-tabs" role="tablist">${langs.map((l) => `<button type="button" class="pg-tab" role="tab" data-lang="${l}" aria-selected="${l === first}">${l.toUpperCase()}</button>`).join('')}</div>`
+    ? `<div class="pg-tabs" role="tablist">${langs.map((l) => `<button type="button" class="pg-tab${l.startsWith('f:') ? ' file' : ''}" role="tab" data-lang="${esc(l)}" aria-selected="${l === first}">${esc(label(l))}</button>`).join('')}</div>`
     : '<span class="pill">HTML</span>';
-  const areas = langs.map((l) => `<textarea data-lang="${l}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${l.toUpperCase()} code" ${l === first ? '' : 'hidden'}></textarea>`).join('');
+  const areas = langs.map((l) => `<textarea data-lang="${esc(l)}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${esc(label(l))} code" ${l === first ? '' : 'hidden'}></textarea>`).join('');
+  const valueOf = (c, l) => (l.startsWith('f:') ? (c.files || {})[l.slice(2)] : c[l]) || '';
   box.insertAdjacentHTML('beforeend', areas);
   const ta = {};
   box.querySelectorAll('textarea').forEach((t) => {
     ta[t.dataset.lang] = t;
-    t.value = code[t.dataset.lang] || '';
+    t.value = valueOf(code, t.dataset.lang);
     let timer;
     t.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(onChange, 250); });
     t.addEventListener('keydown', (e) => {
@@ -11594,8 +12719,11 @@ function makeEditors(box, code, onChange) {
   return {
     tabs,
     bindTabs(root) { root.querySelectorAll('.pg-tab').forEach((b) => b.addEventListener('click', () => select(b.dataset.lang))); },
-    get() { return { html: ta.html.value, css: ta.css ? ta.css.value : '', js: ta.js ? ta.js.value : undefined }; },
-    set(c) { Object.entries(ta).forEach(([l, t]) => { t.value = c[l] || ''; fitRows(t); }); onChange(); },
+    get() {
+      const files = fileNames.length ? Object.fromEntries(fileNames.map((n) => [n, ta['f:' + n].value])) : undefined;
+      return { html: ta.html.value, css: ta.css ? ta.css.value : '', js: ta.js ? ta.js.value : undefined, files };
+    },
+    set(c) { Object.entries(ta).forEach(([l, t]) => { t.value = valueOf(c, l); fitRows(t); }); onChange(); },
   };
 }
 function fitRows(t) { t.rows = Math.min(22, Math.max(6, t.value.split('\n').length + 1)); }
@@ -11607,7 +12735,7 @@ function mountPlayground(el, b) {
     <div class="pg-label">Result · change the code above and watch it update</div>
     <div class="preview"></div>`;
   const pv = devicePreview($('.preview', el), { height: b.height || 320, width: b.width || 360, title: 'Playground result' });
-  const run = () => { const c = ed.get(); pv.show(buildDoc(c.html, c.css, b.full, c.js)); };
+  const run = () => { const c = ed.get(); pv.show(buildDoc(c.html, c.css, b.full, c.js, c.files)); };
   const ed = makeEditors($('.editors', el), b, run);
   $('.tabs-slot', el).outerHTML = ed.tabs;
   ed.bindTabs(el);
@@ -11626,8 +12754,9 @@ function mountBuildAlong(el, b) {
   el.innerHTML = `<div class="ba-top"><div class="eyebrow">🧱 Build along</div><h3 style="margin:0">${esc(b.title)}</h3>
       <div class="ba-steps" role="group" aria-label="Steps">${b.steps.map((s, k) => `<button type="button" data-k="${k}" aria-label="Step ${k + 1}: ${esc(s.title)}">${k + 1}</button>`).join('')}</div>
       <div class="ba-text" aria-live="polite"></div></div>
-    ${b.cssMode ? '<div class="pg-label">CSS</div>' : b.jsMode ? '<div class="pg-label">JavaScript</div>' : ''}
-    <pre class="code"><code></code></pre>
+    ${b.cssMode ? '<div class="pg-label">CSS</div>' : b.jsMode ? `<div class="pg-label">${b.files ? 'main.js (the JS tab)' : 'JavaScript'}</div>` : ''}
+    <pre class="code main-code"><code></code></pre>
+    ${b.jsMode && b.files ? '<div class="ba-files"></div>' : ''}
     ${!b.cssMode && !b.jsMode && b.steps.some((st) => st.css) ? '<div class="ba-css" hidden><div class="pg-label">CSS</div><pre class="code"><code></code></pre></div>' : ''}
     ${b.cssMode ? '<details class="ba-html"><summary>Show the HTML (it stays the same)</summary><pre class="code"><code>' + highlightHTML(b.html) + '</code></pre></details>' : ''}
     ${b.jsMode ? `<details class="ba-html"><summary>Show the HTML${b.css ? ' and CSS' : ''} (they stay the same)</summary><pre class="code"><code>${highlightHTML(b.html)}</code></pre>${b.css ? `<pre class="code"><code>${highlightCSS(b.css)}</code></pre>` : ''}</details>` : ''}
@@ -11645,7 +12774,15 @@ function mountBuildAlong(el, b) {
       const h = b.cssMode ? highlightCSS(l) : b.jsMode ? highlightJS(l) : highlightHTML(l);
       return k && l.trim() && !before.has(l.trimEnd()) ? `<mark class="new">${h}</mark>` : h;
     });
-    $('pre.code code', el).innerHTML = lines.join('\n');
+    $('pre.main-code code', el).innerHTML = lines.join('\n');
+    const filesBox = $('.ba-files', el);
+    if (filesBox) {
+      const now = step.files || b.files, prev = k ? (b.steps[k - 1].files || b.files) : {};
+      filesBox.innerHTML = Object.entries(now).map(([n, src]) => {
+        const old = k ? lineSet(prev[n] || '') : new Set();
+        return `<div class="pg-label">${esc(n)}</div><pre class="code"><code>${src.split('\n').map((l) => { const h = highlightJS(l); return k && l.trim() && !old.has(l.trimEnd()) ? `<mark class="new">${h}</mark>` : h; }).join('\n')}</code></pre>`;
+      }).join('');
+    }
     const cssBox = $('.ba-css', el);
     if (cssBox) {
       cssBox.hidden = !step.css;
@@ -11657,7 +12794,7 @@ function mountBuildAlong(el, b) {
     }
     $('.ba-text', el).innerHTML = `<h3>Step ${k + 1} of ${b.steps.length}: ${esc(step.title)}</h3><p>${step.text}</p>`;
     const js = step.js !== undefined ? step.js : b.js;
-    pv.show(b.jsMode ? buildDoc(b.html, b.css, b.full, step.js) : b.cssMode ? buildDoc(b.html, step.css, b.full, js) : buildDoc(step.code, step.css, b.full, js));
+    pv.show(b.jsMode ? buildDoc(b.html, b.css, b.full, step.js, step.files || b.files) : b.cssMode ? buildDoc(b.html, step.css, b.full, js) : buildDoc(step.code, step.css, b.full, js));
     el.querySelectorAll('.ba-steps button').forEach((x) => {
       const n = +x.dataset.k;
       x.classList.toggle('seen', seen.has(n));
@@ -11716,6 +12853,7 @@ function mountExercise(el, b) {
   if (b.solution.html === undefined) b.solution.html = b.html; /* CSS-only solutions keep the start HTML */
   if (b.solution.css === undefined) b.solution.css = b.css; /* HTML-only solutions keep the start CSS */
   if (b.solution.js === undefined) b.solution.js = b.js; /* and the start JavaScript */
+  if (b.files) b.solution.files = { ...b.files, ...(b.solution.files || {}) };
   const [cls, kindName] = EX_KINDS[b.kind];
   const solved = () => state.ex && state.ex[b.id];
   el.innerHTML = `<div class="ex-head"><span class="ex-kind ${cls}">${kindName}</span><h3>${esc(b.title)}</h3><span class="solved-slot"></span></div>
@@ -11741,12 +12879,12 @@ function mountExercise(el, b) {
   let tv = null;
   if (b.kind === 'target' || b.kind === 'project') {
     tv = devicePreview($('.target-view', el), { height: b.height || 260, width: b.width || 360, title: 'Target page' });
-    tv.show(buildDoc(b.solution.html, b.solution.css, b.full, b.solution.js));
+    tv.show(buildDoc(b.solution.html, b.solution.css, b.full, b.solution.js, b.solution.files));
     tv.onWidth((w) => pv.setWidth(w, true));
     pv.onWidth((w) => tv.setWidth(w, true));
   }
-  const start = { html: b.html, css: b.css, js: b.js, tab: b.tab };
-  const doc = () => { const c = ed.get(); return buildDoc(c.html, c.css, b.full, c.js); };
+  const start = { html: b.html, css: b.css, js: b.js, files: b.files, tab: b.tab };
+  const doc = () => { const c = ed.get(); return buildDoc(c.html, c.css, b.full, c.js, c.files); };
   const ed = makeEditors($('.editors', el), start, () => pv.show(doc()));
   $('.tabs-slot', el).outerHTML = ed.tabs;
   ed.bindTabs(el);
@@ -11776,6 +12914,7 @@ function mountExercise(el, b) {
       ${b.solution.html !== b.html ? `<pre class="code"><code>${highlightHTML(b.solution.html)}</code></pre>` : ''}
       ${b.solution.css && b.solution.css !== b.css ? `<pre class="code"><code>${highlightCSS(b.solution.css)}</code></pre>` : ''}
       ${b.solution.js ? `<pre class="code"><code>${highlightJS(b.solution.js)}</code></pre>` : ''}
+      ${Object.entries(b.solution.files || {}).filter(([n, src]) => src !== (b.files || {})[n]).map(([n, src]) => `<div class="pg-label">${esc(n)}</div><pre class="code"><code>${highlightJS(src)}</code></pre>`).join('')}
       ${b.explain ? `<p>${b.explain}</p>` : ''}
       <p><button type="button" class="small-btn use-sol">Put it in the editor</button></p></aside>`;
     $('.use-sol', report).addEventListener('click', () => ed.set(b.solution));
