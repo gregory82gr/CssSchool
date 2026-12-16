@@ -1,0 +1,21 @@
+# Web School · Node.js exercises
+
+These are the exercises for **Level 4 · Node.js** of Web School. Each folder is one exercise, named after its chapter (for example `71-hello` belongs to chapter 71).
+
+## What you need
+
+- **Node.js 22 or newer** (Web School uses Node.js 26 LTS). See *Set up Node.js* in Web School.
+- A code editor, for example Visual Studio Code.
+- No internet: nothing needs to be installed with npm.
+
+## How to do an exercise
+
+1. Open a terminal in this folder (in VS Code: *Terminal → New Terminal*).
+2. Go into the exercise folder, for example: `cd 71-hello`
+3. Read its `README.md`, and change the file it names.
+4. Check your work: `node --test`
+5. Every test shows ✔ when you are done. A ✖ comes with a message that says what is still wrong.
+
+To check every exercise at once, run `npm test` in this folder.
+
+Stuck? Each exercise in Web School has a hint and the solution.

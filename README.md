@@ -1,11 +1,11 @@
-# Web School · HTML, CSS, JavaScript & TypeScript
+# Web School · HTML, CSS, JavaScript, TypeScript & Node.js
 
-A free course in clear, simple English that teaches HTML, CSS, JavaScript and TypeScript, with responsive design in every chapter.
+A free course in clear, simple English that teaches HTML, CSS, JavaScript, TypeScript and Node.js, with responsive design in every chapter.
 
-- **Three levels**, from first web page to modern, accessible, type-safe apps.
+- **Four levels**, from first web page to modern, accessible, type-safe apps, and then the server side with Node.js and a REST API.
 - Every chapter has a build-along, a live playground with phone, tablet and desktop previews, three automatically checked exercises, a quiz and takeaways.
 - Four projects, from a personal profile page to a ferry timetable app that works offline and is written in TypeScript.
-- Extra pages: Responsive Lab, Glossary, Help and About.
+- Extra pages: Responsive Lab, Glossary, Help, About, and Set up Node.js (an install guide for Windows, macOS and Linux).
 
 ## Run it
 
@@ -18,6 +18,15 @@ python3 -m http.server 8000
 then open http://localhost:8000/.
 
 Progress is saved in the browser only. There is no account, no tracking and no build step.
+
+## Node.js exercises (Level 4)
+
+Level 4 has exercises that run on the learner's computer with Node.js (22 or newer; the course uses 26 LTS). They use only Node's built-in modules and test runner, with no npm dependencies.
+
+- `node-exercises/`: the starter kit that learners download, one folder per exercise, each with a README, a starter file and a `.test.js` file.
+- `node-exercises-solutions/`: the solution files, laid over the starter files.
+- `downloads/web-school-node-exercises.zip`: the download, built with `python3 tools/build-node-zip.py`.
+- `node tools/check-node-exercises.mjs` checks that every starter fails its tests and every solution passes. GitHub Actions runs it with Node 22 and 26, and checks that the zip is up to date.
 
 ## Third-party code
 
