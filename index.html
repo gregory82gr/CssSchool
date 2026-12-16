@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Web School · Learn HTML, CSS, JavaScript and TypeScript, step by step</title>
 <meta name="description" content="A free course that teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, with responsive design at its heart.">
 <style>
@@ -786,6 +786,90 @@ h2, h3 { font-weight: 600; }
 .lab-bar select, .spec-in { border-radius: 8px; border-color: var(--m3-outline); }
 
 @media (prefers-reduced-motion: reduce) { .m3-ripple { display: none; } }
+/* ============================================================
+   Mobile experience (phones and small tablets, below 960px)
+   ============================================================ */
+:root { --bb: 0px; }
+.fs-bar { display: none; }
+.fs-btn { display: none; }
+@media (max-width: 959px) {
+  :root { --bb: calc(64px + env(safe-area-inset-bottom)); }
+  /* Bottom navigation bar: the rail moves to the bottom of the screen */
+  .rail {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+    display: flex; justify-content: space-around; align-items: stretch;
+    height: var(--bb); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--m3-surface-container); box-shadow: 0 -1px 0 var(--m3-outline-variant);
+    transition: transform 0.25s ease;
+  }
+  .bb-hide .rail { transform: translateY(100%); }
+  .rail-item {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem;
+    text-decoration: none; color: var(--m3-on-surface-variant); font-size: 0.75rem; font-weight: 500;
+  }
+  .rail-item:nth-child(n+6) { display: none; }
+  .rail-ico { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 999px; transition: background-color 0.2s; }
+  .rail-ico svg { width: 22px; height: 22px; }
+  .rail-item[aria-current] { color: var(--m3-on-surface); font-weight: 700; }
+  .rail-item[aria-current] .rail-ico { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+  .rail-item:focus-visible { outline: 0; }
+  .rail-item:focus-visible .rail-ico { outline: 3px solid var(--accent); outline-offset: 2px; }
+  main { padding-bottom: calc(var(--bb) + 3rem); }
+  .sidebar { padding-bottom: calc(var(--bb) + 1rem); }
+
+  /* Build along: Back / Next stay at the bottom of the screen while you read */
+  .ba { overflow: clip; }
+  .ba-nav {
+    position: sticky; bottom: var(--bb); z-index: 5;
+    background: var(--panel); box-shadow: 0 -1px 0 var(--m3-outline-variant);
+    transition: bottom 0.25s ease;
+  }
+  .bb-hide .ba-nav { bottom: 0; }
+  .ba-nav .btn { flex: 1; }
+
+  /* Full-screen editor */
+  .fs-btn { display: inline-flex; align-items: center; margin-left: auto; }
+  .fs-lock, .fs-lock body { overflow: hidden; }
+  .fs-on {
+    position: fixed; inset: 0; z-index: 70; margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+    display: flex !important; flex-direction: column; overflow: hidden;
+    background: var(--panel); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .fs-on .fs-bar {
+    display: flex; align-items: center; gap: 0.5rem; flex: none;
+    padding: 0.35rem 0.6rem; background: var(--m3-surface-container); box-shadow: 0 1px 0 var(--m3-outline-variant);
+  }
+  .fs-on .fs-btn { display: none; }
+  .fs-views { display: flex; flex: 1; justify-content: center; }
+  .fs-view {
+    min-height: 40px; padding: 0 0.95rem; border: 1px solid var(--m3-outline); margin-left: -1px;
+    background: transparent; color: var(--m3-on-surface); font: inherit; font-size: 0.9rem; font-weight: 500; cursor: pointer;
+  }
+  .fs-view:first-child { border-radius: 999px 0 0 999px; margin-left: 0; }
+  .fs-view:last-child { border-radius: 0 999px 999px 0; }
+  .fs-view[aria-pressed="true"] { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); font-weight: 700; }
+  .fs-view[aria-pressed="true"]::before { content: "✓ "; }
+  .fs-check { min-height: 40px; padding: 0 1rem; }
+  /* Pieces that fill the free height */
+  .fs-on .code-wrap, .fs-on .tv-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .fs-on .editors { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .fs-on .editors textarea:not([hidden]) { flex: 1; min-height: 0; resize: none; font-size: 16px; }
+  .fs-on .preview, .fs-on .target-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .fs-on .stage { flex: 1; min-height: 0; }
+  .fs-on .console { max-height: 30vh; }
+  .fs-on .pg-label.res { display: none; }
+  /* Show one view at a time */
+  .fs-on[data-view="code"] :is(.res, .tv-wrap) { display: none !important; }
+  .fs-on[data-view="result"] :is(.pg-head, .editors, .tv-wrap) { display: none !important; }
+  .fs-on[data-view="target"] .code-wrap { display: none !important; }
+}
+/* Touch screens: bigger targets for the small controls */
+@media (pointer: coarse), (max-width: 959px) {
+  .small-btn, .pg-tab, .device-bar .dev, .xp-opt, .lab-bar select { min-height: 44px; }
+  .ba-steps button { min-width: 44px; min-height: 44px; }
+  .gl-letters a { min-width: 44px; min-height: 44px; }
+  .nav-link, .nav-level summary { min-height: 44px; }
+}
 </style>
 </head>
 <body>
@@ -13999,12 +14083,22 @@ function renderRail(active) {
     { id: 'learn', href: `#${inCourse ? active : next.id}`, label: 'Learn', on: inCourse },
     ...EXTRA.map((x) => ({ id: x.id, href: `#${x.id}`, label: x.short, on: active === x.id })),
   ];
+  document.documentElement.classList.remove('bb-hide');
   $('#rail').innerHTML = dests.map((d) => `<a class="rail-item" href="${d.href}" ${d.on ? 'aria-current="page"' : ''}><span class="rail-ico">${icon(d.id)}</span><span class="rail-label">${d.label}</span></a>`).join('');
 }
 
 /* Top app bar takes a darker surface once the page scrolls under it */
 const topbar = $('.topbar');
-addEventListener('scroll', () => topbar.classList.toggle('scrolled', scrollY > 4), { passive: true });
+let lastY = scrollY;
+addEventListener('scroll', () => {
+  topbar.classList.toggle('scrolled', scrollY > 4);
+  /* On phones the bottom bar hides while you read down, and comes back when you scroll up */
+  const dy = scrollY - lastY;
+  if (Math.abs(dy) > 8) {
+    document.documentElement.classList.toggle('bb-hide', dy > 0 && scrollY > 120);
+    lastY = scrollY;
+  }
+}, { passive: true });
 
 /* Ripple on press, as in Material Design (skipped when less motion is asked for) */
 const RIPPLE = '.btn, .small-btn, .pg-tab, .icon-btn, .nav-link, .nav-level summary, .device-bar .dev, .xp-opt, .ba-steps button, .q-opts button, .gl-letters a, .rail-item .rail-ico';
@@ -14471,10 +14565,13 @@ function devicePreview(box, opts = {}) {
   function layout() {
     const avail = stage.clientWidth || W;
     const s = Math.min(1, avail / W);
+    /* In full-screen mode the stage takes the free height; otherwise it has a fixed height. */
+    const fill = stage.closest('.fs-on');
+    if (fill) stage.style.height = ''; else stage.style.height = H + 'px';
+    const h = (fill && stage.clientHeight) || H;
     frame.style.width = W + 'px';
-    frame.style.height = Math.round(H / s) + 'px';
+    frame.style.height = Math.round(h / s) + 'px';
     frame.style.transform = s < 1 ? `scale(${s})` : '';
-    stage.style.height = H + 'px';
     note.hidden = s >= 1;
     note.textContent = `shown at ${Math.round(s * 100)}%`;
     range.value = W;
@@ -14560,13 +14657,60 @@ function makeEditors(box, code, onChange) {
 }
 function fitRows(t) { t.rows = Math.min(22, Math.max(6, t.value.split('\n').length + 1)); }
 
+/* Full screen on phones and tablets: code and result take the whole screen,
+   one at a time, with a Code / Result (/ Target) switch at the top. */
+function addFullscreen(box, head, opts = {}) {
+  const views = [['code', 'Code'], ['result', 'Result'], ...(opts.target ? [['target', 'Target']] : [])];
+  head.insertAdjacentHTML('beforeend', '<button type="button" class="small-btn fs-btn" aria-label="Open the editor in full screen">⛶ Full screen</button>');
+  box.insertAdjacentHTML('afterbegin', `<div class="fs-bar">
+      <button type="button" class="icon-btn fs-close" aria-label="Close full screen">✕</button>
+      <div class="fs-views" role="group" aria-label="Show">${views.map(([v, n]) => `<button type="button" class="fs-view" data-view="${v}" aria-pressed="false">${n}</button>`).join('')}</div>
+      ${opts.check ? '<button type="button" class="btn fs-check">Check</button>' : ''}
+    </div>`);
+  const btn = $('.fs-btn', head);
+  function view(v) {
+    box.dataset.view = v;
+    box.querySelectorAll('.fs-view').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  }
+  function open() {
+    view(box.dataset.view || 'code');
+    box.classList.add('fs-on');
+    document.documentElement.classList.add('fs-lock');
+    $('.fs-close', box).focus();
+  }
+  function close() {
+    box.classList.remove('fs-on');
+    document.documentElement.classList.remove('fs-lock');
+    box.scrollIntoView({ block: 'start' });
+    btn.focus({ preventScroll: true });
+  }
+  btn.addEventListener('click', open);
+  $('.fs-close', box).addEventListener('click', close);
+  box.querySelectorAll('.fs-view').forEach((b) => b.addEventListener('click', () => view(b.dataset.view)));
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.classList.contains('fs-on')) { e.stopPropagation(); close(); } });
+  if (opts.check) $('.fs-check', box).addEventListener('click', () => { close(); opts.check(); });
+}
+
+/* A sideways swipe on an element calls back(-1) or back(1). Vertical scrolling is left alone. */
+function onSwipe(el, back) {
+  let x0 = null, y0 = 0;
+  el.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < Math.abs(dx) * 0.6) back(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
+
 function mountPlayground(el, b) {
   el.innerHTML = `<div class="pg-head"><span class="title">🧪 Playground${b.title ? ' · ' + esc(b.title) : ''}</span><span class="tabs-slot"></span>
       <button type="button" class="small-btn reset">Reset</button></div>
     <div class="editors"></div>
-    <div class="pg-label">Result · change the code above and watch it update</div>
-    <div class="preview"></div>`;
+    <div class="pg-label res">Result · change the code above and watch it update</div>
+    <div class="preview res"></div>`;
   const pv = devicePreview($('.preview', el), { height: b.height || 320, width: b.width || 360, title: 'Playground result' });
+  addFullscreen(el, $('.pg-head', el));
   const run = () => showIn(pv, ed.get(), b.full);
   const ed = makeEditors($('.editors', el), b, run);
   $('.tabs-slot', el).outerHTML = ed.tabs;
@@ -14639,6 +14783,8 @@ function mountBuildAlong(el, b) {
   el.querySelectorAll('.ba-steps button').forEach((x) => x.addEventListener('click', () => show(+x.dataset.k)));
   $('.prev', el).addEventListener('click', () => show(Math.max(0, i - 1)));
   $('.next', el).addEventListener('click', () => show(i === b.steps.length - 1 ? 0 : i + 1));
+  /* Swipe left for the next step, right for the step before (on the step text and the buttons) */
+  [$('.ba-top', el), $('.ba-nav', el)].forEach((zone) => onSwipe(zone, (d) => show(Math.min(b.steps.length - 1, Math.max(0, i + d)))));
   show(0);
 }
 
@@ -14694,9 +14840,9 @@ function mountExercise(el, b) {
   el.innerHTML = `<div class="ex-head"><span class="ex-kind ${cls}">${kindName}</span><h3>${esc(b.title)}</h3><span class="solved-slot"></span></div>
     <div class="ex-task">${b.task}</div>
     <div class="ex-views">
-      ${b.kind === 'target' || b.kind === 'project' ? `<div><div class="pg-label">🎯 Target · make yours look like this</div><div class="target-view"></div></div>` : ''}
-      <div><div class="pg-head"><span class="title">Your code</span><span class="tabs-slot"></span></div><div class="editors"></div>
-      <div class="pg-label">Your page</div><div class="preview"></div></div>
+      ${b.kind === 'target' || b.kind === 'project' ? `<div class="tv-wrap"><div class="pg-label">🎯 Target · make yours look like this</div><div class="target-view"></div></div>` : ''}
+      <div class="code-wrap"><div class="pg-head"><span class="title">Your code</span><span class="tabs-slot"></span></div><div class="editors"></div>
+      <div class="pg-label res">Your page</div><div class="preview res"></div></div>
     </div>
     <div class="ex-actions">
       <button type="button" class="btn check">Check my answer</button>
@@ -14718,6 +14864,7 @@ function mountExercise(el, b) {
     tv.onWidth((w) => pv.setWidth(w, true));
     pv.onWidth((w) => tv.setWidth(w, true));
   }
+  addFullscreen($('.ex-views', el), $('.code-wrap .pg-head', el), { target: !!tv, check: () => $('.check', el).click() });
   const start = { html: b.html, css: b.css, js: b.js, ts: b.ts, files: b.files, tab: b.tab };
   const doc = () => docFor(ed.get(), b.full);
   const ed = makeEditors($('.editors', el), start, () => showIn(pv, ed.get(), b.full));
