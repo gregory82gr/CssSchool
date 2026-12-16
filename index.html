@@ -668,9 +668,9 @@ const COURSE = [
       { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 160, project: true, ready: true },
     ]},
     { name: 'Part T · TypeScript', items: [
-      { id: 'ts01', n: 'TS1', title: 'Why TypeScript', min: 25 },
-      { id: 'ts02', n: 'TS2', title: 'Basic types', min: 30 },
-      { id: 'ts03', n: 'TS3', title: 'Objects and type aliases', min: 30 },
+      { id: 'ts01', n: 'TS1', title: 'Why TypeScript', min: 25, ready: true },
+      { id: 'ts02', n: 'TS2', title: 'Basic types', min: 30, ready: true },
+      { id: 'ts03', n: 'TS3', title: 'Objects and type aliases', min: 30, ready: true },
       { id: 'ts04', n: 'TS4', title: 'Null safety and narrowing', min: 30 },
       { id: 'ts05', n: 'TS5', title: 'Generics and the DOM', min: 30 },
       { id: 'ts06', n: 'TS6', title: 'TypeScript in real projects', min: 30 },
@@ -10803,6 +10803,367 @@ check('money(0)', money(0), '€0.00');` },
       ] },
     ],
   },
+  ts01: {
+    sub: 'What TypeScript adds to JavaScript, how it finds bugs before the page runs, and how to read a type error',
+    blocks: [
+      { type: 'lead', html: 'JavaScript tells you about many mistakes only when the code <i>runs</i>, and some mistakes it never tells you about at all: <code>"2" + 37</code> quietly becomes <code>"237"</code>. <b>TypeScript</b> is JavaScript with <b>types</b>: you say what kind of value each thing holds, and TypeScript checks the whole program <i>before</i> it runs. Every JavaScript skill you have still counts; TypeScript only adds to it.' },
+
+      { type: 'h', text: 'Types in one minute' },
+      { type: 'code', lang: 'ts', code:
+`function money(n: number): string {   // takes a number, gives back a string
+  return '€' + n.toFixed(2);
+}
+
+money(9.5);     // ✓ "€9.50"
+money('9.5');   // ✗ Argument of type 'string' is not assignable to parameter of type 'number'.` },
+      { type: 'p', html: 'The <code>: number</code> after the parameter and the <code>: string</code> after the brackets are <b>type annotations</b>. Without running anything, TypeScript knows that <code>money(\'9.5\')</code> is wrong, because <code>\'9.5\'</code> is text and text has no <code>toFixed</code>. In JavaScript you would find this bug only when the page crashed, maybe in front of a customer.' },
+
+      { type: 'h', text: 'How TypeScript runs' },
+      { type: 'flow', items: [
+        'You write <b>.ts</b> files: JavaScript plus types.',
+        'The TypeScript compiler (<code>tsc</code>) <b>checks</b> the types and lists every problem with its line.',
+        'It writes <b>plain JavaScript</b>: the same code with the types removed.',
+        'The browser runs that JavaScript. It never sees a type.',
+      ] },
+      { type: 'table', head: ['TypeScript does', 'TypeScript does not'], rows: [
+        ['Find wrong types, misspelt names, missing properties and values that may be <code>null</code>, as you type.', 'Change what your code does. The JavaScript it writes behaves exactly like yours.'],
+        ['Let your editor suggest property names and show what a function needs.', 'Check values while the page runs. Data from a form, a file or the network is not checked by itself.'],
+        ['Make big projects and teamwork safer: a change that breaks something elsewhere shows up at once.', 'Replace testing. Types catch one kind of bug; tests (chapter JS18) catch others.'],
+      ] },
+      { type: 'trap', title: 'Types disappear when the page runs', html: 'Because the browser runs plain JavaScript, a type is a <b>promise you make</b>, not a check at run time. If you say a value from a form is a number, but it is really text, TypeScript believes you. Values from outside (form fields, <code>localStorage</code>, <code>fetch</code>) must still be checked or converted, for example with <code>Number()</code>. Chapter TS4 shows how.' },
+
+      { type: 'h', text: 'Reading a type error' },
+      { type: 'code', code: "Type error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.   line 6" },
+      { type: 'table', head: ['Part', 'What it tells you'], rows: [
+        ['<code>TS2345</code>', 'The error number. Search for it (“TS2345”) to find explanations and examples.'],
+        ['The message', 'What was <b>found</b> (a <code>string</code>) and what was <b>expected</b> (a <code>number</code>). “Not assignable to” means “does not fit into”.'],
+        ['<code>line 6</code>', 'Where to look. In an editor, the place is underlined in red.'],
+      ] },
+      { type: 'tip', title: 'TypeScript in this course', html: 'Pages with TypeScript have a <b>TS</b> tab. The course checks your code in <b>strict mode</b>, the setting professionals use, and shows type errors in the Console panel with a short explanation. Here the page still runs even with type errors, so you can see what would happen; in a real project, you fix them before you publish.' },
+
+      { type: 'buildalong', title: 'Catch a bug in a price function', jsMode: true, ts: true, height: 200,
+        html: '<h2>Your ferry</h2>\n<p id="total"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#total { font-size: 1.4rem; font-weight: 700; }',
+        steps: [
+          { title: 'JavaScript in a .ts file', text: 'This is plain JavaScript: a ticket of €37 plus a booking fee that comes from a form field, so it is <b>text</b>. The page says <b>Total: €372</b>: the fee was glued on as text. Look at the Console: in strict mode TypeScript already complains that <code>price</code> and <code>fee</code> have no types (TS7006), so it cannot check them.', js: "function total(price, fee) {\n  return price + fee;\n}\n\nconst feeFromForm = '2'; // a form field always gives text\nconst result = total(37, feeFromForm);\n\nconst out = document.querySelector('#total');\nif (out) out.textContent = 'Total: €' + result;\n" },
+          { title: 'Say what the function needs', text: 'Add <code>: number</code> to both parameters and to the result. Now TypeScript points at the real bug, on the line where it happens: TS2345, a <code>string</code> is passed where a <code>number</code> is expected. (The <code>if (out)</code> line is there because <code>querySelector</code> may find nothing; chapter TS4 explains it.)', js: "function total(price: number, fee: number): number {\n  return price + fee;\n}\n\nconst feeFromForm = '2'; // a form field always gives text\nconst result = total(37, feeFromForm);\n\nconst out = document.querySelector('#total');\nif (out) out.textContent = 'Total: €' + result;\n" },
+          { title: 'Fix it where the text comes in', text: 'Convert the text once, where it enters the program, with <code>Number()</code>. No type errors, and the page says <b>Total: €39.00</b>. The bug was found by reading the code, not by a customer.', js: "function total(price: number, fee: number): number {\n  return price + fee;\n}\n\nconst feeFromForm = '2'; // a form field always gives text\nconst result = total(37, Number(feeFromForm));\n\nconst out = document.querySelector('#total');\nif (out) out.textContent = 'Total: €' + result.toFixed(2);\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Make mistakes on purpose and read what TypeScript says: call <code>money</code> with text, misspell <code>toFixed</code>, or give <code>island</code> a number.' },
+      { type: 'playground', tab: 'ts', height: 180,
+        html: '<p id="out"></p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.2rem; }',
+        ts: "function money(n: number): string {\n  return '€' + n.toFixed(2);\n}\n\nconst island: string = 'Naxos';\nconst price: number = 39;\n\nconst out = document.querySelector('#out');\nif (out) out.textContent = island + ': ' + money(price);\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'p', html: 'The exercises use a small helper, <code>show(id, text)</code>, that writes text into the element with that id.' },
+      { type: 'exercise', id: 'ts01-e1', kind: 'practice', tab: 'ts', title: 'Add the types', height: 160,
+        task: '<p>The function works, but TypeScript cannot check it (look at the Console). Add <code>: number</code> to both parameters and to the result. The page must still say <b>Total: €120</b>, with no type errors.</p>',
+        html: '<p id="out"></p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.2rem; }',
+        ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\nfunction ticketTotal(adults, children) {\n  return adults * 40 + children * 20;\n}\n\nshow('out', 'Total: €' + ticketTotal(2, 2));\n",
+        hint: 'The first line becomes <code>function ticketTotal(adults: number, children: number): number {</code>.',
+        solution: { ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\nfunction ticketTotal(adults: number, children: number): number {\n  return adults * 40 + children * 20;\n}\n\nshow('out', 'Total: €' + ticketTotal(2, 2));\n" },
+        checks: [
+          { t: (d) => CK.typeErrors(d).length === 0, msg: 'There are no type errors.' },
+          { t: (d) => /adults\s*:\s*number/.test(CK.ts(d)) && /children\s*:\s*number/.test(CK.ts(d)) && /ticketTotal\([^)]*\)\s*:\s*number/.test(CK.ts(d)), msg: 'Both parameters and the result are typed <code>number</code>.' },
+          { t: (d) => CK.text(d.querySelector('#out')) === 'Total: €120', msg: 'The page says “Total: €120”.' },
+        ] },
+      { type: 'exercise', id: 'ts01-e2', kind: 'target', tab: 'ts', title: 'Numbers from a form', height: 160,
+        task: '<p>The numbers of adults and children come from form fields, so they are text. TypeScript shows the problem. Convert each value with <code>Number()</code> where it is used, and show the total with two decimals: <b>Total: €100.00</b> (2 adults at €40, 1 child at €20). Do not change the function or the two texts.</p>',
+        html: '<p id="out"></p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.2rem; }',
+        ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\nfunction ticketTotal(adults: number, children: number): number {\n  return adults * 40 + children * 20;\n}\n\n// From the form: always text\nconst adultsText = '2';\nconst childrenText = '1';\n\nconst total = ticketTotal(adultsText, childrenText);\nshow('out', 'Total: €' + total);\n",
+        hint: '<code>ticketTotal(Number(adultsText), Number(childrenText))</code>, and <code>total.toFixed(2)</code> when you show it.',
+        solution: { ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\nfunction ticketTotal(adults: number, children: number): number {\n  return adults * 40 + children * 20;\n}\n\n// From the form: always text\nconst adultsText = '2';\nconst childrenText = '1';\n\nconst total = ticketTotal(Number(adultsText), Number(childrenText));\nshow('out', 'Total: €' + total.toFixed(2));\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#out')) === 'Total: €100.00', msg: 'The page says “Total: €100.00”.' },
+          { t: (d) => CK.typeErrors(d).length === 0, msg: 'There are no type errors.' },
+          { t: (d) => /adults\s*:\s*number\s*,\s*children\s*:\s*number\s*\)\s*:\s*number/.test(CK.ts(d)) && /const adultsText = '2';/.test(CK.ts(d)) && !/\bany\b/.test(CK.ts(d)), msg: 'The function and the texts are unchanged, and there is no <code>any</code>.' },
+        ] },
+      { type: 'exercise', id: 'ts01-e3', kind: 'fix', tab: 'ts', title: 'Three type errors', height: 180,
+        task: '<p>The Console shows three type errors. Fix each one so the page says <b>WELCOME, MARIA!</b> and <b>Visits: 3</b>:</p><ol><li>a number written as text;</li><li>a function called with one argument too many (show the visits on their own line instead);</li><li>a misspelt method (TypeScript suggests the right name).</li></ol>',
+        html: '<p id="msg"></p>\n<p id="visits"></p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.2rem; }',
+        ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\nfunction greet(name: string): string {\n  return 'Welcome, ' + name + '!';\n}\n\nconst visitor: string = 'Maria';\nconst visits: number = '3';\n\nconst message = greet(visitor, visits);\nshow('msg', message.toUppercase());\n",
+        hint: "<code>const visits: number = 3;</code>, <code>greet(visitor)</code>, <code>toUpperCase()</code> (capital C), and a new line <code>show('visits', 'Visits: ' + visits);</code>.",
+        solution: { ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\nfunction greet(name: string): string {\n  return 'Welcome, ' + name + '!';\n}\n\nconst visitor: string = 'Maria';\nconst visits: number = 3;\n\nconst message = greet(visitor);\nshow('msg', message.toUpperCase());\nshow('visits', 'Visits: ' + visits);\n" },
+        checks: [
+          { t: (d) => CK.typeErrors(d).length === 0, msg: 'There are no type errors.' },
+          { t: (d) => CK.text(d.querySelector('#msg')) === 'WELCOME, MARIA!', msg: 'The page says “WELCOME, MARIA!”.' },
+          { t: (d) => CK.text(d.querySelector('#visits')) === 'Visits: 3' && /visits\s*:\s*number\s*=\s*3\b/.test(CK.ts(d)), msg: 'It says “Visits: 3”, with <code>visits</code> still typed as a number.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'When does TypeScript find a type error?', options: ['When the page runs', 'Before the page runs, while checking the code', 'Only in old browsers'], a: 1,
+          why: 'TypeScript reads your code and checks the types first. The browser then runs plain JavaScript.' },
+        { q: 'What does the browser run?', options: ['The .ts file', 'JavaScript, with the types removed', 'A special TypeScript engine'], a: 1,
+          why: 'Browsers only run JavaScript. The compiler removes the types.' },
+        { q: '“Argument of type \'string\' is not assignable to parameter of type \'number\'.” What happened?', options: ['A number was given where text was expected', 'Text was given where a number was expected', 'The function does not exist'], a: 1,
+          why: 'The value found is a string; the parameter expects a number.' },
+        { q: 'A form field’s value is typed as a number in your code, but it is really text. What does TypeScript do while the page runs?', options: ['It converts it', 'Nothing: types are gone at run time', 'It stops the page'], a: 1,
+          why: 'Types are checked before the page runs. Convert values from outside yourself, for example with Number().' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'TypeScript is JavaScript plus types: you say what kind of value each thing holds.',
+        'It checks the whole program before it runs, then writes plain JavaScript without the types.',
+        'A type error names what was found, what was expected, and the line.',
+        'Types do not check values at run time: convert and check data from forms, storage and the network.',
+        'Professionals use strict mode, as this course does.',
+      ] },
+    ],
+  },
+  ts02: {
+    sub: 'The everyday types: text, numbers, true or false, lists, “one of these”, optional values, and why any is a trap',
+    blocks: [
+      { type: 'lead', html: 'You do not have to write a type on every line. TypeScript <b>infers</b> most types from the values you give, so a lot of TypeScript looks just like JavaScript. You write types where TypeScript cannot guess: function parameters, empty lists, and values that may be one of several things.' },
+
+      { type: 'h', text: 'The basic types' },
+      { type: 'table', head: ['Type', 'Values', 'Example'], rows: [
+        ['<code>string</code>', 'Text', '<code>let island: string = \'Naxos\';</code>'],
+        ['<code>number</code>', 'Any number, whole or with decimals', '<code>let hours: number = 5.5;</code>'],
+        ['<code>boolean</code>', '<code>true</code> or <code>false</code>', '<code>let open: boolean = true;</code>'],
+        ['<code>string[]</code>, <code>number[]</code>', 'A list of one kind of value', '<code>const ports: string[] = [\'Piraeus\', \'Rafina\'];</code>'],
+        ['<code>\'light\' | \'dark\'</code>', 'Exactly one of these values (a <b>union</b> of <b>literal</b> types)', '<code>let theme: \'light\' | \'dark\' = \'dark\';</code>'],
+        ['<code>string | number</code>', 'Either kind', '<code>let seat: string | number = 12;</code>'],
+        ['<code>void</code>', 'Nothing: the result of a function that returns nothing', '<code>function log(t: string): void { … }</code>'],
+      ] },
+
+      { type: 'h', text: 'Inference: types you do not write' },
+      { type: 'code', lang: 'ts', code:
+`let hours = 5.5;            // TypeScript infers: number
+hours = 'five';             // ✗ Type 'string' is not assignable to type 'number'.
+
+const ports = ['Piraeus', 'Rafina'];   // inferred: string[]
+ports.push(7);                          // ✗ a number in a list of strings
+
+const theme = 'dark';       // a const never changes, so its type is exactly 'dark'` },
+      { type: 'tip', title: 'When to write a type', html: 'Write types on <b>function parameters</b> (TypeScript cannot guess what callers will pass), on <b>empty lists</b> (<code>const names: string[] = [];</code>), and where you want to <b>limit</b> the values (<code>\'light\' | \'dark\'</code>). Let inference do the rest. Return types are optional, but writing them on important functions catches mistakes inside the function.' },
+
+      { type: 'h', text: 'Optional and default parameters' },
+      { type: 'code', lang: 'ts', code:
+`function label(name: string, hours?: number): string {   // hours may be left out
+  if (hours === undefined) return name;
+  return name + ' · ' + hours + ' h';
+}
+label('Delos');        // "Delos"
+label('Naxos', 5.5);   // "Naxos · 5.5 h"
+
+function price(base: number, discount = 0): number {      // a default makes it optional, and typed
+  return base - discount;
+}` },
+      { type: 'p', html: 'Inside the function, <code>hours</code> has the type <code>number | undefined</code>. TypeScript will not let you use it as a number until you have checked that it is there. That small check is exactly what prevents “undefined h” on a page.' },
+
+      { type: 'h', text: 'any and unknown' },
+      { type: 'trap', title: 'any switches TypeScript off', html: 'A value of type <code>any</code> can be used in any way, and TypeScript stops checking it, so every bug comes back. It also spreads: whatever you compute from an <code>any</code> is <code>any</code> too. When you really do not know the type yet (for example, data you have just received), use <code>unknown</code>: TypeScript then makes you check the value before you use it (chapter TS4).' },
+
+      { type: 'buildalong', title: 'A typed ticket price calculator', jsMode: true, ts: true, height: 260,
+        html: '<h2>Ticket prices</h2>\n<ul id="list"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; }\nli { margin-bottom: 0.3rem; }',
+        steps: [
+          { title: 'Typed data, mostly inferred', text: 'The base price and the ages have no written types: TypeScript infers <code>number</code> and <code>number[]</code>. The function’s parameters need types, and the result is typed too. The rules: under 5 free, under 18 half price.', js: "const base = 40;\nconst ages = [3, 12, 30, 70];\n\nfunction price(age: number, base: number): number {\n  if (age < 5) return 0;\n  if (age < 18) return base / 2;\n  return base;\n}\n\nconst list = document.querySelector('#list');\nfor (const age of ages) {\n  const li = document.createElement('li');\n  li.textContent = 'Age ' + age + ': €' + price(age, base);\n  list?.append(li);\n}\n" },
+          { title: 'A union of literal types', text: 'In high season prices are 20% higher. The parameter <code>season</code> accepts only <code>\'low\'</code> or <code>\'high\'</code>: try changing <code>\'high\'</code> below to <code>\'summer\'</code> and read the Console. A typo in a text value is now a type error. (<code>list?.append</code> skips the call if <code>list</code> is <code>null</code>; more in TS4.)', js: "const base = 40;\nconst ages = [3, 12, 30, 70];\n\nfunction price(age: number, base: number, season: 'low' | 'high'): number {\n  const b = season === 'high' ? base * 1.2 : base;\n  if (age < 5) return 0;\n  if (age < 18) return b / 2;\n  return b;\n}\n\nconst list = document.querySelector('#list');\nfor (const age of ages) {\n  const li = document.createElement('li');\n  li.textContent = 'Age ' + age + ': €' + price(age, base, 'high');\n  list?.append(li);\n}\n" },
+          { title: 'An optional discount', text: 'Seniors (65+) can get a discount. <code>discount</code> is optional, with a default of 0, so the old calls still work. Results are formatted with <code>toFixed(2)</code>, which TypeScript allows because it knows the result is a number.', js: "const base = 40;\nconst ages = [3, 12, 30, 70];\n\nfunction price(age: number, base: number, season: 'low' | 'high', discount = 0): number {\n  const b = season === 'high' ? base * 1.2 : base;\n  if (age < 5) return 0;\n  if (age < 18) return b / 2;\n  return b - discount;\n}\n\nconst list = document.querySelector('#list');\nfor (const age of ages) {\n  const li = document.createElement('li');\n  const discount = age >= 65 ? 10 : 0;\n  li.textContent = 'Age ' + age + ': €' + price(age, base, 'high', discount).toFixed(2);\n  list?.append(li);\n}\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Try: give <code>ports</code> a number, set <code>theme</code> to <code>\'blue\'</code>, or call <code>label</code> with the hours as text.' },
+      { type: 'playground', tab: 'ts', height: 200,
+        html: '<ul id="out"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; }',
+        ts: "const ports: string[] = ['Piraeus', 'Rafina', 'Lavrio'];\nlet theme: 'light' | 'dark' = 'dark';\n\nfunction label(name: string, hours?: number): string {\n  if (hours === undefined) return name;\n  return name + ' · ' + hours + ' h';\n}\n\nconst out = document.querySelector('#out');\nfor (const text of [label('Delos'), label('Naxos', 5.5), 'Theme: ' + theme, 'Ports: ' + ports.join(', ')]) {\n  const li = document.createElement('li');\n  li.textContent = text;\n  out?.append(li);\n}\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ts02-e1', kind: 'practice', tab: 'ts', title: 'Typed lists', height: 160,
+        task: '<p>Write two functions, with typed parameters and results:</p><ul><li><code>sum(list: number[]): number</code> adds up a list of numbers;</li><li><code>names(list: string[]): string</code> joins a list of names with <code>, </code>.</li></ul><p>The page then says <b>Total hours: 14.5</b> and <b>Naxos, Paros, Syros, Kea</b>.</p>',
+        html: '<p id="total"></p>\n<p id="names"></p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.1rem; }',
+        ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\nconst hours = [5.5, 4, 3, 2];\nconst islands = ['Naxos', 'Paros', 'Syros', 'Kea'];\n\n// Your two functions here\n\nshow('total', 'Total hours: ' + sum(hours));\nshow('names', names(islands));\n",
+        hint: '<code>function sum(list: number[]): number { let total = 0; for (const n of list) total += n; return total; }</code> and <code>return list.join(\', \');</code>.',
+        solution: { ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\nconst hours = [5.5, 4, 3, 2];\nconst islands = ['Naxos', 'Paros', 'Syros', 'Kea'];\n\nfunction sum(list: number[]): number {\n  let total = 0;\n  for (const n of list) total += n;\n  return total;\n}\n\nfunction names(list: string[]): string {\n  return list.join(', ');\n}\n\nshow('total', 'Total hours: ' + sum(hours));\nshow('names', names(islands));\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#total')) === 'Total hours: 14.5' && CK.text(d.querySelector('#names')) === 'Naxos, Paros, Syros, Kea', msg: 'The page says “Total hours: 14.5” and “Naxos, Paros, Syros, Kea”.' },
+          { t: (d) => /sum\(\s*\w+\s*:\s*number\[\]\s*\)\s*:\s*number/.test(CK.ts(d)) && /names\(\s*\w+\s*:\s*string\[\]\s*\)\s*:\s*string/.test(CK.ts(d)), msg: 'Both functions have typed parameters (<code>number[]</code>, <code>string[]</code>) and results.' },
+          { t: (d) => CK.typeErrors(d).length === 0 && !/\bany\b/.test(CK.ts(d)), msg: 'There are no type errors and no <code>any</code>.' },
+        ] },
+      { type: 'exercise', id: 'ts02-e2', kind: 'target', tab: 'ts', title: 'An optional value', height: 200,
+        task: '<p>Write <code>label(name: string, hours?: number): string</code>: just the name when there are no hours, otherwise the name, <code> · </code>, the hours and <code> h</code>. Use it for the three items, so the list matches the target: <b>Naxos · 5.5 h</b>, <b>Kea · 1 h</b>, <b>Delos</b>.</p>',
+        html: '<ul id="list"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.1rem; }',
+        ts: "const list = document.querySelector('#list');\n\nfunction add(text: string): void {\n  const li = document.createElement('li');\n  li.textContent = text;\n  list?.append(li);\n}\n\n// Write label() here, then use it:\n// add(label('Naxos', 5.5));\n// add(label('Kea', 1));\n// add(label('Delos'));\n",
+        hint: 'Inside, check <code>if (hours === undefined) return name;</code> before you use <code>hours</code>.',
+        solution: { ts: "const list = document.querySelector('#list');\n\nfunction add(text: string): void {\n  const li = document.createElement('li');\n  li.textContent = text;\n  list?.append(li);\n}\n\nfunction label(name: string, hours?: number): string {\n  if (hours === undefined) return name;\n  return name + ' · ' + hours + ' h';\n}\n\nadd(label('Naxos', 5.5));\nadd(label('Kea', 1));\nadd(label('Delos'));\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#list li')].map(CK.text).join('|') === 'Naxos · 5.5 h|Kea · 1 h|Delos', msg: 'The list shows “Naxos · 5.5 h”, “Kea · 1 h” and “Delos”.' },
+          { t: (d) => /hours\s*\?\s*:\s*number/.test(CK.ts(d)), msg: '<code>hours</code> is an optional parameter: <code>hours?: number</code>.' },
+          { t: (d) => CK.typeErrors(d).length === 0 && !/\bany\b/.test(CK.ts(d)), msg: 'There are no type errors and no <code>any</code>.' },
+        ] },
+      { type: 'exercise', id: 'ts02-e3', kind: 'fix', tab: 'ts', title: 'any hides the bug', height: 160,
+        task: '<p>The average journey should be <b>Average: 4.2 h</b>, but the page says something else, and TypeScript says nothing because everything is <code>any</code>. Replace every <code>any</code> with a real type (<code>number[]</code>, <code>number</code>). TypeScript will then show you the real bug in the data. Fix it.</p>',
+        html: '<p id="avg"></p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.2rem; }',
+        ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\nfunction average(list: any): any {\n  let total = 0;\n  for (const n of list) total += n;\n  return total / list.length;\n}\n\nconst hours: any = ['5.5', '4', '3'];\nshow('avg', 'Average: ' + average(hours).toFixed(1) + ' h');\n",
+        hint: '<code>function average(list: number[]): number</code> and <code>const hours: number[] = …</code>. Then TypeScript says the list holds strings: write the numbers without quotes.',
+        solution: { ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\nfunction average(list: number[]): number {\n  let total = 0;\n  for (const n of list) total += n;\n  return total / list.length;\n}\n\nconst hours: number[] = [5.5, 4, 3];\nshow('avg', 'Average: ' + average(hours).toFixed(1) + ' h');\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#avg')) === 'Average: 4.2 h', msg: 'The page says “Average: 4.2 h”.' },
+          { t: (d) => !/\bany\b/.test(CK.ts(d)) && /average\(\s*\w+\s*:\s*number\[\]\s*\)\s*:\s*number/.test(CK.ts(d)), msg: 'No <code>any</code> is left; <code>average</code> takes <code>number[]</code> and gives a <code>number</code>.' },
+          { t: (d) => CK.typeErrors(d).length === 0, msg: 'There are no type errors.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What type does TypeScript infer for <code>let hours = 5.5;</code>?', options: ['any', 'number', 'string'], a: 1,
+          why: 'TypeScript infers the type from the first value. Later you can only give it numbers.' },
+        { q: 'Where should you almost always write a type?', options: ['On every variable', 'On function parameters', 'Nowhere'], a: 1,
+          why: 'TypeScript cannot guess what callers will pass, so parameters need types. Most variables are inferred.' },
+        { q: 'What does <code>theme: \'light\' | \'dark\'</code> allow?', options: ['Any text', 'Only the texts light and dark', 'true or false'], a: 1,
+          why: 'A union of literal types: only those exact values. A typo becomes a type error.' },
+        { q: 'Inside <code>function f(hours?: number)</code>, what is the type of <code>hours</code>?', options: ['number', 'number | undefined', 'any'], a: 1,
+          why: 'An optional parameter may be missing, so it can be undefined until you check.' },
+        { q: 'Why avoid <code>any</code>?', options: ['It is slow', 'It switches off type checking for that value and everything made from it', 'Browsers do not support it'], a: 1,
+          why: 'With any, TypeScript stops helping. Use a real type, or unknown and a check.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Basic types: string, number, boolean, lists like string[], and void for functions that return nothing.',
+        'TypeScript infers most types; write them on parameters, empty lists, and where you want to limit values.',
+        'Unions (string | number) and literal types (\'light\' | \'dark\') say exactly which values are allowed.',
+        'Optional parameters (hours?: number) may be undefined: check before you use them. Defaults make them typed and optional.',
+        'Avoid any: it switches checking off. Use unknown and a check when you do not know the type yet.',
+      ] },
+    ],
+  },
+  ts03: {
+    sub: 'Describe the shape of your data with type and interface: required, optional and readonly properties, lists of objects, and JSON',
+    blocks: [
+      { type: 'lead', html: 'Real data comes as <b>objects</b>: a ferry route has a port, a destination, a time and a price. In TypeScript you describe that <b>shape</b> once, give it a name, and from then on every misspelt property, missing value or wrong type is found at once, everywhere the data is used.' },
+
+      { type: 'h', text: 'Object types and type aliases' },
+      { type: 'code', lang: 'ts', code:
+`type Route = {
+  from: string;
+  to: string;
+  depart: string;      // "07:25"
+  hours: number;
+  price: number;
+};
+
+const first: Route = { from: 'Piraeus', to: 'Naxos', depart: '07:25', hours: 5.5, price: 39 };
+
+first.prise;                        // ✗ Property 'prise' does not exist. Did you mean 'price'?
+const r: Route = { from: 'Rafina' };   // ✗ missing to, depart, hours and price` },
+      { type: 'p', html: '<code>type Route = { … }</code> is a <b>type alias</b>: a name for a shape. Use it like any other type: <code>Route</code> for one route, <code>Route[]</code> for a list, <code>(r: Route) =&gt; string</code> in a function. Names of types start with a capital letter by convention.' },
+
+      { type: 'h', text: 'Optional and readonly properties' },
+      { type: 'table', head: ['Write', 'Meaning'], rows: [
+        ['<code>note?: string</code>', 'Optional: the property may be missing. Its type is <code>string | undefined</code>, so check before you use it.'],
+        ['<code>readonly id: number</code>', 'Can be set when the object is created, but never changed afterwards. Good for ids.'],
+        ['<code>routes: Route[]</code>', 'A list of objects of another type: types can be nested.'],
+      ] },
+
+      { type: 'h', text: 'interface or type?' },
+      { type: 'code', lang: 'ts', code:
+`interface Booking {
+  readonly id: number;
+  name: string;
+  seats: number;
+  cabin?: boolean;
+}
+
+interface FamilyBooking extends Booking {   // all of Booking, plus more
+  children: number;
+}` },
+      { type: 'p', html: 'For object shapes, <code>interface</code> and <code>type</code> do almost the same job. An interface can <code>extend</code> another; a type alias can also name things that are not objects, such as <code>type Theme = \'light\' | \'dark\'</code>. Pick one style for objects and keep to it; many teams use <code>interface</code> for objects and <code>type</code> for everything else.' },
+
+      { type: 'h', text: 'Typing JSON data' },
+      { type: 'code', lang: 'ts', code:
+`type Timetable = { updated: string; routes: Route[] };
+
+const response = await fetch('data/timetable.json');
+const data: Timetable = await response.json();   // you promise the shape
+data.routes[0].price.toFixed(2);                    // ✓ fully checked from here on` },
+      { type: 'trap', title: 'A type on JSON is a promise, not a check', html: '<code>response.json()</code> gives <code>any</code>, so TypeScript accepts any type you write. If the file has a different shape, you will only find out when the page runs. For your own files that is usually fine. For data from other people, check the important properties first (chapter TS4), or use a validation library such as Zod.' },
+
+      { type: 'buildalong', title: 'Types for the ferry timetable', jsMode: true, ts: true, height: 280,
+        html: '<h2>Departures</h2>\n<ul id="list"></ul>\n<p id="cheap"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\nli { margin-bottom: 0.3rem; }\n#cheap { font-weight: 700; }',
+        steps: [
+          { title: 'One shape, many routes', text: 'A <code>Route</code> type, and a list typed <code>Route[]</code>. The drawing function takes a <code>Route</code>, so inside it the editor knows every property. Try misspelling <code>price</code> in the data: TypeScript names the property and the line.', js: "type Route = {\n  from: string;\n  to: string;\n  depart: string;\n  hours: number;\n  price: number;\n};\n\nconst routes: Route[] = [\n  { from: 'Piraeus', to: 'Naxos', depart: '07:25', hours: 5.5, price: 39 },\n  { from: 'Rafina', to: 'Andros', depart: '07:45', hours: 2, price: 19 },\n  { from: 'Lavrio', to: 'Kea', depart: '08:00', hours: 1, price: 13 },\n];\n\nfunction line(r: Route): string {\n  return r.depart + ' ' + r.from + ' → ' + r.to + ' · €' + r.price;\n}\n\nconst list = document.querySelector('#list');\nfor (const r of routes) {\n  const li = document.createElement('li');\n  li.textContent = line(r);\n  list?.append(li);\n}\n" },
+          { title: 'A type that holds a list', text: 'The file <code>timetable.json</code> has the routes inside an object with a date, so a second type, <code>Timetable</code>, holds <code>routes: Route[]</code>. The function <code>cheapest</code> takes a whole timetable and gives back one <code>Route</code>.', js: "type Route = {\n  from: string;\n  to: string;\n  depart: string;\n  hours: number;\n  price: number;\n};\n\ntype Timetable = {\n  updated: string;\n  routes: Route[];\n};\n\nconst timetable: Timetable = {\n  updated: '2026-12-01',\n  routes: [\n    { from: 'Piraeus', to: 'Naxos', depart: '07:25', hours: 5.5, price: 39 },\n    { from: 'Rafina', to: 'Andros', depart: '07:45', hours: 2, price: 19 },\n    { from: 'Lavrio', to: 'Kea', depart: '08:00', hours: 1, price: 13 },\n  ],\n};\n\nfunction line(r: Route): string {\n  return r.depart + ' ' + r.from + ' → ' + r.to + ' · €' + r.price;\n}\n\nfunction cheapest(t: Timetable): Route {\n  return [...t.routes].sort((a, b) => a.price - b.price)[0];\n}\n\nconst list = document.querySelector('#list');\nfor (const r of timetable.routes) {\n  const li = document.createElement('li');\n  li.textContent = line(r);\n  list?.append(li);\n}\nconst cheap = document.querySelector('#cheap');\nif (cheap) cheap.textContent = 'Cheapest: ' + line(cheapest(timetable));\n" },
+          { title: 'An optional note', text: 'Some routes have a note. <code>note?: string</code> makes it optional, so the old routes stay valid. In <code>line</code>, TypeScript makes us check that the note is there before we add it.', js: "type Route = {\n  from: string;\n  to: string;\n  depart: string;\n  hours: number;\n  price: number;\n  note?: string;\n};\n\ntype Timetable = {\n  updated: string;\n  routes: Route[];\n};\n\nconst timetable: Timetable = {\n  updated: '2026-12-01',\n  routes: [\n    { from: 'Piraeus', to: 'Naxos', depart: '07:25', hours: 5.5, price: 39 },\n    { from: 'Rafina', to: 'Andros', depart: '07:45', hours: 2, price: 19, note: 'Fridays only' },\n    { from: 'Lavrio', to: 'Kea', depart: '08:00', hours: 1, price: 13 },\n  ],\n};\n\nfunction line(r: Route): string {\n  const text = r.depart + ' ' + r.from + ' → ' + r.to + ' · €' + r.price;\n  return r.note ? text + ' (' + r.note + ')' : text;\n}\n\nfunction cheapest(t: Timetable): Route {\n  return [...t.routes].sort((a, b) => a.price - b.price)[0];\n}\n\nconst list = document.querySelector('#list');\nfor (const r of timetable.routes) {\n  const li = document.createElement('li');\n  li.textContent = line(r);\n  list?.append(li);\n}\nconst cheap = document.querySelector('#cheap');\nif (cheap) cheap.textContent = 'Cheapest: ' + line(cheapest(timetable));\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Try: change an island’s <code>hours</code> to text, leave out <code>group</code>, or change <code>id</code> after the object is made.' },
+      { type: 'playground', tab: 'ts', height: 200,
+        html: '<ul id="out"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; }',
+        ts: "interface Island {\n  readonly id: number;\n  name: string;\n  group: string;\n  hours: number;\n}\n\nconst islands: Island[] = [\n  { id: 1, name: 'Naxos', group: 'Cyclades', hours: 5.5 },\n  { id: 2, name: 'Corfu', group: 'Ionian', hours: 1.5 },\n];\n\nconst out = document.querySelector('#out');\nfor (const i of islands) {\n  const li = document.createElement('li');\n  li.textContent = i.name + ' (' + i.group + ')';\n  out?.append(li);\n}\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ts03-e1', kind: 'practice', tab: 'ts', title: 'Name the shape', height: 180,
+        task: '<p>Write a type <code>Island</code> with <code>name</code> (text), <code>group</code> (text) and <code>hours</code> (a number). Type the list as <code>Island[]</code> and the parameter of <code>describe</code> as <code>Island</code>. The list then says <b>Naxos (Cyclades) · 5.5 h</b> and so on, with no type errors.</p>',
+        html: '<ul id="list"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.1rem; }',
+        ts: "// Your type here\n\nconst islands = [\n  { name: 'Naxos', group: 'Cyclades', hours: 5.5 },\n  { name: 'Corfu', group: 'Ionian', hours: 1.5 },\n  { name: 'Chania', group: 'Crete', hours: 9 },\n];\n\nfunction describe(island) {\n  return island.name + ' (' + island.group + ') · ' + island.hours + ' h';\n}\n\nconst list = document.querySelector('#list');\nfor (const island of islands) {\n  const li = document.createElement('li');\n  li.textContent = describe(island);\n  list?.append(li);\n}\n",
+        hint: '<code>type Island = { name: string; group: string; hours: number };</code>, then <code>const islands: Island[] = [</code> and <code>function describe(island: Island): string {</code>.',
+        solution: { ts: "type Island = {\n  name: string;\n  group: string;\n  hours: number;\n};\n\nconst islands: Island[] = [\n  { name: 'Naxos', group: 'Cyclades', hours: 5.5 },\n  { name: 'Corfu', group: 'Ionian', hours: 1.5 },\n  { name: 'Chania', group: 'Crete', hours: 9 },\n];\n\nfunction describe(island: Island): string {\n  return island.name + ' (' + island.group + ') · ' + island.hours + ' h';\n}\n\nconst list = document.querySelector('#list');\nfor (const island of islands) {\n  const li = document.createElement('li');\n  li.textContent = describe(island);\n  list?.append(li);\n}\n" },
+        checks: [
+          { t: (d) => /(type\s+Island\s*=|interface\s+Island\b)/.test(CK.ts(d)) && /hours\s*:\s*number/.test(CK.ts(d)), msg: 'There is a type (or interface) <code>Island</code> with <code>hours: number</code>.' },
+          { t: (d) => /islands\s*:\s*Island\[\]/.test(CK.ts(d)) && /describe\(\s*\w+\s*:\s*Island\s*\)/.test(CK.ts(d)), msg: 'The list is <code>Island[]</code> and <code>describe</code> takes an <code>Island</code>.' },
+          { t: (d) => [...d.querySelectorAll('#list li')].map(CK.text).join('|') === 'Naxos (Cyclades) · 5.5 h|Corfu (Ionian) · 1.5 h|Chania (Crete) · 9 h', msg: 'The list shows the three islands.' },
+          { t: (d) => CK.typeErrors(d).length === 0 && !/\bany\b/.test(CK.ts(d)), msg: 'There are no type errors and no <code>any</code>.' },
+        ] },
+      { type: 'exercise', id: 'ts03-e2', kind: 'target', tab: 'ts', title: 'Bookings', height: 180,
+        task: '<p>Write an <code>interface Booking</code> with a <code>readonly id</code> (a number), <code>name</code> (text), <code>seats</code> (a number) and an optional <code>cabin</code> (true or false). Then write <code>summary(b: Booking): string</code> so the list matches the target:</p><ul><li><b>#12 Maria · 2 seats · cabin</b> (when <code>cabin</code> is true)</li><li><b>#13 Nikos · 1 seat</b> (no cabin; and 1 seat, not 1 seats)</li></ul>',
+        html: '<ul id="list"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.1rem; }',
+        ts: "// Your interface and summary() here\n\nconst bookings: Booking[] = [\n  { id: 12, name: 'Maria', seats: 2, cabin: true },\n  { id: 13, name: 'Nikos', seats: 1 },\n];\n\nconst list = document.querySelector('#list');\nfor (const b of bookings) {\n  const li = document.createElement('li');\n  li.textContent = summary(b);\n  list?.append(li);\n}\n",
+        hint: "<code>interface Booking { readonly id: number; name: string; seats: number; cabin?: boolean; }</code>. In <code>summary</code>: <code>const s = b.seats === 1 ? 'seat' : 'seats';</code>, then add <code>' · cabin'</code> only if <code>b.cabin</code>.",
+        solution: { ts: "interface Booking {\n  readonly id: number;\n  name: string;\n  seats: number;\n  cabin?: boolean;\n}\n\nfunction summary(b: Booking): string {\n  const s = b.seats === 1 ? 'seat' : 'seats';\n  const text = '#' + b.id + ' ' + b.name + ' · ' + b.seats + ' ' + s;\n  return b.cabin ? text + ' · cabin' : text;\n}\n\nconst bookings: Booking[] = [\n  { id: 12, name: 'Maria', seats: 2, cabin: true },\n  { id: 13, name: 'Nikos', seats: 1 },\n];\n\nconst list = document.querySelector('#list');\nfor (const b of bookings) {\n  const li = document.createElement('li');\n  li.textContent = summary(b);\n  list?.append(li);\n}\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#list li')].map(CK.text).join('|') === '#12 Maria · 2 seats · cabin|#13 Nikos · 1 seat', msg: 'The list shows “#12 Maria · 2 seats · cabin” and “#13 Nikos · 1 seat”.' },
+          { t: (d) => /interface\s+Booking/.test(CK.ts(d)) && /readonly\s+id\s*:\s*number/.test(CK.ts(d)) && /cabin\s*\?\s*:\s*boolean/.test(CK.ts(d)), msg: 'The interface has <code>readonly id: number</code> and <code>cabin?: boolean</code>.' },
+          { t: (d) => /summary\(\s*\w+\s*:\s*Booking\s*\)\s*:\s*string/.test(CK.ts(d)), msg: '<code>summary</code> takes a <code>Booking</code> and gives a <code>string</code>.' },
+          { t: (d) => CK.typeErrors(d).length === 0 && !/\bany\b/.test(CK.ts(d)), msg: 'There are no type errors and no <code>any</code>.' },
+        ] },
+      { type: 'exercise', id: 'ts03-e3', kind: 'fix', tab: 'ts', title: 'The data does not fit', height: 200,
+        task: '<p>The type <code>Route</code> is right; the code is not. The Console shows three type errors. Fix the <b>data and the code</b> (not the type) so the list says:</p><ul><li><b>07:25 Piraeus → Naxos · Blue Star · €39</b></li><li><b>07:45 Rafina → Andros · Golden Star · €19</b></li></ul>',
+        html: '<ul id="list"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.1rem; }',
+        ts: "type Route = {\n  from: string;\n  to: string;\n  depart: string;\n  price: number;\n  company: string;\n};\n\nconst routes: Route[] = [\n  { from: 'Piraeus', to: 'Naxos', depart: '07:25', price: '39', company: 'Blue Star' },\n  { from: 'Rafina', to: 'Andros', depart: '07:45', price: 19, compnay: 'Golden Star' },\n];\n\nfunction line(r: Route): string {\n  return r.departs + ' ' + r.from + ' → ' + r.to + ' · ' + r.company + ' · €' + r.price;\n}\n\nconst list = document.querySelector('#list');\nfor (const r of routes) {\n  const li = document.createElement('li');\n  li.textContent = line(r);\n  list?.append(li);\n}\n",
+        hint: 'The price <code>\'39\'</code> is text; <code>compnay</code> is misspelt (which also makes <code>company</code> missing); and the property is <code>depart</code>, not <code>departs</code>.',
+        solution: { ts: "type Route = {\n  from: string;\n  to: string;\n  depart: string;\n  price: number;\n  company: string;\n};\n\nconst routes: Route[] = [\n  { from: 'Piraeus', to: 'Naxos', depart: '07:25', price: 39, company: 'Blue Star' },\n  { from: 'Rafina', to: 'Andros', depart: '07:45', price: 19, company: 'Golden Star' },\n];\n\nfunction line(r: Route): string {\n  return r.depart + ' ' + r.from + ' → ' + r.to + ' · ' + r.company + ' · €' + r.price;\n}\n\nconst list = document.querySelector('#list');\nfor (const r of routes) {\n  const li = document.createElement('li');\n  li.textContent = line(r);\n  list?.append(li);\n}\n" },
+        checks: [
+          { t: (d) => CK.typeErrors(d).length === 0, msg: 'There are no type errors.' },
+          { t: (d) => [...d.querySelectorAll('#list li')].map(CK.text).join('|') === '07:25 Piraeus → Naxos · Blue Star · €39|07:45 Rafina → Andros · Golden Star · €19', msg: 'The list shows both routes in full.' },
+          { t: (d) => /type\s+Route\s*=\s*\{\s*from:\s*string;\s*to:\s*string;\s*depart:\s*string;\s*price:\s*number;\s*company:\s*string;\s*\}/.test(CK.ts(d)) && !/\bany\b/.test(CK.ts(d)), msg: 'The type <code>Route</code> is unchanged, and there is no <code>any</code>.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>type Route = { … }</code> do?', options: ['It creates an object', 'It gives a name to a shape of data', 'It loads data'], a: 1,
+          why: 'A type alias names a shape. Objects are still created with { … } as in JavaScript.' },
+        { q: 'What does <code>note?: string</code> mean?', options: ['The note is always text', 'The note may be missing; when it is there, it is text', 'The note is a question'], a: 1,
+          why: 'Optional property: string | undefined. Check it before you use it.' },
+        { q: 'What does <code>readonly id</code> prevent?', options: ['Reading the id', 'Changing the id after the object is made', 'Using numbers as ids'], a: 1,
+          why: 'readonly properties can be set when the object is created, never afterwards.' },
+        { q: 'You write <code>const data: Timetable = await response.json();</code>. What has TypeScript checked about the file?', options: ['Everything', 'Nothing: you promised the shape', 'Only the dates'], a: 1,
+          why: 'json() gives any, so TypeScript trusts your type. Check data from others before you rely on it.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Describe data once with type or interface, and use the name everywhere: Route, Route[], (r: Route) => string.',
+        'Missing, misspelt and wrongly typed properties become errors, with the line.',
+        'prop?: type is optional (check it before use); readonly prop cannot change after creation.',
+        'Types can be nested: a Timetable holds routes: Route[]. Interfaces can extend each other.',
+        'A type on JSON is a promise: check data from other people before you trust it.',
+      ] },
+    ],
+  },
   ch31: {
     sub: 'Menus that work with a thumb and a mouse: wrapping, scrolling and a real Menu button, without heavy JavaScript',
     blocks: [
@@ -13249,6 +13610,7 @@ const TS_HELP = {
   2554: 'The function is called with the wrong number of arguments.',
   2741: 'An object is missing a property that its type requires. Add it, or make it optional with ? in the type.',
   2353: 'This object has a property that its type does not know. Check the spelling.',
+  2561: 'This object has a property that its type does not know. TypeScript suggests the name you probably meant.',
   2367: 'This comparison can never be true: the two types never overlap. Check what you compare.',
   2588: 'This is a const, so it cannot get a new value. Use let if it must change.',
   2365: 'This operator cannot be used with these types, for example + between a number and an object.',
