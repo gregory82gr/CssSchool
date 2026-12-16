@@ -1,0 +1,17 @@
+[
+  { "name": "Andros", "group": "Cyclades", "port": "Rafina", "hours": 2 },
+  { "name": "Chania", "group": "Crete", "port": "Piraeus", "hours": 9 },
+  { "name": "Corfu", "group": "Ionian", "port": "Igoumenitsa", "hours": 1.5 },
+  { "name": "Heraklion", "group": "Crete", "port": "Piraeus", "hours": 9 },
+  { "name": "Kea", "group": "Cyclades", "port": "Lavrio", "hours": 1 },
+  { "name": "Kefalonia", "group": "Ionian", "port": "Kyllini", "hours": 1.5 },
+  { "name": "Milos", "group": "Cyclades", "port": "Piraeus", "hours": 7 },
+  { "name": "Mykonos", "group": "Cyclades", "port": "Piraeus", "hours": 5 },
+  { "name": "Naxos", "group": "Cyclades", "port": "Piraeus", "hours": 5.5 },
+  { "name": "Paros", "group": "Cyclades", "port": "Piraeus", "hours": 4 },
+  { "name": "Rhodes", "group": "Dodecanese", "port": "Piraeus", "hours": 15 },
+  { "name": "Santorini", "group": "Cyclades", "port": "Piraeus", "hours": 8 },
+  { "name": "Syros", "group": "Cyclades", "port": "Piraeus", "hours": 3 },
+  { "name": "Tinos", "group": "Cyclades", "port": "Rafina", "hours": 4 },
+  { "name": "Zakynthos", "group": "Ionian", "port": "Kyllini", "hours": 1 }
+]
