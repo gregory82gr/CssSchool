@@ -1,0 +1,26 @@
+name: Node.js exercises
+
+on:
+  push:
+    branches: [main]
+    paths: ['node-exercises/**', 'node-exercises-solutions/**', 'tools/**', '.github/workflows/node-exercises.yml']
+  pull_request:
+    paths: ['node-exercises/**', 'node-exercises-solutions/**', 'tools/**', '.github/workflows/node-exercises.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 26]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Starter code fails, solutions pass
+        run: node tools/check-node-exercises.mjs
+      - name: The download zip is up to date
+        run: |
+          python3 tools/build-node-zip.py
+          git diff --exit-code -- downloads/

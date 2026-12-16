@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Web School · Learn HTML, CSS, JavaScript and TypeScript, step by step</title>
-<meta name="description" content="A free course that teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, with responsive design at its heart.">
+<title>Web School · Learn HTML, CSS, JavaScript, TypeScript and Node.js, step by step</title>
+<meta name="description" content="A free course that teaches HTML, CSS, JavaScript, TypeScript and Node.js in clear, simple English, with responsive design at its heart.">
 <meta name="author" content="Agathangelidis Grigorios">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -12,18 +12,18 @@
 <link rel="canonical" href="https://gregory82gr.github.io/CssSchool/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Web School">
-<meta property="og:title" content="Web School · Learn HTML, CSS, JavaScript and TypeScript">
-<meta property="og:description" content="Learn to build web pages that work on every screen. Free, step by step, in simple English.">
+<meta property="og:title" content="Web School · Learn HTML, CSS, JavaScript, TypeScript and Node.js">
+<meta property="og:description" content="Learn to build web pages that work on every screen, and the server behind them. Free, step by step, in simple English.">
 <meta property="og:url" content="https://gregory82gr.github.io/CssSchool/">
-<meta property="og:image" content="https://gregory82gr.github.io/CssSchool/icons/og-image.png">
+<meta property="og:image" content="https://gregory82gr.github.io/CssSchool/icons/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Web School logo with the words HTML, CSS, JavaScript and TypeScript">
+<meta property="og:image:alt" content="Web School logo with the words HTML, CSS, JavaScript, TypeScript and Node.js">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Web School · Learn HTML, CSS, JavaScript and TypeScript">
-<meta name="twitter:description" content="Learn to build web pages that work on every screen. Free, step by step, in simple English.">
-<meta name="twitter:image" content="https://gregory82gr.github.io/CssSchool/icons/og-image.png">
+<meta name="twitter:title" content="Web School · Learn HTML, CSS, JavaScript, TypeScript and Node.js">
+<meta name="twitter:description" content="Learn to build web pages that work on every screen, and the server behind them. Free, step by step, in simple English.">
+<meta name="twitter:image" content="https://gregory82gr.github.io/CssSchool/icons/og-image.png?v=2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#fbf8ff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)">
@@ -318,7 +318,7 @@ pre.code {
 .hero .sub { max-width: 38rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; }
 .levels { display: grid; gap: 0.9rem; margin: 1rem 0; }
-@media (min-width: 720px) { .levels { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 720px) { .levels { grid-template-columns: repeat(2, 1fr); } }
 .level-card { display: flex; flex-direction: column; gap: 0.4rem; }
 .level-card h3 { margin: 0; }
 .level-card p { margin: 0; color: var(--muted); font-size: 0.93rem; flex: 1; }
@@ -480,6 +480,19 @@ mark.new { background: color-mix(in srgb, var(--good) 22%, transparent); color: 
 .results-summary { margin: 0 1rem 0.8rem; padding: 0.6rem 0.9rem; border-radius: 8px; font-weight: 600; }
 .results-summary.ok { background: var(--good-soft); color: var(--good); }
 .results-summary.bad { background: var(--warn-soft); color: var(--warn); }
+
+/* ---------- Exercises on the learner's computer (Level 4) ---------- */
+.lx { margin: 1.4rem 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+.ex-kind.local { background: #e3f1e4; color: #2b6a30; }
+:root[data-theme="dark"] .ex-kind.local { background: #1f3322; color: #9fd8a3; }
+.lx .ex-task pre.code, .lx-run pre.code { margin: 0.6rem 0; }
+.lx-run { padding: 0.2rem 1rem 0.4rem; border-top: 1px solid var(--line); }
+.lx-run .pg-label { padding: 0.5rem 0 0; }
+.lx-note { font-size: 0.93rem; color: var(--muted); margin: 0.3rem 0 0.4rem; }
+.lx .report:empty { display: none; }
+.sh-cmd { color: var(--accent); font-weight: 600; }
+.sh-ok { color: var(--good); }
+.sh-bad { color: var(--warn); }
 
 /* ---------- Quiz ---------- */
 .quiz { margin: 2rem 0; }
@@ -1047,12 +1060,25 @@ const COURSE = [
       { id: 'p4', n: 'P4', title: 'Project 4 · Ferry timetable app', min: 210, project: true, ready: true },
     ]},
   ]},
+  { id: 'L4', name: 'Level 4 · Node.js', goal: 'Build the server side: run JavaScript on your computer and write a REST API for your pages.', parts: [
+    { name: 'Part N · Node.js and APIs', items: [
+      { id: 'nd01', n: 71, title: 'What Node.js is', min: 35, ready: true },
+      { id: 'nd02', n: 72, title: 'Modules, npm and package.json', min: 30, ready: false },
+      { id: 'nd03', n: 73, title: 'Files and folders', min: 30, ready: false },
+      { id: 'nd04', n: 74, title: 'HTTP and your first server', min: 35, ready: false },
+      { id: 'nd05', n: 75, title: 'A REST API', min: 45, ready: false },
+      { id: 'nd06', n: 76, title: 'Calling your API from the page', min: 40, ready: false },
+      { id: 'nd07', n: 77, title: 'Testing the API and running it for real', min: 40, ready: false },
+      { id: 'p5', n: 'P5', title: 'Project 5 · Ferry booking API', min: 240, project: true, ready: false },
+    ]},
+  ]},
 ];
 const EXTRA = [
   { id: 'lab', title: 'Responsive Lab', icon: '📱', short: 'Lab' },
   { id: 'glossary', title: 'Glossary', icon: '📖', short: 'Glossary' },
   { id: 'help', title: 'Help', icon: '❓', short: 'Help' },
   { id: 'about', title: 'About', icon: 'ℹ️', short: 'About' },
+  { id: 'node-setup', title: 'Set up Node.js', icon: '💻', short: 'Node', rail: false },
 ];
 
 /* Material-style icons (24×24 paths), drawn inline so they work offline */
@@ -1063,6 +1089,7 @@ const ICON_PATHS = {
   glossary: 'M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z',
   help: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8a4 4 0 0 1 8 0c0 .88-.36 1.68-.93 2.25z',
   about: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+  'node-setup': 'M20 4H4c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.89-2-2-2zm0 14H4V8h16v10zm-2-1h-6v-2h6v2zM7.5 17l-1.41-1.41L8.67 13l-2.59-2.59L7.5 9l4 4-4 4z',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON_PATHS[name]}"/></svg>`;
 
@@ -14389,6 +14416,181 @@ import { line } from './format.ts';` },
       ] },
     ],
   },
+  nd01: {
+    sub: 'Run JavaScript outside the browser: on your computer, in the terminal, and soon on a server',
+    blocks: [
+      { type: 'lead', html: 'Until now every line of JavaScript you wrote ran inside a browser tab. <b>Node.js</b> is a program that runs JavaScript <b>on your computer, without a browser</b>. It is the same language you already know, with different tools around it: files, the network and the terminal instead of the page. Most web servers, build tools and test runners are written for it. In this level you use it to build the other half of a web app: the <b>server</b>, which keeps the data and answers the page’s requests.' },
+
+      { type: 'h', text: 'One language, two places' },
+      { type: 'table', head: ['', 'In the browser', 'In Node.js'], rows: [
+        ['Where it runs', 'In a tab, on the visitor’s device', 'On your computer, or on a server'],
+        ['How it starts', 'A <code>&lt;script&gt;</code> in a page', 'A command in the terminal: <code>node app.js</code>'],
+        ['Ready to use', '<code>document</code>, <code>window</code>, <code>localStorage</code>, <code>alert</code>', '<code>process</code>, files (<code>node:fs</code>), servers (<code>node:http</code>)'],
+        ['In both', 'the language itself, <code>console</code>, <code>setTimeout</code>, <code>fetch</code>, <code>URL</code>, <code>JSON</code>, modules', 'the same'],
+        ['Who can read the code', 'Everyone: it is sent to the browser', 'Only you: it stays on the server'],
+        ['Good for', 'Showing the page and reacting to the user', 'Keeping data, checking it, answering many users'],
+      ] },
+      { type: 'p', html: 'Variables, functions, arrays, objects, modules and <code>async</code>/<code>await</code> work exactly as in Levels 1 to 3. What changes is the set of ready objects around your code. That set is called the <b>runtime</b>: the browser is one runtime, Node.js is another.' },
+      { type: 'flow', items: [
+        '<b>The page</b> (HTML, CSS, JavaScript in the browser) shows the ferries and reacts to clicks.',
+        'It asks the server with <code>fetch</code>: “give me the routes to Naxos”.',
+        '<b>The server</b> (JavaScript in Node.js) reads the data, checks it and answers with JSON.',
+        'The page shows the answer. You will build both halves in Project 5.',
+      ] },
+      { type: 'tip', title: 'Install Node.js first', html: 'Node.js is not part of the browser: you install it once. The <a href="#node-setup">Set up Node.js</a> page has the steps for Windows, macOS and Linux, and the download with every exercise of this level. Use the <b>LTS</b> version (Long Term Support), which gets fixes for years.' },
+
+      { type: 'h', text: 'The terminal' },
+      { type: 'p', html: 'The <b>terminal</b> is a window where you type commands instead of clicking: <b>Terminal</b> on macOS and Linux, <b>PowerShell</b> or <b>Terminal</b> on Windows. VS Code has one built in (<b>View → Terminal</b>), already open in your project folder. The terminal is always “in” one folder, the <b>working directory</b>, and commands work on the files there.' },
+      { type: 'table', head: ['Command', 'What it does'], rows: [
+        ['<code>cd 71-hello</code>', 'Go into the folder <code>71-hello</code> (change directory).'],
+        ['<code>cd ..</code>', 'Go up one folder.'],
+        ['<code>ls</code> (or <code>dir</code> in the old Windows Command Prompt)', 'List the files in this folder.'],
+        ['<code>pwd</code>', 'Show the folder you are in.'],
+        ['<code>node --version</code>', 'Show which Node.js you have, such as <code>v26.15.0</code>.'],
+        ['<kbd>↑</kbd>', 'Bring back the last command, to run it again.'],
+        ['<kbd>Tab</kbd>', 'Complete a file or folder name: type <code>cd 71-h</code> and press Tab.'],
+        ['<kbd>Ctrl</kbd>+<kbd>C</kbd>', 'Stop the program that is running.'],
+      ] },
+      { type: 'code', lang: 'sh', code:
+`$ cd web-school-node-exercises
+$ ls
+71-hello  71-stats  README.md  package.json
+$ node --version
+v26.15.0` },
+      { type: 'p', html: 'In this course, a line that starts with <code>$</code> is a command you type (without the <code>$</code>). The other lines are what the computer answers.' },
+
+      { type: 'h', text: 'The REPL: try one line' },
+      { type: 'p', html: 'Type <code>node</code> alone and press Enter. The prompt changes to <code>&gt;</code>: Node now reads a line, runs it, prints the result, and waits for the next one. This is called a <b>REPL</b> (read, evaluate, print, loop), and it is a quick place to test an idea, like the browser’s console.' },
+      { type: 'code', lang: 'sh', code:
+`$ node
+> 2 + 3
+5
+> const islands = ['Naxos', 'Paros'];
+undefined
+> islands.map((i) => i.toUpperCase())
+[ 'NAXOS', 'PAROS' ]
+> .exit` },
+      { type: 'p', html: 'Leave it with <code>.exit</code>, or press <kbd>Ctrl</kbd>+<kbd>C</kbd> twice.' },
+
+      { type: 'h', text: 'Run a file' },
+      { type: 'p', html: 'Real programs live in files. Save this as <code>hello.js</code>, then run it with <code>node</code> and the file name. <code>console.log</code> writes to the terminal.' },
+      { type: 'code', lang: 'js', code:
+`// hello.js
+const now = new Date();
+console.log('Hello from Node.js!');
+console.log('It is ' + now.getHours() + ' o’clock.');` },
+      { type: 'code', lang: 'sh', code:
+`$ node hello.js
+Hello from Node.js!
+It is 10 o’clock.` },
+      { type: 'tip', title: 'Run it again on every save', html: '<code>node --watch hello.js</code> runs the file, then runs it again every time you save it. Stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>.' },
+
+      { type: 'h', text: 'Words from the terminal: process.argv' },
+      { type: 'p', html: 'A program can take extra words after its name, like a function takes arguments. In Node they are in the array <code>process.argv</code> (argument values). The first two places hold the path to Node and the path to your file; your words start at index 2, so you almost always write <code>process.argv.slice(2)</code>.' },
+      { type: 'code', lang: 'sh', code: '$ node trip.js Naxos 3' },
+      { type: 'table', head: ['Index', 'process.argv holds'], rows: [
+        ['0', '<code>\'/usr/local/bin/node\'</code>, the Node program'],
+        ['1', '<code>\'/home/eleni/trip.js\'</code>, your file'],
+        ['2', '<code>\'Naxos\'</code>'],
+        ['3', '<code>\'3\'</code>, a string, not a number'],
+      ] },
+      { type: 'code', lang: 'js', code:
+`// trip.js
+const [island = 'Paros', nights = '2'] = process.argv.slice(2);
+console.log('Trip to ' + island + ' for ' + Number(nights) + ' nights.');` },
+      { type: 'trap', title: 'Common mistake: numbers that are text', html: 'Everything in <code>process.argv</code> is a <b>string</b>, like the value of an input (chapter 44). <code>\'4\' + \'8\'</code> is <code>\'48\'</code>. Turn them into numbers with <code>Number()</code> before you calculate.' },
+
+      { type: 'h', text: 'What is not there' },
+      { type: 'p', html: 'There is no page in Node, so there is no <code>document</code>, no <code>window</code>, no <code>alert</code> and no <code>localStorage</code>. Code that uses them stops with an error:' },
+      { type: 'code', lang: 'sh', code:
+`$ node menu.js
+file:///home/eleni/menu.js:1
+document.querySelector('#menu').textContent = 'Fava';
+^
+ReferenceError: document is not defined` },
+      { type: 'trap', title: 'Common mistake: page code in Node', html: '“document is not defined” means browser code ran in Node. Keep the code that touches the page in the browser, and put the work that does not, such as calculating, checking and formatting, in <b>pure functions</b> (chapter 57). Pure functions run in both places, and Node can test them.' },
+      { type: 'p', html: 'Instead, Node has its own modules for the jobs a page cannot do: <code>node:fs</code> for files (chapter 73), <code>node:http</code> for servers (chapter 74), <code>node:path</code> for file paths, <code>node:test</code> for tests. You import them like the modules you wrote in chapter 57.' },
+
+      { type: 'h', text: 'Exit codes' },
+      { type: 'p', html: 'When a program ends, it hands one number to whoever started it: <b>0</b> means “all went well”, any other number means “something went wrong”. Other programs, such as test runners and servers that start your code, read it. If your program stops with an error, Node sets it to 1 for you. To end with an error code yourself, set <code>process.exitCode = 1</code>.' },
+      { type: 'code', lang: 'js', code:
+`const words = process.argv.slice(2);
+if (words.length === 0) {
+  console.log('Give me some words, like: node count.js sea sun');
+  process.exitCode = 1;
+} else {
+  console.log(words.length + ' words');
+}` },
+
+      { type: 'h', text: 'How the exercises of this level work' },
+      { type: 'p', html: 'Some exercises run here in the page, as before: code that does not need Node, such as pure functions. Exercises marked <b>💻 On your computer</b> use the folder you download from <a href="#node-setup">Set up Node.js</a>. Each has its own sub-folder with a <code>README.md</code> (the task), a starting file, and a test file. You edit the starting file in VS Code, then run the tests in the terminal:' },
+      { type: 'code', lang: 'sh', code:
+`$ cd 71-hello
+$ node --test
+✖ node hello.js Eleni prints "Hello, Eleni!"
+  AssertionError: Expected values to be strictly equal:
+  + actual - expected
+  + 'Hello!'
+  - 'Hello, Eleni!'
+...
+ℹ pass 0
+ℹ fail 3` },
+      { type: 'p', html: '<code>node --test</code> finds the files ending in <code>.test.js</code> and runs them. A <b>test</b> is a small program that uses your code and compares what it gives with what it should give. <b>✖</b> shows what is still wrong, with the value you gave (<code>+ actual</code>) and the one expected (<code>- expected</code>). Fix, save, and run it again (<kbd>↑</kbd> then Enter) until every line has a <b>✔</b> and it says <code>fail 0</code>. Then press <b>Mark as done</b> here. In chapter 77 you write tests like these yourself.' },
+      { type: 'phone', title: 'On a phone or tablet', html: 'You can read every chapter and do the quizzes and the in-page exercises. The 💻 exercises need a computer with Node.js: Windows, macOS or Linux.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'nd01-e1', kind: 'practice', tab: 'js', title: 'Read the words like Node does', height: 150,
+        task: '<p>This runs in the page, but the array <code>argv</code> is exactly what Node puts in <code>process.argv</code> for <code>node trip.js Naxos 3</code>. Write <code>readArgs(argv)</code> so that it returns an object <code>{ island, nights }</code>:</p><ul><li>skip the first two places with <code>slice(2)</code>;</li><li><code>nights</code> must be a <b>number</b>, and <b>2</b> when it is not given.</li></ul><p>The page should say <b>Trip to Naxos for 3 nights.</b>, and the console <b>Trip to Kea for 2 nights.</b></p>',
+        html: '<p id="out"></p>',
+        js: "// What Node gives you for: node trip.js Naxos 3\nconst argv = ['/usr/local/bin/node', '/home/eleni/trip.js', 'Naxos', '3'];\n\nfunction readArgs(argv) {\n  // Return the island and the nights from argv\n  return { island: '?', nights: '?' };\n}\n\nfunction trip({ island, nights }) {\n  return 'Trip to ' + island + ' for ' + nights + ' nights.';\n}\n\ndocument.querySelector('#out').textContent = trip(readArgs(argv));\nconsole.log(trip(readArgs(['node', 'trip.js', 'Kea'])));\n",
+        hint: "<code>const [island, nights = '2'] = argv.slice(2);</code> then <code>return { island, nights: Number(nights) };</code>",
+        solution: { js: "// What Node gives you for: node trip.js Naxos 3\nconst argv = ['/usr/local/bin/node', '/home/eleni/trip.js', 'Naxos', '3'];\n\nfunction readArgs(argv) {\n  const [island, nights = '2'] = argv.slice(2);\n  return { island, nights: Number(nights) };\n}\n\nfunction trip({ island, nights }) {\n  return 'Trip to ' + island + ' for ' + nights + ' nights.';\n}\n\ndocument.querySelector('#out').textContent = trip(readArgs(argv));\nconsole.log(trip(readArgs(['node', 'trip.js', 'Kea'])));\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#out')) === 'Trip to Naxos for 3 nights.', msg: 'The page says “Trip to Naxos for 3 nights.”' },
+          { t: (d) => CK.logs(d).includes('Trip to Kea for 2 nights.'), msg: 'The console says “Trip to Kea for 2 nights.”: 2 nights when none are given.' },
+          { t: (d) => { const r = CK.val(d, "readArgs(['node', 'trip.js', 'Milos', '4'])"); return r && r.island === 'Milos' && r.nights === 4; }, msg: '<code>readArgs</code> works for other words too, and <code>nights</code> is a number, not the text “4”.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'nd01-e2', kind: 'practice', title: 'Hello from the terminal', folder: '71-hello',
+        task: '<p>Open the folder <code>71-hello</code>. Change <b>hello.js</b> so that it greets the name given in the terminal, and the whole world when no name is given:</p>',
+        example: `$ node hello.js Eleni
+Hello, Eleni!
+$ node hello.js
+Hello, world!`,
+        hint: "The name is <code>process.argv[2]</code>. When nothing is given it is <code>undefined</code>, so <code>process.argv[2] || 'world'</code> gives a default.",
+        solution: { file: 'hello.js', code: "const name = process.argv[2] || 'world';\nconsole.log('Hello, ' + name + '!');\n" } },
+      { type: 'local', id: 'nd01-e3', kind: 'fix', title: 'Numbers from the terminal', folder: '71-stats',
+        task: '<p><b>stats.js</b> should add up the numbers given in the terminal, and with no numbers explain how to use it and end with exit code 1. It has three bugs:</p><ol><li>it also counts the path of the file as a number;</li><li>it joins the numbers as text (“4” + “8” is “48”) instead of adding them;</li><li>with no numbers it divides by zero, prints <code>NaN</code>, and ends with exit code 0.</li></ol>',
+        example: `$ node stats.js 4 8 15
+3 numbers · total 27 · average 9
+$ node stats.js
+Give me some numbers, like: node stats.js 4 8 15`,
+        hint: 'Use <code>process.argv.slice(2).map(Number)</code>. Check <code>numbers.length === 0</code> first: print the message, set <code>process.exitCode = 1</code> and stop there.',
+        solution: { file: 'stats.js', code: "const numbers = process.argv.slice(2).map(Number);\n\nif (numbers.length === 0) {\n  console.log('Give me some numbers, like: node stats.js 4 8 15');\n  process.exitCode = 1;\n} else {\n  let total = 0;\n  for (const n of numbers) total += n;\n  const average = total / numbers.length;\n  console.log(numbers.length + ' numbers · total ' + total + ' · average ' + average);\n}\n" },
+        explain: 'All three bugs come from forgetting what Node gives you: the first two places of <code>process.argv</code> are paths, every value is a string, and the exit code says to other programs whether it worked.' },
+
+      { type: 'quiz', questions: [
+        { q: 'What is Node.js?', options: ['A new language, similar to JavaScript', 'A program that runs JavaScript outside the browser', 'A browser for programmers'], a: 1,
+          why: 'Same language, different runtime: Node.js gives your code files, the network and the terminal instead of a page.' },
+        { q: 'You run <code>node trip.js Naxos 3</code>. What is <code>process.argv[3]</code>?', options: ['The number 3', 'The string <code>\'3\'</code>', '<code>\'Naxos\'</code>'], a: 1,
+          why: 'Places 0 and 1 are the paths to Node and to the file, so <code>\'Naxos\'</code> is 2 and <code>\'3\'</code> is 3. Every value is a string.' },
+        { q: 'Your Node program stops with “ReferenceError: document is not defined”. Why?', options: ['You forgot to import document', 'There is no page in Node, so there is no document', 'The HTML file is missing'], a: 1,
+          why: 'Browser objects such as <code>document</code>, <code>window</code> and <code>localStorage</code> do not exist in Node. Keep page code in the browser.' },
+        { q: 'Which of these runs the same in the browser and in Node?', options: ['<code>document.title = \'Hi\'</code>', '<code>localStorage.setItem(\'a\', 1)</code>', '<code>[3, 1, 2].sort()</code>'], a: 2,
+          why: 'The language itself, arrays included, is the same everywhere. Only the ready objects around it differ.' },
+        { q: 'What does exit code 0 mean?', options: ['The program went well', 'The program failed', 'The program is still running'], a: 0,
+          why: '0 means success; any other number means something went wrong. Set <code>process.exitCode = 1</code> to report a problem.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Node.js runs JavaScript on your computer or on a server. The language is the same; the runtime around it is different.',
+        'Run a file with <code>node file.js</code>; try single lines in the REPL with <code>node</code>; rerun on save with <code>node --watch</code>.',
+        'The words after the file name are in <code>process.argv.slice(2)</code>, always as strings.',
+        'There is no <code>document</code>, <code>window</code> or <code>localStorage</code> in Node. Pure functions work in both places.',
+        'Exit code 0 means success. <code>node --test</code> runs the tests: ✔ means right, ✖ shows what is still wrong.',
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -14438,7 +14640,9 @@ function highlightJS(src) {
   }
   return out + esc(src.slice(last));
 }
-const hl = (code, lang) => (lang === 'css' ? highlightCSS(code) : lang === 'js' || lang === 'ts' ? highlightJS(code) : highlightHTML(code));
+/* A terminal session: lines starting with "$ " are what you type */
+const highlightSh = (code) => code.split('\n').map((l) => (l.startsWith('$ ') ? `<span class="sh-cmd">${esc(l)}</span>` : /^\s*✔/.test(l) ? `<span class="sh-ok">${esc(l)}</span>` : /^\s*✖/.test(l) ? `<span class="sh-bad">${esc(l)}</span>` : esc(l))).join('\n');
+const hl = (code, lang) => (lang === 'css' ? highlightCSS(code) : lang === 'js' || lang === 'ts' ? highlightJS(code) : lang === 'sh' ? highlightSh(code) : highlightHTML(code));
 
 /* A small, safe HTML highlighter: works on the escaped text. */
 function highlightHTML(src) {
@@ -14527,7 +14731,7 @@ function renderRail(active) {
   const dests = [
     { id: 'overview', href: '#overview', label: 'Home', on: active === 'overview' },
     { id: 'learn', href: `#${inCourse ? active : next.id}`, label: 'Learn', on: inCourse },
-    ...EXTRA.map((x) => ({ id: x.id, href: `#${x.id}`, label: x.short, on: active === x.id })),
+    ...EXTRA.filter((x) => x.rail !== false).map((x) => ({ id: x.id, href: `#${x.id}`, label: x.short, on: active === x.id })),
   ];
   document.documentElement.classList.remove('bb-hide');
   $('#rail').innerHTML = dests.map((d) => `<a class="rail-item" href="${d.href}" ${d.on ? 'aria-current="page"' : ''}><span class="rail-ico">${icon(d.id)}</span><span class="rail-label">${d.label}</span></a>`).join('');
@@ -14648,17 +14852,17 @@ function renderOverview() {
 
   return `
   <section class="hero">
-    <div class="eyebrow">Free course · HTML, CSS, JavaScript and TypeScript</div>
+    <div class="eyebrow">Free course · HTML, CSS, JavaScript, TypeScript and Node.js</div>
     <h1>Learn to build web pages that work on every screen</h1>
-    <p class="sub">Web School teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, one small step at a time. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
+    <p class="sub">Web School teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, one small step at a time, and then Node.js, to build the server your pages talk to. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
     <div class="hero-actions">
       <a class="btn" href="#${firstOpen.id}">${started ? 'Continue' : 'Start'}: ${esc(firstOpen.title)}</a>
       <a class="btn ghost" href="#ch26">Jump to responsive design</a>
     </div>
   </section>
 
-  <h2>Three levels</h2>
-  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Every level begins with HTML, moves on to CSS, then adds JavaScript, and ends with a project. Level 3 also teaches TypeScript.</p>
+  <h2>Four levels</h2>
+  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Levels 1 to 3 begin with HTML, move on to CSS, then add JavaScript, and end with a project; Level 3 also teaches TypeScript. Level 4 leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>).</p>
   <div class="levels">${levels}</div>
 
   <h2>Start here: how every chapter works</h2>
@@ -14667,7 +14871,7 @@ function renderOverview() {
     <li><span class="ico">🧱</span><div><h3>Build along</h3><p>A real piece of a page, built step by step, with the result on a phone, a tablet and a desktop.</p></div></li>
     <li><span class="ico">🧪</span><div><h3>Playground</h3><p>Change the code and see the result at once. Switch the preview between Phone, Tablet and Desktop. With JavaScript, a Console shows messages and errors.</p></div></li>
     <li><span class="ico">⚠️</span><div><h3>Common mistakes</h3><p>The traps most beginners fall into, and how to avoid them.</p></div></li>
-    <li><span class="ico">🎯</span><div><h3>Three exercises</h3><p>Practice, Match the target, and Fix it. The page checks your answer for you.</p></div></li>
+    <li><span class="ico">🎯</span><div><h3>Three exercises</h3><p>Practice, Match the target, and Fix it. The page checks your answer for you. In Level 4, some exercises run on your computer, checked by tests with <code>node --test</code>.</p></div></li>
     <li><span class="ico">✅</span><div><h3>Takeaways and quiz</h3><p>What to remember, and a short quiz that explains every answer.</p></div></li>
   </ul>
 
@@ -14677,6 +14881,8 @@ function renderOverview() {
     <div><dt>CSS</dt><dd>The language that sets how the page looks: colours, sizes, spacing, layout.</dd></div>
     <div><dt>JavaScript</dt><dd>The language that makes a page react: it changes the HTML and CSS while the page is open.</dd></div>
     <div><dt>TypeScript</dt><dd>JavaScript with types, checked before it runs, so many bugs are found early.</dd></div>
+    <div><dt>Node.js</dt><dd>A program that runs JavaScript on your computer or on a server, without a browser.</dd></div>
+    <div><dt>server</dt><dd>A program that keeps data and answers the requests of pages, for example with a list of ferries.</dd></div>
     <div><dt>element</dt><dd>One piece of a page, such as a paragraph: an opening tag, content and a closing tag.</dd></div>
     <div><dt>attribute</dt><dd>Extra information inside an opening tag, such as the address of a link.</dd></div>
     <div><dt>browser</dt><dd>The program that reads the files and draws the page: Chrome, Firefox, Safari, Edge.</dd></div>
@@ -14719,6 +14925,7 @@ function renderBlock(b) {
     case 'explorer': return `<div class="explorer" data-rt="${rt(b)}"></div>`;
     case 'buildalong': return `<div class="ba" data-rt="${rt(b)}"></div>`;
     case 'exercise': return `<div class="ex" data-rt="${rt(b)}"></div>`;
+    case 'local': return `<div class="lx" data-rt="${rt(b)}"></div>`;
     case 'quiz': return `<section class="quiz" data-rt="${rt(b)}"></section>`;
     case 'phones': return renderPhones(b);
     case 'boxmodel': return `<figure class="bm-fig"><div class="bm" role="img" aria-label="The box model: margin outside, then border, then padding, then the content in the middle.">
@@ -15404,6 +15611,133 @@ function mountExercise(el, b) {
   $('.reset', el).addEventListener('click', () => { ed.set(start); report.innerHTML = ''; });
 }
 
+/* Level 4: the page that helps learners install Node.js and get the exercises */
+const NODE_ZIP = 'downloads/web-school-node-exercises.zip';
+function renderNodeSetup() {
+  return `
+  <div class="eyebrow">Level 4 · Node.js</div>
+  <h1>Set up Node.js</h1>
+  <p class="sub">Install Node.js, get the exercises of Level 4 and run your first test. It takes about 15 minutes, once.</p>
+
+  <aside class="callout tip"><span class="callout-title">💡 What you need</span><p>A computer with <b>Windows 10 or 11</b>, <b>macOS</b> or <b>Linux</b>, and the internet for the downloads. After that, everything works offline. On a phone or tablet you can read Level 4 and do its quizzes and in-page exercises, but not the 💻 exercises.</p></aside>
+
+  <h2 id="install">1. Install Node.js</h2>
+  <p>Install the <b>LTS</b> version (Long Term Support): in this course that is <b>Node.js 26</b>. Any version from 22 up also works for the exercises.</p>
+
+  <h3>Windows</h3>
+  <ol>
+    <li>Open <a href="https://nodejs.org/en/download" target="_blank" rel="noopener">nodejs.org/en/download</a>, choose the <b>LTS</b> version and download the <b>Windows Installer (.msi)</b>.</li>
+    <li>Open the file and press <b>Next</b> on every screen. Keep the default settings: they add Node.js to the <i>PATH</i>, the list of places where Windows looks for commands.</li>
+    <li>Close every open terminal, then open a new one (Start → <b>Terminal</b> or <b>PowerShell</b>), so that it sees the new command.</li>
+  </ol>
+  <p>Or, in a terminal, with the package manager that comes with Windows:</p>
+  <pre class="code"><code>${hl('$ winget install OpenJS.NodeJS.LTS', 'sh')}</code></pre>
+
+  <h3>macOS</h3>
+  <ol>
+    <li>Open <a href="https://nodejs.org/en/download" target="_blank" rel="noopener">nodejs.org/en/download</a>, choose the <b>LTS</b> version and download the <b>macOS Installer (.pkg)</b>.</li>
+    <li>Open the file and follow the steps.</li>
+    <li>Open <b>Terminal</b> (press <kbd>⌘</kbd>+<kbd>Space</kbd> and type “Terminal”).</li>
+  </ol>
+  <p>Or, if you use <a href="https://brew.sh" target="_blank" rel="noopener">Homebrew</a>:</p>
+  <pre class="code"><code>${hl('$ brew install node', 'sh')}</code></pre>
+
+  <h3>Linux</h3>
+  <ol>
+    <li>Open <a href="https://nodejs.org/en/download" target="_blank" rel="noopener">nodejs.org/en/download</a>, choose the <b>LTS</b> version, <b>Linux</b> and <b>nvm</b> (Node Version Manager). Copy the commands it shows into a terminal.</li>
+    <li>Close the terminal, open a new one, and install the LTS version:</li>
+  </ol>
+  <pre class="code"><code>${hl('$ nvm install --lts', 'sh')}</code></pre>
+  <p>nvm installs Node.js in your home folder, so you never need <code>sudo</code> for it. It works on macOS too.</p>
+
+  <h2 id="check">2. Check that it works</h2>
+  <p>In a <b>new</b> terminal, type these two commands. Each answers with a version number:</p>
+  <pre class="code"><code>${hl('$ node --version\nv26.15.0\n$ npm --version\n11.6.2', 'sh')}</code></pre>
+  <p>Your numbers may be a little different; that is fine as long as Node.js starts with <code>v22</code> or higher. <b>npm</b> comes with Node.js: it installs packages written by other people (chapter 72).</p>
+
+  <h2 id="editor">3. Get a code editor</h2>
+  <p>Install <a href="https://code.visualstudio.com" target="_blank" rel="noopener">Visual Studio Code</a> (free, for Windows, macOS and Linux). It has a terminal built in: <b>View → Terminal</b>, or <kbd>Ctrl</kbd>+<kbd>\`</kbd>. That terminal opens in the folder you are working on, which saves a lot of <code>cd</code>.</p>
+
+  <h2 id="kit">4. Download the exercises</h2>
+  <p><a class="btn" href="${NODE_ZIP}" download>⬇ Download the exercises (.zip)</a></p>
+  <ol>
+    <li>Unzip the file. Windows: right-click → <b>Extract All</b>. macOS: double-click it. Linux: <code>unzip web-school-node-exercises.zip</code>.</li>
+    <li>In VS Code: <b>File → Open Folder</b>, and choose <code>web-school-node-exercises</code>.</li>
+    <li>Open the terminal in VS Code. It is already in the right folder.</li>
+  </ol>
+  <p>There is one folder per exercise, named after its chapter, such as <code>71-hello</code>. In each one: a <code>README.md</code> with the task, a file to change, and a <code>.test.js</code> file that checks it. Do not change the test files. The exercises use only what comes with Node.js: there is nothing to install with npm, and they work without the internet.</p>
+
+  <h2 id="first">5. Run your first test</h2>
+  <pre class="code"><code>${hl('$ cd 71-hello\n$ node --test\n✖ node hello.js Eleni prints "Hello, Eleni!"\n...\nℹ pass 0\nℹ fail 3', 'sh')}</code></pre>
+  <p>Red ✖ lines are good news here: everything works, and the tests show what is still to do. That is the exercise of <a href="#nd01">chapter 71</a>. Change <code>hello.js</code>, save, run <code>node --test</code> again (press <kbd>↑</kbd> then Enter), and repeat until you see <code>fail 0</code>. Then go to the next folder with <code>cd ../71-stats</code>.</p>
+  <p>Each exercise in the course shows its folder, the commands and a <b>Show the solution</b> button. The download has no solutions, so you try first.</p>
+
+  <h2 id="trouble">Something does not work?</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">You see</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr><td><code>'node' is not recognized…</code> (Windows) or <code>node: command not found</code></td><td>Close the terminal and open a new one (in VS Code too: close VS Code and open it again). On Windows, restart the computer if it still happens. If not, install again and keep “Add to PATH”.</td></tr>
+      <tr><td><code>Could not find '…test.js'</code> or <code>Cannot find module</code></td><td>The terminal is in the wrong folder. <code>pwd</code> shows where you are and <code>ls</code> what is there; go into the exercise folder with <code>cd</code>.</td></tr>
+      <tr><td>The terminal does nothing and shows no prompt</td><td>A program is still running, such as a server or <code>--watch</code>. Stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</td></tr>
+      <tr><td><code>EADDRINUSE: address already in use</code></td><td>Another server is already using that port, often your own one in another terminal. Stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd> there, or use another port.</td></tr>
+      <tr><td><code>running scripts is disabled on this system</code> (PowerShell, with npm)</td><td>Run once: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, then open a new terminal. Or use <b>Command Prompt</b> instead.</td></tr>
+      <tr><td><code>EACCES: permission denied</code> (macOS, Linux)</td><td>Do not use <code>sudo</code>. Install Node.js with nvm, as above, so everything lives in your home folder.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Still stuck? The <a href="#help">Help</a> page has more, and chapter <a href="#nd01">71</a> explains the terminal step by step.</p>
+  <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
+}
+
+/* An exercise done on the learner's computer, with the downloaded folder and node --test */
+function mountLocal(el, b) {
+  const [cls, kindName] = EX_KINDS[b.kind];
+  const solved = () => state.ex && state.ex[b.id];
+  el.innerHTML = `<div class="ex-head"><span class="ex-kind local">💻 On your computer</span><span class="ex-kind ${cls}">${kindName}</span><h3>${esc(b.title)}</h3><span class="solved-slot"></span></div>
+    <div class="ex-task">${b.task}${b.example ? `<pre class="code"><code>${hl(b.example, 'sh')}</code></pre>` : ''}</div>
+    <div class="lx-run">
+      <div class="pg-label">In the terminal, in the folder <code>web-school-node-exercises</code></div>
+      <pre class="code"><code>${hl(`$ cd ${b.folder}\n$ node --test`, 'sh')}</code></pre>
+      <p class="lx-note">Done when every test has a ✔ and it says <code>fail 0</code>. No folder yet? <a href="#node-setup">Set up Node.js</a>.</p>
+    </div>
+    <div class="ex-actions">
+      <button type="button" class="btn lx-done" aria-pressed="false"></button>
+      ${b.hint ? '<button type="button" class="small-btn hint-btn" aria-expanded="false">Hint</button>' : ''}
+      <button type="button" class="small-btn sol-btn" aria-expanded="false">Show the solution</button>
+    </div>
+    <div class="hint-box" hidden></div>
+    <div class="report"></div>`;
+  const doneBtn = $('.lx-done', el), solSlot = $('.solved-slot', el);
+  const paint = () => {
+    const on = !!solved();
+    solSlot.innerHTML = on ? '<span class="pill good">✓ Solved</span>' : '';
+    doneBtn.textContent = on ? '✓ Marked as done' : 'Mark as done';
+    doneBtn.classList.toggle('done', on);
+    doneBtn.setAttribute('aria-pressed', String(on));
+  };
+  paint();
+  doneBtn.addEventListener('click', () => {
+    state.ex = state.ex || {};
+    if (state.ex[b.id]) delete state.ex[b.id]; else state.ex[b.id] = Date.now();
+    save(); paint();
+  });
+  const hintBox = $('.hint-box', el);
+  if (b.hint) {
+    const hb = $('.hint-btn', el);
+    hb.addEventListener('click', () => {
+      const open = hintBox.hidden;
+      hintBox.hidden = !open; hb.setAttribute('aria-expanded', String(open));
+      hintBox.innerHTML = open ? `<aside class="callout tip ex-hint"><span class="callout-title">💡 Hint</span><p>${b.hint}</p></aside>` : '';
+    });
+  }
+  const report = $('.report', el), sb = $('.sol-btn', el);
+  sb.addEventListener('click', () => {
+    const open = !report.innerHTML;
+    sb.setAttribute('aria-expanded', String(open));
+    report.innerHTML = open ? `<aside class="callout tip ex-hint"><span class="callout-title">One possible solution · ${esc(b.solution.file)}</span>
+      <pre class="code"><code>${highlightJS(b.solution.code)}</code></pre>${b.explain ? `<p>${b.explain}</p>` : ''}</aside>` : '';
+  });
+}
+
 function mountQuiz(el, b) {
   let right = 0, answered = 0;
   el.innerHTML = `<h2>Check yourself</h2><p class="quiz-score" aria-live="polite">${b.questions.length} questions. Pick an answer to see why it is right or wrong.</p>
@@ -15443,6 +15777,7 @@ function mountAll(root) {
     if (b.type === 'playground') mountPlayground(el, b);
     else if (b.type === 'buildalong') mountBuildAlong(el, b);
     else if (b.type === 'exercise') mountExercise(el, b);
+    else if (b.type === 'local') mountLocal(el, b);
     else if (b.type === 'quiz') mountQuiz(el, b);
     else if (b.type === 'specificity') mountSpecificity(el, b);
     else if (b.type === 'explorer') mountExplorer(el, b);
@@ -15780,6 +16115,15 @@ const GLOSSARY = [
   ['import type', 'An import of types only. It disappears completely from the JavaScript.', 'ts06'],
   ['DefinitelyTyped', 'The shared collection of types for libraries that have none of their own, installed as @types packages, such as @types/leaflet.', 'ts06'],
   ['Vite', 'A fast development server and build tool, with a ready template for TypeScript projects.', 'ts06'],
+  ['Node.js', 'A program that runs JavaScript outside the browser: on your computer or on a server. It has files and the network instead of a page.', 'nd01'],
+  ['runtime', 'The place where JavaScript runs and the ready objects it gets there. The browser and Node.js are two runtimes for the same language.', 'nd01'],
+  ['terminal', 'A window where you type commands, such as <code>cd</code> and <code>node</code>. Terminal on macOS and Linux, PowerShell or Terminal on Windows.', 'nd01'],
+  ['working directory', 'The folder the terminal is in. Commands such as <code>node --test</code> work on the files there. Change it with <code>cd</code>.', 'nd01'],
+  ['REPL', 'Read, evaluate, print, loop: type <code>node</code> alone to try JavaScript one line at a time.', 'nd01'],
+  ['process.argv', 'In Node.js, the words typed after the file name, as strings. Yours start at index 2: <code>process.argv.slice(2)</code>.', 'nd01'],
+  ['exit code', 'The number a program gives back when it ends: 0 means success, any other number means a problem. Set it with <code>process.exitCode</code>.', 'nd01'],
+  ['LTS', 'Long Term Support: the Node.js version that gets fixes for years. Install that one.', 'nd01'],
+  ['node --test', 'Node.js’s own test runner. It runs the <code>.test.js</code> files and shows ✔ or ✖ for each test.', 'nd01'],
 ].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
 
 function renderGlossary() {
@@ -15829,7 +16173,7 @@ function renderHelp() {
 
   <h2>Finding your way</h2>
   <ul>
-    <li>The menu lists every chapter, grouped in <b>three levels</b> and thirteen parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
+    <li>The menu lists every chapter, grouped in <b>four levels</b> and fourteen parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
     <li>The bar at the side (on a wide screen) or at the bottom (on a phone) takes you to <b>Home</b>, <b>Learn</b> (the chapter you are on, or the next one to do), the <b>Lab</b>, the <b>Glossary</b> and <b>Help</b>. On a phone it hides while you read down and comes back when you scroll up.</li>
     <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
     <li>The moon and sun button at the top switches between dark and light.</li>
@@ -15863,6 +16207,14 @@ function renderHelp() {
     <li>Exercises you solved are marked ✓ and remembered.</li>
   </ul>
 
+  <h2>Node.js exercises (Level 4)</h2>
+  <ul>
+    <li>Exercises marked <b>💻 On your computer</b> are done in a folder you download, with Node.js installed on your computer. The <a href="#node-setup">Set up Node.js</a> page shows how, for Windows, macOS and Linux.</li>
+    <li>Each exercise shows its folder and the commands: <code>cd</code> into the folder, change the file, and run <code>node --test</code>. When every test has a ✔ and it says <code>fail 0</code>, press <b>Mark as done</b>.</li>
+    <li>The tests run on your computer, so the page cannot see them: it trusts your <b>Mark as done</b>. Hints and solutions are on the page, as for every exercise.</li>
+    <li>On a phone or tablet you can still read Level 4, and do its quizzes and in-page exercises.</li>
+  </ul>
+
   <h2>Your own experiments</h2>
   <p>The <a href="#lab">Responsive Lab</a> is a free workbench for HTML, CSS and JavaScript. It shows your code at three widths at once, checks for sideways scrolling, small text and small tap targets, and saves your work in this browser. You can download the result as an <code>.html</code> file.</p>
 
@@ -15875,6 +16227,7 @@ function renderHelp() {
     <li>Use an up-to-date browser: Chrome, Edge, Firefox or Safari. A few modern features (popover, container queries, :has()) need a recent version.</li>
     <li>If a preview looks empty, check your code for a missing <code>&gt;</code>, <code>}</code> or closing quote. A small mistake can hide everything after it.</li>
     <li>If your JavaScript does nothing, look at the <b>Console</b> panel first: the first error is the one to fix. Chapter <a href="#js18">62</a> shows a method for any bug.</li>
+    <li>Node.js problems, such as “node is not recognized”, have their own list at the end of <a href="#node-setup">Set up Node.js</a>.</li>
   </ul>
   <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
 }
@@ -15900,7 +16253,7 @@ function renderAbout() {
   return `
   <div class="eyebrow">More</div>
   <h1>About Web School</h1>
-  <p class="sub">A free course in HTML, CSS, JavaScript and TypeScript, in clear and simple English, with responsive design in every chapter.</p>
+  <p class="sub">A free course in HTML, CSS, JavaScript, TypeScript and Node.js, in clear and simple English, with responsive design in every chapter.</p>
 
   <div class="card creator">
     <span class="creator-mark" aria-hidden="true">AG</span>
@@ -15908,7 +16261,7 @@ function renderAbout() {
   </div>
 
   <h2>Who it is for</h2>
-  <p>For anyone who wants to build web pages: complete beginners, people who know a little and want to do it properly, and people whose English is a second language. You need only a browser.</p>
+  <p>For anyone who wants to build web pages: complete beginners, people who know a little and want to do it properly, and people whose English is a second language. For Levels 1 to 3 you need only a browser. For Level 4 you also need a computer with Node.js, which is free (<a href="#node-setup">how to set it up</a>).</p>
 
   <h2>What is inside</h2>
   <div class="table-wrap"><table>
@@ -15921,11 +16274,12 @@ function renderAbout() {
     <li><b>Responsive from the first day.</b> Every preview can show a phone, a tablet and a desktop, and every example is written mobile first.</li>
     <li><b>Learning by doing.</b> Playgrounds, build alongs and three kinds of exercises in every chapter, checked automatically at real screen widths, and, for JavaScript, by using the page as a person would.</li>
     <li><b>HTML first, then CSS, then JavaScript</b> (and TypeScript at the end of Level 3) in each level, so you always style something that is well built, and add behaviour to a page that already works without it.</li>
+    <li><b>Then the other side.</b> Level 4 uses Node.js to build the server and the REST API that the pages of Levels 1 to 3 talk to, with real tests run on your computer.</li>
     <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
   </ul>
 
   <h2>How it is built</h2>
-  <p>The whole course is one HTML file with plain CSS and JavaScript: no frameworks, no tracking, no account. TypeScript pages use the official TypeScript compiler (Apache 2.0 licence), stored with the course and loaded only when needed. Your progress stays in your browser. The pictures are simple drawings made for the course.</p>
+  <p>The whole course is one HTML file with plain CSS and JavaScript: no frameworks, no tracking, no account. TypeScript pages use the official TypeScript compiler (Apache 2.0 licence), stored with the course and loaded only when needed. The Node.js exercises are a small download of plain JavaScript files, tested with Node’s own test runner, with nothing else to install. Your progress stays in your browser. The pictures are simple drawings made for the course.</p>
 
   <h2>Licence</h2>
   <p>The code is published under the MIT licence. You may use and share it; please keep the copyright line.</p>
@@ -15970,7 +16324,7 @@ function route() {
     title = it.title;
   } else if (EXTRA.find((x) => x.id === id)) {
     const x = EXTRA.find((e) => e.id === id);
-    const pages = { lab: [renderLab, mountLab], glossary: [renderGlossary, mountGlossary], help: [renderHelp, mountHelp], about: [renderAbout, null] };
+    const pages = { lab: [renderLab, mountLab], glossary: [renderGlossary, mountGlossary], help: [renderHelp, mountHelp], about: [renderAbout, null], 'node-setup': [renderNodeSetup, null] };
     page.innerHTML = pages[id][0]();
     if (pages[id][1]) pages[id][1](page);
     title = x.title;

@@ -1,7 +1,7 @@
 {
-  "name": "Web School · HTML, CSS, JavaScript & TypeScript",
+  "name": "Web School · HTML, CSS, JavaScript, TypeScript & Node.js",
   "short_name": "Web School",
-  "description": "A free course that teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, with responsive design at its heart.",
+  "description": "A free course that teaches HTML, CSS, JavaScript, TypeScript and Node.js in clear, simple English, with responsive design at its heart.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
