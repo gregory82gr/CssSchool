@@ -597,11 +597,11 @@ const COURSE = [
       { id: 'ch40', n: 40, title: 'Responsive to the user', min: 25, ready: true },
     ]},
     { name: 'Part I · Quality', items: [
-      { id: 'ch41', n: 41, title: 'Accessible HTML', min: 25 },
-      { id: 'ch42', n: 42, title: 'Accessible CSS', min: 20 },
-      { id: 'ch43', n: 43, title: 'Meta, SEO and sharing', min: 15 },
-      { id: 'ch44', n: 44, title: 'Tidy and debuggable CSS', min: 25 },
-      { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 120, project: true },
+      { id: 'ch41', n: 41, title: 'Accessible HTML', min: 25, ready: true },
+      { id: 'ch42', n: 42, title: 'Accessible CSS', min: 20, ready: true },
+      { id: 'ch43', n: 43, title: 'Meta, SEO and sharing', min: 15, ready: true },
+      { id: 'ch44', n: 44, title: 'Tidy and debuggable CSS', min: 25, ready: true },
+      { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 120, project: true, ready: true },
     ]},
   ]},
 ];
@@ -648,6 +648,15 @@ const CK = {
   },
   /* the @keyframes rule with this name */
   keyframes: (d, name) => CK.rules(d).find((r) => /Keyframes/.test(r.constructor.name) && r.name === name),
+  /* the contrast ratio (1 to 21) of an element's text against the first background behind it */
+  contrast: (el) => {
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+    const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    let bg = null, n = el;
+    while (n && n.nodeType === 1) { const c = rgb(CK.cs(n, 'background-color')); if (c.length && (c[3] === undefined || c[3] > 0)) { bg = c; break; } n = n.parentElement; }
+    const a = lum(rgb(CK.cs(el, 'color'))), b2 = lum(bg || [255, 255, 255]);
+    return (Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05);
+  },
   /* how many degrees an element is turned by its transform */
   angle: (el) => { const t = CK.cs(el, 'transform'); if (t === 'none' || !t) return 0; const m = new DOMMatrix(t); return Math.atan2(m.b, m.a) * 180 / Math.PI; },
 };
@@ -1041,6 +1050,450 @@ input, select, textarea {
   /* checks used by every step */
   const noScroll = [360, 768, 1280].map((w) => ({ w, t: CK.noSideScroll, msg: `No sideways scroll at ${w}px.` }));
   return { start, html1, html3, html5, html6, css2, css3, css4, css5, css6, noScroll };
+})();
+
+/* Project 3 is built in five steps, like Project 2: each step starts from the
+   solution of the step before. Here the page is a whole HTML document. */
+const P3 = (() => {
+  const head = (extra) =>
+`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+${extra}</head>`;
+  const headStart = head(`  <title>Untitled</title>
+`);
+  const headFull = head(`  <title>Kaiki · Greek ferry tickets on your phone</title>
+  <meta name="description" content="Compare every ferry route to the Greek islands, book in a minute and board with the ticket on your phone. Free to use.">
+  <meta property="og:title" content="Ferry tickets in your pocket">
+  <meta property="og:description" content="Every route to the Greek islands, booked in a minute.">
+  <meta property="og:image" content="https://kaiki.example/images/share.jpg">
+  <meta name="theme-color" content="#0b3954">
+`);
+  const body =
+`<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site">
+    <a class="logo" href="#"><span aria-hidden="true">⛴</span> Kaiki</a>
+    <a class="btn btn--small" href="#get">Get the app</a>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div class="hero__text">
+        <h1>Ferry tickets in your pocket</h1>
+        <p>Compare every route to the Greek islands, book in a minute and board with your phone.</p>
+        <a class="btn" href="#get">Get the app, it is free</a>
+      </div>
+      <img class="hero__img" src="images/sea.svg" alt="A small boat on a calm sea at sunset" width="600" height="400">
+    </section>
+    <section class="features" aria-labelledby="features-title">
+      <h2 id="features-title">Why Kaiki</h2>
+      <ul class="features__list">
+        <li class="feature">
+          <span class="feature__icon" aria-hidden="true">🔎</span>
+          <h3>Every route</h3>
+          <p>All ferry companies and islands in one search.</p>
+        </li>
+        <li class="feature">
+          <span class="feature__icon" aria-hidden="true">⚡</span>
+          <h3>Book in a minute</h3>
+          <p>Save your details once, then book with two taps.</p>
+        </li>
+        <li class="feature">
+          <span class="feature__icon" aria-hidden="true">📱</span>
+          <h3>Board with your phone</h3>
+          <p>Show the ticket at the gate. Nothing to print.</p>
+        </li>
+      </ul>
+    </section>
+    <section class="quote">
+      <figure>
+        <blockquote>
+          <p>I booked Naxos to Paros while I was waiting for my coffee.</p>
+        </blockquote>
+        <figcaption>Eleni, Athens</figcaption>
+      </figure>
+    </section>
+    <section class="pricing" aria-labelledby="pricing-title">
+      <h2 id="pricing-title">Plans</h2>
+      <div class="plans">
+        <article class="plan">
+          <h3>Free</h3>
+          <p class="plan__price">0 €</p>
+          <p>All routes and mobile tickets.</p>
+        </article>
+        <article class="plan plan--featured">
+          <h3>Island Pass</h3>
+          <p class="plan__price">4 € a month</p>
+          <p>No booking fees and free changes.</p>
+        </article>
+        <article class="plan">
+          <h3>Family</h3>
+          <p class="plan__price">7 € a month</p>
+          <p>The Island Pass for up to five people.</p>
+        </article>
+      </div>
+    </section>
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details>
+        <summary>Do I need to print my ticket?</summary>
+        <p>No. Show the ticket in the app at the gate, even without internet.</p>
+      </details>
+      <details>
+        <summary>Can I change the date?</summary>
+        <p>Yes, up to 24 hours before departure. With the Island Pass it is free.</p>
+      </details>
+      <details>
+        <summary>Which islands can I travel to?</summary>
+        <p>All islands with a ferry connection, from the Cyclades to Crete.</p>
+      </details>
+    </section>
+    <section class="cta" id="get">
+      <h2>Ready to sail?</h2>
+      <p>Kaiki is free on iPhone and Android.</p>
+      <a class="btn" href="#">Download for iPhone</a>
+      <a class="btn btn--ghost" href="#">Download for Android</a>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p>© 2026 Kaiki</p>
+    <nav aria-label="Footer">
+      <a href="#">Privacy</a>
+      <a href="#">Accessibility</a>
+      <a href="#">Contact</a>
+    </nav>
+  </footer>
+</body>
+</html>`;
+  const start = headStart + `
+<body>
+  <!--
+    Kaiki: the text for your landing page.
+
+    Skip link: Skip to content (to #main)
+    Header: logo link "⛴ Kaiki" (the ship is decoration), button link "Get the app" (to #get)
+
+    Hero: h1 "Ferry tickets in your pocket"
+      Text: Compare every route to the Greek islands, book in a minute and board with your phone.
+      Button link: Get the app, it is free (to #get)
+      Image: images/sea.svg, 600 x 400, a small boat on a calm sea at sunset
+
+    Why Kaiki (a list of three features, each with a decorative emoji icon, an h3 and a sentence)
+      🔎 Every route: All ferry companies and islands in one search.
+      ⚡ Book in a minute: Save your details once, then book with two taps.
+      📱 Board with your phone: Show the ticket at the gate. Nothing to print.
+
+    A quote: "I booked Naxos to Paros while I was waiting for my coffee." Eleni, Athens
+
+    Plans (three cards; the middle one is featured)
+      Free, 0 €: All routes and mobile tickets.
+      Island Pass, 4 € a month: No booking fees and free changes.
+      Family, 7 € a month: The Island Pass for up to five people.
+
+    Questions (three that open and close)
+      Do I need to print my ticket? No. Show the ticket in the app at the gate, even without internet.
+      Can I change the date? Yes, up to 24 hours before departure. With the Island Pass it is free.
+      Which islands can I travel to? All islands with a ferry connection, from the Cyclades to Crete.
+
+    Final call (id="get"): h2 "Ready to sail?", "Kaiki is free on iPhone and Android.",
+      two button links: Download for iPhone, Download for Android
+
+    Footer: © 2026 Kaiki, and a footer nav: Privacy, Accessibility, Contact
+  -->
+</body>
+</html>`;
+  const html = headFull + '\n' + body;
+
+  const css2 =
+`@layer reset, base, layout, components, utilities;
+
+/* Tokens */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --surface: #eef3f8;
+  --text: #1b2430;
+  --muted: #4f5b6b;
+  --brand: #0b6e99;
+  --on-brand: #ffffff;
+  --radius: 12px;
+  --space: 1rem;
+  --section: 3rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f151d;
+    --surface: #1a2430;
+    --text: #e6ebf1;
+    --muted: #a9b4c2;
+    --brand: #6cc4ee;
+    --on-brand: #0f151d;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --space: 1.5rem;
+    --section: 5rem;
+  }
+}
+
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  body, h1, h2, h3, p, figure, blockquote {
+    margin: 0;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+}
+
+@layer base {
+  body {
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+    background: var(--bg);
+    color: var(--text);
+  }
+  h1, h2, h3 {
+    line-height: 1.2;
+  }
+  h1 {
+    font-size: clamp(2.25rem, 1.5rem + 3.5vw, 4rem);
+  }
+  h2 {
+    font-size: clamp(1.6rem, 1.3rem + 1.5vw, 2.4rem);
+    margin-bottom: var(--space);
+  }
+  a {
+    color: var(--brand);
+    text-underline-offset: 0.2em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 3px;
+  }
+}
+
+@layer layout {
+  .site, section, .site-footer {
+    padding-inline: max(1rem, (100% - 64rem) / 2);
+  }
+  section {
+    padding-block: var(--section);
+  }
+}
+
+@layer utilities {
+  .skip-link {
+    position: absolute;
+    top: -10rem;
+    left: 1rem;
+    padding: 0.5rem 1rem;
+    background: var(--bg);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+}
+`;
+  const css3 = css2 +
+`
+@layer components {
+  .site {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 0.75rem;
+  }
+  .logo {
+    font-weight: bold;
+    font-size: 1.25rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 1.5rem;
+    border: 2px solid var(--brand);
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-weight: bold;
+    text-decoration: none;
+    transition: transform 0.2s ease-out;
+  }
+  .btn--small {
+    padding-inline: 1rem;
+  }
+  .btn--ghost {
+    background: transparent;
+    color: var(--brand);
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+  }
+  .hero {
+    display: grid;
+    gap: var(--space);
+    align-items: center;
+  }
+  .hero__text p {
+    margin-block: var(--space);
+    color: var(--muted);
+    font-size: 1.125rem;
+  }
+  .hero__img {
+    width: 100%;
+    border-radius: var(--radius);
+  }
+  @media (min-width: 768px) {
+    .hero {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}
+`;
+  const css4 = css3 +
+`
+@layer components {
+  .features__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feature {
+    padding: var(--space);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .feature__icon {
+    font-size: 2rem;
+  }
+  .quote blockquote {
+    padding-left: var(--space);
+    border-left: 4px solid var(--brand);
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    font-style: italic;
+  }
+  .quote figcaption {
+    margin-top: 0.5rem;
+    padding-left: calc(var(--space) + 4px);
+    color: var(--muted);
+  }
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space);
+  }
+  .plan {
+    position: relative;
+    padding: var(--space);
+    border: 3px solid transparent;
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .plan__price {
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+  .plan--featured {
+    border-color: var(--brand);
+  }
+  .plan--featured::before {
+    content: "Most popular";
+    position: absolute;
+    top: -0.9rem;
+    left: var(--space);
+    padding: 0 0.6rem;
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-size: 0.875rem;
+    font-weight: bold;
+  }
+}
+`;
+  const css5 = css4 +
+`
+@layer components {
+  .faq details {
+    margin-bottom: 0.5rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .faq summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem var(--space);
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .faq details p {
+    padding: 0 var(--space) var(--space);
+  }
+  .cta {
+    text-align: center;
+    background: var(--surface);
+  }
+  .cta p {
+    margin-bottom: var(--space);
+  }
+  .cta .btn {
+    margin: 0.25rem;
+  }
+  .site-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-block: var(--space);
+  }
+  .site-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space);
+  }
+  @media (min-width: 768px) {
+    .site-footer {
+      flex-direction: row;
+      justify-content: space-between;
+    }
+  }
+}
+
+/* Motion: the hero text rises into place */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+.hero__text {
+  animation: rise 0.6s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+`;
+  const noScroll = [360, 768, 1280].map((w) => ({ w, t: CK.noSideScroll, msg: `No sideways scroll at ${w}px.` }));
+  return { start, html, css2, css3, css4, css5, noScroll };
 })();
 
 const CHAPTERS = {
@@ -7712,6 +8165,666 @@ th, td {
       ] },
     ],
   },
+  ch41: {
+    sub: 'Pages that work for everyone: names for every control, a clear structure, the keyboard, and ARIA used with care',
+    blocks: [
+      { type: 'lead', html: 'About one person in six lives with a disability. Some cannot see the screen and use a <b>screen reader</b>, which reads the page aloud. Some cannot use a mouse and move with the <b>keyboard</b> or a switch. Some zoom to 400%, or need simple words. Accessible HTML works for all of them, and it is mostly the HTML you already know, used correctly. This chapter collects the rules and adds the few new tools you still need.' },
+
+      { type: 'h', text: 'How assistive technology sees your page' },
+      { type: 'p', html: 'From your HTML, the browser builds an <b>accessibility tree</b>: a simple list of everything on the page with three facts for each item. A screen reader reads this tree, not the pixels.' },
+      { type: 'table', head: ['Fact', 'Example', 'Comes from'], rows: [
+        ['<b>Role</b>: what it is', 'button, link, heading level 2, checkbox', 'The element: <code>&lt;button&gt;</code>, <code>&lt;a href&gt;</code>, <code>&lt;h2&gt;</code>.'],
+        ['<b>Name</b>: what it is called', '“Search”, “Close menu”', 'Its text, <code>alt</code>, a <code>&lt;label&gt;</code>, or <code>aria-label</code>.'],
+        ['<b>State</b>: how it is now', 'checked, expanded, current page, invalid', 'Attributes: <code>checked</code>, <code>aria-expanded</code>, <code>aria-current</code>.'],
+      ] },
+      { type: 'p', html: 'A screen reader announces all three: <i>“Close menu, button”</i>, <i>“Prices, link, current page”</i>. If one is missing, the person is guessing.' },
+      { type: 'tip', html: 'You can see this tree yourself. In Chrome DevTools, open the <b>Elements</b> panel, then the <b>Accessibility</b> tab on the right: it shows the role, name and state of the selected element.' },
+
+      { type: 'h', text: 'Rule 1: use the right element' },
+      { type: 'p', html: 'A real <code>&lt;button&gt;</code> gets the role, keyboard focus, and Enter and Space for free. A <code>&lt;div&gt;</code> styled like a button gets none of them. The same is true for links, headings, lists, tables and form controls.' },
+      { type: 'table', head: ['You want', 'Use', 'Not'], rows: [
+        ['Something that does an action on this page', '<code>&lt;button type="button"&gt;</code>', '<code>&lt;div onclick&gt;</code>, <code>&lt;a href="#"&gt;</code>'],
+        ['Something that goes to another page or place', '<code>&lt;a href="…"&gt;</code>', '<code>&lt;button&gt;</code> with JavaScript navigation'],
+        ['A title for a section', '<code>&lt;h2&gt;</code> (in order)', '<code>&lt;p class="big-bold"&gt;</code>'],
+        ['A pop-up window', '<code>&lt;dialog&gt;</code>', 'A div on top of the page'],
+        ['A show/hide section', '<code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code>', 'A div with a click handler'],
+      ] },
+
+      { type: 'h', text: 'Rule 2: every control has a name' },
+      { type: 'p', html: 'Icon buttons are the most common failure: a magnifying glass, a ☰ or a × has no text, so a screen reader says just “button”. Give it a name:' },
+      { type: 'code', lang: 'html', code: '<!-- 1. aria-label: a name that is only heard -->\n<button type="button" aria-label="Close">×</button>\n\n<!-- 2. visually hidden text: real text, hidden from the eyes only -->\n<button type="button">\n  <svg aria-hidden="true" …></svg>\n  <span class="visually-hidden">Search</span>\n</button>\n\n<!-- 3. aria-labelledby: use text that is already on the page -->\n<h2 id="news-title">Latest news</h2>\n<section aria-labelledby="news-title">…</section>' },
+      { type: 'p', html: 'Decorative images and icons that are next to a text get <code>alt=""</code> (for images) or <code>aria-hidden="true"</code> (for icons and SVG), so they are skipped instead of read as noise.' },
+      { type: 'trap', title: 'Common mistake: “click here”', html: 'Screen reader users often jump from link to link, hearing only the link texts. Ten links called “click here” or “read more” are useless. The link text itself should say where it goes: <i>“Read the ferry timetable”</i>.' },
+
+      { type: 'h', text: 'Rule 3: a structure people can jump through' },
+      { type: 'trio', items: [
+        { badge: 'Headings', title: 'h1 to h6 in order', text: 'One h1, then h2 for sections, h3 inside them. Screen reader users list the headings and jump, like a table of contents.' },
+        { badge: 'Landmarks', title: 'header, nav, main, footer', text: 'From chapter 5. Each is a place to jump to. Name repeated ones: <code>&lt;nav aria-label="Footer"&gt;</code>.' },
+        { badge: 'Skip link', title: 'Skip to content', text: 'The first link on the page jumps past the menu to <code>&lt;main id="main"&gt;</code>. It can stay hidden until it gets focus.' },
+      ] },
+      { type: 'code', lang: 'html', code: '<body>\n  <a class="skip-link" href="#main">Skip to content</a>\n  <header>…a long menu…</header>\n  <main id="main">…</main>\n</body>' },
+      { type: 'phone', title: 'Phones have screen readers too', html: 'VoiceOver (iPhone) and TalkBack (Android) are used by many blind and low-vision people every day. On a phone, people swipe from item to item in the same accessibility tree. Everything in this chapter applies to small screens just as much.' },
+
+      { type: 'h', text: 'Rule 4: ARIA only when HTML cannot' },
+      { type: 'p', html: '<b>ARIA</b> attributes (<code>aria-*</code> and <code>role</code>) change what the accessibility tree says, but they add <b>no behaviour</b>. <code>role="button"</code> on a div does not make it focusable or clickable with the keyboard. The first rule of ARIA is: if an HTML element does the job, use it instead. The useful ARIA is about <b>names and states</b>:' },
+      { type: 'table', head: ['Attribute', 'Use it for'], rows: [
+        ['<code>aria-label</code>, <code>aria-labelledby</code>', 'Naming something that has no visible text name.'],
+        ['<code>aria-describedby</code>', 'Linking extra help or an error message to a field.'],
+        ['<code>aria-expanded="true/false"</code>', 'A button that opens and closes something (a JavaScript menu).'],
+        ['<code>aria-current="page"</code>', 'The link to the page you are on (chapter 31).'],
+        ['<code>aria-invalid="true"</code>', 'A field with an error.'],
+        ['<code>aria-live="polite"</code> or <code>role="status"</code>', 'An area whose new text should be read out, like “Added to cart”.'],
+        ['<code>aria-hidden="true"</code>', 'Decoration to skip. Never on something focusable.'],
+      ] },
+
+      { type: 'h', text: 'Errors that everyone can find' },
+      { type: 'example', title: 'a field with an error message', height: 150, code: '<label for="email">Email</label>\n<input id="email" type="email" aria-invalid="true" aria-describedby="email-error">\n<p id="email-error">Enter an email like name@example.com</p>' },
+      { type: 'p', html: 'When the field gets focus, a screen reader says: <i>“Email, edit text, invalid entry, Enter an email like name@example.com”</i>. Without <code>aria-describedby</code>, the message is on the screen but never heard.' },
+
+      { type: 'h', text: 'Test it yourself in five minutes' },
+      { type: 'flow', items: [
+        '<b>Keyboard only.</b> Put the mouse away and press <kbd>Tab</kbd> through the page. Can you see where you are? Can you reach and use everything? Do you get stuck anywhere?',
+        '<b>Headings.</b> Look at the heading list (a browser extension or the screen reader’s heading list). Does it read like a table of contents?',
+        '<b>Screen reader.</b> Turn on VoiceOver (<kbd>Cmd</kbd>+<kbd>F5</kbd> on a Mac) or NVDA (free, on Windows), and listen to the page for a minute.',
+        '<b>Zoom to 200%</b> and use the page.',
+        '<b>An automatic checker</b>, such as Lighthouse in Chrome DevTools. It finds about a third of the problems; the steps above find the rest.',
+      ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch41-e1', kind: 'practice', title: 'Name the icon buttons', tab: 'html', height: 180,
+        task: '<p>The toolbar has three icon buttons with no names. Give each an <code>aria-label</code>: <b>Search</b>, <b>Open menu</b> and <b>Close</b>. The decorative logo image next to the site name should be skipped: give it <code>alt=""</code>.</p>',
+        html: '<header class="bar">\n  <img src="images/logo.svg" width="32" height="32">\n  <strong>Island Ferries</strong>\n  <button type="button">🔍</button>\n  <button type="button">☰</button>\n  <button type="button">×</button>\n</header>',
+        css: '.bar {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n.bar button {\n  font: inherit;\n  min-width: 44px;\n  min-height: 44px;\n}',
+        hint: '<code>&lt;button type="button" aria-label="Search"&gt;🔍&lt;/button&gt;</code>, and the same for the other two.',
+        solution: { html: '<header class="bar">\n  <img src="images/logo.svg" alt="" width="32" height="32">\n  <strong>Island Ferries</strong>\n  <button type="button" aria-label="Search">🔍</button>\n  <button type="button" aria-label="Open menu">☰</button>\n  <button type="button" aria-label="Close">×</button>\n</header>' },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('button')].map((b) => (b.getAttribute('aria-label') || '').trim().toLowerCase()).join('|') === 'search|open menu|close', msg: 'The buttons are called Search, Open menu and Close.' },
+          { t: (d) => d.querySelector('img').getAttribute('alt') === '', msg: 'The decorative logo has <code>alt=""</code>.' },
+          { t: (d) => d.querySelectorAll('button').length === 3 && !d.querySelector('[role="button"]'), msg: 'They are still real buttons.' },
+        ] },
+      { type: 'exercise', id: 'ch41-e2', kind: 'target', title: 'An error everyone can find', tab: 'html', height: 260,
+        task: '<p>The email is wrong, but only sighted users can tell. In the HTML:</p><ul><li>mark the input with <code>aria-invalid="true"</code> (the CSS then draws the red border);</li><li>after the input, add <code>&lt;p id="email-error" class="error"&gt;Enter an email like name@example.com&lt;/p&gt;</code>;</li><li>link the two with <code>aria-describedby="email-error"</code> on the input.</li></ul>',
+        html: '<form>\n  <label for="email">Email</label>\n  <input id="email" type="email" value="maria.example.com">\n  <button type="submit">Subscribe</button>\n</form>',
+        css: 'form {\n  display: grid;\n  gap: 0.5rem;\n  max-width: 24rem;\n}\nlabel {\n  font-weight: bold;\n}\ninput, button {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 0.5rem;\n  border: 1px solid #9aa2b4;\n  border-radius: 6px;\n}\n[aria-invalid="true"] {\n  border: 2px solid #c1121f;\n}\n.error {\n  margin: 0;\n  color: #c1121f;\n}\n.error::before {\n  content: "⚠ ";\n}',
+        hint: '<code>&lt;input id="email" type="email" value="maria.example.com" aria-invalid="true" aria-describedby="email-error"&gt;</code>, then the paragraph on the next line.',
+        solution: { html: '<form>\n  <label for="email">Email</label>\n  <input id="email" type="email" value="maria.example.com" aria-invalid="true" aria-describedby="email-error">\n  <p id="email-error" class="error">Enter an email like name@example.com</p>\n  <button type="submit">Subscribe</button>\n</form>' },
+        checks: [
+          { t: (d) => d.querySelector('#email').getAttribute('aria-invalid') === 'true' && CK.isColor(d.querySelector('#email'), 'border-top-color', '#c1121f'), msg: 'The input is marked invalid and has the red border.' },
+          { t: (d) => { const p = d.querySelector('p#email-error.error'); return !!p && /name@example\.com/.test(p.textContent); }, msg: 'There is an error message with the id <code>email-error</code>.' },
+          { t: (d) => { const i = d.querySelector('#email'), p = d.getElementById(i.getAttribute('aria-describedby') || '-'); return !!p && p.classList.contains('error'); }, msg: 'The input points to the message with <code>aria-describedby</code>.' },
+          { t: (d) => { const i = d.querySelector('#email'), p = d.querySelector('#email-error'); return !!p && (i.compareDocumentPosition(p) & 4) && (p.compareDocumentPosition(d.querySelector('button')) & 4); }, msg: 'The message sits right after the input, before the button.' },
+        ] },
+      { type: 'exercise', id: 'ch41-e3', kind: 'fix', title: 'A card that only works with a mouse', tab: 'html', height: 260,
+        task: '<p>Three problems for keyboard and screen reader users. Fix the HTML:</p><ol><li>the “Book” control is a <code>&lt;div class="btn"&gt;</code>: make it a <code>&lt;button type="button" class="btn"&gt;</code>;</li><li>the link says only “Click here”: make its text <b>See the timetable</b>;</li><li>the photo has no <code>alt</code>: describe it as <b>A ferry leaving the harbour</b>.</li></ol>',
+        html: '<article class="card">\n  <img src="images/sea.svg" width="600" height="400">\n  <h2>Evening ferry</h2>\n  <p>Leaves at 19:30. <a href="#">Click here</a> for the timetable.</p>\n  <div class="btn">Book</div>\n</article>',
+        css: '.card {\n  max-width: 22rem;\n}\n.card img {\n  max-width: 100%;\n  height: auto;\n}\n.btn {\n  display: inline-block;\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1.25rem;\n  border: 0;\n  border-radius: 8px;\n  background: #1e7b34;\n  color: white;\n  line-height: 44px;\n}',
+        hint: 'For the link, the whole sentence can become: <code>Leaves at 19:30. &lt;a href="#"&gt;See the timetable&lt;/a&gt;.</code>',
+        solution: { html: '<article class="card">\n  <img src="images/sea.svg" alt="A ferry leaving the harbour" width="600" height="400">\n  <h2>Evening ferry</h2>\n  <p>Leaves at 19:30. <a href="#">See the timetable</a>.</p>\n  <button type="button" class="btn">Book</button>\n</article>' },
+        checks: [
+          { t: (d) => !!d.querySelector('button.btn') && !d.querySelector('div.btn'), msg: 'Book is a real button.' },
+          { t: (d) => { const a = d.querySelector('.card a'); return !!a && /timetable/i.test(a.textContent) && !/click here/i.test(a.textContent); }, msg: 'The link text says where it goes.' },
+          { t: (d) => /ferry/i.test(d.querySelector('img').getAttribute('alt') || ''), msg: 'The photo has a useful <code>alt</code>.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Assistive technology reads the accessibility tree: a role, a name and a state for each item.',
+        'Use the right element first: button for actions, a for places, h1–h6 for titles.',
+        'Every control needs a name: text, a label, alt, or aria-label for icon buttons.',
+        'Headings in order, landmarks, and a skip link let people jump around.',
+        'ARIA adds names and states, never behaviour. No ARIA is better than wrong ARIA.',
+        'Link errors to fields with aria-describedby, and test with the keyboard and a screen reader.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'A screen reader says only “button”. What is missing?', options: ['The role', 'The name', 'The state'], a: 1,
+          why: 'It knows it is a button, but not what it is called. Add text or aria-label.' },
+        { q: 'Does <code>&lt;div role="button"&gt;</code> work like a real button?', options: ['Yes, completely', 'No: it is not focusable and does not react to Enter or Space', 'Only on phones'], a: 1,
+          why: 'ARIA changes what is announced, not how it behaves.' },
+        { q: 'Which link text is best?', options: ['Click here', 'Read more', 'Read the ferry timetable'], a: 2,
+          why: 'Link texts are often heard on their own, so they must make sense alone.' },
+        { q: 'A decorative swirl image next to a heading should get…', options: ['alt="swirl"', 'alt=""', 'no alt at all'], a: 1,
+          why: 'An empty alt tells screen readers to skip it; a missing alt makes some read the file name.' },
+        { q: 'What does <code>aria-describedby</code> do?', options: ['Hides an element', 'Links extra text (help or an error) to a control, so it is read with it', 'Sets the name of a landmark'], a: 1,
+          why: 'The described text is read after the name and role.' },
+      ] },
+    ],
+  },
+  ch42: {
+    sub: 'Contrast, focus you can see, information that is not only colour, hiding things the right way, and an order that makes sense',
+    blocks: [
+      { type: 'lead', html: 'Good HTML gives everyone the content. CSS decides whether they can actually <b>use</b> it: whether the text is readable, whether a keyboard user can see where they are, whether a colour-blind person can tell an error from a success. Most of these are small rules, and you have met many of them already. Here they are together, with the numbers you need.' },
+
+      { type: 'h', text: 'Contrast' },
+      { type: 'p', html: 'Contrast is how different two colours are in lightness, from 1:1 (the same) to 21:1 (black on white). The WCAG guidelines, used in laws around the world, ask for at least:' },
+      { type: 'table', head: ['What', 'Minimum', 'Example that passes on white'], rows: [
+        ['Normal text', '<b>4.5 : 1</b>', '<code>#595959</code> grey, <code>#3a5bd9</code> blue'],
+        ['Large text (24px, or 19px bold)', '<b>3 : 1</b>', '<code>#767676</code> grey'],
+        ['Borders of fields, icons, focus rings', '<b>3 : 1</b> against what is next to them', '<code>#8a8a8a</code> border'],
+      ] },
+      { type: 'playground', title: 'grey text: which ones pass?', tab: 'css', height: 260,
+        html: '<p class="a">#aaaaaa on white: 2.3 : 1. Fails.</p>\n<p class="b">#949494 on white: 3.0 : 1. Only for large text.</p>\n<p class="c">#767676 on white: 4.5 : 1. Passes.</p>\n<p class="d">#595959 on white: 7 : 1. Passes easily.</p>\n<p class="e">White on #f4a259 orange: 2.1 : 1. Fails.</p>',
+        css: 'p {\n  margin: 0.25rem 0;\n  padding: 0.5rem;\n}\n.a { color: #aaaaaa; }\n.b { color: #949494; }\n.c { color: #767676; }\n.d { color: #595959; }\n.e {\n  color: white;\n  background: #f4a259;\n}' },
+      { type: 'tip', html: 'You do not need to calculate contrast. In Chrome DevTools, click a colour square in the Styles panel: the colour picker shows the contrast ratio with a ✓ or ✗, and lines that mark where it passes.' },
+      { type: 'phone', title: 'Phones in the sun', html: 'On a phone outside in bright light, low contrast becomes unreadable for <i>everyone</i>. Light grey text that looks “elegant” on your desktop monitor is one of the most common complaints about mobile sites.' },
+
+      { type: 'h', text: 'Not by colour alone' },
+      { type: 'p', html: 'About one man in twelve has some colour blindness. If colour is the <b>only</b> difference, they miss it. Add a second signal: a shape, an icon, a word, an underline.' },
+      { type: 'table', head: ['Only colour (bad)', 'Colour plus something (good)'], rows: [
+        ['Links blue, text black', 'Links blue <b>and underlined</b> in body text'],
+        ['Red border on an invalid field', 'Red border <b>and</b> an error message with ⚠'],
+        ['Green and red dots for open/closed', 'The dots <b>and</b> the words “Open” and “Closed”'],
+        ['A chart with red and green lines', 'Different line styles, or labels on the lines'],
+      ] },
+      { type: 'code', lang: 'css', code: 'main a {\n  text-decoration: underline;\n  text-decoration-thickness: 1px;\n  text-underline-offset: 0.2em;   /* a little lower: easier to read */\n}\nmain a:hover {\n  text-decoration-thickness: 2px;\n}' },
+
+      { type: 'h', text: 'Focus you can see' },
+      { type: 'p', html: 'A keyboard user needs to see where they are, all the time. Never remove the outline without putting a clear one back (chapter 19). Use <code>:focus-visible</code>, so the ring shows for the keyboard but not after a mouse click:' },
+      { type: 'code', lang: 'css', code: ':focus-visible {\n  outline: 3px solid #3a5bd9;\n  outline-offset: 2px;\n}\n/* On dark areas, a light ring */\n.site-footer :focus-visible {\n  outline-color: #ffd166;\n}' },
+      { type: 'trap', title: 'Common mistake: outline: none', html: '<code>button:focus { outline: none; }</code> is in many old stylesheets. It makes the page impossible to use with a keyboard. Search your CSS for it and replace it with a <code>:focus-visible</code> style.' },
+
+      { type: 'h', text: 'Hiding things, the right way' },
+      { type: 'table', head: ['Way', 'Seen?', 'Heard by screen readers?', 'Use for'], rows: [
+        ['<code>display: none</code> or <code>hidden</code>', 'No', 'No', 'Things that are not there now (a closed panel).'],
+        ['<code>.visually-hidden</code> (below)', 'No', '<b>Yes</b>', 'Extra text for screen readers: icon button names, table captions.'],
+        ['<code>aria-hidden="true"</code>', 'Yes', 'No', 'Decoration that is visible but means nothing.'],
+        ['<code>opacity: 0</code>', 'No, but it still takes space and can be clicked', 'Yes', 'Fades, not hiding.'],
+      ] },
+      { type: 'code', lang: 'css', code: '.visually-hidden {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}' },
+      { type: 'p', html: 'The skip link from chapter 41 uses the same idea: hidden until it gets focus, then shown at the top of the page.' },
+      { type: 'code', lang: 'css', code: '.skip-link {\n  position: absolute;\n  left: 0.5rem;\n  top: -10rem;          /* off screen */\n}\n.skip-link:focus {\n  top: 0.5rem;          /* back on screen when tabbed to */\n}' },
+
+      { type: 'h', text: 'Visual order and reading order' },
+      { type: 'p', html: 'Screen readers and the <kbd>Tab</kbd> key follow the order of the <b>HTML</b>. Flexbox <code>order</code>, <code>flex-direction: row-reverse</code> and grid placement can move things <b>visually</b> without changing that order. Then the focus jumps around the screen in a confusing way.' },
+      { type: 'trap', title: 'Common mistake: reordering with CSS', html: 'Use <code>order</code> and grid placement only for decoration that is not focusable, or when the new order still makes sense when read in the HTML order. If the order matters, change the HTML.' },
+
+      { type: 'h', text: 'Text that can be adjusted' },
+      { type: 'p', html: 'Some people (for example with dyslexia) use tools that add more space between lines, words and letters. Your layout must survive it: no fixed heights on text boxes, and no text clipped by <code>overflow: hidden</code>. Text written by CSS with <code>::before</code> and <code>::after</code> is read by most screen readers, so keep it for decoration or for words that are also fine to hear.' },
+
+      { type: 'buildalong', title: 'A footer made accessible', cssMode: true, height: 260,
+        html: '<footer class="foot">\n  <p class="small">© 2026 Island Ferries. Prices include taxes.</p>\n  <p><a href="#">Contact</a> · <a href="#">Privacy</a> · <a href="#">Accessibility</a></p>\n  <p class="status"><span class="dot"></span> Ticket office open</p>\n</footer>',
+        steps: [
+          { title: 'The problems', text: 'Light grey small text, links that are only a slightly different colour, no visible focus, and a status shown only by a green dot.', css: '.foot {\n  padding: 1rem;\n  background: #1f2a44;\n  color: #8a93a8;\n}\n.small {\n  font-size: 0.8rem;\n  color: #5f6b85;\n}\n.foot a {\n  color: #a5b4ff;\n  text-decoration: none;\n}\n.foot a:focus {\n  outline: none;\n}\n.dot {\n  display: inline-block;\n  width: 0.75rem;\n  height: 0.75rem;\n  border-radius: 50%;\n  background: #2a9d8f;\n}' },
+          { title: 'Contrast', text: 'Lighter text on the dark background: now well above 4.5 : 1.', css: '.foot {\n  padding: 1rem;\n  background: #1f2a44;\n  color: #e0e5f0;\n}\n.small {\n  font-size: 0.875rem;\n  color: #c3cad9;\n}\n.foot a {\n  color: #c7d0ff;\n  text-decoration: none;\n}\n.foot a:focus {\n  outline: none;\n}\n.dot {\n  display: inline-block;\n  width: 0.75rem;\n  height: 0.75rem;\n  border-radius: 50%;\n  background: #2a9d8f;\n}' },
+          { title: 'Links you can spot, focus you can see', text: 'Underlined links, and a yellow focus ring that shows on the dark footer. Press <kbd>Tab</kbd> in the preview.', css: '.foot {\n  padding: 1rem;\n  background: #1f2a44;\n  color: #e0e5f0;\n}\n.small {\n  font-size: 0.875rem;\n  color: #c3cad9;\n}\n.foot a {\n  color: #c7d0ff;\n  text-decoration: underline;\n  text-underline-offset: 0.2em;\n}\n.foot a:focus-visible {\n  outline: 3px solid #ffd166;\n  outline-offset: 2px;\n}\n.dot {\n  display: inline-block;\n  width: 0.75rem;\n  height: 0.75rem;\n  border-radius: 50%;\n  background: #2a9d8f;\n}' },
+          { title: 'Not only colour', text: 'The status already says “open” in words, so the dot is only decoration. A ✓ inside the dot helps people who cannot tell the green apart.', css: '.foot {\n  padding: 1rem;\n  background: #1f2a44;\n  color: #e0e5f0;\n}\n.small {\n  font-size: 0.875rem;\n  color: #c3cad9;\n}\n.foot a {\n  color: #c7d0ff;\n  text-decoration: underline;\n  text-underline-offset: 0.2em;\n}\n.foot a:focus-visible {\n  outline: 3px solid #ffd166;\n  outline-offset: 2px;\n}\n.dot {\n  display: inline-grid;\n  place-items: center;\n  width: 1.1rem;\n  height: 1.1rem;\n  border-radius: 50%;\n  background: #2a9d8f;\n  color: white;\n  font-size: 0.7rem;\n}\n.dot::before {\n  content: "✓";\n}' },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch42-e1', kind: 'practice', title: 'The visually-hidden class', tab: 'css', height: 160,
+        task: '<p>The cart button has the words “Shopping cart” in a <code>span.visually-hidden</code>, but you can still see them. Write the <code>.visually-hidden</code> rule from this chapter: position absolute, 1px by 1px, overflow hidden, <code>clip-path: inset(50%)</code> and <code>white-space: nowrap</code>.</p>',
+        html: '<button type="button" class="cart">\n  🛒 <span class="visually-hidden">Shopping cart</span> <span class="count">3</span>\n</button>',
+        css: '.cart {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n}\n',
+        hint: 'Copy the rule from the “Hiding things, the right way” section.',
+        solution: { css: '.cart {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n}\n.visually-hidden {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}' },
+        checks: [
+          { t: (d) => { const r = d.querySelector('.visually-hidden').getBoundingClientRect(); return r.width <= 1 && r.height <= 1; }, msg: 'The text takes no visible space.' },
+          { t: (d) => { const s = d.querySelector('.visually-hidden'); return CK.cs(s, 'display') !== 'none' && CK.cs(s, 'visibility') !== 'hidden'; }, msg: 'It is not removed with display: none, so screen readers still read it.' },
+          { t: (d) => /inset\(50%\)/.test(CK.cs(d.querySelector('.visually-hidden'), 'clip-path')) && CK.cs(d.querySelector('.visually-hidden'), 'white-space') === 'nowrap', msg: 'It uses <code>clip-path: inset(50%)</code> and <code>white-space: nowrap</code>.' },
+        ] },
+      { type: 'exercise', id: 'ch42-e2', kind: 'target', title: 'Links and errors without colour', tab: 'css', height: 240,
+        task: '<p>Make the links and the error work for people who cannot see colour differences:</p><ul><li>links in <code>.text</code>: underlined, <code>text-underline-offset: 0.2em</code>, colour <code>#2643b8</code>;</li><li><code>.error</code>: colour <code>#b00020</code>, bold, and a <code>::before</code> with <code>"⚠ "</code>.</li></ul>',
+        html: '<p class="text">Read our <a href="#">cancellation rules</a> before you <a href="#">book a cabin</a>.</p>\n<p class="error">The date must be in the future.</p>',
+        css: '.text a {\n  color: #6f86e8;\n  text-decoration: none;\n}\n.error {\n  color: #ff6b6b;\n}\n',
+        hint: '<code>.text a { color: #2643b8; text-decoration: underline; text-underline-offset: 0.2em; }</code>, <code>.error { color: #b00020; font-weight: bold; }</code> and <code>.error::before { content: "⚠ "; }</code>.',
+        solution: { css: '.text a {\n  color: #2643b8;\n  text-decoration: underline;\n  text-underline-offset: 0.2em;\n}\n.error {\n  color: #b00020;\n  font-weight: bold;\n}\n.error::before {\n  content: "⚠ ";\n}' },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('.text a')].every((a) => CK.cs(a, 'text-decoration-line') === 'underline'), msg: 'The links are underlined.' },
+          { t: (d) => CK.contrast(d.querySelector('.text a')) >= 4.5 && CK.isColor(d.querySelector('.text a'), 'color', '#2643b8'), msg: 'The link colour is #2643b8, with contrast above 4.5 : 1.' },
+          { t: (d) => { const e = d.querySelector('.error'); return CK.contrast(e) >= 4.5 && +CK.cs(e, 'font-weight') >= 600; }, msg: 'The error text is dark red and bold, with enough contrast.' },
+          { t: (d) => /⚠/.test(d.defaultView.getComputedStyle(d.querySelector('.error'), '::before').content), msg: 'The error starts with a ⚠ sign.' },
+        ] },
+      { type: 'exercise', id: 'ch42-e3', kind: 'fix', title: 'Lost in the toolbar', tab: 'css', height: 220,
+        task: '<p>Three barriers in this toolbar. Fix the CSS:</p><ol><li>the focus ring is removed with <code>outline: none</code>: remove that rule and add <code>button:focus-visible</code> with a <code>3px solid #3a5bd9</code> outline;</li><li>the note is light grey (<code>#b0b0b0</code>): give it a colour with at least 4.5 : 1 contrast, such as <code>#595959</code>;</li><li><code>order: -1</code> moves “Delete” to the front, so <kbd>Tab</kbd> jumps backwards: remove it.</li></ol>',
+        html: '<div class="toolbar">\n  <button type="button">Save</button>\n  <button type="button">Share</button>\n  <button type="button" class="danger">Delete</button>\n</div>\n<p class="note">Changes are saved every minute.</p>',
+        css: '.toolbar {\n  display: flex;\n  gap: 0.5rem;\n}\nbutton {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n}\nbutton:focus {\n  outline: none;\n}\n.danger {\n  order: -1;\n}\n.note {\n  color: #b0b0b0;\n}',
+        hint: 'Delete the two rules <code>button:focus { … }</code> and <code>.danger { … }</code>. Add <code>button:focus-visible { outline: 3px solid #3a5bd9; outline-offset: 2px; }</code>. Change the note colour.',
+        solution: { css: '.toolbar {\n  display: flex;\n  gap: 0.5rem;\n}\nbutton {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n}\nbutton:focus-visible {\n  outline: 3px solid #3a5bd9;\n  outline-offset: 2px;\n}\n.note {\n  color: #595959;\n}' },
+        checks: [
+          { t: (d) => !/outline\s*:\s*(none|0)\s*[;}]/.test(CK.css(d)), msg: 'No rule removes the outline any more.' },
+          { t: (d) => CK.rules(d).some((r) => /button:focus-visible/.test(r.selectorText || '') && /3px/.test(r.style.outlineWidth || r.style.outline) && /solid/.test(r.style.outlineStyle || r.style.outline)), msg: 'Buttons have a 3px solid ring on <code>:focus-visible</code>.' },
+          { t: (d) => CK.contrast(d.querySelector('.note')) >= 4.5, msg: 'The note has at least 4.5 : 1 contrast.' },
+          { t: (d) => [...d.querySelectorAll('.toolbar button')].every((b) => CK.cs(b, 'order') === '0') && d.querySelector('.danger').getBoundingClientRect().left > d.querySelectorAll('.toolbar button')[1].getBoundingClientRect().left, msg: 'Delete is back in its HTML place, at the end.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Contrast: 4.5 : 1 for normal text, 3 : 1 for large text, borders and icons. Check it in DevTools.',
+        'Never use colour alone: underline links, add icons and words to errors and states.',
+        'Always show focus: <code>:focus-visible</code> with a clear outline; never a bare <code>outline: none</code>.',
+        'Hide with the right tool: display none, .visually-hidden, or aria-hidden.',
+        'Keep the visual order the same as the HTML order for anything focusable.',
+        'Let text grow and breathe: no fixed heights, no clipped text.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which contrast does normal body text need?', options: ['2 : 1', '3 : 1', '4.5 : 1'], a: 2,
+          why: '4.5 : 1 is the WCAG AA minimum for normal text.' },
+        { q: 'You want text that only screen readers hear. Which?', options: ['display: none', '.visually-hidden', 'aria-hidden="true"'], a: 1,
+          why: 'display: none and aria-hidden remove it from screen readers too.' },
+        { q: 'Why underline links in body text?', options: ['It is the law', 'So people who cannot see the colour difference still find them', 'It improves SEO'], a: 1,
+          why: 'Colour must not be the only signal.' },
+        { q: 'A flex item has <code>order: -1</code>. What happens with <kbd>Tab</kbd>?', options: ['It is focused first', 'Focus still follows the HTML order, so it can jump around on screen', 'It cannot be focused'], a: 1,
+          why: 'Focus and screen readers follow the HTML, not the visual order.' },
+        { q: 'Why <code>:focus-visible</code> instead of <code>:focus</code>?', options: ['It is shorter', 'It shows the ring for keyboard use, not after every mouse click', 'It works only on links'], a: 1,
+          why: 'Keyboard users get a ring; mouse users are not bothered by one.' },
+      ] },
+    ],
+  },
+  ch43: {
+    sub: 'The lines in the head that decide how your page looks in search results, in shared links and on a phone’s home screen',
+    blocks: [
+      { type: 'lead', html: 'Most people meet your page <b>before</b> they open it: as a result in a search engine, a preview in a chat app, or a bookmark icon. All of this comes from a few lines in the <code>&lt;head&gt;</code> that nobody sees on the page itself. In chapter 2 you wrote the first three. This chapter adds the rest of a professional head.' },
+
+      { type: 'h', text: 'A complete head' },
+      { type: 'code', lang: 'html', code: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <!-- 1. The basics (chapter 2) -->\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Sunset kayak tours in Chania | Thalassa Kayaks</title>\n\n  <!-- 2. Search results -->\n  <meta name="description" content="Two-hour guided kayak tours along the coast of Chania, every evening from May to October. All equipment included.">\n  <link rel="canonical" href="https://thalassa-kayaks.example/tours/">\n\n  <!-- 3. Link previews in chat apps and social media -->\n  <meta property="og:title" content="Sunset kayak tours in Chania">\n  <meta property="og:description" content="Two calm hours on the water, every evening.">\n  <meta property="og:image" content="https://thalassa-kayaks.example/images/share.jpg">\n  <meta property="og:url" content="https://thalassa-kayaks.example/tours/">\n  <meta name="twitter:card" content="summary_large_image">\n\n  <!-- 4. Icons and the browser bar colour -->\n  <link rel="icon" href="/favicon.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="/apple-touch-icon.png">\n  <meta name="theme-color" content="#0b3954">\n\n  <link rel="stylesheet" href="/css/site.css">\n</head>' },
+
+      { type: 'h', text: 'Title and description: your search result' },
+      { type: 'p', html: 'A search result is usually your <code>&lt;title&gt;</code> as the blue line and your <code>description</code> as the grey text below it. Search engines may rewrite them, but good ones are usually kept.' },
+      { type: 'table', head: ['', 'Title', 'Description'], rows: [
+        ['Length', 'About 50 to 60 characters; longer is cut off.', 'About 120 to 160 characters.'],
+        ['Content', 'What the page is, most important words first, then the site name.', 'A sentence that makes people want to click: what they will find.'],
+        ['Unique', 'Every page has its own.', 'Every page has its own.'],
+        ['Bad', '<i>Home</i>, <i>Untitled</i>, <i>Page 1</i>', 'The same text on every page, or a list of keywords.'],
+      ] },
+      { type: 'tip', html: 'The title is also what a screen reader announces first when a page opens, and what people see in their tabs and bookmarks. A good title is good accessibility too.' },
+
+      { type: 'h', text: 'What else search engines look at' },
+      { type: 'trio', items: [
+        { badge: 'Content', title: 'Real, useful text', text: 'Headings that describe each section, link texts that say where they go, and alt text on images. The things you do for accessibility help search too.' },
+        { badge: 'Mobile', title: 'Works on phones', text: 'Search engines rank the phone version of your page. No sideways scroll, readable text and tappable buttons matter.' },
+        { badge: 'Speed', title: 'Loads quickly', text: 'Right-sized images (chapter 30), width and height on images so nothing jumps, and not too much code.' },
+      ] },
+      { type: 'p', html: '<code>&lt;link rel="canonical"&gt;</code> says which address is the “real” one when the same page can be reached in several ways (with or without <code>www</code>, with tracking codes). <code>&lt;meta name="robots" content="noindex"&gt;</code> asks search engines not to list a page, for example a thank-you page after a form.' },
+
+      { type: 'h', text: 'Link previews: Open Graph' },
+      { type: 'p', html: 'When someone pastes your link in a chat or a social network, the app reads the <b>Open Graph</b> tags (<code>og:…</code>) to build a little card: an image, a title and a line of text. Without them, the app guesses, often badly.' },
+      { type: 'table', head: ['Tag', 'Tips'], rows: [
+        ['<code>og:title</code>', 'Can be shorter and friendlier than the page title, without the site name.'],
+        ['<code>og:description</code>', 'One short sentence.'],
+        ['<code>og:image</code>', 'A <b>full</b> address (with https://). About 1200 × 630 pixels; keep important parts in the middle, because apps crop it.'],
+        ['<code>og:url</code>', 'The canonical address of the page.'],
+        ['<code>twitter:card</code>', '<code>summary_large_image</code> for a big image card.'],
+      ] },
+      { type: 'phone', title: 'Most links are shared on phones', html: 'Link previews are mostly seen in messaging apps on phones, as a small card in a narrow chat. Test the image at small size: thin text in a share image becomes unreadable.' },
+
+      { type: 'h', text: 'Icons and theme colour' },
+      { type: 'p', html: 'The <b>favicon</b> appears in tabs and bookmarks. An SVG favicon stays sharp at every size. <code>apple-touch-icon</code> (180 × 180 PNG) is used when someone adds your site to their phone’s home screen. <code>theme-color</code> colours the browser bar on some phones; you can give two, one for each colour scheme:' },
+      { type: 'code', lang: 'html', code: '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#10151f" media="(prefers-color-scheme: dark)">' },
+      { type: 'trap', title: 'Common mistake: blocking zoom', html: 'Some old templates have <code>maximum-scale=1</code> or <code>user-scalable=no</code> in the viewport line. It stops people from zooming, which hurts accessibility. The viewport line should be exactly <code>width=device-width, initial-scale=1</code>.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch43-e1', kind: 'practice', full: true, title: 'A search result people click', height: 200,
+        task: '<p>Give this page a good search result. In the head:</p><ul><li>replace the title <b>Home</b> with one that says what the page is about, mentions <b>Chania</b>, and is between 20 and 60 characters;</li><li>add a <code>&lt;meta name="description"&gt;</code> between 70 and 160 characters long.</li></ul>',
+        html:
+`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home</title>
+</head>
+<body>
+  <h1>Cooking classes in Chania</h1>
+  <p>Learn to cook Cretan dishes with a local family, in a village kitchen near Chania. Classes every Tuesday and Friday.</p>
+</body>
+</html>`,
+        hint: 'For example: <code>&lt;title&gt;Cretan cooking classes in Chania | Yiayia’s Kitchen&lt;/title&gt;</code> and <code>&lt;meta name="description" content="Cook Cretan dishes with a local family in a village kitchen near Chania. Small groups every Tuesday and Friday."&gt;</code>',
+        solution: { html:
+`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cretan cooking classes in Chania | Yiayia’s Kitchen</title>
+  <meta name="description" content="Cook Cretan dishes with a local family in a village kitchen near Chania. Small groups every Tuesday and Friday.">
+</head>
+<body>
+  <h1>Cooking classes in Chania</h1>
+  <p>Learn to cook Cretan dishes with a local family, in a village kitchen near Chania. Classes every Tuesday and Friday.</p>
+</body>
+</html>` },
+        checks: [
+          { t: (d) => { const t = d.title.trim(); return t !== 'Home' && /chania/i.test(t) && t.length >= 20 && t.length <= 60; }, msg: 'The title mentions Chania and is 20 to 60 characters long.' },
+          { t: (d) => { const m = d.head.querySelector('meta[name="description"]'); const c = m ? (m.getAttribute('content') || '').trim() : ''; return c.length >= 70 && c.length <= 160; }, msg: 'The head has a description of 70 to 160 characters.' },
+          { t: (d) => d.title.trim() !== (d.head.querySelector('meta[name="description"]') || {}).content, msg: 'The title and the description are different texts.' },
+        ] },
+      { type: 'exercise', id: 'ch43-e2', kind: 'practice', full: true, title: 'A nice card when the link is shared', height: 200,
+        task: '<p>Add Open Graph tags to the head, so the page looks good when shared:</p><ul><li><code>og:title</code>: <b>Sunset kayak tours in Chania</b>;</li><li><code>og:description</code>: any short sentence;</li><li><code>og:image</code>: <code>https://thalassa-kayaks.example/images/share.jpg</code> (a full address);</li><li><code>og:url</code>: <code>https://thalassa-kayaks.example/tours/</code>;</li><li><code>twitter:card</code>: <code>summary_large_image</code> (with <code>name</code>, not <code>property</code>).</li></ul>',
+        html:
+`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunset kayak tours in Chania | Thalassa Kayaks</title>
+  <meta name="description" content="Two-hour guided kayak tours along the coast of Chania, every evening from May to October.">
+</head>
+<body>
+  <h1>Sunset kayak tours</h1>
+  <p>Two calm hours on the water, every evening.</p>
+</body>
+</html>`,
+        hint: 'Open Graph tags use <code>property</code>: <code>&lt;meta property="og:title" content="Sunset kayak tours in Chania"&gt;</code>. The last one is <code>&lt;meta name="twitter:card" content="summary_large_image"&gt;</code>.',
+        solution: { html:
+`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunset kayak tours in Chania | Thalassa Kayaks</title>
+  <meta name="description" content="Two-hour guided kayak tours along the coast of Chania, every evening from May to October.">
+  <meta property="og:title" content="Sunset kayak tours in Chania">
+  <meta property="og:description" content="Two calm hours on the water, every evening.">
+  <meta property="og:image" content="https://thalassa-kayaks.example/images/share.jpg">
+  <meta property="og:url" content="https://thalassa-kayaks.example/tours/">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <h1>Sunset kayak tours</h1>
+  <p>Two calm hours on the water, every evening.</p>
+</body>
+</html>` },
+        checks: [
+          { t: (d) => { const m = d.head.querySelector('meta[property="og:title"]'); return !!m && m.content.trim() === 'Sunset kayak tours in Chania'; }, msg: '<code>og:title</code> is set.' },
+          { t: (d) => { const m = d.head.querySelector('meta[property="og:description"]'); return !!m && m.content.trim().length > 10; }, msg: '<code>og:description</code> is set.' },
+          { t: (d) => { const m = d.head.querySelector('meta[property="og:image"]'); return !!m && /^https:\/\/thalassa-kayaks\.example\/images\/share\.jpg$/.test(m.content.trim()); }, msg: '<code>og:image</code> is a full https address.' },
+          { t: (d) => { const m = d.head.querySelector('meta[property="og:url"]'); return !!m && m.content.trim() === 'https://thalassa-kayaks.example/tours/'; }, msg: '<code>og:url</code> is set.' },
+          { t: (d) => { const m = d.head.querySelector('meta[name="twitter:card"]'); return !!m && m.content.trim() === 'summary_large_image'; }, msg: '<code>twitter:card</code> is <code>summary_large_image</code>.' },
+        ] },
+      { type: 'exercise', id: 'ch43-e3', kind: 'fix', full: true, title: 'A head with old habits', height: 200,
+        task: '<p>This head comes from an old template. Fix four things:</p><ol><li>the page has no language: add <code>lang="en"</code> to <code>&lt;html&gt;</code>;</li><li>the viewport line blocks zoom: make it exactly <code>width=device-width, initial-scale=1</code>;</li><li>the <code>keywords</code> meta is ignored by search engines: delete it;</li><li>the title is <b>Untitled</b>: write a real one, mentioning <b>ferry</b>.</li></ol>',
+        html:
+`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="keywords" content="ferry, greece, island, ferry tickets, cheap ferry">
+  <title>Untitled</title>
+  <meta name="description" content="Compare ferry times and book tickets to the Greek islands in a few minutes, on any phone or computer.">
+</head>
+<body>
+  <h1>Greek ferry tickets</h1>
+  <p>All routes, all companies, one simple booking.</p>
+</body>
+</html>`,
+        hint: 'For example <code>&lt;title&gt;Ferry tickets to the Greek islands | Island Ferries&lt;/title&gt;</code>.',
+        solution: { html:
+`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ferry tickets to the Greek islands | Island Ferries</title>
+  <meta name="description" content="Compare ferry times and book tickets to the Greek islands in a few minutes, on any phone or computer.">
+</head>
+<body>
+  <h1>Greek ferry tickets</h1>
+  <p>All routes, all companies, one simple booking.</p>
+</body>
+</html>` },
+        checks: [
+          { t: (d) => d.documentElement.getAttribute('lang') === 'en', msg: 'The page language is English.' },
+          { t: (d) => { const m = d.head.querySelector('meta[name="viewport"]'); return !!m && m.content.replace(/\s+/g, '') === 'width=device-width,initial-scale=1'; }, msg: 'The viewport line allows zoom.' },
+          { t: (d) => !d.querySelector('meta[name="keywords"]'), msg: 'The keywords meta is gone.' },
+          { t: (d) => /ferry/i.test(d.title) && !/untitled/i.test(d.title), msg: 'The title is real and mentions ferries.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'A unique title (about 50–60 characters) and description (about 120–160) for every page.',
+        'Search engines reward what people need: real headings, link texts, alt text, phone-friendly and fast pages.',
+        'Open Graph tags (og:title, og:description, og:image with a full URL, og:url) build link previews.',
+        'A canonical link names the real address; robots noindex keeps a page out of search.',
+        'An SVG favicon, an apple-touch-icon and theme-color for the phone’s home screen and browser bar.',
+        'Never block zoom in the viewport line. The keywords meta is useless.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Where do people usually see your meta description?', options: ['At the top of your page', 'Under the title in search results', 'In the browser tab'], a: 1,
+          why: 'It is the grey text in a search result, and it is not shown on the page.' },
+        { q: 'Why does og:image need a full address with https?', options: ['It is faster', 'The chat app reads it from its own server, so a relative path means nothing there', 'It does not'], a: 1,
+          why: 'Other apps fetch the image from outside your site.' },
+        { q: 'A good title for a page about bike rentals in Rhodes:', options: ['Home', 'Bike rental in Rhodes Town | Rodos Bikes', 'bikes bike rental rhodes cheap bikes rhodes'], a: 1,
+          why: 'Clear words first, then the site name; no keyword lists.' },
+        { q: 'What does <code>&lt;link rel="canonical"&gt;</code> say?', options: ['Which stylesheet to load', 'Which address is the real one for this page', 'Which language the page is in'], a: 1,
+          why: 'It stops the same page being counted several times.' },
+        { q: 'Which helps both accessibility and search?', options: ['Descriptive headings and link texts', 'A keywords meta', 'Hidden text'], a: 0,
+          why: 'Clear structure helps people and machines understand the page.' },
+      ] },
+    ],
+  },
+  ch44: {
+    sub: 'Organise a stylesheet so it stays easy to change, name things clearly, and find any bug with DevTools',
+    blocks: [
+      { type: 'lead', html: 'A stylesheet of 50 lines is easy. A real site grows to thousands of lines, written over years, by several people. Then the hard part is not writing CSS, it is <b>changing</b> it without breaking something else, and <b>finding</b> why something looks wrong. This last chapter collects the habits that keep CSS tidy, and a step-by-step way to debug it.' },
+
+      { type: 'h', text: 'One order for every stylesheet' },
+      { type: 'p', html: 'Organise CSS from the most general to the most specific. Each group only adds to the one before, so specificity grows slowly and few rules fight. With cascade layers (chapter 39), the order is even written down:' },
+      { type: 'code', lang: 'css', code: '@layer reset, base, layout, components, utilities;\n\n/* tokens: plain :root variables, outside the layers */\n:root { --brand: #3a5bd9; --space: 1rem; }\n\n@layer reset {       /* border-box, margins, the image rule */ }\n@layer base {        /* body, headings, links, form fonts: element selectors */ }\n@layer layout {      /* .wrapper, .stack, .sidebar, .grid: the patterns of chapter 32 */ }\n@layer components {  /* .card, .btn, .site-header: one block per component */ }\n@layer utilities {   /* .visually-hidden, .text-center: small, single-purpose */ }' },
+      { type: 'tip', html: 'On a real site these are often separate files (<code>reset.css</code>, <code>base.css</code>, one file per component), joined by a build tool or imported with <code>@import url("card.css") layer(components);</code>.' },
+
+      { type: 'h', text: 'Naming: say what it is, not how it looks' },
+      { type: 'table', head: ['Name', 'Problem'], rows: [
+        ['<code>.red-text</code>', 'When the design changes to orange, the name lies.'],
+        ['<code>.left-col</code>', 'On a phone it is not on the left any more.'],
+        ['<code>.box2</code>', 'Means nothing to the next person.'],
+        ['<code>.error-message</code>, <code>.sidebar</code>, <code>.price-card</code>', '✅ Names that describe the <b>role</b> survive redesigns.'],
+      ] },
+      { type: 'p', html: 'A popular convention is <b>BEM</b>: <i>Block</i>, <i>Element</i>, <i>Modifier</i>. A block is a component; its parts get the block name, two underscores and the part; a variant gets two dashes.' },
+      { type: 'code', lang: 'html', code: '<article class="card card--featured">\n  <h3 class="card__title">Island hopping</h3>\n  <p class="card__text">Three islands in one day.</p>\n</article>' },
+      { type: 'code', lang: 'css', code: '.card { … }\n.card__title { … }       /* one class: specificity (0,1,0) */\n.card__text { … }\n.card--featured { --accent: gold; }   /* a variant: often only variables */' },
+      { type: 'p', html: 'The benefit: every selector is a single class, so they all have the same low specificity, and the order of the file decides. You never need <code>#ids</code>, long chains or <code>!important</code> to win.' },
+
+      { type: 'h', text: 'Habits that prevent bugs' },
+      { type: 'trio', items: [
+        { badge: 'Low', title: 'Keep specificity low', text: 'Classes, not ids. Short selectors. <code>:where()</code> for base styles. Nesting one or two levels.' },
+        { badge: 'Rare', title: 'Avoid !important', text: 'It wins over everything, so the next fix needs another !important. Use it only in utilities that must always win, if at all.' },
+        { badge: 'Clear', title: 'Comment the why', text: 'Not <i>/* red */</i> but <i>/* Safari 16 needs this for the sticky header */</i>. The code says what; comments say why.' },
+      ] },
+      { type: 'trap', title: 'Common mistake: a shorthand after a longhand', html: '<code>background-color: navy;</code> followed by <code>background: url(sea.svg);</code> loses the navy: the shorthand <code>background</code> resets <i>every</i> background property it does not mention. The same happens with <code>font</code>, <code>margin</code>, <code>border</code> and <code>transition</code>. Write the shorthand first, then longhands, or put everything in the shorthand.' },
+      { type: 'tip', html: 'Tools can keep the style tidy for you: <b>Prettier</b> formats the code the same way every time, and <b>Stylelint</b> warns about mistakes such as unknown properties, duplicate selectors and invalid values. Many code editors run them on every save.' },
+
+      { type: 'h', text: 'Debugging, step by step' },
+      { type: 'flow', items: [
+        '<b>Inspect the element.</b> Right-click it, choose <i>Inspect</i>. The <b>Styles</b> panel lists every rule that applies, strongest first. Crossed-out lines lost to a stronger rule; a ⚠ icon means an invalid value or an unknown property.',
+        '<b>Check the Computed tab.</b> It shows the final value of each property and, when you expand it, which rule set it.',
+        '<b>Look at the box.</b> The box model diagram shows margin, border, padding and size. Hovering an element in the Elements panel paints them on the page.',
+        '<b>Use the layout tools.</b> Click the <code>grid</code> or <code>flex</code> badge next to an element to draw its lines, gaps and areas on the page.',
+        '<b>Force a state.</b> The <code>:hov</code> button in Styles forces :hover, :focus or :focus-visible, so you can inspect them without the mouse.',
+        '<b>Emulate the user.</b> The <i>Rendering</i> panel can emulate dark mode, reduced motion, forced colours and print.',
+        '<b>Make it smaller.</b> Still lost? Turn off rules one by one with their checkboxes, or copy the element into an empty page until the bug is alone. A bug with three rules is easy.',
+      ] },
+      { type: 'playground', title: 'the outline trick: see every box', tab: 'css', height: 260,
+        html: '<div class="row">\n  <div class="item">A short item</div>\n  <div class="item wide">Why does this one stick out?</div>\n</div>\n<p>Turn the debugging line on and off and look at the boxes.</p>',
+        css: '/* A debugging line: comment it out when done */\n* { outline: 1px solid rgb(255 0 0 / 50%); }\n\n.row {\n  display: flex;\n  gap: 0.5rem;\n}\n.item {\n  padding: 0.5rem;\n  background: #eef1f6;\n}\n.wide {\n  width: 30rem;   /* the bug: try flex: 1 or min-width: 0 */\n}' },
+      { type: 'phone', title: 'Debug the real phone', html: 'You can inspect a page that is open on a real phone. Connect an Android phone with a cable and open <code>chrome://inspect</code> in Chrome on your computer; for an iPhone, use Safari’s Develop menu on a Mac. You get full DevTools for the page on the phone.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ch44-e1', kind: 'practice', title: 'Rename with BEM', tab: 'html', height: 240,
+        task: '<p>The CSS is already written with BEM names. Update the HTML classes so it applies:</p><ul><li>the article: <code>card</code> and the variant <code>card--featured</code>;</li><li>the heading: <code>card__title</code>;</li><li>the paragraph: <code>card__text</code>.</li></ul>',
+        html: '<article class="box2 yellow">\n  <h3 class="big-blue">Island hopping</h3>\n  <p class="grey">Three islands in one day, lunch included.</p>\n</article>',
+        css: '.card {\n  max-width: 20rem;\n  padding: 1rem;\n  border: 2px solid var(--accent, #3a5bd9);\n  border-radius: 10px;\n}\n.card--featured {\n  --accent: #e9a400;\n  background: #fff8e6;\n}\n.card__title {\n  margin: 0 0 0.25rem;\n  color: #1f2a44;\n}\n.card__text {\n  margin: 0;\n  color: #4a5161;\n}',
+        hint: '<code>&lt;article class="card card--featured"&gt;</code>, <code>&lt;h3 class="card__title"&gt;</code>, <code>&lt;p class="card__text"&gt;</code>.',
+        solution: { html: '<article class="card card--featured">\n  <h3 class="card__title">Island hopping</h3>\n  <p class="card__text">Three islands in one day, lunch included.</p>\n</article>' },
+        checks: [
+          { t: (d) => { const a = d.querySelector('article'); return a.classList.contains('card') && a.classList.contains('card--featured'); }, msg: 'The article has <code>card</code> and <code>card--featured</code>.' },
+          { t: (d) => d.querySelector('h3').className.trim() === 'card__title' && d.querySelector('p').className.trim() === 'card__text', msg: 'The heading and paragraph have their element classes.' },
+          { t: (d) => CK.isColor(d.querySelector('article'), 'border-top-color', '#e9a400') && CK.isColor(d.querySelector('article'), 'background-color', '#fff8e6'), msg: 'The featured look applies.' },
+        ] },
+      { type: 'exercise', id: 'ch44-e2', kind: 'target', title: 'Layers end the fight', tab: 'css', height: 230,
+        task: '<p>The reset uses a strong selector (<code>#app button</code>) and beats the button component, so the button is grey. Do <b>not</b> change any selector. Instead:</p><ul><li>add <code>@layer reset, components;</code> as the first line;</li><li>wrap the reset rule in <code>@layer reset { … }</code>;</li><li>wrap the <code>.btn</code> rules in <code>@layer components { … }</code>.</li></ul>',
+        html: '<div id="app">\n  <button class="btn" type="button">Book now</button>\n</div>',
+        css: '#app button {\n  font: inherit;\n  margin: 0;\n  border: 0;\n  padding: 0.5rem;\n  background: #ddd;\n  color: #222;\n}\n\n.btn {\n  min-height: 44px;\n  padding: 0 1.25rem;\n  border-radius: 999px;\n  background: #1e7b34;\n  color: white;\n  font-weight: bold;\n}',
+        hint: 'The whole file becomes: <code>@layer reset, components;</code>, then <code>@layer reset { #app button { … } }</code>, then <code>@layer components { .btn { … } }</code>.',
+        solution: { css: '@layer reset, components;\n\n@layer reset {\n  #app button {\n    font: inherit;\n    margin: 0;\n    border: 0;\n    padding: 0.5rem;\n    background: #ddd;\n    color: #222;\n  }\n}\n\n@layer components {\n  .btn {\n    min-height: 44px;\n    padding: 0 1.25rem;\n    border-radius: 999px;\n    background: #1e7b34;\n    color: white;\n    font-weight: bold;\n  }\n}' },
+        checks: [
+          { t: (d) => { const b = d.querySelector('.btn'); return CK.isColor(b, 'background-color', '#1e7b34') && CK.isColor(b, 'color', 'white') && CK.cs(b, 'padding-left') === '20px'; }, msg: 'The button looks like the target: green, white, wide padding.' },
+          { t: (d) => /@layer\s+reset\s*,\s*components\s*;/.test(CK.css(d)) && CK.rules(d).some((r) => r.name === 'reset' && r.cssRules && [...r.cssRules].some((x) => x.selectorText === '#app button')) && CK.rules(d).some((r) => r.name === 'components' && r.cssRules && [...r.cssRules].some((x) => x.selectorText === '.btn')), msg: 'The reset and the component are in their layers, in that order.' },
+          { t: (d) => !/!important/.test(CK.css(d)) && /#app button/.test(CK.css(d)), msg: 'No !important, and the selectors are unchanged.' },
+        ] },
+      { type: 'exercise', id: 'ch44-e3', kind: 'fix', title: 'The important war', tab: 'css', height: 260,
+        task: '<p>Someone fixed this page with <code>!important</code> and an id, and broke the hero background with a shorthand. Fix it:</p><ol><li>remove every <code>!important</code>, and change the selector <code>#top .nav a.link</code> to just <code>.nav__link</code>, keeping the links white;</li><li>in <code>.hero</code>, the <code>background</code> shorthand after <code>background-color</code> removes the colour: put everything in one line, <code>background: #0b3954 url("images/sea.svg") center / cover;</code>.</li></ol>',
+        html: '<header id="top">\n  <nav class="nav">\n    <a class="nav__link link" href="#">Tours</a>\n    <a class="nav__link link" href="#">Contact</a>\n  </nav>\n</header>\n<section class="hero">\n  <h1>Island tours</h1>\n</section>',
+        css: '.nav {\n  display: flex;\n  gap: 1rem;\n  padding: 0.75rem 1rem;\n  background: #0b3954;\n}\n#top .nav a.link {\n  color: white !important;\n  text-decoration: none !important;\n}\n.hero {\n  min-height: 12rem;\n  padding: 2rem 1rem;\n  color: white;\n  background-color: #0b3954;\n  background: url("images/sea.svg") center / cover;\n}',
+        hint: '<code>.nav__link { color: white; text-decoration: none; }</code> and <code>.hero { …; background: #0b3954 url("images/sea.svg") center / cover; }</code> (delete the background-color line).',
+        solution: { css: '.nav {\n  display: flex;\n  gap: 1rem;\n  padding: 0.75rem 1rem;\n  background: #0b3954;\n}\n.nav__link {\n  color: white;\n  text-decoration: none;\n}\n.hero {\n  min-height: 12rem;\n  padding: 2rem 1rem;\n  color: white;\n  background: #0b3954 url("images/sea.svg") center / cover;\n}' },
+        checks: [
+          { t: (d) => !/!important/.test(CK.css(d)) && !/#top/.test(CK.css(d)), msg: 'No !important and no id selector.' },
+          { t: (d) => [...d.querySelectorAll('.nav__link')].every((a) => CK.isColor(a, 'color', 'white') && CK.cs(a, 'text-decoration-line') === 'none') && CK.rules(d).some((r) => r.selectorText === '.nav__link'), msg: 'The links are still white, with <code>.nav__link</code>.' },
+          { t: (d) => { const h = d.querySelector('.hero'); return CK.isColor(h, 'background-color', '#0b3954') && /sea\.svg/.test(CK.cs(h, 'background-image')); }, msg: 'The hero has both the colour and the image.' },
+        ] },
+
+      { type: 'takeaways', items: [
+        'Order a stylesheet from general to specific: tokens, reset, base, layout, components, utilities, ideally as layers.',
+        'Name by role, not by look. BEM (block__element--modifier) keeps every selector one class.',
+        'Keep specificity low and avoid !important; comment why, not what.',
+        'Shorthands reset what they do not mention: shorthand first, longhands after.',
+        'Debug with DevTools: Styles, Computed, the box model, grid/flex overlays, forced states and emulation.',
+        'Make the problem smaller until it is obvious. The outline trick shows every box.',
+      ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which class name will still be right after a redesign?', options: ['.blue-button', '.left-sidebar', '.primary-action'], a: 2,
+          why: 'It names the role, not the colour or the position.' },
+        { q: 'In BEM, what is <code>.menu__item--active</code>?', options: ['A block', 'An element (item) of the menu block, in its active variant', 'A layer'], a: 1,
+          why: 'Two underscores for an element, two dashes for a modifier.' },
+        { q: '<code>margin-top: 2rem;</code> then <code>margin: 0 auto;</code>. What is the top margin?', options: ['2rem', '0', 'auto'], a: 1,
+          why: 'The shorthand sets all four sides, so it resets the top margin.' },
+        { q: 'A line in the Styles panel is crossed out. Why?', options: ['It has a typo', 'Another rule with more weight sets the same property', 'It is commented out'], a: 1,
+          why: 'Crossed-out means overridden; a ⚠ icon means invalid.' },
+        { q: 'How can you inspect a :hover style without keeping the mouse on it?', options: ['You cannot', 'Force the state with the :hov button in DevTools', 'Add !important'], a: 1,
+          why: 'DevTools can force :hover, :focus, :active and more.' },
+      ] },
+    ],
+  },
+  p3: {
+    sub: 'The final project: a modern, accessible, responsive landing page for an app, using everything in the course',
+    blocks: [
+      { type: 'lead', html: 'This is the last project. You build the landing page of <b>Kaiki</b>, an app for buying Greek ferry tickets. A landing page has one job: explain a product quickly and lead people to one action, here “Get the app”. You will use Level 3 in full: design tokens and dark mode, cascade layers, motion that respects the user, accessible HTML and a professional head. Each of the <b>five steps</b> starts from the result of the one before and is checked at <b>360</b>, <b>768</b> and <b>1280px</b>. Plan about two hours.' },
+
+      { type: 'h', text: 'The plan' },
+      { type: 'table', head: ['Step', 'You build', 'Chapters'], rows: [
+        ['1', 'The whole HTML: a full head for search and sharing, a skip link, landmarks and all the content', '2, 5, 41, 43'],
+        ['2', 'Tokens with dark mode, the layer order, the reset, base styles, the wrapper and the skip link', '29, 38, 39, 40, 42, 44'],
+        ['3', 'The header, a button component with variants, and a hero that becomes two columns', '24, 28, 36'],
+        ['4', 'Feature cards, a quote and the plans, with a featured plan', '25, 32, 38'],
+        ['5', 'Questions that open and close, the final call to action, the footer, and motion', '22, 37, 40'],
+      ] },
+      { type: 'tip', title: 'A professional workflow', html: 'Check each step with the keyboard too: press <kbd>Tab</kbd> from the top of the preview. The skip link should appear first, then every link and button with a visible focus ring. If your device can switch to dark mode, try that as well.' },
+
+      { type: 'h', text: 'Step 1 · Head and structure' },
+      { type: 'p', html: 'This time you write a <b>whole document</b>. The text is in a comment in the HTML tab. In the head: a real title, a description and three Open Graph tags (chapter 43), plus <code>theme-color</code>. In the body: a skip link as the very first element, then <code>header.site</code>, <code>main#main</code> and <code>footer.site-footer</code>. Name the sections that have headings with <code>aria-labelledby</code> (chapter 41), and use real elements: a list for the features, <code>figure</code> and <code>blockquote</code> for the quote, <code>details</code> and <code>summary</code> for the questions.' },
+      { type: 'exercise', id: 'p3-s1', kind: 'project', full: true, title: 'Step 1 · Head and structure', tab: 'html', height: 460,
+        task: '<p>Write the page in the HTML tab. Class names used by the next steps: <code>skip-link</code>, <code>site</code>, <code>logo</code>, <code>btn</code> (with <code>btn--small</code> in the header and <code>btn--ghost</code> for the Android link), <code>hero</code>, <code>hero__text</code>, <code>hero__img</code>, <code>features</code>, <code>features__list</code>, <code>feature</code>, <code>feature__icon</code>, <code>quote</code>, <code>pricing</code>, <code>plans</code>, <code>plan</code> (<code>plan--featured</code> for the middle one), <code>plan__price</code>, <code>faq</code>, <code>cta</code> (with <code>id="get"</code>) and <code>site-footer</code>.</p>',
+        html: P3.start, css: '/* No CSS in this step */\n',
+        hint: 'Work from the outside in: head, then the three landmarks, then one section at a time. Look at the solution of Project 2, step 1, for the shape of a header and sections.',
+        solution: { html: P3.html, css: '/* No CSS in this step */\n' },
+        checks: [
+          { t: (d) => { const t = d.title.trim(); return /kaiki/i.test(t) && t.length >= 20 && t.length <= 60; }, msg: 'A real title (20 to 60 characters) with the name Kaiki.' },
+          { t: (d) => { const m = d.head.querySelector('meta[name="description"]'); return !!m && m.content.trim().length >= 70 && m.content.trim().length <= 160; }, msg: 'A description of 70 to 160 characters.' },
+          { t: (d) => ['og:title', 'og:description', 'og:image'].every((p) => { const m = d.head.querySelector(`meta[property="${p}"]`); return m && m.content.trim(); }) && /^https:\/\//.test(d.head.querySelector('meta[property="og:image"]').content) && !!d.head.querySelector('meta[name="theme-color"]'), msg: 'Open Graph title, description and a full-address image, and a theme colour.' },
+          { t: (d) => { const s = d.body.firstElementChild; return !!s && s.matches('a.skip-link[href="#main"]') && !!d.querySelector('main#main'); }, msg: 'The first element is a skip link to <code>#main</code>.' },
+          { t: (d) => !!d.querySelector('header.site a.logo') && !!d.querySelector('header.site a.btn[href="#get"]') && !!d.querySelector('footer.site-footer nav[aria-label]'), msg: 'Header with logo and “Get the app”; footer with a named nav.' },
+          { t: (d) => d.querySelectorAll('h1').length === 1 && !!d.querySelector('.hero .hero__text h1') && /alt="[^"]{8,}"/.test(d.querySelector('.hero__img') ? d.querySelector('.hero__img').outerHTML : ''), msg: 'One h1 in the hero text, and a hero image with a real alt.' },
+          { t: (d) => ['features', 'pricing', 'faq'].every((c) => { const s = d.querySelector(`section.${c}`), id = s && s.getAttribute('aria-labelledby'); return id && d.getElementById(id) && d.getElementById(id).tagName === 'H2'; }), msg: 'The features, plans and questions sections are named by their h2 with <code>aria-labelledby</code>.' },
+          { t: (d) => d.querySelectorAll('ul.features__list > li.feature').length === 3 && [...d.querySelectorAll('.feature__icon')].every((i) => i.getAttribute('aria-hidden') === 'true'), msg: 'Three features in a list, with hidden decorative icons.' },
+          { t: (d) => !!d.querySelector('.quote figure blockquote') && !!d.querySelector('.quote figcaption'), msg: 'The quote uses figure, blockquote and figcaption.' },
+          { t: (d) => d.querySelectorAll('.plans > article.plan').length === 3 && d.querySelectorAll('.plan--featured').length === 1 && d.querySelectorAll('.plan__price').length === 3, msg: 'Three plans, one featured, each with a price.' },
+          { t: (d) => d.querySelectorAll('.faq details > summary').length === 3, msg: 'Three questions with details and summary.' },
+          { t: (d) => !!d.querySelector('section.cta#get h2') && !!d.querySelector('.cta a.btn.btn--ghost'), msg: 'The final call to action with <code>id="get"</code> and two buttons.' },
+        ] },
+
+      { type: 'h', text: 'Step 2 · Tokens, layers and base' },
+      { type: 'p', html: 'Now the foundations, organised as in chapter 44. The first line fixes the layer order. Then the <b>tokens</b>: colours for light mode, a second set for dark mode, and spacing that grows from 768px. Every later rule uses only these variables, so a new brand colour or a dark theme never needs another change.' },
+      { type: 'code', lang: 'css', code: '@layer reset, base, layout, components, utilities;' },
+      { type: 'exercise', id: 'p3-s2', kind: 'project', full: true, title: 'Step 2 · Tokens, layers and base', tab: 'css', height: 460,
+        task: '<p>Write in the CSS tab:</p><ul><li>the layer order above;</li><li>tokens on <code>:root</code>: <code>color-scheme: light dark</code>, <code>--bg</code>, <code>--surface</code>, <code>--text</code>, <code>--muted</code>, <code>--brand: #0b6e99</code>, <code>--on-brand</code>, <code>--radius</code>, <code>--space: 1rem</code> and <code>--section: 3rem</code>; dark values in <code>@media (prefers-color-scheme: dark)</code>; from 768px <code>--space: 1.5rem</code> and <code>--section: 5rem</code>;</li><li><code>@layer reset</code>: border-box, no margins on body, headings, paragraphs, figure and blockquote, the image rule;</li><li><code>@layer base</code>: body font, line height 1.6, <code>background: var(--bg)</code> and <code>color: var(--text)</code>; fluid h1 and h2; links in the brand colour; a <code>:focus-visible</code> ring;</li><li><code>@layer layout</code>: the wrapper from Project 2 and <code>padding-block: var(--section)</code> on sections;</li><li><code>@layer utilities</code>: the skip link off screen (<code>top: -10rem</code>), back at <code>top: 1rem</code> on <code>:focus</code>.</li></ul>',
+        html: P3.html, css: '',
+        hint: 'Build it one layer at a time and look at the preview after each. The skip link needs <code>position: absolute</code>. The tokens are outside any layer.',
+        solution: { css: P3.css2 },
+        checks: [
+          { t: (d) => /@layer\s+reset\s*,\s*base\s*,\s*layout\s*,\s*components\s*,\s*utilities\s*;/.test(CK.css(d)), msg: 'The layer order is declared first.' },
+          { t: (d) => CK.cs(d.documentElement, '--brand').toLowerCase() === '#0b6e99' && CK.cs(d.documentElement, 'color-scheme') === 'light dark', msg: 'Tokens on :root, with <code>color-scheme: light dark</code>.' },
+          { t: (d) => CK.rules(d).some((r) => /prefers-color-scheme:\s*dark/.test(r.conditionText || '') && [...r.cssRules].some((x) => x.selectorText === ':root' && x.style.getPropertyValue('--bg') && x.style.getPropertyValue('--text'))), msg: 'Dark mode changes the background and text tokens.' },
+          { t: (d) => /background\s*:\s*var\(--bg\)/.test(CK.css(d)) && CK.cs(d.body, 'margin-top') === '0px' && CK.cs(d.body, 'box-sizing') === 'border-box', msg: 'Body: no margin, border-box, colours from the tokens.' },
+          { w: 360, t: (d) => CK.cs(d.querySelector('.features'), 'padding-top') === '48px' && Math.round(d.querySelector('#features-title').getBoundingClientRect().left) === 16, msg: 'On a phone: 3rem between sections and 1rem at the sides.' },
+          { w: 1280, t: (d) => { const r = d.querySelector('#features-title').getBoundingClientRect(); return Math.abs(r.left - 128) < 2 && CK.cs(d.querySelector('.features'), 'padding-top') === '80px'; }, msg: 'On a desktop: content 64rem wide and centred, 5rem between sections.' },
+          { t: (d) => { const s = d.querySelector('.skip-link'); return CK.cs(s, 'position') === 'absolute' && s.getBoundingClientRect().bottom <= 0 && CK.cs(s, 'display') !== 'none'; }, msg: 'The skip link is off screen until it gets focus.' },
+          { t: (d) => CK.rules(d).some((r) => /:focus-visible/.test(r.selectorText || '') && /solid/.test(r.style.outline || r.style.outlineStyle)), msg: 'There is a visible <code>:focus-visible</code> ring.' },
+          { w: 360, t: (d) => parseFloat(CK.cs(d.querySelector('h1'), 'font-size')) <= 40, msg: 'The h1 is fluid: small on phones…' },
+          { w: 1280, t: (d) => parseFloat(CK.cs(d.querySelector('h1'), 'font-size')) >= 56, msg: '…and big on desktops.' },
+          ...P3.noScroll,
+        ] },
+
+      { type: 'h', text: 'Step 3 · Header, buttons and hero' },
+      { type: 'p', html: 'Everything from now on goes in <code>@layer components</code>. The <b>button</b> is a component with two variants that change only a few properties. It lifts a little on hover, but only with a mouse (chapter 36). The hero is one column on phones and two from 768px, with the text first in the HTML and on screen.' },
+      { type: 'exercise', id: 'p3-s3', kind: 'project', full: true, title: 'Step 3 · Header, buttons and hero', tab: 'css', height: 460,
+        task: '<p>Add a <code>@layer components { … }</code> block with:</p><ul><li><code>.site</code>: a flex row, space between, centred, <code>0.75rem</code> of padding top and bottom; <code>.logo</code> bold, in the text colour, no underline;</li><li><code>.btn</code>: inline-flex, centred, at least <code>44px</code> tall, padding <code>0 1.5rem</code>, a <code>2px</code> border and background in <code>var(--brand)</code>, text in <code>var(--on-brand)</code>, fully rounded, bold, no underline, <code>transition: transform 0.2s ease-out</code>; <code>.btn--small</code> with <code>1rem</code> side padding; <code>.btn--ghost</code> with a transparent background and brand-coloured text;</li><li>inside <code>@media (hover: hover)</code>: <code>.btn:hover</code> moves up 2px;</li><li><code>.hero</code>: a grid with <code>var(--space)</code> gap, items centred; two equal columns from <code>768px</code>; the image rounded with <code>var(--radius)</code>.</li></ul>',
+        html: P3.html, css: P3.css2,
+        hint: 'Write the button first: it is used in the header, the hero and the call to action. Then check all three on Phone.',
+        solution: { css: P3.css3 },
+        checks: [
+          { w: 360, t: (d) => { const l = d.querySelector('.logo').getBoundingClientRect(), b = d.querySelector('.site .btn').getBoundingClientRect(); return CK.cs(d.querySelector('.site'), 'display') === 'flex' && b.left > l.right && Math.abs((l.top + l.bottom) / 2 - (b.top + b.bottom) / 2) < 4; }, msg: 'Logo and “Get the app” share one row, even on a phone.' },
+          { t: (d) => CK.cs(d.querySelector('.logo'), 'text-decoration-line') === 'none' && +CK.cs(d.querySelector('.logo'), 'font-weight') >= 600, msg: 'The logo is bold, without an underline.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('.btn')].every((b) => b.getBoundingClientRect().height >= 44 && CK.cs(b, 'text-decoration-line') === 'none'), msg: 'Every button is at least 44px tall, with no underline.' },
+          { t: (d) => { const b = d.querySelector('.hero .btn'); return CK.isColor(b, 'background-color', '#0b6e99') && CK.isColor(b, 'color', 'white') && CK.cs(b, 'padding-left') === '24px'; }, msg: 'The main button uses the brand colours and 1.5rem side padding.' },
+          { t: (d) => { const g = d.querySelector('.btn--ghost'); return CK.cs(g, 'background-color') === 'rgba(0, 0, 0, 0)' && CK.isColor(g, 'color', '#0b6e99') && CK.cs(d.querySelector('.btn--small'), 'padding-left') === '16px'; }, msg: 'The ghost and small variants work.' },
+          { t: (d) => CK.cs(d.querySelector('.btn'), 'transition-property') === 'transform' && CK.rules(d).some((r) => /hover:\s*hover/.test(r.conditionText || '') && [...r.cssRules].some((x) => /\.btn:hover/.test(x.selectorText || '') && /translateY\(\s*-2px\s*\)/.test(x.style.transform))), msg: 'Buttons lift 2px on hover, only with a mouse, with a transform transition.' },
+          { t: (d) => CK.rules(d).some((r) => r.name === 'components' && r.cssRules && [...r.cssRules].some((x) => x.selectorText === '.btn')), msg: 'The components are in <code>@layer components</code>.' },
+          { w: 360, t: (d) => { const t = d.querySelector('.hero__text').getBoundingClientRect(), i = d.querySelector('.hero__img').getBoundingClientRect(); return i.top >= t.bottom - 1; }, msg: 'On a phone the hero image is below the text.' },
+          { w: 1280, t: (d) => { const t = d.querySelector('.hero__text').getBoundingClientRect(), i = d.querySelector('.hero__img').getBoundingClientRect(); return i.left >= t.right - 1 && Math.abs(i.width - t.width) < 2 && parseFloat(CK.cs(d.querySelector('.hero__img'), 'border-top-left-radius')) >= 8; }, msg: 'On a desktop: text and a rounded image in two equal columns.' },
+          ...P3.noScroll,
+        ] },
+
+      { type: 'h', text: 'Step 4 · Features, quote and plans' },
+      { type: 'p', html: 'Three grids that need no media query (chapter 32), a quote with a brand-coloured line, and a featured plan. The plan cards all have a <b>transparent</b> 3px border, and the featured one only changes its colour: so the cards are the same size, and the shapes still show in forced colour mode (chapter 40). Its “Most popular” label is a <code>::before</code> with <code>position: absolute</code>, placed on the top border.' },
+      { type: 'exercise', id: 'p3-s4', kind: 'project', full: true, title: 'Step 4 · Features, quote and plans', tab: 'css', height: 460,
+        task: '<p>Add, in <code>@layer components</code>:</p><ul><li><code>.features__list</code>: no bullets, margin or padding; a grid of <code>repeat(auto-fit, minmax(14rem, 1fr))</code> with <code>var(--space)</code> gap; <code>.feature</code> cards with padding, <code>var(--radius)</code> and <code>var(--surface)</code>; icons at <code>2rem</code>;</li><li><code>.quote blockquote</code>: a <code>4px solid var(--brand)</code> left border, some left padding, bigger italic text; the figcaption in <code>var(--muted)</code>;</li><li><code>.plans</code>: a grid of <code>repeat(auto-fit, minmax(15rem, 1fr))</code>; <code>.plan</code> cards with <code>position: relative</code> and a <code>3px solid transparent</code> border; a big bold <code>.plan__price</code>;</li><li><code>.plan--featured</code>: <code>border-color: var(--brand)</code>, and a <code>::before</code> with <code>content: "Most popular"</code>, absolutely placed at the top.</li></ul>',
+        html: P3.html, css: P3.css3,
+        hint: 'For the label: <code>.plan--featured::before { content: "Most popular"; position: absolute; top: -0.9rem; left: var(--space); padding: 0 0.6rem; border-radius: 999px; background: var(--brand); color: var(--on-brand); }</code>.',
+        solution: { css: P3.css4 },
+        checks: [
+          { t: (d) => { const l = d.querySelector('.features__list'); return CK.cs(l, 'list-style-type') === 'none' && CK.cs(l, 'padding-left') === '0px' && CK.cs(l, 'display') === 'grid'; }, msg: 'The features list is a grid without bullets.' },
+          { w: 360, t: (d) => { const f = [...d.querySelectorAll('.feature')].map((x) => x.getBoundingClientRect()); return f[1].top > f[0].bottom && f[2].top > f[1].bottom; }, msg: 'On a phone the features are one column.' },
+          { w: 1280, t: (d) => { const f = [...d.querySelectorAll('.feature')].map((x) => x.getBoundingClientRect()); return f.every((r) => Math.abs(r.top - f[0].top) < 1); }, msg: 'On a desktop: three in a row.' },
+          { t: (d) => { const f = d.querySelector('.feature'); return CK.isColor(f, 'background-color', '#eef3f8') || CK.cs(f, 'background-color') !== 'rgba(0, 0, 0, 0)'; }, msg: 'The feature cards have the surface background.' },
+          { t: (d) => { const b = d.querySelector('.quote blockquote'); return CK.cs(b, 'border-left-width') === '4px' && CK.isColor(b, 'border-left-color', '#0b6e99') && CK.cs(b, 'font-style') === 'italic'; }, msg: 'The quote has a 4px brand line and italic text.' },
+          { w: 1280, t: (d) => { const p = [...d.querySelectorAll('.plan')].map((x) => x.getBoundingClientRect()); return p.every((r) => Math.abs(r.top - p[0].top) < 1 && Math.abs(r.height - p[0].height) < 1); }, msg: 'On a desktop: three plans of the same size in a row.' },
+          { t: (d) => { const p = d.querySelectorAll('.plan'); return CK.cs(p[0], 'border-top-width') === '3px' && CK.cs(p[0], 'border-top-color') === 'rgba(0, 0, 0, 0)' && CK.isColor(p[1], 'border-top-color', '#0b6e99'); }, msg: 'All plans have a transparent 3px border; the featured one is in the brand colour.' },
+          { t: (d) => { const s = d.defaultView.getComputedStyle(d.querySelector('.plan--featured'), '::before'); return /Most popular/.test(s.content) && s.position === 'absolute' && CK.cs(d.querySelector('.plan--featured'), 'position') === 'relative'; }, msg: 'The featured plan has the “Most popular” label.' },
+          ...P3.noScroll,
+        ] },
+
+      { type: 'h', text: 'Step 5 · Questions, call to action, footer and motion' },
+      { type: 'p', html: 'The last pieces. <code>&lt;details&gt;</code> opens and closes with no JavaScript, and its <code>&lt;summary&gt;</code> is a real button for the keyboard: make it a big target. Then a centred final call to action, a footer that is a column on phones and a row on wide screens, and one gentle animation for the hero text, switched off for people who asked for less motion.' },
+      { type: 'code', lang: 'css', code: '@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation: none !important;    /* one accepted use of !important: */\n    transition: none !important;   /* the user’s setting must always win */\n  }\n}' },
+      { type: 'exercise', id: 'p3-s5', kind: 'project', full: true, title: 'Step 5 · The finishing touches', tab: 'css', height: 460,
+        task: '<p>Add, in <code>@layer components</code>:</p><ul><li><code>.faq details</code>: rounded, surface background, a little space between them; <code>.faq summary</code>: flex, centred, at least <code>44px</code> tall, padding, bold, <code>cursor: pointer</code>;</li><li><code>.cta</code>: centred text on the surface background;</li><li><code>.site-footer</code>: a flex column with padding top and bottom; from <code>768px</code> a row with space between.</li></ul><p>Then, outside the layers: <code>@keyframes rise</code> (from invisible and 1rem lower), <code>.hero__text</code> with <code>animation: rise 0.6s ease-out both</code>, and the reduced-motion rule above.</p>',
+        html: P3.html, css: P3.css4,
+        hint: 'The keyframes and the hero animation are the same as in exercise 2 of chapter 37.',
+        solution: { css: P3.css5 },
+        checks: [
+          { w: 360, t: (d) => [...d.querySelectorAll('.faq summary')].every((s) => s.getBoundingClientRect().height >= 44 && +CK.cs(s, 'font-weight') >= 600 && CK.cs(s, 'cursor') === 'pointer'), msg: 'Each question is a bold, 44px tall target with a pointer cursor.' },
+          { t: (d) => CK.cs(d.querySelector('.faq details'), 'background-color') !== 'rgba(0, 0, 0, 0)' && parseFloat(CK.cs(d.querySelector('.faq details'), 'border-top-left-radius')) > 0, msg: 'The questions are rounded boxes on the surface colour.' },
+          { t: (d) => CK.cs(d.querySelector('.cta'), 'text-align') === 'center' && CK.cs(d.querySelector('.cta'), 'background-color') !== 'rgba(0, 0, 0, 0)', msg: 'The call to action is centred, on the surface colour.' },
+          { w: 360, t: (d) => { const f = d.querySelector('.site-footer'), p = f.querySelector('p').getBoundingClientRect(), n = f.querySelector('nav').getBoundingClientRect(); return CK.cs(f, 'display') === 'flex' && n.top >= p.bottom - 1; }, msg: 'On a phone the footer is a column.' },
+          { w: 1280, t: (d) => { const f = d.querySelector('.site-footer'), p = f.querySelector('p').getBoundingClientRect(), n = f.querySelector('nav').getBoundingClientRect(); return Math.abs(p.top - n.top) < 8 && n.left > p.right; }, msg: 'On a desktop the footer is a row.' },
+          { t: (d) => { const k = CK.keyframes(d, 'rise'); const h = d.querySelector('.hero__text'); return !!k && /opacity:\s*0/.test(k.cssText) && CK.cs(h, 'animation-name') === 'rise' && /both|backwards/.test(CK.cs(h, 'animation-fill-mode')); }, msg: 'The hero text rises into place with <code>@keyframes rise</code>.' },
+          { t: (d) => CK.rules(d).some((r) => /prefers-reduced-motion:\s*reduce/.test(r.conditionText || '') && [...r.cssRules].some((x) => /none/.test(x.style.animation || x.style.animationName))), msg: 'Reduced motion turns the animations off.' },
+          ...P3.noScroll,
+        ] },
+
+      { type: 'h', text: 'You did it' },
+      { type: 'p', html: 'Look at your page at every width, in light and dark mode, with the keyboard, and with the checklist of chapter 35. It is responsive to the screen <i>and</i> to the person, accessible, ready for search and sharing, and organised so that you or someone else can change it next year. That is professional front-end work. <b>Congratulations on finishing CSS School!</b>' },
+      { type: 'p', html: 'Where to go next: put your three projects online (GitHub Pages and Netlify are free), keep the <b>Responsive Lab</b> open while you work on your own pages, and read MDN Web Docs whenever you meet a property you do not know. Then learn JavaScript, the third language of the web.' },
+      { type: 'takeaways', items: [
+        'A landing page explains one product quickly and leads to one action.',
+        'Write the full HTML first, with the head, landmarks and real elements; then style in layers.',
+        'Tokens make dark mode and redesigns a matter of changing values.',
+        'Components with variants (btn, btn--ghost, plan--featured) keep the CSS short and predictable.',
+        'Check every step at three widths, with the keyboard, and with the user’s preferences.',
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -7981,7 +9094,8 @@ let RT = [];
 function rt(b) { RT.push(b); return RT.length - 1; }
 
 const DEVICES = [['📱 Phone', 360], ['Tablet', 768], ['🖥 Desktop', 1280]];
-const BASE_CSS = 'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:16px;line-height:1.5;color:#111;background:#fff}';
+/* In a layer of its own, declared first, so it is weaker than all the learner's CSS, also CSS in layers (like the browser's own styles). */
+const BASE_CSS = '@layer preview-base{body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:16px;line-height:1.5;color:#111;background:#fff}}';
 
 /* Turn the learner's code into a full document for an iframe.
    full: the code is already a whole page (chapter 2 onwards), so do not wrap it. */
