@@ -147,7 +147,7 @@ main { padding: 1.25rem 1rem 4rem; }
 .nav-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .nav-link.soon { color: var(--muted); }
 .nav-link .num {
-  flex: none; width: 1.7rem; text-align: right;
+  flex: none; width: 2.2rem; text-align: right;
   font-family: var(--mono); font-size: 0.78rem; color: var(--muted);
 }
 .nav-link .label { flex: 1; min-width: 0; }
@@ -343,6 +343,19 @@ pre.code {
 .gl-item dd { margin: 0.2rem 0 0; }
 .gl-item dd a { font-size: 0.85rem; white-space: nowrap; }
 .reset-msg { color: var(--muted); margin-left: 0.5rem; }
+.tok-key { color: var(--accent); font-weight: 600; }
+.tok-num { color: #b45309; }
+:root[data-theme="dark"] .tok-num { color: #fbbf24; }
+.console-head { padding: 0.35rem 0.9rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); background: var(--panel-2); }
+.console { list-style: none; margin: 0; padding: 0; max-height: 11rem; overflow: auto; font-family: var(--mono); font-size: 0.82rem; background: var(--code-bg); }
+.console li { padding: 0.3rem 0.9rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.console .cs-empty { color: var(--muted); font-family: inherit; }
+.console .cs-error { color: #c1121f; background: rgb(193 18 31 / 6%); }
+.console .cs-warn { color: #9a5b00; }
+:root[data-theme="dark"] .console .cs-error { color: #ff8a8a; }
+:root[data-theme="dark"] .console .cs-warn { color: #ffbf47; }
+.console .cs-line { color: var(--muted); font-size: 0.75rem; }
+.console .cs-help { display: block; margin-top: 0.15rem; font-family: var(--sans, system-ui); color: var(--text); }
 .soon-box { text-align: center; padding: 2.5rem 1rem; }
 .soon-box .big { font-size: 2.5rem; }
 footer.site { margin-top: 3rem; font-size: 0.82rem; color: var(--muted); text-align: center; }
@@ -577,6 +590,13 @@ const COURSE = [
       { id: 'ch11', n: 11, title: 'Backgrounds, borders and shadows', min: 40, ready: true },
       { id: 'p1', n: 'P1', title: 'Project 1 · Personal profile page', min: 60, project: true, ready: true },
     ]},
+    { name: 'Part J1 · JavaScript first steps', items: [
+      { id: 'js01', n: 'JS1', title: 'What JavaScript does', min: 30 },
+      { id: 'js02', n: 'JS2', title: 'Values and variables', min: 30 },
+      { id: 'js03', n: 'JS3', title: 'Decisions and lists', min: 30 },
+      { id: 'js04', n: 'JS4', title: 'Functions', min: 30 },
+      { id: 'js05', n: 'JS5', title: 'Your first interactive page', min: 35 },
+    ]},
   ]},
   { id: 'L2', name: 'Level 2 · Intermediate', goal: 'Build a complete site that works on every screen.', parts: [
     { name: 'Part C · More HTML', items: [
@@ -612,6 +632,15 @@ const COURSE = [
       { id: 'ch35', n: 35, title: 'Testing and fixing', min: 30, ready: true },
       { id: 'p2', n: 'P2', title: 'Project 2 · Responsive small business site', min: 150, project: true, ready: true },
     ]},
+    { name: 'Part J2 · JavaScript for interactive pages', items: [
+      { id: 'js06', n: 'JS6', title: 'The DOM in depth', min: 30 },
+      { id: 'js07', n: 'JS7', title: 'Events in depth', min: 30 },
+      { id: 'js08', n: 'JS8', title: 'Arrays and objects', min: 30 },
+      { id: 'js09', n: 'JS9', title: 'Forms with JavaScript', min: 30 },
+      { id: 'js10', n: 'JS10', title: 'Accessible components', min: 35 },
+      { id: 'js11', n: 'JS11', title: 'Responsive JavaScript', min: 30 },
+      { id: 'js12', n: 'JS12', title: 'Saving in the browser', min: 25 },
+    ]},
   ]},
   { id: 'L3', name: 'Level 3 · Advanced', goal: 'Write modern, accessible and tidy code.', parts: [
     { name: 'Part G · Motion', items: [
@@ -629,6 +658,15 @@ const COURSE = [
       { id: 'ch43', n: 43, title: 'Meta, SEO and sharing', min: 15, ready: true },
       { id: 'ch44', n: 44, title: 'Tidy and debuggable CSS', min: 25, ready: true },
       { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 120, project: true, ready: true },
+    ]},
+    { name: 'Part J3 · Modern JavaScript', items: [
+      { id: 'js13', n: 'JS13', title: 'Modules and tidy code', min: 30 },
+      { id: 'js14', n: 'JS14', title: 'Fetch and async', min: 30 },
+      { id: 'js15', n: 'JS15', title: 'Working with data', min: 30 },
+      { id: 'js16', n: 'JS16', title: 'Performance', min: 25 },
+      { id: 'js17', n: 'JS17', title: 'JavaScript and accessibility', min: 30 },
+      { id: 'js18', n: 'JS18', title: 'Debugging and quality', min: 30 },
+      { id: 'p4', n: 'P4', title: 'Project 4 · Ferry timetable app', min: 120, project: true },
     ]},
   ]},
 ];
@@ -684,6 +722,30 @@ const CK = {
     const a = lum(rgb(CK.cs(el, 'color'))), b2 = lum(bg || [255, 255, 255]);
     return (Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05);
   },
+  /* For JavaScript exercises: act like a user in the test page, then check what changed. */
+  click: (el) => { if (el) el.click(); return CK.wait(30); },
+  type: (el, text) => {
+    if (!el) return CK.wait(0);
+    const win = el.ownerDocument.defaultView;
+    el.focus(); el.value = text;
+    el.dispatchEvent(new win.Event('input', { bubbles: true }));
+    el.dispatchEvent(new win.Event('change', { bubbles: true }));
+    return CK.wait(30);
+  },
+  key: (el, key) => {
+    if (!el) return CK.wait(0);
+    const win = el.ownerDocument.defaultView;
+    el.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    el.dispatchEvent(new win.KeyboardEvent('keyup', { key, bubbles: true }));
+    return CK.wait(30);
+  },
+  submit: (form) => { if (form) form.requestSubmit(); return CK.wait(30); },
+  wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+  /* what the learner's script wrote with console.log, and its errors */
+  logs: (d) => (d.defaultView.__logs || []).map((x) => x.text),
+  errors: (d) => (d.defaultView.__errors || []).map((x) => x.text),
+  /* the learner's JavaScript, as written */
+  js: (d) => { const s = [...d.querySelectorAll('script:not([data-js-line0])')].pop(); return s ? s.textContent : ''; },
   /* how many degrees an element is turned by its transform */
   angle: (el) => { const t = CK.cs(el, 'transform'); if (t === 'none' || !t) return 0; const m = new DOMMatrix(t); return Math.atan2(m.b, m.a) * 180 / Math.PI; },
 };
@@ -8889,7 +8951,19 @@ function highlightCSS(src) {
   out.push(part(src.slice(last)));
   return out.join('');
 }
-const hl = (code, lang) => (lang === 'css' ? highlightCSS(code) : highlightHTML(code));
+/* A small JavaScript highlighter: comments, strings, numbers and keywords. */
+function highlightJS(src) {
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:\\[\s\S]|[^`\\])*`|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|\b(\d+(?:\.\d+)?)\b|\b(const|let|var|function|return|if|else|for|of|in|while|do|break|continue|new|class|extends|import|export|from|default|async|await|try|catch|finally|throw|typeof|instanceof|true|false|null|undefined|this|switch|case)\b/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const cls = m[1] ? 'tok-com' : m[2] ? 'tok-val' : m[3] ? 'tok-num' : 'tok-key';
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+const hl = (code, lang) => (lang === 'css' ? highlightCSS(code) : lang === 'js' ? highlightJS(code) : highlightHTML(code));
 
 /* A small, safe HTML highlighter: works on the escaped text. */
 function highlightHTML(src) {
@@ -9126,13 +9200,60 @@ const BASE_CSS = '@layer preview-base{body{font-family:system-ui,-apple-system,"
 
 /* Turn the learner's code into a full document for an iframe.
    full: the code is already a whole page (chapter 2 onwards), so do not wrap it. */
-function buildDoc(html, css, full) {
-  const style = `<style>${BASE_CSS}</style>` + (css ? `<style>${css}</style>` : '');
+function buildDoc(html, css, full, js) {
+  const style = `<style>${BASE_CSS}</style>` + (css ? `<style>${css}</style>` : '') + (js !== undefined ? JS_PRELUDE : '');
+  let doc;
   if (full) {
     const headTag = /<head(\s[^>]*)?>/i;
-    return headTag.test(html) ? html.replace(headTag, (m) => m + style) : html;
+    doc = headTag.test(html) ? html.replace(headTag, (m) => m + style) : html;
+  } else {
+    doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${style}</head><body>${html}</body></html>`;
   }
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${style}</head><body>${html}</body></html>`;
+  if (js === undefined) return doc;
+  /* The learner's script goes last in the body. Its first line number is passed on,
+     so error messages can say "line 3" of their own code. */
+  const at = /<\/body>/i.test(doc) ? doc.search(/<\/body>/i) : doc.length;
+  const before = doc.slice(0, at) + '<script>\n';
+  const line0 = before.split('\n').length;
+  return before.replace('data-js-line0="0"', `data-js-line0="${line0}"`) + js.replace(/<\/script/gi, '<\\/script') + '\n<\/script>' + doc.slice(at);
+}
+const hasJS = (doc) => doc.includes('data-js-line0=');
+
+/* Runs inside a preview before the learner's script: it copies console messages
+   and errors to the page around it, and keeps them for the checks (window.__logs). */
+const JS_PRELUDE = `<script data-js-line0="0">(function () {
+  var line0 = +document.currentScript.getAttribute('data-js-line0');
+  window.__logs = []; window.__errors = [];
+  function show(v) {
+    if (typeof v === 'string') return v;
+    try { return v instanceof Element ? '<' + v.tagName.toLowerCase() + (v.id ? '#' + v.id : '') + (v.className && typeof v.className === 'string' ? '.' + v.className.trim().split(/\\s+/).join('.') : '') + '>' : JSON.stringify(v); } catch (e) { return String(v); }
+  }
+  function send(kind, text, line) {
+    var item = { kind: kind, text: text, line: line || 0 };
+    (kind === 'error' ? window.__errors : window.__logs).push(item);
+    try { parent.postMessage({ cssSchoolConsole: true, item: item }, '*'); } catch (e) {}
+  }
+  ['log', 'info', 'warn', 'error'].forEach(function (k) {
+    var orig = console[k];
+    console[k] = function () { send(k === 'info' ? 'log' : k, [].map.call(arguments, show).join(' ')); try { orig.apply(console, arguments); } catch (e) {} };
+  });
+  window.addEventListener('error', function (e) { send('error', e.message, e.lineno >= line0 ? e.lineno - line0 + 1 : 0); });
+  window.addEventListener('unhandledrejection', function (e) { send('error', 'Uncaught (in promise) ' + (e.reason && e.reason.message || e.reason), 0); });
+})();<\/script>`;
+
+/* Plain-English help for the most common JavaScript errors. */
+function explainError(text) {
+  const t = String(text);
+  let m;
+  if ((m = t.match(/Cannot read properties of (null|undefined) \(reading '([^']+)'\)/))) return `You used .${m[2]} on something that is ${m[1]}. Often a querySelector found nothing: check the selector, and that the element exists in the HTML.`;
+  if ((m = t.match(/Cannot set properties of (null|undefined) \(setting '([^']+)'\)/))) return `You set .${m[2]} on something that is ${m[1]}. Check that the element was found.`;
+  if ((m = t.match(/(\w+) is not defined/))) return `“${m[1]}” does not exist here. Check the spelling (capitals count), or declare it with const or let first.`;
+  if ((m = t.match(/([\w.]+) is not a function/))) return `${m[1]} is not a function. Check the spelling, and that you call it on the right thing.`;
+  if (/Assignment to constant variable/.test(t)) return 'You changed a value declared with const. Use let if it needs to change.';
+  if (/Unexpected end of input/.test(t)) return 'The code ends too early: a } or ) is missing somewhere.';
+  if (/Unexpected token|Invalid or unexpected token|missing \) after/.test(t)) return 'There is a typing mistake near here: check brackets, quotes and commas.';
+  if (/has already been declared/.test(t)) return 'The same name is declared twice. Remove the second const or let.';
+  return '';
 }
 
 /* A preview that draws the page at a real width (360, 768, 1280 px...)
@@ -9171,8 +9292,25 @@ function devicePreview(box, opts = {}) {
   range.addEventListener('input', () => setWidth(+range.value));
   if (window.ResizeObserver) new ResizeObserver(layout).observe(stage);
   layout();
+  let cons = null;
+  window.addEventListener('message', (e) => {
+    if (!cons || e.source !== frame.contentWindow || !e.data || !e.data.cssSchoolConsole) return;
+    const it = e.data.item, help = it.kind === 'error' ? explainError(it.text) : '';
+    cons.querySelector('.cs-empty')?.remove();
+    cons.insertAdjacentHTML('beforeend', `<li class="cs-${it.kind}"><span class="cs-text">${it.kind === 'error' ? '✗ ' : it.kind === 'warn' ? '⚠ ' : ''}${esc(it.text)}${it.line ? ` <span class="cs-line">line ${it.line}</span>` : ''}</span>${help ? `<span class="cs-help">${esc(help)}</span>` : ''}</li>`);
+    cons.scrollTop = cons.scrollHeight;
+  });
   return {
-    show(doc) { frame.srcdoc = doc; },
+    show(doc) {
+      const js = hasJS(doc);
+      frame.setAttribute('sandbox', js ? 'allow-same-origin allow-scripts allow-modals' : 'allow-same-origin');
+      if (js && !cons) {
+        box.insertAdjacentHTML('beforeend', '<div class="console-head">Console</div><ul class="console" role="log" aria-label="Console messages"></ul>');
+        cons = box.querySelector('.console');
+      }
+      if (cons) cons.innerHTML = '<li class="cs-empty">Nothing yet. console.log() messages and errors appear here.</li>';
+      frame.srcdoc = doc;
+    },
     setWidth,
     onWidth(f) { listeners.push(f); },
     get width() { return W; },
@@ -9181,7 +9319,7 @@ function devicePreview(box, opts = {}) {
 
 /* Code editors: one textarea per language, with tabs when there are two. */
 function makeEditors(box, code, onChange) {
-  const langs = code.css !== undefined ? ['html', 'css'] : ['html'];
+  const langs = ['html', ...(code.css !== undefined ? ['css'] : []), ...(code.js !== undefined ? ['js'] : [])];
   const first = langs.includes(code.tab) ? code.tab : langs[0];
   const tabs = langs.length > 1
     ? `<div class="pg-tabs" role="tablist">${langs.map((l) => `<button type="button" class="pg-tab" role="tab" data-lang="${l}" aria-selected="${l === first}">${l.toUpperCase()}</button>`).join('')}</div>`
@@ -9211,7 +9349,7 @@ function makeEditors(box, code, onChange) {
   return {
     tabs,
     bindTabs(root) { root.querySelectorAll('.pg-tab').forEach((b) => b.addEventListener('click', () => select(b.dataset.lang))); },
-    get() { return { html: ta.html.value, css: ta.css ? ta.css.value : '' }; },
+    get() { return { html: ta.html.value, css: ta.css ? ta.css.value : '', js: ta.js ? ta.js.value : undefined }; },
     set(c) { Object.entries(ta).forEach(([l, t]) => { t.value = c[l] || ''; fitRows(t); }); onChange(); },
   };
 }
@@ -9224,11 +9362,16 @@ function mountPlayground(el, b) {
     <div class="pg-label">Result · change the code above and watch it update</div>
     <div class="preview"></div>`;
   const pv = devicePreview($('.preview', el), { height: b.height || 320, width: b.width || 360, title: 'Playground result' });
-  const ed = makeEditors($('.editors', el), b, () => pv.show(buildDoc(ed.get().html, ed.get().css, b.full)));
+  const run = () => { const c = ed.get(); pv.show(buildDoc(c.html, c.css, b.full, c.js)); };
+  const ed = makeEditors($('.editors', el), b, run);
   $('.tabs-slot', el).outerHTML = ed.tabs;
   ed.bindTabs(el);
   $('.reset', el).addEventListener('click', () => ed.set(b));
-  pv.show(buildDoc(ed.get().html, ed.get().css, b.full));
+  if (b.js !== undefined) {
+    $('.reset', el).insertAdjacentHTML('beforebegin', '<button type="button" class="small-btn run">▶ Run again</button>');
+    $('.run', el).addEventListener('click', run);
+  }
+  run();
 }
 
 /* Build along: a page grows step by step; new lines are highlighted. */
@@ -9267,7 +9410,8 @@ function mountBuildAlong(el, b) {
       }).join('\n');
     }
     $('.ba-text', el).innerHTML = `<h3>Step ${k + 1} of ${b.steps.length}: ${esc(step.title)}</h3><p>${step.text}</p>`;
-    pv.show(b.cssMode ? buildDoc(b.html, step.css, b.full) : buildDoc(step.code, step.css, b.full));
+    const js = step.js !== undefined ? step.js : b.js;
+    pv.show(b.cssMode ? buildDoc(b.html, step.css, b.full, js) : buildDoc(step.code, step.css, b.full, js));
     el.querySelectorAll('.ba-steps button').forEach((x) => {
       const n = +x.dataset.k;
       x.classList.toggle('seen', seen.has(n));
@@ -9286,7 +9430,7 @@ function mountBuildAlong(el, b) {
 function renderAt(doc, w) {
   return new Promise((resolve) => {
     const f = document.createElement('iframe');
-    f.setAttribute('sandbox', 'allow-same-origin');
+    f.setAttribute('sandbox', hasJS(doc) ? 'allow-same-origin allow-scripts' : 'allow-same-origin');
     f.setAttribute('aria-hidden', 'true');
     f.tabIndex = -1;
     f.style.cssText = `position:fixed;left:-30000px;top:0;width:${w}px;height:800px;border:0;visibility:hidden`;
@@ -9301,11 +9445,11 @@ async function runChecks(doc, checks) {
   for (const w of widths) {
     const f = await renderAt(doc, w);
     const d = f.contentDocument;
-    checks.filter((c) => (c.w || 360) === w).forEach((c) => {
+    for (const c of checks.filter((x) => (x.w || 360) === w)) {
       let ok = false;
-      try { ok = !!c.t(d, w); } catch (e) { ok = false; }
+      try { ok = !!(await c.t(d, w)); } catch (e) { ok = false; }
       out.push({ ok, msg: c.msg, w });
-    });
+    }
     f.remove();
   }
   return out;
@@ -9321,6 +9465,7 @@ const EX_KINDS = {
 function mountExercise(el, b) {
   if (b.solution.html === undefined) b.solution.html = b.html; /* CSS-only solutions keep the start HTML */
   if (b.solution.css === undefined) b.solution.css = b.css; /* HTML-only solutions keep the start CSS */
+  if (b.solution.js === undefined) b.solution.js = b.js; /* and the start JavaScript */
   const [cls, kindName] = EX_KINDS[b.kind];
   const solved = () => state.ex && state.ex[b.id];
   el.innerHTML = `<div class="ex-head"><span class="ex-kind ${cls}">${kindName}</span><h3>${esc(b.title)}</h3><span class="solved-slot"></span></div>
@@ -9346,20 +9491,21 @@ function mountExercise(el, b) {
   let tv = null;
   if (b.kind === 'target' || b.kind === 'project') {
     tv = devicePreview($('.target-view', el), { height: b.height || 260, width: b.width || 360, title: 'Target page' });
-    tv.show(buildDoc(b.solution.html, b.solution.css, b.full));
+    tv.show(buildDoc(b.solution.html, b.solution.css, b.full, b.solution.js));
     tv.onWidth((w) => pv.setWidth(w, true));
     pv.onWidth((w) => tv.setWidth(w, true));
   }
-  const start = { html: b.html, css: b.css, tab: b.tab };
-  const ed = makeEditors($('.editors', el), start, () => pv.show(buildDoc(ed.get().html, ed.get().css, b.full)));
+  const start = { html: b.html, css: b.css, js: b.js, tab: b.tab };
+  const doc = () => { const c = ed.get(); return buildDoc(c.html, c.css, b.full, c.js); };
+  const ed = makeEditors($('.editors', el), start, () => pv.show(doc()));
   $('.tabs-slot', el).outerHTML = ed.tabs;
   ed.bindTabs(el);
-  pv.show(buildDoc(ed.get().html, ed.get().css, b.full));
+  pv.show(doc());
 
   const report = $('.report', el);
   $('.check', el).addEventListener('click', async () => {
     report.innerHTML = '<p class="results-summary">Checking…</p>';
-    const res = await runChecks(buildDoc(ed.get().html, ed.get().css, b.full), b.checks);
+    const res = await runChecks(doc(), b.checks);
     const allOk = res.every((r) => r.ok);
     const multiW = new Set(res.map((r) => r.w)).size > 1;
     report.innerHTML = `<p class="results-summary ${allOk ? 'ok' : 'bad'}">${allOk ? '🎉 Well done! Everything is right.' : `${res.filter((r) => r.ok).length} of ${res.length} checks pass. Fix the ones marked ✗ and check again.`}</p>
@@ -9378,7 +9524,8 @@ function mountExercise(el, b) {
   $('.sol-btn', el).addEventListener('click', () => {
     report.innerHTML = `<aside class="callout tip ex-hint"><span class="callout-title">One possible solution</span>
       ${b.solution.html !== b.html ? `<pre class="code"><code>${highlightHTML(b.solution.html)}</code></pre>` : ''}
-      ${b.solution.css ? `<pre class="code"><code>${highlightCSS(b.solution.css)}</code></pre>` : ''}
+      ${b.solution.css && b.solution.css !== b.css ? `<pre class="code"><code>${highlightCSS(b.solution.css)}</code></pre>` : ''}
+      ${b.solution.js ? `<pre class="code"><code>${highlightJS(b.solution.js)}</code></pre>` : ''}
       ${b.explain ? `<p>${b.explain}</p>` : ''}
       <p><button type="button" class="small-btn use-sol">Put it in the editor</button></p></aside>`;
     $('.use-sol', report).addEventListener('click', () => ed.set(b.solution));
