@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CSS School · Learn HTML and CSS, step by step</title>
-<meta name="description" content="A free course that teaches HTML and CSS in clear, simple English, with responsive design at its heart.">
+<title>CSS School · Learn HTML, CSS and JavaScript, step by step</title>
+<meta name="description" content="A free course that teaches HTML, CSS and JavaScript in clear, simple English, with responsive design at its heart.">
 <style>
 /* ============================================================
    CSS School · one page, no install
@@ -666,7 +666,7 @@ const COURSE = [
       { id: 'js17', n: 'JS17', title: 'JavaScript and accessibility', min: 30, ready: true },
       { id: 'js18', n: 'JS18', title: 'Debugging and quality', min: 30, ready: true },
       { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 160, project: true, ready: true },
-      { id: 'p4', n: 'P4', title: 'Project 4 · Ferry timetable app', min: 120, project: true },
+      { id: 'p4', n: 'P4', title: 'Project 4 · Ferry timetable app', min: 150, project: true, ready: true },
     ]},
   ]},
 ];
@@ -765,6 +765,13 @@ const CK = {
   revisit: async (d) => {
     const f = d.defaultView.frameElement;
     const nf = await renderAt(f.srcdoc, parseInt(f.style.width, 10));
+    setTimeout(() => nf.remove(), 4000);
+    return nf.contentDocument;
+  },
+  /* Open the same page again with the network switched off: fetch() fails and navigator.onLine is false. */
+  offline: async (d) => {
+    const f = d.defaultView.frameElement;
+    const nf = await renderAt(f.srcdoc, parseInt(f.style.width, 10), { offline: true });
     setTimeout(() => nf.remove(), 4000);
     return nf.contentDocument;
   },
@@ -1992,6 +1999,455 @@ loadTimetable();
 `;
   return { start, html, css2, css3, css4, css5, html6, css6, js6, js7, noScroll };
 })();
+
+/* Project 4 is an app built in five steps: the layout first, then four steps of JavaScript.
+   Each step starts from the solution of the one before. */
+const P4 = (() => {
+  const card = (from, to, depart, info, price, on) =>
+`    <li class="ferry">
+      <div class="ferry__main">
+        <h3>${from} → ${to}</h3>
+        <p>${depart} · ${info}</p>
+      </div>
+      <p class="ferry__price">${price}</p>
+      <button type="button" class="fav" aria-pressed="${on}" aria-label="Save ${from} → ${to} ${depart}"><span aria-hidden="true">${on ? '★' : '☆'}</span></button>
+    </li>`;
+  const page = (cards) =>
+`<header class="app-head">
+  <h1><span aria-hidden="true">⛴</span> Ferry times</h1>
+  <p id="net" class="net" role="status"></p>
+</header>
+<div class="app">
+  <div class="filters" role="search" aria-label="Filter ferries">
+    <label for="q">Destination</label>
+    <input id="q" type="search" placeholder="Naxos, Paros…" autocomplete="off">
+    <label for="port">From</label>
+    <select id="port">
+      <option value="all">Any port</option>
+      <option>Piraeus</option>
+      <option>Rafina</option>
+      <option>Lavrio</option>
+    </select>
+    <label for="sort">Sort by</label>
+    <select id="sort">
+      <option value="depart">Departure</option>
+      <option value="price">Price</option>
+      <option value="hours">Journey time</option>
+    </select>
+    <label class="check"><input id="favs-only" type="checkbox"> Only my favourites</label>
+  </div>
+  <main class="results" aria-labelledby="results-title">
+    <h2 id="results-title" tabindex="-1">Departures</h2>
+    <p id="status" role="status"></p>
+    <ul id="list" class="list">${cards ? '\n' + cards + '\n  ' : ''}</ul>
+  </main>
+</div>`;
+  const html1 = page([
+    card('Piraeus', 'Naxos', '07:25', '5 h 30 min · Blue Star', '€39.00', false),
+    card('Rafina', 'Andros', '07:45', '2 h · Golden Star', '€19.00', true),
+    card('Lavrio', 'Kea', '08:00', '1 h · Kea Lines', '€13.00', false),
+  ].join('\n'));
+  const html = page('');
+  const base =
+`*, *::before, *::after {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --surface: #eef3f8;
+  --text: #1b2430;
+  --muted: #4f5b6b;
+  --brand: #0b6e99;
+  --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f151d;
+    --surface: #1a2430;
+    --text: #e6ebf1;
+    --muted: #a9b4c2;
+    --brand: #6cc4ee;
+  }
+}
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+}
+h1, h2, h3 {
+  margin: 0;
+  line-height: 1.2;
+}
+.app-head {
+  padding: 0.75rem 1rem;
+  background: var(--brand);
+  color: var(--bg);
+}
+.app-head h1 {
+  font-size: 1.5rem;
+}
+.net {
+  margin: 0;
+}
+.net:empty {
+  display: none;
+}
+`;
+  const css = base +
+`
+/* Step 1: the layout */
+.app {
+  display: grid;
+  gap: 1rem;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 1rem;
+}
+.filters {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.filters label {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+.filters input[type="search"],
+.filters select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  font: inherit;
+}
+.filters .check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ferry {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.ferry__main {
+  flex: 1;
+  min-width: 0;
+}
+.ferry__main p {
+  margin: 0;
+  color: var(--muted);
+}
+.ferry__price {
+  margin: 0;
+  font-weight: 700;
+}
+.fav {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--brand);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--brand);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.fav[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--bg);
+}
+@media (min-width: 768px) {
+  .app {
+    grid-template-columns: 16rem 1fr;
+    align-items: start;
+  }
+}
+`;
+  const files = {
+    'format.js':
+`// Small pure helpers for the app
+
+export function money(n) {
+  return '€' + n.toFixed(2);
+}
+
+export function hours(h) {
+  const whole = Math.floor(h);
+  const minutes = Math.round((h - whole) * 60);
+  return minutes ? whole + ' h ' + minutes + ' min' : whole + ' h';
+}
+
+// One text that names a departure: "Piraeus-Naxos-07:25"
+export function routeKey(route) {
+  return route.from + '-' + route.to + '-' + route.depart;
+}
+`,
+  };
+  const el =
+`function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+`;
+  const card2 =
+`function ferryCard(route) {
+  const li = el('li', 'ferry');
+  const main = el('div', 'ferry__main');
+  main.append(
+    el('h3', '', route.from + ' → ' + route.to),
+    el('p', '', route.depart + ' · ' + hours(route.hours) + ' · ' + route.company),
+  );
+  li.append(main, el('p', 'ferry__price', money(route.price)));
+  return li;
+}
+`;
+  const card4 =
+`function ferryCard(route) {
+  const li = el('li', 'ferry');
+  const main = el('div', 'ferry__main');
+  main.append(
+    el('h3', '', route.from + ' → ' + route.to),
+    el('p', '', route.depart + ' · ' + hours(route.hours) + ' · ' + route.company),
+  );
+  const key = routeKey(route);
+  const on = favourites.has(key);
+  const fav = el('button', 'fav');
+  fav.type = 'button';
+  fav.dataset.key = key;
+  fav.setAttribute('aria-pressed', on);
+  fav.setAttribute('aria-label', 'Save ' + route.from + ' → ' + route.to + ' ' + route.depart);
+  const star = el('span', '', on ? '★' : '☆');
+  star.setAttribute('aria-hidden', 'true');
+  fav.append(star);
+  li.append(main, el('p', 'ferry__price', money(route.price)), fav);
+  return li;
+}
+`;
+  const js2 =
+`import { money, hours } from './format.js';
+
+const list = document.querySelector('#list');
+const status = document.querySelector('#status');
+let timetable = { updated: '', routes: [] };
+
+${el}
+${card2}
+function render(routes) {
+  list.replaceChildren(...routes.map(ferryCard));
+}
+
+async function load() {
+  status.textContent = 'Loading the timetable…';
+  list.setAttribute('aria-busy', 'true');
+  try {
+    const response = await fetch('data/timetable.json');
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+    timetable = await response.json();
+    render(timetable.routes);
+    status.textContent = timetable.routes.length + ' departures · updated ' + timetable.updated;
+  } catch (error) {
+    status.textContent = 'Sorry, the timetable could not be loaded. Please try again later.';
+  } finally {
+    list.setAttribute('aria-busy', 'false');
+  }
+}
+
+load();
+`;
+  const state3 = "const state = { query: '', port: 'all', sort: 'depart' };";
+  const visible3 =
+`function visibleRoutes() {
+  const q = state.query.trim().toLowerCase();
+  const found = timetable.routes
+    .filter((r) => r.to.toLowerCase().includes(q))
+    .filter((r) => state.port === 'all' || r.from === state.port);
+  return [...found].sort((a, b) =>
+    state.sort === 'depart' ? a.depart.localeCompare(b.depart) : a[state.sort] - b[state.sort]);
+}
+`;
+  const update3 =
+`function update() {
+  const routes = visibleRoutes();
+  render(routes);
+  if (routes.length === 0) {
+    status.textContent = 'No departures match. Try another search.';
+  } else {
+    const word = routes.length === 1 ? ' departure' : ' departures';
+    status.textContent = routes.length + word + ' · updated ' + timetable.updated;
+  }
+}
+`;
+  const debounce =
+`function debounce(fn, ms) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+}
+`;
+  const load3 = (extraOk, fail) =>
+`async function load() {
+  status.textContent = 'Loading the timetable…';
+  list.setAttribute('aria-busy', 'true');
+  try {
+    const response = await fetch('data/timetable.json');
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+    timetable = await response.json();${extraOk}
+    update();
+  } catch (error) {
+${fail}
+  } finally {
+    list.setAttribute('aria-busy', 'false');
+  }
+}
+`;
+  const fail3 = "    status.textContent = 'Sorry, the timetable could not be loaded. Please try again later.';";
+  const listeners3 =
+`document.querySelector('#q').addEventListener('input', debounce((event) => {
+  state.query = event.target.value;
+  update();
+}, 250));
+document.querySelector('#port').addEventListener('change', (event) => {
+  state.port = event.target.value;
+  update();
+});
+document.querySelector('#sort').addEventListener('change', (event) => {
+  state.sort = event.target.value;
+  update();
+});
+`;
+  const js3 =
+`import { money, hours } from './format.js';
+
+const list = document.querySelector('#list');
+const status = document.querySelector('#status');
+${state3}
+let timetable = { updated: '', routes: [] };
+
+${el}
+${card2}
+function render(routes) {
+  list.replaceChildren(...routes.map(ferryCard));
+}
+
+${visible3}
+${update3}
+${debounce}
+${load3('', fail3)}
+${listeners3}
+load();
+`;
+  const visible4 = visible3.replace(
+    "    .filter((r) => state.port === 'all' || r.from === state.port);",
+    "    .filter((r) => state.port === 'all' || r.from === state.port)\n    .filter((r) => !state.favsOnly || favourites.has(routeKey(r)));");
+  const update4 = update3.replace(
+    "    status.textContent = 'No departures match. Try another search.';",
+    "    status.textContent = state.favsOnly && favourites.size === 0\n      ? 'You have no favourites yet.'\n      : 'No departures match. Try another search.';");
+  const favs4 =
+`list.addEventListener('click', (event) => {
+  const button = event.target.closest('.fav');
+  if (!button) return;
+  const key = button.dataset.key;
+  if (favourites.has(key)) {
+    favourites.delete(key);
+  } else {
+    favourites.add(key);
+  }
+  localStorage.setItem('ferry-favs', JSON.stringify([...favourites]));
+  if (state.favsOnly) {
+    // The card may leave the list: put the focus somewhere useful
+    update();
+    document.querySelector('#results-title').focus();
+  } else {
+    const on = favourites.has(key);
+    button.setAttribute('aria-pressed', on);
+    button.firstChild.textContent = on ? '★' : '☆';
+  }
+});
+document.querySelector('#favs-only').addEventListener('change', (event) => {
+  state.favsOnly = event.target.checked;
+  update();
+});
+`;
+  const js4 = (extraTop, extraOk, fail, extraEnd) =>
+`import { money, hours, routeKey } from './format.js';
+
+const list = document.querySelector('#list');
+const status = document.querySelector('#status');${extraTop}
+const state = { query: '', port: 'all', sort: 'depart', favsOnly: false };
+const favourites = new Set(JSON.parse(localStorage.getItem('ferry-favs') || '[]'));
+let timetable = { updated: '', routes: [] };
+
+${el}
+${card4}
+function render(routes) {
+  list.replaceChildren(...routes.map(ferryCard));
+}
+
+${visible4}
+${update4}
+${debounce}
+${load3(extraOk, fail)}
+${listeners3}
+${favs4}${extraEnd}
+load();
+`;
+  const fail5 =
+`    const saved = localStorage.getItem('ferry-cache');
+    if (saved) {
+      timetable = JSON.parse(saved);
+      net.textContent = 'You are offline. Showing the timetable saved on ' + timetable.updated + '.';
+      update();
+    } else {
+      status.textContent = 'Sorry, the timetable could not be loaded. Connect to the internet and try again.';
+    }`;
+  const end5 =
+`
+window.addEventListener('offline', () => {
+  net.textContent = 'You are offline. Showing the saved timetable.';
+});
+window.addEventListener('online', load);
+`;
+  return {
+    html1, html, base, css, files,
+    js2, js3,
+    js4: js4('', '', fail3, ''),
+    js5: js4("\nconst net = document.querySelector('#net');", "\n    localStorage.setItem('ferry-cache', JSON.stringify(timetable));\n    net.textContent = '';", fail5, end5),
+    noScroll: [360, 768, 1280].map((w) => ({ w, t: CK.noSideScroll, msg: `No sideways scroll at ${w}px.` })),
+    cards: (d) => [...d.querySelectorAll('#list li.ferry')],
+    titles: (d) => [...d.querySelectorAll('#list li.ferry h3')].map(CK.text),
+  };
+})();
+
 
 const CHAPTERS = {
   ch01: {
@@ -10219,6 +10675,123 @@ check('money(0)', money(0), '€0.00');` },
       ] },
     ],
   },
+  p4: {
+    sub: 'An optional final project: a ferry timetable app with search, filters, saved favourites and an offline mode, built in five steps',
+    blocks: [
+      { type: 'lead', html: 'In the last project you build a small but real <b>app</b>: a ferry timetable that people can search, filter and sort, where they can star their favourite departures, and which still works when the phone loses its connection on the boat. Step 1 is the responsive layout in CSS; steps 2 to 5 are JavaScript, using everything from Parts J1 to J3. Each step starts from the result of the one before and is checked at <b>360</b>, <b>768</b> and <b>1280px</b>. Plan about two and a half hours.' },
+
+      { type: 'h', text: 'The plan' },
+      { type: 'table', head: ['Step', 'You build', 'Chapters'], rows: [
+        ['1', 'The layout: filters above the results on a phone, beside them on wider screens, and cards in a grid', '24, 25, 28, 33'],
+        ['2', 'Load the timetable with fetch, using a helper module, and show loading and error states', 'JS13, JS14'],
+        ['3', 'One state object for search, port and sort; a debounced search; results announced', 'JS15, JS16, JS17'],
+        ['4', 'Favourites: star buttons, saved in localStorage, and an “Only my favourites” filter', 'JS10, JS12, JS17'],
+        ['5', 'Offline: keep the last timetable, use it when the network fails, and say so', 'JS12, JS14, JS18'],
+      ] },
+      { type: 'tip', title: 'How the app is organised', html: 'The app follows the pattern of chapter JS15: the data (<code>timetable</code>) and the choices (<code>state</code>) live in variables, and <b>one function</b>, <code>update()</code>, draws the list and the status from them. Every event only changes the state and calls <code>update()</code>. Small pure helpers live in their own module, <b>format.js</b> (chapter JS13).' },
+
+      { type: 'h', text: 'Step 1 · The layout' },
+      { type: 'p', html: 'The HTML is ready, with three sample cards so you can see what you are styling (from step 2, JavaScript makes the cards). The base styles and colour tokens are ready too. Write the layout below the comment in the CSS tab, mobile first.' },
+      { type: 'exercise', id: 'p4-s1', kind: 'project', title: 'Step 1 · The layout', tab: 'css', height: 460,
+        task: '<ul><li><code>.app</code>: a grid with a <code>1rem</code> gap and padding, at most <code>72rem</code> wide and centred; from <code>768px</code>, two columns: <code>16rem 1fr</code>;</li><li><code>.filters</code>: a panel on the <code>--surface</code> colour, rounded with <code>--radius</code>; its text field and selects fill its width and are at least <code>44px</code> tall; the “Only my favourites” label is at least <code>44px</code> tall too;</li><li><code>.list</code>: no bullets, no indent, a grid of cards with <code>repeat(auto-fill, minmax(16rem, 1fr))</code>;</li><li><code>.ferry</code>: a card on the surface colour, a flex row with the text growing, then the price, then the star;</li><li><code>.fav</code>: a round <code>44px</code> button with a brand border; filled with the brand colour when <code>aria-pressed="true"</code>.</li></ul>',
+        html: P4.html1, css: P4.base + '\n/* Step 1: the layout */\n',
+        hint: 'The card is the same idea as the cards of chapter 25: <code>display: flex; align-items: center; gap: 0.75rem;</code>, and <code>flex: 1</code> on <code>.ferry__main</code> so the text takes the free space. Use <code>min-width: 0</code> on it so long text can wrap.',
+        solution: { css: P4.css },
+        checks: [
+          { w: 360, t: (d) => { const f = d.querySelector('.filters').getBoundingClientRect(), r = d.querySelector('.results').getBoundingClientRect(); return f.bottom <= r.top + 1 && Math.abs(f.width - r.width) < 2; }, msg: 'On a phone, the filters sit above the results, at the same width.' },
+          { w: 1280, t: (d) => { const f = d.querySelector('.filters').getBoundingClientRect(), r = d.querySelector('.results').getBoundingClientRect(); return Math.abs(f.top - r.top) < 2 && f.right <= r.left && Math.abs(f.width - 256) < 2; }, msg: 'On a desktop, the filters are a 16rem column beside the results.' },
+          { w: 1280, t: (d) => { const a = d.querySelector('.app').getBoundingClientRect(); return a.width <= 1152.5 && Math.abs(a.left - (1280 - a.right)) < 2; }, msg: 'On a desktop, the app is at most 72rem wide and centred.' },
+          { w: 360, t: (d) => { const f = d.querySelector('.filters'); return [...f.querySelectorAll('input[type="search"], select')].every((x) => x.getBoundingClientRect().height >= 44 && x.getBoundingClientRect().width >= f.clientWidth - 2 * parseFloat(CK.cs(f, 'padding-left')) - 1) && f.querySelector('.check').getBoundingClientRect().height >= 44 && CK.cs(f, 'background-color') !== 'rgba(0, 0, 0, 0)'; }, msg: 'The filter panel has a background, and its fields fill it and are at least 44px tall.' },
+          { w: 1280, t: (d) => { const l = d.querySelector('.list'), c = P4.cards(d).map((x) => x.getBoundingClientRect()); return CK.cs(l, 'list-style-type') === 'none' && parseFloat(CK.cs(l, 'padding-left')) === 0 && CK.cs(l, 'display') === 'grid' && Math.abs(c[0].top - c[1].top) < 2; }, msg: 'The list is a grid without bullets; on a desktop, cards sit side by side.' },
+          { w: 360, t: (d) => { const c = P4.cards(d)[0], m = c.querySelector('.ferry__main').getBoundingClientRect(), p = c.querySelector('.ferry__price').getBoundingClientRect(), f = c.querySelector('.fav').getBoundingClientRect(); return CK.cs(c, 'display') === 'flex' && m.right <= p.left && p.right <= f.left && Math.abs(f.right - c.getBoundingClientRect().right + parseFloat(CK.cs(c, 'padding-right'))) < 2; }, msg: 'Each card is a row: text, price, then the star at the end.' },
+          { w: 360, t: (d) => { const f = d.querySelectorAll('.fav'); const r = f[0].getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && parseFloat(CK.cs(f[0], 'border-top-left-radius')) >= 22 && CK.cs(f[1], 'background-color') !== CK.cs(f[0], 'background-color'); }, msg: 'The star buttons are round, 44px, and filled when pressed.' },
+          ...P4.noScroll,
+        ] },
+
+      { type: 'h', text: 'Step 2 · Load the timetable' },
+      { type: 'p', html: 'From now on you work in the JS tab, which is the app’s <b>main.js</b>. The second tab, <b>format.js</b>, is a ready module with three pure helpers: <code>money(39)</code> gives <code>€39.00</code>, <code>hours(5.5)</code> gives <code>5 h 30 min</code>, and <code>routeKey(route)</code> gives a text that names one departure (for step 4). The data is the file <code>data/timetable.json</code> from chapter JS14: <code>{ "updated": "2026-12-01", "routes": [ … 12 routes … ] }</code>.' },
+      { type: 'exercise', id: 'p4-s2', kind: 'project', title: 'Step 2 · Load the timetable', tab: 'js', height: 460,
+        task: '<ul><li>import <code>money</code> and <code>hours</code> from <code>./format.js</code>;</li><li>fetch <code>data/timetable.json</code> with <code>async</code>/<code>await</code>; check <code>response.ok</code>;</li><li>while loading, <code>#status</code> says <b>Loading the timetable…</b> and <code>#list</code> has <code>aria-busy="true"</code> (and <code>"false"</code> at the end, whatever happens);</li><li>show one <code>&lt;li class="ferry"&gt;</code> per route, in the order of the file: a <code>div.ferry__main</code> with an <code>h3</code> like <b>Piraeus → Naxos</b> and a <code>p</code> like <b>07:25 · 5 h 30 min · Blue Star</b>, then <code>p.ferry__price</code> like <b>€39.00</b>;</li><li>then the status says <b>12 departures · updated 2026-12-01</b>; on failure, <b>Sorry, the timetable could not be loaded. Please try again later.</b></li></ul><p>No star buttons yet: they come in step 4.</p>',
+        html: P4.html, css: P4.css, js: '// main.js · Step 2: load the timetable\n', files: P4.files,
+        hint: 'A small helper saves a lot of typing: <code>function el(tag, className, text)</code> that creates an element, sets its class and its text, and returns it. Use <code>try</code>, <code>catch</code> and <code>finally</code> as in the build-along of chapter JS14.',
+        solution: { js: P4.js2 },
+        checks: [
+          { t: async (d) => (await CK.until(() => P4.cards(d).length === 12)) && CK.text(d.querySelector('#status')) === '12 departures · updated 2026-12-01', msg: 'Once loaded, there are 12 cards and the status says “12 departures · updated 2026-12-01”.' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); const c = P4.cards(d)[0]; return CK.text(c.querySelector('.ferry__main h3')) === 'Piraeus → Naxos' && CK.text(c.querySelector('.ferry__main p')) === '07:25 · 5 h 30 min · Blue Star' && CK.text(c.querySelector('.ferry__price')) === '€39.00'; }, msg: 'The first card shows “Piraeus → Naxos”, “07:25 · 5 h 30 min · Blue Star” and “€39.00”.' },
+          { t: (d) => /import\s*\{[^}]*\bmoney\b[^}]*\}\s*from\s*['"](\.\/|cs:)format\.js['"]/.test(CK.js(d)) && !/toFixed/.test(CK.js(d)), msg: 'main.js imports <code>money</code> (and <code>hours</code>) from format.js instead of repeating them.' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); return /Loading the timetable…/.test(CK.js(d)) && /aria-busy/.test(CK.js(d)) && d.querySelector('#list').getAttribute('aria-busy') === 'false' && /response\.ok/.test(CK.js(d)) && /Sorry, the timetable could not be loaded\. Please try again later\./.test(CK.js(d)); }, msg: 'There are loading, busy and error states, and the code checks <code>response.ok</code>.' },
+          ...P4.noScroll,
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'h', text: 'Step 3 · Search, filter and sort' },
+      { type: 'p', html: 'Now the controls in the filter panel come to life. Keep every choice in one object, and let one function draw the page from it:' },
+      { type: 'code', lang: 'js', code: "const state = { query: '', port: 'all', sort: 'depart' };\n\nfunction update() {\n  const routes = visibleRoutes();   // filter and sort timetable.routes using state\n  render(routes);\n  // …and write the status\n}" },
+      { type: 'exercise', id: 'p4-s3', kind: 'project', title: 'Step 3 · Search, filter and sort', tab: 'js', height: 460,
+        task: '<ul><li>add <code>state</code>, a function <code>visibleRoutes()</code> and a function <code>update()</code>; after loading, call <code>update()</code>;</li><li><b>Destination</b> (<code>#q</code>): keep routes whose <code>to</code> contains the text, ignoring case and spaces at the ends, <b>250 ms after the last key press</b> (debounce);</li><li><b>From</b> (<code>#port</code>): <code>all</code> or one port;</li><li><b>Sort by</b> (<code>#sort</code>): <code>depart</code> sorts by time (the default), <code>price</code> and <code>hours</code> from smallest to largest;</li><li>the status says <b>12 departures · updated 2026-12-01</b>, <b>1 departure · updated 2026-12-01</b>, or <b>No departures match. Try another search.</b></li></ul>',
+        html: P4.html, css: P4.css, js: P4.js2.replace('load();\n', '// Step 3: state, visibleRoutes() and update()\n\nload();\n'), files: P4.files,
+        hint: 'Times like <code>07:25</code> sort correctly as text: <code>a.depart.localeCompare(b.depart)</code>. Prices and hours are numbers: <code>a.price - b.price</code>. Since <code>state.sort</code> holds the property name, <code>a[state.sort] - b[state.sort]</code> works for both.',
+        solution: { js: P4.js3 },
+        checks: [
+          { t: async (d) => (await CK.until(() => P4.cards(d).length === 12)) && P4.titles(d)[0] === 'Piraeus → Santorini' && P4.titles(d)[11] === 'Piraeus → Heraklion', msg: 'At the start, all 12 are sorted by departure: Santorini (07:00) first, Heraklion (21:30) last.' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); await CK.type(d.querySelector('#q'), ' MYK '); await CK.wait(80); const early = P4.cards(d).length; await CK.wait(400); return early === 12 && P4.titles(d).join('|') === 'Piraeus → Mykonos|Rafina → Mykonos' && CK.text(d.querySelector('#status')) === '2 departures · updated 2026-12-01'; }, msg: 'Typing “ MYK ” shows the two Mykonos ferries, after a short pause (debounced).' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length >= 1); await CK.type(d.querySelector('#q'), 'myk'); await CK.type(d.querySelector('#port'), 'Rafina'); await CK.wait(400); return P4.titles(d).join('|') === 'Rafina → Mykonos' && CK.text(d.querySelector('#status')) === '1 departure · updated 2026-12-01'; }, msg: 'Search and port work together: “myk” from Rafina gives 1 departure.' },
+          { t: async (d) => { await CK.type(d.querySelector('#q'), ''); await CK.type(d.querySelector('#port'), 'all'); await CK.type(d.querySelector('#sort'), 'price'); await CK.wait(400); const a = P4.titles(d); await CK.type(d.querySelector('#sort'), 'hours'); const b = P4.titles(d); return a.length === 12 && a[0] === 'Lavrio → Kea' && a[11] === 'Piraeus → Naxos' && b[0] === 'Lavrio → Kea' && b[2] === 'Rafina → Mykonos'; }, msg: 'Sort by price puts Kea (€13) first and the €72 Naxos ferry last; by journey time, the 2.5 h Mykonos ferry is third.' },
+          { t: async (d) => { await CK.type(d.querySelector('#q'), 'zzz'); await CK.wait(400); return P4.cards(d).length === 0 && CK.text(d.querySelector('#status')) === 'No departures match. Try another search.'; }, msg: 'With no results: “No departures match. Try another search.”' },
+          ...P4.noScroll,
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'h', text: 'Step 4 · Favourites' },
+      { type: 'p', html: 'Each card gets a star button. It is a <b>toggle</b>, so it uses <code>aria-pressed</code> (chapter JS10) and a name that says which departure it saves. The starred departures are kept in a <code>Set</code> of keys, saved in <code>localStorage</code> as a JSON array (chapter JS12). One listener on the list handles every star (event delegation, chapter JS7).' },
+      { type: 'code', lang: 'js', code: "const favourites = new Set(JSON.parse(localStorage.getItem('ferry-favs') || '[]'));\n// …after a change:\nlocalStorage.setItem('ferry-favs', JSON.stringify([...favourites]));" },
+      { type: 'exercise', id: 'p4-s4', kind: 'project', title: 'Step 4 · Favourites', tab: 'js', height: 460,
+        task: '<ul><li>in each card, after the price, add <code>&lt;button type="button" class="fav"&gt;</code> with <code>data-key</code> set to <code>routeKey(route)</code>, <code>aria-pressed</code>, an <code>aria-label</code> like <b>Save Piraeus → Naxos 07:25</b>, and a hidden <code>&lt;span aria-hidden="true"&gt;</code> with <b>☆</b> (or <b>★</b> when saved);</li><li>a click toggles the departure in a <code>Set</code> called <code>favourites</code>, saves it under <code>ferry-favs</code>, and updates that button;</li><li><b>Only my favourites</b> (<code>#favs-only</code>) shows only starred departures; with none, the status says <b>You have no favourites yet.</b>;</li><li>when a star is turned off while that filter is on, the card disappears: move the focus to the heading <code>#results-title</code>;</li><li>on the next visit, the stars are still there.</li></ul>',
+        html: P4.html, css: P4.css, js: P4.js3.replace('\nload();\n', '\n// Step 4: favourites\n\nload();\n'), files: P4.files,
+        hint: 'Build the <code>favourites</code> Set before the first <code>update()</code>, because <code>ferryCard</code> needs it. Add one more <code>.filter()</code> in <code>visibleRoutes()</code>: <code>!state.favsOnly || favourites.has(routeKey(r))</code>.',
+        solution: { js: P4.js4 },
+        checks: [
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); const b = P4.cards(d).map((c) => c.querySelector('button.fav')); return b.every((x) => x && x.type === 'button' && x.getAttribute('aria-pressed') === 'false' && x.dataset.key && /^Save /.test(x.getAttribute('aria-label') || '') && x.querySelector('[aria-hidden="true"]')) && b[0].getAttribute('aria-label') === 'Save Piraeus → Santorini 07:00'; }, msg: 'Every card has a star toggle with <code>aria-pressed="false"</code> and a name like “Save Piraeus → Santorini 07:00”.' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); const b = P4.cards(d)[1].querySelector('.fav'); await CK.click(b); const ok = b.getAttribute('aria-pressed') === 'true' && CK.text(b) === '★'; await CK.click(P4.cards(d)[4].querySelector('.fav')); const saved = JSON.parse(d.defaultView.localStorage.getItem('ferry-favs') || '[]'); return ok && saved.length === 2 && saved.includes('Piraeus-Naxos-07:25'); }, msg: 'A click stars a departure (★, pressed), and the stars are saved under <code>ferry-favs</code>.' },
+          { t: async (d) => { const d2 = await CK.revisit(d); await CK.until(() => P4.cards(d2).length === 12); return P4.cards(d2).filter((c) => c.querySelector('.fav').getAttribute('aria-pressed') === 'true').length === 2 && CK.text(P4.cards(d2)[1].querySelector('.fav')) === '★'; }, msg: 'On the next visit, the two stars are still on.' },
+          { t: async (d) => { await CK.click(d.querySelector('#favs-only')); await CK.wait(50); return P4.titles(d).join('|') === 'Piraeus → Naxos|Rafina → Andros' && CK.text(d.querySelector('#status')) === '2 departures · updated 2026-12-01'; }, msg: '“Only my favourites” shows just the starred departures.' },
+          { t: async (d) => { await CK.click(P4.cards(d)[0].querySelector('.fav')); await CK.wait(30); return P4.titles(d).join('|') === 'Rafina → Andros' && d.activeElement === d.querySelector('#results-title'); }, msg: 'Turning a star off in that view removes the card and moves the focus to the heading.' },
+          { t: async (d) => { await CK.click(P4.cards(d)[0].querySelector('.fav')); await CK.wait(30); return P4.cards(d).length === 0 && CK.text(d.querySelector('#status')) === 'You have no favourites yet.'; }, msg: 'With no stars left: “You have no favourites yet.”' },
+          ...P4.noScroll,
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'h', text: 'Step 5 · Offline' },
+      { type: 'p', html: 'On a ferry, the connection comes and goes. A good app keeps working: every time the timetable loads, keep a copy in <code>localStorage</code>; when <code>fetch</code> fails, use that copy and tell people that what they see may be old. The browser also fires <code>offline</code> and <code>online</code> events on <code>window</code> when the connection changes.' },
+      { type: 'tip', title: 'Try it yourself', html: 'In your own projects, open DevTools › Network and choose <b>Offline</b> to test this. Real apps go one step further with a <b>service worker</b>, a script that keeps the page’s own files too, so the app opens even with no connection at all. You register one with <code>navigator.serviceWorker.register(\'sw.js\')</code>; it needs a real web address, so it cannot run in these previews. MDN’s guide “Making PWAs work offline” is a good next step.' },
+      { type: 'exercise', id: 'p4-s5', kind: 'project', title: 'Step 5 · Offline', tab: 'js', height: 460,
+        task: '<ul><li>after a successful load, save the whole timetable under <code>ferry-cache</code> (as JSON) and empty <code>#net</code>;</li><li>when loading fails and there is a saved copy, use it and write <b>You are offline. Showing the timetable saved on 2026-12-01.</b> (the copy’s <code>updated</code> date) into <code>#net</code>;</li><li>when it fails with no copy, <code>#status</code> says <b>Sorry, the timetable could not be loaded. Connect to the internet and try again.</b>;</li><li>on the <code>offline</code> event, <code>#net</code> says <b>You are offline. Showing the saved timetable.</b>; on <code>online</code>, load again.</li></ul><p>The checks run your page a second time with the network switched off.</p>',
+        html: P4.html, css: P4.css, js: P4.js4.replace('\nload();\n', '\n// Step 5: offline\n\nload();\n'), files: P4.files,
+        hint: 'All the new code goes in <code>load()</code>: one line in <code>try</code> after the data arrives, and the saved copy in <code>catch</code>. Then two <code>window.addEventListener</code> lines at the end. <code>#net</code> is a second live region, so the messages are announced.',
+        solution: { js: P4.js5 },
+        checks: [
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); const c = JSON.parse(d.defaultView.localStorage.getItem('ferry-cache') || 'null'); return !!c && c.updated === '2026-12-01' && c.routes.length === 12 && CK.text(d.querySelector('#net')) === ''; }, msg: 'After loading, the timetable is saved under <code>ferry-cache</code>.' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); const d2 = await CK.offline(d); await CK.until(() => P4.cards(d2).length === 12, 1500); return P4.cards(d2).length === 12 && CK.text(d2.querySelector('#net')) === 'You are offline. Showing the timetable saved on 2026-12-01.' && CK.errors(d2).length === 0; }, msg: 'Offline, with a saved copy: the 12 departures appear and <code>#net</code> explains.' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); d.defaultView.localStorage.removeItem('ferry-cache'); const d2 = await CK.offline(d); await CK.until(() => /Connect/.test(CK.text(d2.querySelector('#status'))), 1500); return CK.text(d2.querySelector('#status')) === 'Sorry, the timetable could not be loaded. Connect to the internet and try again.'; }, msg: 'Offline, with no saved copy: a clear message in the status.' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); d.defaultView.dispatchEvent(new d.defaultView.Event('offline')); await CK.wait(30); return CK.text(d.querySelector('#net')) === 'You are offline. Showing the saved timetable.'; }, msg: 'When the connection drops, <code>#net</code> says so.' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); d.defaultView.dispatchEvent(new d.defaultView.Event('online')); return CK.until(() => CK.text(d.querySelector('#net')) === '' && P4.cards(d).length === 12, 1500); }, msg: 'When it comes back, the app loads again and the message goes away.' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); await CK.type(d.querySelector('#sort'), 'price'); await CK.wait(30); return P4.titles(d)[0] === 'Lavrio → Kea' && !!P4.cards(d)[0].querySelector('.fav'); }, msg: 'Sorting and favourites from steps 3 and 4 still work.' },
+          ...P4.noScroll,
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'h', text: 'You built an app' },
+      { type: 'p', html: 'Look at your app at every width, with the keyboard only, and with a screen reader if you can. It loads real data, handles slow and broken networks, remembers what people chose, and tells everyone what changed. That is the work of a front-end developer. <b>Congratulations on finishing CSS School!</b>' },
+      { type: 'p', html: 'Where to go next: put your projects online (GitHub Pages and Netlify are free), add a service worker to this app, and try a test runner such as Vitest on <b>format.js</b>. When you are comfortable, a framework such as React, Vue or Svelte will feel familiar: it is the same idea of state and one function that draws the page.' },
+      { type: 'takeaways', items: [
+        'Keep data and choices in variables, and let one function draw the page from them.',
+        'Put small pure helpers in their own module: easy to reuse and to test.',
+        'Every network request has three states: loading, success and failure. Show all three.',
+        'Toggles use aria-pressed; results and network changes go into live regions; focus moves when content disappears.',
+        'Keep a copy of the data so the app works offline, and say clearly when it is showing old data.',
+      ] },
+    ],
+  },
   ch31: {
     sub: 'Menus that work with a thumb and a mouse: wrapping, scrolling and a real Menu button, without heavy JavaScript',
     blocks: [
@@ -12384,9 +12957,9 @@ function renderOverview() {
 
   return `
   <section class="hero">
-    <div class="eyebrow">Free course · HTML and CSS</div>
+    <div class="eyebrow">Free course · HTML, CSS and JavaScript</div>
     <h1>Learn to build web pages that work on every screen</h1>
-    <p class="sub">CSS School teaches HTML and CSS in clear, simple English, one small step at a time. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
+    <p class="sub">CSS School teaches HTML, CSS and JavaScript in clear, simple English, one small step at a time. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
     <div class="hero-actions">
       <a class="btn" href="#${firstOpen.id}">${started ? 'Continue' : 'Start'}: ${esc(firstOpen.title)}</a>
       <a class="btn ghost" href="#ch26">Jump to responsive design</a>
@@ -12394,14 +12967,14 @@ function renderOverview() {
   </section>
 
   <h2>Three levels</h2>
-  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Every level begins with HTML and then moves on to CSS, and ends with a project.</p>
+  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Every level begins with HTML, moves on to CSS, then adds JavaScript, and ends with a project.</p>
   <div class="levels">${levels}</div>
 
   <h2>Start here: how every chapter works</h2>
   <ul class="tour">
     <li><span class="ico">💡</span><div><h3>The idea</h3><p>A short opening that says what the chapter is about, in a few sentences.</p></div></li>
     <li><span class="ico">🧱</span><div><h3>Build along</h3><p>A real piece of a page, built step by step, with the result on a phone, a tablet and a desktop.</p></div></li>
-    <li><span class="ico">🧪</span><div><h3>Playground</h3><p>Change the code and see the result at once. Switch the preview between Phone, Tablet and Desktop.</p></div></li>
+    <li><span class="ico">🧪</span><div><h3>Playground</h3><p>Change the code and see the result at once. Switch the preview between Phone, Tablet and Desktop. With JavaScript, a Console shows messages and errors.</p></div></li>
     <li><span class="ico">⚠️</span><div><h3>Common mistakes</h3><p>The traps most beginners fall into, and how to avoid them.</p></div></li>
     <li><span class="ico">🎯</span><div><h3>Three exercises</h3><p>Practice, Match the target, and Fix it. The page checks your answer for you.</p></div></li>
     <li><span class="ico">✅</span><div><h3>Takeaways and quiz</h3><p>What to remember, and a short quiz that explains every answer.</p></div></li>
@@ -12411,6 +12984,7 @@ function renderOverview() {
   <dl class="words">
     <div><dt>HTML</dt><dd>The language that gives a page its structure: headings, paragraphs, lists, links.</dd></div>
     <div><dt>CSS</dt><dd>The language that sets how the page looks: colours, sizes, spacing, layout.</dd></div>
+    <div><dt>JavaScript</dt><dd>The language that makes a page react: it changes the HTML and CSS while the page is open.</dd></div>
     <div><dt>element</dt><dd>One piece of a page, such as a paragraph: an opening tag, content and a closing tag.</dd></div>
     <div><dt>attribute</dt><dd>Extra information inside an opening tag, such as the address of a link.</dd></div>
     <div><dt>browser</dt><dd>The program that reads the files and draws the page: Chrome, Firefox, Safari, Edge.</dd></div>
@@ -12565,6 +13139,13 @@ const JS_PRELUDE = `<script data-js-line0="0">(function () {
       get length() { return keys().length; }
     };
     Object.defineProperty(window, 'localStorage', { value: shim, configurable: true });
+  } catch (e) {}
+  /* Checks can run a page "offline": every fetch fails, as with no network. */
+  try {
+    if (window.frameElement && window.frameElement.getAttribute('data-offline') === 'true') {
+      window.fetch = function () { return Promise.reject(new TypeError('Failed to fetch')); };
+      Object.defineProperty(navigator, 'onLine', { get: function () { return false; }, configurable: true });
+    }
   } catch (e) {}
   function show(v) {
     if (typeof v === 'string') return v;
@@ -12810,7 +13391,7 @@ function mountBuildAlong(el, b) {
 }
 
 /* Render a page at an exact width in a hidden frame, then run checks on it. */
-function renderAt(doc, w) {
+function renderAt(doc, w, opts = {}) {
   return new Promise((resolve) => {
     const f = document.createElement('iframe');
     f.setAttribute('sandbox', hasJS(doc) ? 'allow-same-origin allow-scripts' : 'allow-same-origin');
@@ -12820,6 +13401,7 @@ function renderAt(doc, w) {
     const k = Math.min(1, innerWidth / w, innerHeight / 800);
     f.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:800px;border:0;visibility:hidden;pointer-events:none;z-index:-1;transform-origin:0 0;transform:scale(${k})`;
     f.setAttribute('data-store', 'check');
+    if (opts.offline) f.setAttribute('data-offline', 'true');
     f.addEventListener('load', () => setTimeout(() => resolve(f), 40), { once: true });
     f.srcdoc = doc;
     document.body.appendChild(f);
@@ -13069,6 +13651,7 @@ const LAB_PRESETS = [
   { id: 'sidebar', name: 'Sidebar layout', html: '<div class="layout">\n  <aside class="side">\n    <h2>Filters</h2>\n    <p>Island, price, date…</p>\n  </aside>\n  <main class="content">\n    <h1>Ferries to Naxos</h1>\n    <p>Twelve departures today. The sidebar goes above the content on a phone and beside it on wide screens.</p>\n  </main>\n</div>\n', css: '*, *::before, *::after {\n  box-sizing: border-box;\n}\n.layout {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.side {\n  flex: 1 1 14rem;\n  padding: 1rem;\n  border-radius: 10px;\n  background: #eef1f6;\n}\n.content {\n  flex: 999 1 20rem;\n}\n' },
   { id: 'nav', name: 'Header with a menu', html: '<header class="site">\n  <a class="logo" href="#">Island Tours</a>\n  <button type="button" class="menu-btn" popovertarget="menu">☰ Menu</button>\n  <nav id="menu" class="menu" popover aria-label="Main">\n    <a href="#">Tours</a>\n    <a href="#">Prices</a>\n    <a href="#">Contact</a>\n  </nav>\n</header>\n<p>Open the menu on Phone, then switch to Desktop.</p>\n', css: '.site {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 0.5rem 1rem;\n  background: #0b3954;\n}\n.site a {\n  color: white;\n  text-decoration: none;\n}\n.menu-btn {\n  font: inherit;\n  min-height: 44px;\n  padding: 0 1rem;\n  border: 2px solid white;\n  border-radius: 8px;\n  background: transparent;\n  color: white;\n}\n.menu {\n  inset: 3.5rem 0.5rem auto auto;\n  margin: 0;\n  padding: 0.5rem;\n  border: 0;\n  border-radius: 10px;\n  background: #0b3954;\n}\n.menu:popover-open {\n  display: flex;\n  flex-direction: column;\n}\n.menu a {\n  padding: 0.75rem 1rem;\n}\n@media (min-width: 768px) {\n  .menu-btn {\n    display: none;\n  }\n  .menu {\n    display: flex;\n    position: static;\n    inset: auto;\n    padding: 0;\n    background: none;\n  }\n}\n' },
   { id: 'broken', name: 'A broken page to fix', html: '<div class="page">\n  <h1>Sunset kayak tours</h1>\n  <img src="images/bay-wide.jpg" alt="A wide bay" width="1600" height="640">\n  <p>Questions? Write to reservations.and.questions@chaniasunsetkayaktours.example.com</p>\n  <a class="book" href="#">Book</a>\n</div>\n', css: '.page {\n  width: 700px;\n}\n.book {\n  font-size: 12px;\n}\n' },
+  { id: 'script', name: 'A dark mode switch (JavaScript)', html: '<header class="top">\n  <h1>Island notes</h1>\n  <button type="button" class="mode" aria-pressed="false">Dark mode</button>\n</header>\n<p>Press the button. Your choice is saved, so it stays after a reload. The Console panel under the big preview shows what the script logs.</p>\n', css: '*, *::before, *::after {\n  box-sizing: border-box;\n}\nbody {\n  font-family: system-ui, sans-serif;\n  background: #ffffff;\n  color: #1b2430;\n}\nbody.dark {\n  background: #0f151d;\n  color: #e6ebf1;\n}\n.top {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  align-items: center;\n  gap: 0.5rem;\n}\n.mode {\n  min-height: 44px;\n  padding: 0 1rem;\n  font: inherit;\n  border-radius: 999px;\n}\n', js: "const button = document.querySelector('.mode');\n\nfunction show(dark) {\n  document.body.classList.toggle('dark', dark);\n  button.setAttribute('aria-pressed', dark);\n}\n\nshow(localStorage.getItem('mode') === 'dark');\n\nbutton.addEventListener('click', () => {\n  const dark = !document.body.classList.contains('dark');\n  show(dark);\n  localStorage.setItem('mode', dark ? 'dark' : 'light');\n  console.log('Dark mode is now', dark ? 'on' : 'off');\n});\n" },
 ];
 const LAB_WIDTHS = [360, 768, 1280];
 
@@ -13076,7 +13659,7 @@ function renderLab() {
   return `
   <div class="eyebrow">More</div>
   <h1>Responsive Lab</h1>
-  <p class="sub">Your own workbench: write any HTML and CSS, and see it on a phone, a tablet and a desktop at the same time, with a quick responsive check for each.</p>
+  <p class="sub">Your own workbench: write any HTML, CSS and JavaScript, and see it on a phone, a tablet and a desktop at the same time, with a quick responsive check for each.</p>
   <div class="lab-bar">
     <label for="labPreset">Start from</label>
     <select id="labPreset">${LAB_PRESETS.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
@@ -13093,7 +13676,7 @@ function renderLab() {
   <div class="lab-multi">${LAB_WIDTHS.map((w) => `
     <figure class="lab-mini" data-w="${w}">
       <figcaption><b>${w === 360 ? '📱 Phone' : w === 768 ? 'Tablet' : '🖥 Desktop'}</b> · ${w}px</figcaption>
-      <div class="lab-frame"><iframe sandbox="allow-same-origin" tabindex="-1" title="Preview at ${w} pixels" style="width:${w}px"></iframe></div>
+      <div class="lab-frame"><iframe sandbox="allow-same-origin" data-store="lab" tabindex="-1" title="Preview at ${w} pixels" style="width:${w}px"></iframe></div>
       <ul class="lab-checks" aria-live="polite"></ul>
     </figure>`).join('')}
   </div>
@@ -13108,11 +13691,12 @@ function mountLab(page) {
   const pv = devicePreview($('.lab-big', page), { height: 460, width: 360, title: 'Lab preview' });
   const minis = [...page.querySelectorAll('.lab-mini')];
   let timer;
-  const ed = makeEditors($('.lab-editor .editors', page), { html: saved.html, css: saved.css, tab: 'css' }, () => { clearTimeout(timer); timer = setTimeout(update, 200); });
+  const ed = makeEditors($('.lab-editor .editors', page), { html: saved.html, css: saved.css, js: saved.js || '', tab: 'css' }, () => { clearTimeout(timer); timer = setTimeout(update, 200); });
   $('.lab-editor .tabs-slot', page).outerHTML = ed.tabs;
   ed.bindTabs(page);
   $('#labPreset', page).value = saved.preset || saved.id || 'cards';
-  const fullDoc = () => { const c = ed.get(); return `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>My page</title>\n  <style>\n${c.css}\n  </style>\n</head>\n<body>\n${c.html}\n</body>\n</html>\n`; };
+  const fullDoc = () => { const c = ed.get(); return `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>My page</title>\n  <style>\n${c.css}\n  </style>\n</head>\n<body>\n${c.html}\n${hasCode(c.js) ? `<script>\n${c.js}\n<\/script>\n` : ''}</body>\n</html>\n`; };
+  const hasCode = (js) => !!(js && js.replace(/\/\/.*$/gm, '').trim());
   function scale() {
     minis.forEach((m) => {
       const box = $('.lab-frame', m), f = $('iframe', m), w = +m.dataset.w;
@@ -13142,12 +13726,13 @@ function mountLab(page) {
   }
   function update() {
     const c = ed.get();
-    state.lab = { html: c.html, css: c.css, preset: (state.lab && state.lab.preset) || 'cards' }; save();
-    const doc = buildDoc(c.html, c.css);
+    state.lab = { html: c.html, css: c.css, js: c.js, preset: (state.lab && state.lab.preset) || 'cards' }; save();
+    const doc = buildDoc(c.html, c.css, false, hasCode(c.js) ? c.js : undefined);
     pv.show(doc);
     minis.forEach((m) => {
       const f = $('iframe', m);
       f.addEventListener('load', () => setTimeout(() => quickCheck(m), 60), { once: true });
+      f.setAttribute('sandbox', hasJS(doc) ? 'allow-same-origin allow-scripts allow-forms' : 'allow-same-origin');
       f.srcdoc = doc;
     });
     const dl = $('#labDownload', page);
@@ -13155,7 +13740,7 @@ function mountLab(page) {
     dl.dataset.url = URL.createObjectURL(new Blob([fullDoc()], { type: 'text/html' }));
     dl.href = dl.dataset.url;
   }
-  const msg = (t) => { $('.lab-msg', page).textContent = t; setTimeout(() => { $('.lab-msg', page).textContent = ''; }, 2500); };
+  const msg = (t) => { const m = $('.lab-msg', page); m.textContent = t; setTimeout(() => { m.textContent = ''; }, 2500); };
   $('#labLoad', page).addEventListener('click', () => {
     const p = LAB_PRESETS.find((x) => x.id === $('#labPreset', page).value);
     state.lab = { preset: p.id }; ed.set(p); update(); msg(`Loaded “${p.name}”.`);
@@ -13229,7 +13814,44 @@ const GLOSSARY = [
   ['visually hidden', 'A CSS pattern that hides text from the eyes but not from screen readers.', 'ch42'],
   ['vw, vh', 'Units of 1% of the viewport’s width or height.', 'ch08'],
   ['WCAG', 'The Web Content Accessibility Guidelines, the international standard for accessible pages.', 'ch42'],
-];
+  ['addEventListener', 'The method that runs a function when an event happens on an element, such as a click.', 'js05'],
+  ['aria-live', 'Makes an element a live region: changes to its text are read aloud. role="status" is the polite kind.', 'js17'],
+  ['aria-pressed', 'Says that a button is a toggle and whether it is on (true) or off (false).', 'js10'],
+  ['array', 'A list of values in one variable, in order, such as [12, 8, 15]. Counting starts at 0.', 'js03'],
+  ['async and await', 'Words that let a function wait for a promise (for example a fetch) without freezing the page.', 'js14'],
+  ['boolean', 'A value that is either true or false.', 'js02'],
+  ['breakpoint (debugger)', 'A line where DevTools pauses your script so you can look at every value. Not the same as a CSS breakpoint.', 'js18'],
+  ['classList', 'The classes of an element, with add(), remove() and toggle() to change them from JavaScript.', 'js01'],
+  ['console', 'The panel where console.log() writes messages and where errors appear.', 'js01'],
+  ['const and let', 'The two ways to make a variable: const cannot be given a new value, let can.', 'js02'],
+  ['data attribute', 'An attribute that starts with data-, for your own information. JavaScript reads it with dataset.', 'js04'],
+  ['debounce', 'Waiting until something (such as typing) has paused before running a function, so it does not run on every key.', 'js16'],
+  ['DOM', 'The Document Object Model: the page as a tree of objects that JavaScript can read and change.', 'js06'],
+  ['ESLint', 'A linter: a tool that reads your code and warns about likely bugs.', 'js18'],
+  ['event', 'Something that happens on the page, such as a click, a key press or a form being sent.', 'js05'],
+  ['event delegation', 'One listener on a parent that handles events from all its children, using event.target.closest().', 'js07'],
+  ['fetch', 'The function that loads a file or data from the network. It gives a promise.', 'js14'],
+  ['function', 'A named block of code that you can run again and again, with inputs (parameters) and a result (return).', 'js04'],
+  ['IntersectionObserver', 'Tells your script when an element comes into view, without checking on every scroll.', 'js11'],
+  ['JavaScript', 'The language that makes pages react: it changes the HTML and CSS while the page is open.', 'js01'],
+  ['JSON', 'A text format for data, like a JavaScript object written as text. JSON.parse and JSON.stringify convert it.', 'js12'],
+  ['localStorage', 'Storage in the browser for small pieces of text, kept between visits.', 'js12'],
+  ['matchMedia', 'Checks a media query from JavaScript, and can tell you when its answer changes.', 'js11'],
+  ['module', 'A JavaScript file that shares functions or values with export, which other files bring in with import.', 'js13'],
+  ['object', 'A group of named values, such as { name: \'Naxos\', hours: 5.5 }.', 'js08'],
+  ['preventDefault', 'Stops the browser’s own action for an event, such as sending a form and loading a new page.', 'js07'],
+  ['progressive enhancement', 'Building a page that works without JavaScript first, then adding JavaScript features on top.', 'p3'],
+  ['promise', 'A value that will arrive later, such as the answer to a fetch. await waits for it.', 'js14'],
+  ['pure function', 'A function that only uses its inputs and returns a result, without changing anything else. Easy to test.', 'js13'],
+  ['querySelector', 'Finds the first element that matches a CSS selector. querySelectorAll finds them all.', 'js01'],
+  ['roving tabindex', 'A keyboard pattern: one item of a group is in the Tab order, and the arrow keys move between items.', 'js10'],
+  ['service worker', 'A script that runs beside a page and can keep its files, so an app also opens offline.', 'p4'],
+  ['state', 'The data and choices that decide what the page shows at this moment, such as a search text.', 'js15'],
+  ['string', 'A piece of text, written in quotes, such as \'Naxos\'.', 'js02'],
+  ['test', 'Code that checks that a function gives the expected result.', 'js18'],
+  ['try and catch', 'Run code in try; if it throws an error, catch handles it, so the page can show a friendly message.', 'js14'],
+  ['variable', 'A name that holds a value, so you can use and change it later.', 'js02'],
+].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
 
 function renderGlossary() {
   const title = (id) => { const it = findItem(id); return it ? `${it.n}. ${it.title}` : ''; };
@@ -13274,18 +13896,19 @@ function renderHelp() {
   return `
   <div class="eyebrow">More</div>
   <h1>Help</h1>
-  <p class="sub">How to use CSS School: moving around, the interactive parts, and your saved progress.</p>
+  <p class="sub">How to use CSS School: moving around, the interactive parts, JavaScript previews, and your saved progress.</p>
 
   <h2>Finding your way</h2>
   <ul>
-    <li>The menu lists every chapter, grouped in <b>three levels</b> and nine parts. On a phone, open it with the <b>☰ Menu</b> button at the top.</li>
+    <li>The menu lists every chapter, grouped in <b>three levels</b> and twelve parts. On a phone, open it with the <b>☰ Menu</b> button at the top.</li>
     <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
     <li>The <b>Theme</b> button at the top switches between light and dark.</li>
   </ul>
 
   <h2>Playgrounds and previews</h2>
   <ul>
-    <li>Change the code in a <b>🧪 Playground</b> and the result updates by itself. Use the <b>HTML</b> and <b>CSS</b> tabs to switch between the two languages, and <b>Reset</b> to get the original code back.</li>
+    <li>Change the code in a <b>🧪 Playground</b> and the result updates by itself. Use the <b>HTML</b>, <b>CSS</b> and <b>JS</b> tabs to switch between the languages (some exercises have extra tabs for more JavaScript files, such as <b>format.js</b>), and <b>Reset</b> to get the original code back.</li>
+    <li>When there is JavaScript, a <b>Console</b> panel appears under the result. It shows what <code>console.log()</code> writes, and every error with its line number and a short explanation in plain English.</li>
     <li>Under every result: <b>📱 Phone</b> (360px), <b>Tablet</b> (768px) and <b>🖥 Desktop</b> (1280px), and a slider for any width. The page is really drawn at that width; on a small screen it is shrunk to fit, and a note says by how much.</li>
     <li>In a code box, <kbd>Tab</kbd> adds two spaces. To leave the box with the keyboard, press <kbd>Shift</kbd>+<kbd>Tab</kbd>, or click outside it.</li>
     <li>A <b>Build along</b> shows a page growing step by step. New lines are marked; use the step buttons to go back and forth.</li>
@@ -13294,22 +13917,23 @@ function renderHelp() {
   <h2>Exercises</h2>
   <ul>
     <li><b>Practice</b>: a small task to try the new idea. <b>Match the target</b>: make your result look like the target at every width. <b>Fix it</b>: find and repair the bugs. <b>Project</b>: a bigger page in steps.</li>
-    <li>Press <b>Check my answer</b>. Your page is tested at real widths, and each check shows ✓ or ✗ with a short reason.</li>
+    <li>Press <b>Check my answer</b>. Your page is tested at real widths, and each check shows ✓ or ✗ with a short reason. For JavaScript, the checks use your page like a person would: they click, type, press keys, send forms, and even open it a second time or with the network off.</li>
     <li>Stuck? Open the <b>Hint</b> first. The <b>Solution</b> is always there, but you learn the most by trying first.</li>
     <li>Exercises you solved are marked ✓ and remembered.</li>
   </ul>
 
   <h2>Your own experiments</h2>
-  <p>The <a href="#lab">Responsive Lab</a> is a free workbench. It shows your code at three widths at once, checks for sideways scrolling, small text and small tap targets, and saves your work in this browser. You can download the result as an <code>.html</code> file.</p>
+  <p>The <a href="#lab">Responsive Lab</a> is a free workbench for HTML, CSS and JavaScript. It shows your code at three widths at once, checks for sideways scrolling, small text and small tap targets, and saves your work in this browser. You can download the result as an <code>.html</code> file.</p>
 
   <h2>Your progress</h2>
-  <p>Chapters you marked as done, solved exercises, your Lab code and your theme are saved <b>in this browser only</b>. Nothing is sent anywhere and there is no account. Another browser or device starts fresh, and clearing your browser data removes it.</p>
+  <p>Chapters you marked as done, solved exercises, your Lab code, your theme and anything your own scripts save with <code>localStorage</code> are kept <b>in this browser only</b>. Nothing is sent anywhere and there is no account. Another browser or device starts fresh, and clearing your browser data removes it.</p>
   <p><button type="button" class="btn ghost" id="resetProgress">Reset all my progress</button> <span class="reset-msg" role="status"></span></p>
 
   <h2>Something does not work?</h2>
   <ul>
     <li>Use an up-to-date browser: Chrome, Edge, Firefox or Safari. A few modern features (popover, container queries, :has()) need a recent version.</li>
     <li>If a preview looks empty, check your code for a missing <code>&gt;</code>, <code>}</code> or closing quote. A small mistake can hide everything after it.</li>
+    <li>If your JavaScript does nothing, look at the <b>Console</b> panel first: the first error is the one to fix. Chapter <a href="#js18">JS18</a> shows a method for any bug.</li>
   </ul>
   <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
 }
@@ -13319,6 +13943,8 @@ function mountHelp(page) {
   btn.addEventListener('click', () => {
     if (!armed) { armed = true; btn.textContent = 'Click again to delete all progress'; $('.reset-msg', page).textContent = 'This cannot be undone.'; return; }
     ['done', 'ex', 'lab'].forEach((k) => delete state[k]);
+    /* what the learner's own scripts saved in previews */
+    Object.keys(localStorage).filter((k) => k.startsWith('cs-play:')).forEach((k) => localStorage.removeItem(k));
     state.done = {};
     save();
     renderSidebar('help');
@@ -13332,7 +13958,7 @@ function renderAbout() {
   return `
   <div class="eyebrow">More</div>
   <h1>About CSS School</h1>
-  <p class="sub">A free course in HTML and CSS, in clear and simple English, with responsive design in every chapter.</p>
+  <p class="sub">A free course in HTML, CSS and JavaScript, in clear and simple English, with responsive design in every chapter.</p>
 
   <h2>Who it is for</h2>
   <p>For anyone who wants to build web pages: complete beginners, people who know a little and want to do it properly, and people whose English is a second language. You need only a browser.</p>
@@ -13346,8 +13972,8 @@ function renderAbout() {
   <h2>How it teaches</h2>
   <ul>
     <li><b>Responsive from the first day.</b> Every preview can show a phone, a tablet and a desktop, and every example is written mobile first.</li>
-    <li><b>Learning by doing.</b> Playgrounds, build alongs and three kinds of exercises in every chapter, checked automatically at real screen widths.</li>
-    <li><b>HTML first, then CSS,</b> in each level, so you always style something that is well built.</li>
+    <li><b>Learning by doing.</b> Playgrounds, build alongs and three kinds of exercises in every chapter, checked automatically at real screen widths, and, for JavaScript, by using the page as a person would.</li>
+    <li><b>HTML first, then CSS, then JavaScript,</b> in each level, so you always style something that is well built, and add behaviour to a page that already works without it.</li>
     <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
   </ul>
 
