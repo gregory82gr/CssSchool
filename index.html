@@ -1033,15 +1033,16 @@ const COURSE = [
       { id: 'js16', n: 60, title: 'Performance', min: 25, ready: true },
       { id: 'js17', n: 61, title: 'JavaScript and accessibility', min: 30, ready: true },
       { id: 'js18', n: 62, title: 'Debugging and quality', min: 30, ready: true },
+      { id: 'js19', n: 63, title: 'Form validation I: rules and messages', min: 40, ready: true },
       { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 160, project: true, ready: true },
     ]},
     { name: 'Part M · TypeScript', items: [
-      { id: 'ts01', n: 63, title: 'Why TypeScript', min: 25, ready: true },
-      { id: 'ts02', n: 64, title: 'Basic types', min: 30, ready: true },
-      { id: 'ts03', n: 65, title: 'Objects and type aliases', min: 30, ready: true },
-      { id: 'ts04', n: 66, title: 'Null safety and narrowing', min: 30, ready: true },
-      { id: 'ts05', n: 67, title: 'Generics and the DOM', min: 30, ready: true },
-      { id: 'ts06', n: 68, title: 'TypeScript in real projects', min: 30, ready: true },
+      { id: 'ts01', n: 65, title: 'Why TypeScript', min: 25, ready: true },
+      { id: 'ts02', n: 66, title: 'Basic types', min: 30, ready: true },
+      { id: 'ts03', n: 67, title: 'Objects and type aliases', min: 30, ready: true },
+      { id: 'ts04', n: 68, title: 'Null safety and narrowing', min: 30, ready: true },
+      { id: 'ts05', n: 69, title: 'Generics and the DOM', min: 30, ready: true },
+      { id: 'ts06', n: 70, title: 'TypeScript in real projects', min: 30, ready: true },
       { id: 'p4', n: 'P4', title: 'Project 4 · Ferry timetable app', min: 210, project: true, ready: true },
     ]},
   ]},
@@ -1134,6 +1135,15 @@ const CK = {
     const e = new win.SubmitEvent('submit', { bubbles: true, cancelable: true });
     form.dispatchEvent(e);
     form.__prevented = e.defaultPrevented;
+    return CK.wait(30);
+  },
+  /* Leaves a field, like pressing Tab: focusout (bubbles) and blur, then the real blur. */
+  leave: (el) => {
+    if (!el) return CK.wait(0);
+    const win = el.ownerDocument.defaultView;
+    el.dispatchEvent(new win.FocusEvent('focusout', { bubbles: true }));
+    el.dispatchEvent(new win.FocusEvent('blur'));
+    el.blur();
     return CK.wait(30);
   },
   wait: (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -11080,7 +11090,7 @@ check('money(0)', money(0), '€0.00');` },
         ['3', 'One state object for search, port and sort; a debounced search; results announced', 'chapters 59, 60, 61'],
         ['4', 'Favourites: star buttons, saved in localStorage, and an “Only my favourites” filter', 'chapters 45, 47, 61'],
         ['5', 'Offline: keep the last timetable, use it when the network fails, and say so', 'chapters 47, 58, 62'],
-        ['6', 'TypeScript: types for the data and the state, null-safe elements, no type errors in strict mode', 'chapters 64–68'],
+        ['6', 'TypeScript: types for the data and the state, null-safe elements, no type errors in strict mode', 'chapters 66–70'],
       ] },
       { type: 'tip', title: 'How the app is organised', html: 'The app follows the pattern of chapter 59: the data (<code>timetable</code>) and the choices (<code>state</code>) live in variables, and <b>one function</b>, <code>update()</code>, draws the list and the status from them. Every event only changes the state and calls <code>update()</code>. Small pure helpers live in their own module, <b>format.js</b> (chapter 57).' },
 
@@ -11178,7 +11188,7 @@ check('money(0)', money(0), '€0.00');` },
       { type: 'p', html: 'The app works, and it is about 150 lines: big enough that types start to pay off. The JavaScript from step 5 is already in the <b>TS</b> tab, and <b>format.ts</b> holds the helpers. Look at the Console: strict TypeScript finds more than 40 problems. None of them breaks the page today; every one of them is a crash or a wrong value waiting for the day the HTML or the data changes. Fix them all, using Part M.' },
       { type: 'code', lang: 'ts', code: "// One small generic helper solves most of the null errors at once:\nfunction need<T extends Element>(selector: string): T {\n  const found = document.querySelector<T>(selector);\n  if (!found) throw new Error('Missing element: ' + selector);\n  return found;\n}\nconst list = need<HTMLUListElement>('#list');   // HTMLUListElement, never null" },
       { type: 'exercise', id: 'p4-s6', kind: 'project', title: 'Step 6 · The app in TypeScript', tab: 'ts', height: 460,
-        task: '<p>Make the app type-safe in strict mode, with <b>no type errors</b>, and without <code>any</code>, <code>@ts-ignore</code> or <code>as any</code>. Everything from steps 2 to 5 must still work.</p><ul><li><b>format.ts</b>: type the parameters and results of <code>money</code>, <code>hours</code> and <code>routeKey</code> (chapter 64);</li><li><b>main.ts</b>: types <code>Route</code> and <code>Timetable</code> for the data, and a <code>State</code> type whose <code>sort</code> is <code>\'depart\' | \'price\' | \'hours\'</code> (chapters 64, 65);</li><li>handle elements that may be <code>null</code>, for example with a <code>need&lt;T&gt;()</code> helper (chapters 66, 67);</li><li>read values from the elements you already have, not from <code>event.target</code>, and narrow <code>event.target</code> where you need it (chapter 67);</li><li><code>setAttribute</code> needs text: <code>String(on)</code>.</li></ul>',
+        task: '<p>Make the app type-safe in strict mode, with <b>no type errors</b>, and without <code>any</code>, <code>@ts-ignore</code> or <code>as any</code>. Everything from steps 2 to 5 must still work.</p><ul><li><b>format.ts</b>: type the parameters and results of <code>money</code>, <code>hours</code> and <code>routeKey</code> (chapter 66);</li><li><b>main.ts</b>: types <code>Route</code> and <code>Timetable</code> for the data, and a <code>State</code> type whose <code>sort</code> is <code>\'depart\' | \'price\' | \'hours\'</code> (chapters 66, 67);</li><li>handle elements that may be <code>null</code>, for example with a <code>need&lt;T&gt;()</code> helper (chapters 68, 69);</li><li>read values from the elements you already have, not from <code>event.target</code>, and narrow <code>event.target</code> where you need it (chapter 69);</li><li><code>setAttribute</code> needs text: <code>String(on)</code>.</li></ul>',
         html: P4.html, css: P4.css, ts: P4.js5, files: { 'format.ts': P4.files['format.js'] },
         hint: 'Work from the top of the Console list down; many errors disappear together. Start with format.ts, then the types, then <code>need&lt;T&gt;()</code> for every <code>querySelector</code>. For the sort select, check the value before you store it: <code>if (value === \'depart\' || value === \'price\' || value === \'hours\') state.sort = value;</code>. For <code>debounce</code>, a simple type is enough: <code>function debounce(fn: () =&gt; void, ms: number): () =&gt; void</code>.',
         solution: { ts: P4.ts6, files: { 'format.ts': P4.format6 } },
@@ -11197,13 +11207,206 @@ check('money(0)', money(0), '€0.00');` },
 
       { type: 'h', text: 'You built an app' },
       { type: 'p', html: 'Look at your app at every width, with the keyboard only, and with a screen reader if you can. It loads real data, handles slow and broken networks, remembers what people chose, and tells everyone what changed. That is the work of a front-end developer. <b>Congratulations on finishing Web School!</b>' },
-      { type: 'p', html: 'Where to go next: put your projects online (GitHub Pages and Netlify are free), add a service worker to this app, move it into a Vite project (chapter 68), and try a test runner such as Vitest on <b>format.ts</b>. When you are comfortable, a framework such as React, Vue or Svelte will feel familiar: it is the same idea of state and one function that draws the page.' },
+      { type: 'p', html: 'Where to go next: put your projects online (GitHub Pages and Netlify are free), add a service worker to this app, move it into a Vite project (chapter 70), and try a test runner such as Vitest on <b>format.ts</b>. When you are comfortable, a framework such as React, Vue or Svelte will feel familiar: it is the same idea of state and one function that draws the page.' },
       { type: 'takeaways', items: [
         'Keep data and choices in variables, and let one function draw the page from them.',
         'Put small pure helpers in their own module: easy to reuse and to test.',
         'Every network request has three states: loading, success and failure. Show all three.',
         'Toggles use aria-pressed; results and network changes go into live regions; focus moves when content disappears.',
         'Keep a copy of the data so the app works offline, and say clearly when it is showing old data.',
+      ] },
+    ],
+  },
+  js19: {
+    sub: 'A complete method for checking forms: when to check, every kind of rule, fields that depend on each other, an error summary, and messages that help',
+    blocks: [
+      { type: 'lead', html: 'In chapter 44 you took over a form: <code>submit</code>, <code>checkValidity()</code>, one message per field. That is the start. Real forms ask harder questions. <b>When</b> should a message appear? What if a rule depends on <b>two fields</b>, like a password and its confirmation? How does someone with a screen reader find <b>five errors</b> in a long form? This chapter gives you one method that works for any form, and the next chapter takes it into the real world.' },
+
+      { type: 'h', text: 'When to check' },
+      { type: 'p', html: 'Good validation feels like a helpful person looking over your shoulder, not like a teacher with a red pen. Timing is most of it:' },
+      { type: 'table', head: ['Moment', 'What to do', 'Why'], rows: [
+        ['While someone types in a field for the first time', 'Nothing.', '“Enter a valid email” after the first letter is rude: they have not finished.'],
+        ['When they <b>leave</b> the field (<code>focusout</code>)', 'Check it, if they typed something.', 'Now they think they are done, so it is the right moment to say “not quite”.'],
+        ['When they press <b>Send</b>', 'Check every field, show a summary, move the focus.', 'Catches empty fields that were skipped.'],
+        ['After a field has shown an error', 'Check it again on every <code>input</code>.', 'The message disappears the moment the problem is fixed. That feels good.'],
+      ] },
+      { type: 'code', lang: 'js', code:
+`form.addEventListener('focusout', (event) => {
+  const field = event.target;
+  if (field.matches('input, select, textarea') && field.value !== '') {
+    check(field);
+  }
+});
+
+form.addEventListener('input', (event) => {
+  if (event.target.getAttribute('aria-invalid') === 'true') {
+    check(event.target);   // only fields that already show an error
+  }
+});` },
+      { type: 'p', html: 'One listener on the <b>form</b> handles every field, because <code>focusout</code> and <code>input</code> bubble (the <code>blur</code> event does not). This is event delegation from chapter 42.' },
+      { type: 'trap', title: 'Common mistake: a disabled Send button', html: 'It is tempting to keep the button <code>disabled</code> until the form is valid. Please do not. People cannot find out <b>why</b> they cannot press it, a disabled button cannot get focus, so screen reader users may never find it, and its pale colour is hard to read. Keep Send working, and explain the problems when it is pressed.' },
+
+      { type: 'h', text: 'Every rule, with its own message' },
+      { type: 'p', html: 'Each HTML rule sets one flag on <code>field.validity</code> when it is broken. A good form has a clear message for <b>each</b> flag, not one “invalid” for all:' },
+      { type: 'table', head: ['Flag', 'Broken rule', 'Example message'], rows: [
+        ['<code>valueMissing</code>', '<code>required</code>', 'Enter your phone number.'],
+        ['<code>typeMismatch</code>', '<code>type="email"</code>, <code>type="url"</code>', 'Enter an email address like name@example.com.'],
+        ['<code>patternMismatch</code>', '<code>pattern="…"</code>', 'Enter a ticket code like AB123: two letters and three numbers.'],
+        ['<code>tooShort</code> / <code>tooLong</code>', '<code>minlength</code> / <code>maxlength</code>', 'Your password must have at least 8 characters.'],
+        ['<code>rangeUnderflow</code> / <code>rangeOverflow</code>', '<code>min</code> / <code>max</code>', 'Choose from 1 to 9 passengers.'],
+        ['<code>stepMismatch</code>', '<code>step</code>', 'Enter a whole number.'],
+        ['<code>badInput</code>', 'The browser cannot read it, e.g. letters in <code>type="number"</code>', 'Enter a number, like 3.'],
+        ['<code>customError</code>', 'Your own rule, set with <code>setCustomValidity()</code>', '(your own text)'],
+      ] },
+      { type: 'p', html: 'Where do the messages live? A neat answer: <b>in the HTML</b>, next to the rule they explain, in <code>data-</code> attributes. The script stays the same for every form, and the words are easy to find and change:' },
+      { type: 'code', code:
+`<input id="code" name="code" required pattern="[A-Z]{2}[0-9]{3}"
+       data-missing="Enter your ticket code."
+       data-pattern="Enter a ticket code like AB123: two letters and three numbers."
+       aria-describedby="code-error">
+<p class="error" id="code-error"></p>` },
+      { type: 'code', lang: 'js', code:
+`function messageFor(field) {
+  const v = field.validity;
+  const say = field.dataset;
+  if (v.valueMissing) return say.missing;
+  if (v.typeMismatch || v.badInput) return say.type;
+  if (v.patternMismatch) return say.pattern;
+  if (v.tooShort || v.tooLong) return say.length;
+  if (v.rangeUnderflow || v.rangeOverflow || v.stepMismatch) return say.range;
+  if (v.customError) return field.validationMessage;
+  return '';
+}` },
+      { type: 'p', html: '<code>field.dataset.missing</code> reads <code>data-missing</code>. <code>validationMessage</code> gives back the text you set with <code>setCustomValidity()</code>.' },
+      { type: 'playground', title: 'Validity inspector', tab: 'html', height: 330,
+        html: '<label for="f">Passengers (1 to 9)</label>\n<input id="f" type="number" min="1" max="9" step="1" required>\n\n<label for="g">Ticket code</label>\n<input id="g" required pattern="[A-Z]{2}[0-9]{3}" minlength="5">\n\n<pre id="out"></pre>',
+        css: 'body { font-family: system-ui, sans-serif; }\nlabel { display: block; font-weight: 600; margin-top: 0.5rem; }\ninput { font: inherit; min-height: 44px; padding: 0 0.5rem; }\npre { background: #f3f4f8; padding: 0.5rem; font-size: 0.85rem; }',
+        js: "const flags = ['valueMissing', 'typeMismatch', 'patternMismatch', 'tooShort', 'tooLong', 'rangeUnderflow', 'rangeOverflow', 'stepMismatch', 'badInput', 'customError', 'valid'];\nconst out = document.querySelector('#out');\n\nfunction show(field) {\n  const on = flags.filter((f) => field.validity[f]);\n  out.textContent = '#' + field.id + ' = \"' + field.value + '\"\\n' + on.join(', ');\n}\n\ndocument.addEventListener('input', (e) => show(e.target));\ndocument.addEventListener('focusin', (e) => show(e.target));\nshow(document.querySelector('#f'));\n" },
+      { type: 'tip', title: 'Try this', html: 'In the first field type <b>0</b>, <b>12</b>, <b>2.5</b> and <b>2</b>, and watch the flags change. In the second, try <b>ab123</b> and <b>AB123</b>. Then change the rules in the HTML tab, for example <code>max="20"</code>.' },
+
+      { type: 'h', text: 'Rules that compare two fields' },
+      { type: 'p', html: 'Some rules cannot be written in HTML because they depend on <b>another</b> field: “repeat password” must equal “password”, “check-out” must be after “check-in”. For these, use <code>setCustomValidity()</code>. Any text makes the field invalid (<code>customError</code>); an empty string makes it valid again.' },
+      { type: 'code', lang: 'js', code:
+`const password = form.elements.password;
+const repeat = form.elements.repeat;
+
+function compare() {
+  if (repeat.value !== '' && repeat.value !== password.value) {
+    repeat.setCustomValidity('The two passwords are not the same.');
+  } else {
+    repeat.setCustomValidity('');          // valid again
+  }
+}
+
+password.addEventListener('input', compare);
+repeat.addEventListener('input', compare);` },
+      { type: 'trap', title: 'Common mistake: a custom error that never goes away', html: 'If you call <code>setCustomValidity(\'…\')</code> but never call <code>setCustomValidity(\'\')</code>, the field stays invalid for ever, even when the person fixes it. Also, a comparison has <b>two</b> sides: if someone changes the first password after typing the second, the second must be checked again. Listen to <b>both</b> fields.' },
+
+      { type: 'h', text: 'An error summary' },
+      { type: 'p', html: 'In a long form, especially on a phone, people cannot see every field at once. After a failed Send, show a <b>summary at the top</b>: a short heading and a list of every problem, each one a link to its field. Move the focus to the summary, so a screen reader reads it at once. This pattern comes from the UK government’s design system, which tests its forms with thousands of people.' },
+      { type: 'code', code:
+`<div id="summary" class="summary" tabindex="-1" hidden>
+  <h2>There is a problem</h2>
+  <ul>
+    <li><a href="#email">Enter an email address like name@example.com.</a></li>
+    <li><a href="#repeat">The two passwords are not the same.</a></li>
+  </ul>
+</div>` },
+      { type: 'flow', items: [
+        '<code>tabindex="-1"</code> lets the script focus the box, without adding it to the Tab order.',
+        'Each link goes to its field (<code>href="#email"</code>), and the same words appear next to the field.',
+        'Many sites also add “Error: ” to the start of <code>document.title</code>, because the title is the first thing a screen reader reads.',
+        'When everything is right, hide the summary again.',
+      ] },
+
+      { type: 'h', text: 'Messages that help' },
+      { type: 'table', head: ['Not like this', 'Like this', 'Why'], rows: [
+        ['Invalid input.', 'Enter a ticket code like AB123.', 'Say what to do, and give an example.'],
+        ['Error 422: field required.', 'Enter your phone number.', 'No codes; use the label’s own words.'],
+        ['You forgot your name!', 'Enter your name.', 'Do not blame people.'],
+        ['Password does not meet requirements.', 'Your password must have at least 8 characters.', 'Say which rule.'],
+        ['Date is wrong.', 'Check-out must be after check-in (12 June).', 'Explain the connection between fields.'],
+      ] },
+      { type: 'phone', title: 'Forms on a phone', html: 'The keyboard covers half the screen, so put each message <b>right under its field</b>, not in a corner. Help people type less: <code>autocomplete="email"</code>, <code>"tel"</code>, <code>"new-password"</code>; <code>inputmode="numeric"</code> for codes made of numbers; <code>enterkeyhint="next"</code> or <code>"send"</code> to label the Enter key. After a failed Send, the focused summary scrolls into view by itself.' },
+
+      { type: 'buildalong', title: 'A sign-up form, done properly', jsMode: true, height: 620,
+        html: '<form id="signup" class="signup">\n  <div id="summary" class="summary" tabindex="-1" hidden>\n    <h2>There is a problem</h2>\n    <ul></ul>\n  </div>\n  <div class="field">\n    <label for="email">Email</label>\n    <input id="email" name="email" type="email" required autocomplete="email"\n      data-missing="Enter your email address." data-type="Enter an email address like name@example.com."\n      aria-describedby="email-error">\n    <p class="error" id="email-error"></p>\n  </div>\n  <div class="field">\n    <label for="password">Password</label>\n    <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password"\n      data-missing="Choose a password." data-length="Your password must have at least 8 characters."\n      aria-describedby="password-hint password-error">\n    <p class="hint" id="password-hint">At least 8 characters.</p>\n    <p class="error" id="password-error"></p>\n  </div>\n  <div class="field">\n    <label for="repeat">Repeat password</label>\n    <input id="repeat" name="repeat" type="password" required autocomplete="new-password"\n      data-missing="Type your password again." aria-describedby="repeat-error">\n    <p class="error" id="repeat-error"></p>\n  </div>\n  <button type="submit">Create account</button>\n  <p id="done" role="status"></p>\n</form>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.signup { max-width: 30rem; display: grid; gap: 0.8rem; }\n.field { display: grid; gap: 0.2rem; }\nlabel { font-weight: 600; }\ninput { font: inherit; min-height: 44px; padding: 0 0.6rem; border: 2px solid #8a94a6; border-radius: 6px; }\ninput[aria-invalid="true"] { border-color: #c1121f; border-width: 3px; }\n.hint { margin: 0; color: #555; font-size: 0.9rem; }\n.error { margin: 0; color: #c1121f; font-weight: 600; }\n.error:not(:empty)::before { content: "⚠ "; }\n.summary { border: 4px solid #c1121f; border-radius: 8px; padding: 0 1rem; }\n.summary h2 { font-size: 1.1rem; }\n.summary a { color: #c1121f; font-weight: 600; }\nbutton { justify-self: start; min-height: 44px; padding: 0 1.25rem; font: inherit; border: 0; border-radius: 6px; background: #0b5563; color: white; }\n#done { font-weight: 600; color: #1a7f37; }',
+        steps: [
+          { title: 'Messages in the HTML', text: 'Every field carries its rules (<code>required</code>, <code>type</code>, <code>minlength</code>) and its messages in <code>data-</code> attributes. Each error paragraph is linked with <code>aria-describedby</code>. The script only switches off the browser bubbles; press <b>Create account</b> and nothing visible happens yet.', js: "const form = document.querySelector('#signup');\nform.noValidate = true;\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  console.log('Valid?', form.checkValidity());\n});\n" },
+          { title: 'Check a field when you leave it', text: '<code>messageFor</code> picks the message for the broken rule, and <code>check</code> shows it. Type <b>maria</b> in Email and press Tab: now the message appears. Type the rest of the address: the message disappears as you type, because the field already shows an error.', js: "const form = document.querySelector('#signup');\nform.noValidate = true;\n\nfunction messageFor(field) {\n  const v = field.validity;\n  const say = field.dataset;\n  if (v.valueMissing) return say.missing;\n  if (v.typeMismatch) return say.type;\n  if (v.tooShort) return say.length;\n  if (v.customError) return field.validationMessage;\n  return '';\n}\n\nfunction check(field) {\n  const message = messageFor(field);\n  document.querySelector('#' + field.id + '-error').textContent = message;\n  field.setAttribute('aria-invalid', message !== '');\n  return message;\n}\n\nform.addEventListener('focusout', (event) => {\n  if (event.target.matches('input') && event.target.value !== '') {\n    check(event.target);\n  }\n});\n\nform.addEventListener('input', (event) => {\n  if (event.target.getAttribute('aria-invalid') === 'true') {\n    check(event.target);\n  }\n});\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n});\n" },
+          { title: 'Compare the two passwords', text: '<code>compare</code> sets a custom error on <b>Repeat password</b> when the two are different, and clears it when they match. It runs when <b>either</b> password changes. Then <code>check</code> shows the message like any other.', js: "const form = document.querySelector('#signup');\nconst password = form.elements.password;\nconst repeat = form.elements.repeat;\nform.noValidate = true;\n\nfunction messageFor(field) {\n  const v = field.validity;\n  const say = field.dataset;\n  if (v.valueMissing) return say.missing;\n  if (v.typeMismatch) return say.type;\n  if (v.tooShort) return say.length;\n  if (v.customError) return field.validationMessage;\n  return '';\n}\n\nfunction check(field) {\n  const message = messageFor(field);\n  document.querySelector('#' + field.id + '-error').textContent = message;\n  field.setAttribute('aria-invalid', message !== '');\n  return message;\n}\n\nfunction compare() {\n  if (repeat.value !== '' && repeat.value !== password.value) {\n    repeat.setCustomValidity('The two passwords are not the same.');\n  } else {\n    repeat.setCustomValidity('');\n  }\n}\n\nform.addEventListener('focusout', (event) => {\n  if (event.target.matches('input') && event.target.value !== '') {\n    check(event.target);\n  }\n});\n\nform.addEventListener('input', (event) => {\n  compare();\n  if (repeat.getAttribute('aria-invalid') === 'true') check(repeat);\n  if (event.target.getAttribute('aria-invalid') === 'true') check(event.target);\n});\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n});\n" },
+          { title: 'Send: the error summary', text: 'On Send, every field is checked. The problems become links in the summary, the summary is shown and focused, and the page title starts with “Error:”. Press <b>Create account</b> with empty fields, then follow a link.', js: "const form = document.querySelector('#signup');\nconst password = form.elements.password;\nconst repeat = form.elements.repeat;\nconst summary = document.querySelector('#summary');\nconst done = document.querySelector('#done');\nform.noValidate = true;\n\nfunction messageFor(field) {\n  const v = field.validity;\n  const say = field.dataset;\n  if (v.valueMissing) return say.missing;\n  if (v.typeMismatch) return say.type;\n  if (v.tooShort) return say.length;\n  if (v.customError) return field.validationMessage;\n  return '';\n}\n\nfunction check(field) {\n  const message = messageFor(field);\n  document.querySelector('#' + field.id + '-error').textContent = message;\n  field.setAttribute('aria-invalid', message !== '');\n  return message;\n}\n\nfunction compare() {\n  if (repeat.value !== '' && repeat.value !== password.value) {\n    repeat.setCustomValidity('The two passwords are not the same.');\n  } else {\n    repeat.setCustomValidity('');\n  }\n}\n\nform.addEventListener('focusout', (event) => {\n  if (event.target.matches('input') && event.target.value !== '') {\n    check(event.target);\n  }\n});\n\nform.addEventListener('input', (event) => {\n  compare();\n  if (repeat.getAttribute('aria-invalid') === 'true') check(repeat);\n  if (event.target.getAttribute('aria-invalid') === 'true') check(event.target);\n});\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  compare();\n  const problems = [];\n  for (const field of form.querySelectorAll('input')) {\n    const message = check(field);\n    if (message) problems.push({ id: field.id, message });\n  }\n  if (problems.length > 0) {\n    summary.querySelector('ul').innerHTML = problems\n      .map((p) => '<li><a href=\"#' + p.id + '\">' + p.message + '</a></li>')\n      .join('');\n    summary.hidden = false;\n    summary.focus();\n    document.title = 'Error: Create an account';\n    done.textContent = '';\n    return;\n  }\n  summary.hidden = true;\n  document.title = 'Create an account';\n  done.textContent = 'Welcome! Your account is ready.';\n});\n" },
+          { title: 'Links that focus the field', text: 'A link to <code>#email</code> scrolls to the field, but does not put the cursor in it. One more listener focuses the field itself, so the person can start typing at once, and the keyboard opens on a phone. The form is finished: try every path.', js: "const form = document.querySelector('#signup');\nconst password = form.elements.password;\nconst repeat = form.elements.repeat;\nconst summary = document.querySelector('#summary');\nconst done = document.querySelector('#done');\nform.noValidate = true;\n\nfunction messageFor(field) {\n  const v = field.validity;\n  const say = field.dataset;\n  if (v.valueMissing) return say.missing;\n  if (v.typeMismatch) return say.type;\n  if (v.tooShort) return say.length;\n  if (v.customError) return field.validationMessage;\n  return '';\n}\n\nfunction check(field) {\n  const message = messageFor(field);\n  document.querySelector('#' + field.id + '-error').textContent = message;\n  field.setAttribute('aria-invalid', message !== '');\n  return message;\n}\n\nfunction compare() {\n  if (repeat.value !== '' && repeat.value !== password.value) {\n    repeat.setCustomValidity('The two passwords are not the same.');\n  } else {\n    repeat.setCustomValidity('');\n  }\n}\n\nform.addEventListener('focusout', (event) => {\n  if (event.target.matches('input') && event.target.value !== '') {\n    check(event.target);\n  }\n});\n\nform.addEventListener('input', (event) => {\n  compare();\n  if (repeat.getAttribute('aria-invalid') === 'true') check(repeat);\n  if (event.target.getAttribute('aria-invalid') === 'true') check(event.target);\n});\n\nsummary.addEventListener('click', (event) => {\n  const link = event.target.closest('a');\n  if (!link) return;\n  event.preventDefault();\n  const field = document.querySelector(link.getAttribute('href'));\n  field.focus();\n  field.scrollIntoView({ block: 'center' });\n});\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  compare();\n  const problems = [];\n  for (const field of form.querySelectorAll('input')) {\n    const message = check(field);\n    if (message) problems.push({ id: field.id, message });\n  }\n  if (problems.length > 0) {\n    summary.querySelector('ul').innerHTML = problems\n      .map((p) => '<li><a href=\"#' + p.id + '\">' + p.message + '</a></li>')\n      .join('');\n    summary.hidden = false;\n    summary.focus();\n    document.title = 'Error: Create an account';\n    done.textContent = '';\n    return;\n  }\n  summary.hidden = true;\n  document.title = 'Create an account';\n  done.textContent = 'Welcome! Your account is ready.';\n});\n" },
+        ] },
+      { type: 'tip', title: 'The same script for every form', html: 'Look at what the final script does <b>not</b> know: it never names the email field, and the words of the messages are all in the HTML. Only <code>compare</code> is about these two passwords. In the next chapter you will turn the rest into a small module that you can drop into any page.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js19-e1', kind: 'practice', tab: 'js', title: 'Check the ticket code when they leave', height: 300,
+        task: '<p>The ticket code field has its rules and messages in the HTML. Write the JavaScript so that:</p><ul><li>while someone types for the first time, <b>no</b> message appears;</li><li>when they <b>leave</b> the field (<code>focusout</code> on the form) after typing something, <code>#code-error</code> shows the right message from the field’s <code>data-</code> attributes, and the field gets <code>aria-invalid="true"</code>;</li><li>once the field shows an error, it is checked again on every <code>input</code>, so the message disappears (and <code>aria-invalid</code> becomes <code>"false"</code>) as soon as the code is right.</li></ul>',
+        html: '<form id="ticket" class="ticket">\n  <label for="code">Ticket code</label>\n  <input id="code" name="code" required pattern="[A-Z]{2}[0-9]{3}" autocomplete="off"\n    data-missing="Enter your ticket code."\n    data-pattern="Enter a ticket code like AB123: two letters and three numbers."\n    aria-describedby="code-hint code-error">\n  <p id="code-hint" class="hint">It is printed above the barcode.</p>\n  <p id="code-error" class="error"></p>\n  <button type="submit">Find my ticket</button>\n</form>',
+        css: '.ticket { display: grid; gap: 0.3rem; max-width: 24rem; font-family: system-ui, sans-serif; }\nlabel { font-weight: 600; }\ninput { font: inherit; min-height: 44px; padding: 0 0.6rem; border: 2px solid #8a94a6; border-radius: 6px; }\ninput[aria-invalid="true"] { border-color: #c1121f; }\n.hint { margin: 0; color: #555; }\n.error { margin: 0; color: #c1121f; font-weight: 600; }\nbutton { justify-self: start; font: inherit; min-height: 44px; padding: 0 1rem; }',
+        js: "const form = document.querySelector('#ticket');\nconst error = document.querySelector('#code-error');\nform.noValidate = true;\n\nfunction messageFor(field) {\n  if (field.validity.valueMissing) return field.dataset.missing;\n  if (field.validity.patternMismatch) return field.dataset.pattern;\n  return '';\n}\n\n// Write check(field), and the focusout and input listeners here\n",
+        hint: "<code>function check(field) { const m = messageFor(field); error.textContent = m; field.setAttribute('aria-invalid', m !== ''); }</code>. Then <code>form.addEventListener('focusout', (e) => { if (e.target.value !== '') check(e.target); });</code> and an <code>input</code> listener that calls <code>check</code> only when <code>aria-invalid</code> is <code>'true'</code>.",
+        solution: { js: "const form = document.querySelector('#ticket');\nconst error = document.querySelector('#code-error');\nform.noValidate = true;\n\nfunction messageFor(field) {\n  if (field.validity.valueMissing) return field.dataset.missing;\n  if (field.validity.patternMismatch) return field.dataset.pattern;\n  return '';\n}\n\nfunction check(field) {\n  const message = messageFor(field);\n  error.textContent = message;\n  field.setAttribute('aria-invalid', message !== '');\n}\n\nform.addEventListener('focusout', (event) => {\n  if (event.target.matches('input') && event.target.value !== '') {\n    check(event.target);\n  }\n});\n\nform.addEventListener('input', (event) => {\n  if (event.target.getAttribute('aria-invalid') === 'true') {\n    check(event.target);\n  }\n});\n" },
+        checks: [
+          { t: async (d) => { const c = d.querySelector('#code'); await CK.type(c, 'ab1'); return CK.text(d.querySelector('#code-error')) === '' && c.getAttribute('aria-invalid') !== 'true'; }, msg: 'While typing “ab1” for the first time, no message appears.' },
+          { t: async (d) => { const c = d.querySelector('#code'); await CK.type(c, 'ab123'); await CK.leave(c); return CK.text(d.querySelector('#code-error')) === 'Enter a ticket code like AB123: two letters and three numbers.' && c.getAttribute('aria-invalid') === 'true'; }, msg: 'Leaving the field with “ab123” shows the pattern message and sets <code>aria-invalid="true"</code>.' },
+          { t: async (d) => { const c = d.querySelector('#code'); await CK.type(c, 'ab123'); await CK.leave(c); await CK.type(c, 'AB123'); return CK.text(d.querySelector('#code-error')) === '' && c.getAttribute('aria-invalid') === 'false'; }, msg: 'After the error, typing “AB123” removes the message at once (<code>aria-invalid="false"</code>), without leaving the field.' },
+          { t: async (d) => { const c = d.querySelector('#code'); await CK.type(c, 'AB12'); await CK.leave(c); await CK.type(c, ''); return CK.text(d.querySelector('#code-error')) === 'Enter your ticket code.'; }, msg: 'Emptying a field that shows an error changes the message to “Enter your ticket code.”' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js19-e2', kind: 'target', tab: 'js', title: 'A ferry booking with an error summary', height: 460,
+        task: '<p>Finish the <code>submit</code> listener. When Send is pressed (staying on the page):</p><ul><li>check every input with <code>check(field)</code>, which is ready and returns the message (or <code>\'\'</code>);</li><li>if there are problems: fill <code>#summary ul</code> with one <code>&lt;li&gt;&lt;a href="#id"&gt;message&lt;/a&gt;&lt;/li&gt;</code> per problem, in the order of the form; show the summary (<code>hidden = false</code>) and move the focus to it;</li><li>if all is well: hide the summary and <code>#done</code> says <b>Booked! See you on board.</b></li></ul>',
+        html: '<form id="ferry" class="ferry">\n  <div id="summary" class="summary" tabindex="-1" hidden>\n    <h2>There is a problem</h2>\n    <ul></ul>\n  </div>\n  <label for="name">Full name</label>\n  <input id="name" required autocomplete="name" data-missing="Enter your full name." aria-describedby="name-error">\n  <p class="error" id="name-error"></p>\n  <label for="email">Email</label>\n  <input id="email" type="email" required autocomplete="email" data-missing="Enter your email address." data-type="Enter an email address like name@example.com." aria-describedby="email-error">\n  <p class="error" id="email-error"></p>\n  <label for="people">Passengers</label>\n  <input id="people" type="number" min="1" max="9" required inputmode="numeric" data-missing="Enter the number of passengers." data-range="Choose from 1 to 9 passengers." aria-describedby="people-error">\n  <p class="error" id="people-error"></p>\n  <button type="submit">Book</button>\n  <p id="done" role="status"></p>\n</form>',
+        css: '.ferry { display: grid; gap: 0.25rem; max-width: 28rem; font-family: system-ui, sans-serif; }\nlabel { font-weight: 600; margin-top: 0.4rem; }\ninput { font: inherit; min-height: 44px; padding: 0 0.6rem; border: 2px solid #8a94a6; border-radius: 6px; }\ninput[aria-invalid="true"] { border-color: #c1121f; }\n.error { margin: 0; color: #c1121f; font-weight: 600; }\n.summary { border: 4px solid #c1121f; border-radius: 8px; padding: 0 1rem; }\n.summary h2 { font-size: 1.05rem; }\n.summary a { color: #c1121f; }\nbutton { justify-self: start; font: inherit; min-height: 44px; padding: 0 1rem; margin-top: 0.5rem; }\n#done { color: #1a7f37; font-weight: 600; }',
+        js: "const form = document.querySelector('#ferry');\nconst summary = document.querySelector('#summary');\nconst done = document.querySelector('#done');\nform.noValidate = true;\n\nfunction messageFor(field) {\n  const v = field.validity;\n  if (v.valueMissing) return field.dataset.missing;\n  if (v.typeMismatch) return field.dataset.type;\n  if (v.rangeUnderflow || v.rangeOverflow || v.badInput) return field.dataset.range;\n  return '';\n}\n\nfunction check(field) {\n  const message = messageFor(field);\n  document.querySelector('#' + field.id + '-error').textContent = message;\n  field.setAttribute('aria-invalid', message !== '');\n  return message;\n}\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  // Your code here\n});\n",
+        hint: "Collect the problems: <code>const problems = [];</code> and for each <code>field</code> of <code>form.querySelectorAll('input')</code>, <code>const m = check(field); if (m) problems.push({ id: field.id, m });</code>. Then build the list with <code>problems.map((p) => '&lt;li&gt;&lt;a href=\"#' + p.id + '\"&gt;' + p.m + '&lt;/a&gt;&lt;/li&gt;').join('')</code>.",
+        solution: { js: "const form = document.querySelector('#ferry');\nconst summary = document.querySelector('#summary');\nconst done = document.querySelector('#done');\nform.noValidate = true;\n\nfunction messageFor(field) {\n  const v = field.validity;\n  if (v.valueMissing) return field.dataset.missing;\n  if (v.typeMismatch) return field.dataset.type;\n  if (v.rangeUnderflow || v.rangeOverflow || v.badInput) return field.dataset.range;\n  return '';\n}\n\nfunction check(field) {\n  const message = messageFor(field);\n  document.querySelector('#' + field.id + '-error').textContent = message;\n  field.setAttribute('aria-invalid', message !== '');\n  return message;\n}\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  const problems = [];\n  for (const field of form.querySelectorAll('input')) {\n    const message = check(field);\n    if (message) problems.push({ id: field.id, message });\n  }\n  if (problems.length > 0) {\n    summary.querySelector('ul').innerHTML = problems\n      .map((p) => '<li><a href=\"#' + p.id + '\">' + p.message + '</a></li>')\n      .join('');\n    summary.hidden = false;\n    summary.focus();\n    done.textContent = '';\n    return;\n  }\n  summary.hidden = true;\n  done.textContent = 'Booked! See you on board.';\n});\n" },
+        checks: [
+          { t: async (d) => { const f = d.querySelector('#ferry'); await CK.submit(f); const links = [...d.querySelectorAll('#summary li a')]; return f.__prevented === true && !d.querySelector('#summary').hidden && links.length === 3 && links.map((a) => a.getAttribute('href')).join(' ') === '#name #email #people'; }, msg: 'Empty: the page stays, and the summary shows 3 links, to #name, #email and #people, in that order.' },
+          { t: async (d) => { await CK.submit(d.querySelector('#ferry')); return d.activeElement === d.querySelector('#summary'); }, msg: 'After a failed Send, the focus is on the summary.' },
+          { t: async (d) => { await CK.type(d.querySelector('#name'), 'Eleni Pappa'); await CK.type(d.querySelector('#email'), 'eleni@'); await CK.type(d.querySelector('#people'), '12'); await CK.submit(d.querySelector('#ferry')); const t = [...d.querySelectorAll('#summary li a')].map(CK.text); return t.join('|') === 'Enter an email address like name@example.com.|Choose from 1 to 9 passengers.' && CK.text(d.querySelector('#email-error')) === t[0]; }, msg: 'With a wrong email and 12 passengers, the summary lists exactly those two messages, the same words as under the fields.' },
+          { t: async (d) => { await CK.type(d.querySelector('#name'), 'Eleni Pappa'); await CK.type(d.querySelector('#email'), 'eleni@example.com'); await CK.type(d.querySelector('#people'), '3'); await CK.submit(d.querySelector('#ferry')); return d.querySelector('#summary').hidden === true && CK.text(d.querySelector('#done')) === 'Booked! See you on board.'; }, msg: 'All correct: the summary is hidden and “Booked! See you on board.” appears.' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone, nothing scrolls sideways.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js19-e3', kind: 'fix', tab: 'js', title: 'Passwords that never match', height: 300,
+        task: '<p>People complain that this form says “The two passwords are not the same.” even when they are. Find and fix the three bugs:</p><ol><li>once the error is set, it never goes away (look at <code>setCustomValidity</code>);</li><li>if someone changes the <b>first</b> password after typing the second, nothing is checked again;</li><li>a screen reader never reads the message: check the <code>aria-describedby</code> of <code>#repeat</code> in the HTML tab.</li></ol>',
+        html: '<form id="pw" class="pw">\n  <label for="password">New password</label>\n  <input id="password" type="password" required minlength="8" autocomplete="new-password">\n  <label for="repeat">Repeat password</label>\n  <input id="repeat" type="password" required autocomplete="new-password" aria-describedby="repeat-msg">\n  <p id="repeat-error" class="error"></p>\n  <button type="submit">Save</button>\n</form>',
+        css: '.pw { display: grid; gap: 0.3rem; max-width: 24rem; font-family: system-ui, sans-serif; }\nlabel { font-weight: 600; }\ninput { font: inherit; min-height: 44px; padding: 0 0.6rem; }\n.error { margin: 0; color: #c1121f; font-weight: 600; }\nbutton { justify-self: start; font: inherit; min-height: 44px; padding: 0 1rem; }',
+        js: "const password = document.querySelector('#password');\nconst repeat = document.querySelector('#repeat');\nconst error = document.querySelector('#repeat-error');\n\nfunction compare() {\n  if (repeat.value !== password.value) {\n    repeat.setCustomValidity('The two passwords are not the same.');\n  }\n  error.textContent = repeat.validationMessage;\n}\n\nrepeat.addEventListener('input', compare);\n",
+        hint: 'Add an <code>else</code> with <code>repeat.setCustomValidity(\'\')</code>. Add <code>password.addEventListener(\'input\', compare)</code>. In the HTML, make <code>aria-describedby</code> name <code>repeat-error</code>.',
+        solution: { html: '<form id="pw" class="pw">\n  <label for="password">New password</label>\n  <input id="password" type="password" required minlength="8" autocomplete="new-password">\n  <label for="repeat">Repeat password</label>\n  <input id="repeat" type="password" required autocomplete="new-password" aria-describedby="repeat-error">\n  <p id="repeat-error" class="error"></p>\n  <button type="submit">Save</button>\n</form>',
+          js: "const password = document.querySelector('#password');\nconst repeat = document.querySelector('#repeat');\nconst error = document.querySelector('#repeat-error');\n\nfunction compare() {\n  if (repeat.value !== password.value) {\n    repeat.setCustomValidity('The two passwords are not the same.');\n  } else {\n    repeat.setCustomValidity('');\n  }\n  error.textContent = repeat.validationMessage;\n}\n\nrepeat.addEventListener('input', compare);\npassword.addEventListener('input', compare);\n" },
+        checks: [
+          { t: async (d) => { const p = d.querySelector('#password'), r = d.querySelector('#repeat'); await CK.type(p, 'sunny-island'); await CK.type(r, 'sunny-islan'); return CK.text(d.querySelector('#repeat-error')) === 'The two passwords are not the same.' && r.validity.customError; }, msg: 'Different passwords show “The two passwords are not the same.”' },
+          { t: async (d) => { const p = d.querySelector('#password'), r = d.querySelector('#repeat'); await CK.type(p, 'sunny-island'); await CK.type(r, 'sunny-islan'); await CK.type(r, 'sunny-island'); return CK.text(d.querySelector('#repeat-error')) === '' && r.validity.valid; }, msg: 'Fixing the second password removes the message, and the field is valid again.' },
+          { t: async (d) => { const p = d.querySelector('#password'), r = d.querySelector('#repeat'); await CK.type(p, 'sunny-island'); await CK.type(r, 'sunny-island'); await CK.type(p, 'rainy-island'); return CK.text(d.querySelector('#repeat-error')) === 'The two passwords are not the same.' && !r.validity.valid; }, msg: 'Changing the first password afterwards shows the message again.' },
+          { t: (d) => (d.querySelector('#repeat').getAttribute('aria-describedby') || '').split(/\s+/).includes('repeat-error'), msg: '<code>#repeat</code> is linked to its message with <code>aria-describedby="repeat-error"</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Someone has typed one letter in the email field and is still typing. What should the form do?', options: ['Show “Enter a valid email” at once', 'Nothing yet: check when they leave the field or press Send', 'Disable the Send button'], a: 1,
+          why: 'Errors while people are still typing feel like shouting. Check on <code>focusout</code> and on Send; after that, re-check live.' },
+        { q: 'Why is a disabled Send button a bad way to show that a form is not finished?', options: ['It does not say what is wrong, it cannot get focus, and it is hard to read', 'Disabled buttons are not allowed in HTML', 'It sends the form twice'], a: 0,
+          why: 'Keep Send working and explain the problems when it is pressed.' },
+        { q: 'You set <code>repeat.setCustomValidity(\'Not the same\')</code>. How does the field become valid again?', options: ['It happens by itself when the text changes', 'Call <code>repeat.setCustomValidity(\'\')</code>', 'Remove the <code>required</code> attribute'], a: 1,
+          why: 'A custom error stays until you clear it with an empty string.' },
+        { q: 'After a failed Send in a long form, where should the focus go?', options: ['Nowhere, so the page does not jump', 'To an error summary at the top, with links to each field', 'To the Send button'], a: 1,
+          why: 'The summary is read at once by screen readers, and its links take everyone straight to each problem.' },
+        { q: 'Which message is best?', options: ['Invalid input.', 'You forgot the code!', 'Enter a ticket code like AB123.'], a: 2,
+          why: 'Say what to do, give an example, and do not blame.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Timing: nothing while people first type; check on <code>focusout</code>; check everything on Send; then re-check fields with errors on every <code>input</code>.',
+        'Never disable the Send button; explain the problems instead.',
+        'Give every <code>validity</code> flag its own message, and keep the words in the HTML with <code>data-</code> attributes.',
+        'Rules between fields use <code>setCustomValidity()</code>: listen to both fields, and clear the error with <code>\'\'</code>.',
+        'After a failed Send, show an error summary with links, focus it, and add “Error:” to the page title.',
+        'Messages say what to do, with an example, in the words of the label, without blame.',
       ] },
     ],
   },
@@ -11234,7 +11437,7 @@ money('9.5');   // ✗ Argument of type 'string' is not assignable to parameter 
         ['Let your editor suggest property names and show what a function needs.', 'Check values while the page runs. Data from a form, a file or the network is not checked by itself.'],
         ['Make big projects and teamwork safer: a change that breaks something elsewhere shows up at once.', 'Replace testing. Types catch one kind of bug; tests (chapter 62) catch others.'],
       ] },
-      { type: 'trap', title: 'Types disappear when the page runs', html: 'Because the browser runs plain JavaScript, a type is a <b>promise you make</b>, not a check at run time. If you say a value from a form is a number, but it is really text, TypeScript believes you. Values from outside (form fields, <code>localStorage</code>, <code>fetch</code>) must still be checked or converted, for example with <code>Number()</code>. Chapter 66 shows how.' },
+      { type: 'trap', title: 'Types disappear when the page runs', html: 'Because the browser runs plain JavaScript, a type is a <b>promise you make</b>, not a check at run time. If you say a value from a form is a number, but it is really text, TypeScript believes you. Values from outside (form fields, <code>localStorage</code>, <code>fetch</code>) must still be checked or converted, for example with <code>Number()</code>. Chapter 68 shows how.' },
 
       { type: 'h', text: 'Reading a type error' },
       { type: 'code', code: "Type error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.   line 6" },
@@ -11250,7 +11453,7 @@ money('9.5');   // ✗ Argument of type 'string' is not assignable to parameter 
         css: 'body { font-family: system-ui, sans-serif; }\n#total { font-size: 1.4rem; font-weight: 700; }',
         steps: [
           { title: 'JavaScript in a .ts file', text: 'This is plain JavaScript: a ticket of €37 plus a booking fee that comes from a form field, so it is <b>text</b>. The page says <b>Total: €372</b>: the fee was glued on as text. Look at the Console: in strict mode TypeScript already complains that <code>price</code> and <code>fee</code> have no types (TS7006), so it cannot check them.', js: "function total(price, fee) {\n  return price + fee;\n}\n\nconst feeFromForm = '2'; // a form field always gives text\nconst result = total(37, feeFromForm);\n\nconst out = document.querySelector('#total');\nif (out) out.textContent = 'Total: €' + result;\n" },
-          { title: 'Say what the function needs', text: 'Add <code>: number</code> to both parameters and to the result. Now TypeScript points at the real bug, on the line where it happens: TS2345, a <code>string</code> is passed where a <code>number</code> is expected. (The <code>if (out)</code> line is there because <code>querySelector</code> may find nothing; chapter 66 explains it.)', js: "function total(price: number, fee: number): number {\n  return price + fee;\n}\n\nconst feeFromForm = '2'; // a form field always gives text\nconst result = total(37, feeFromForm);\n\nconst out = document.querySelector('#total');\nif (out) out.textContent = 'Total: €' + result;\n" },
+          { title: 'Say what the function needs', text: 'Add <code>: number</code> to both parameters and to the result. Now TypeScript points at the real bug, on the line where it happens: TS2345, a <code>string</code> is passed where a <code>number</code> is expected. (The <code>if (out)</code> line is there because <code>querySelector</code> may find nothing; chapter 68 explains it.)', js: "function total(price: number, fee: number): number {\n  return price + fee;\n}\n\nconst feeFromForm = '2'; // a form field always gives text\nconst result = total(37, feeFromForm);\n\nconst out = document.querySelector('#total');\nif (out) out.textContent = 'Total: €' + result;\n" },
           { title: 'Fix it where the text comes in', text: 'Convert the text once, where it enters the program, with <code>Number()</code>. No type errors, and the page says <b>Total: €39.00</b>. The bug was found by reading the code, not by a customer.', js: "function total(price: number, fee: number): number {\n  return price + fee;\n}\n\nconst feeFromForm = '2'; // a form field always gives text\nconst result = total(37, Number(feeFromForm));\n\nconst out = document.querySelector('#total');\nif (out) out.textContent = 'Total: €' + result.toFixed(2);\n" },
         ] },
 
@@ -11363,14 +11566,14 @@ function price(base: number, discount = 0): number {      // a default makes it 
       { type: 'p', html: 'Inside the function, <code>hours</code> has the type <code>number | undefined</code>. TypeScript will not let you use it as a number until you have checked that it is there. That small check is exactly what prevents “undefined h” on a page.' },
 
       { type: 'h', text: 'any and unknown' },
-      { type: 'trap', title: 'any switches TypeScript off', html: 'A value of type <code>any</code> can be used in any way, and TypeScript stops checking it, so every bug comes back. It also spreads: whatever you compute from an <code>any</code> is <code>any</code> too. When you really do not know the type yet (for example, data you have just received), use <code>unknown</code>: TypeScript then makes you check the value before you use it (chapter 66).' },
+      { type: 'trap', title: 'any switches TypeScript off', html: 'A value of type <code>any</code> can be used in any way, and TypeScript stops checking it, so every bug comes back. It also spreads: whatever you compute from an <code>any</code> is <code>any</code> too. When you really do not know the type yet (for example, data you have just received), use <code>unknown</code>: TypeScript then makes you check the value before you use it (chapter 68).' },
 
       { type: 'buildalong', title: 'A typed ticket price calculator', jsMode: true, ts: true, height: 260,
         html: '<h2>Ticket prices</h2>\n<ul id="list"></ul>',
         css: 'body { font-family: system-ui, sans-serif; }\nli { margin-bottom: 0.3rem; }',
         steps: [
           { title: 'Typed data, mostly inferred', text: 'The base price and the ages have no written types: TypeScript infers <code>number</code> and <code>number[]</code>. The function’s parameters need types, and the result is typed too. The rules: under 5 free, under 18 half price.', js: "const base = 40;\nconst ages = [3, 12, 30, 70];\n\nfunction price(age: number, base: number): number {\n  if (age < 5) return 0;\n  if (age < 18) return base / 2;\n  return base;\n}\n\nconst list = document.querySelector('#list');\nfor (const age of ages) {\n  const li = document.createElement('li');\n  li.textContent = 'Age ' + age + ': €' + price(age, base);\n  list?.append(li);\n}\n" },
-          { title: 'A union of literal types', text: 'In high season prices are 20% higher. The parameter <code>season</code> accepts only <code>\'low\'</code> or <code>\'high\'</code>: try changing <code>\'high\'</code> below to <code>\'summer\'</code> and read the Console. A typo in a text value is now a type error. (<code>list?.append</code> skips the call if <code>list</code> is <code>null</code>; more in chapter 66.)', js: "const base = 40;\nconst ages = [3, 12, 30, 70];\n\nfunction price(age: number, base: number, season: 'low' | 'high'): number {\n  const b = season === 'high' ? base * 1.2 : base;\n  if (age < 5) return 0;\n  if (age < 18) return b / 2;\n  return b;\n}\n\nconst list = document.querySelector('#list');\nfor (const age of ages) {\n  const li = document.createElement('li');\n  li.textContent = 'Age ' + age + ': €' + price(age, base, 'high');\n  list?.append(li);\n}\n" },
+          { title: 'A union of literal types', text: 'In high season prices are 20% higher. The parameter <code>season</code> accepts only <code>\'low\'</code> or <code>\'high\'</code>: try changing <code>\'high\'</code> below to <code>\'summer\'</code> and read the Console. A typo in a text value is now a type error. (<code>list?.append</code> skips the call if <code>list</code> is <code>null</code>; more in chapter 68.)', js: "const base = 40;\nconst ages = [3, 12, 30, 70];\n\nfunction price(age: number, base: number, season: 'low' | 'high'): number {\n  const b = season === 'high' ? base * 1.2 : base;\n  if (age < 5) return 0;\n  if (age < 18) return b / 2;\n  return b;\n}\n\nconst list = document.querySelector('#list');\nfor (const age of ages) {\n  const li = document.createElement('li');\n  li.textContent = 'Age ' + age + ': €' + price(age, base, 'high');\n  list?.append(li);\n}\n" },
           { title: 'An optional discount', text: 'Seniors (65+) can get a discount. <code>discount</code> is optional, with a default of 0, so the old calls still work. Results are formatted with <code>toFixed(2)</code>, which TypeScript allows because it knows the result is a number.', js: "const base = 40;\nconst ages = [3, 12, 30, 70];\n\nfunction price(age: number, base: number, season: 'low' | 'high', discount = 0): number {\n  const b = season === 'high' ? base * 1.2 : base;\n  if (age < 5) return 0;\n  if (age < 18) return b / 2;\n  return b - discount;\n}\n\nconst list = document.querySelector('#list');\nfor (const age of ages) {\n  const li = document.createElement('li');\n  const discount = age >= 65 ? 10 : 0;\n  li.textContent = 'Age ' + age + ': €' + price(age, base, 'high', discount).toFixed(2);\n  list?.append(li);\n}\n" },
         ] },
 
@@ -11490,7 +11693,7 @@ interface FamilyBooking extends Booking {   // all of Booking, plus more
 const response = await fetch('data/timetable.json');
 const data: Timetable = await response.json();   // you promise the shape
 data.routes[0].price.toFixed(2);                    // ✓ fully checked from here on` },
-      { type: 'trap', title: 'A type on JSON is a promise, not a check', html: '<code>response.json()</code> gives <code>any</code>, so TypeScript accepts any type you write. If the file has a different shape, you will only find out when the page runs. For your own files that is usually fine. For data from other people, check the important properties first (chapter 66), or use a validation library such as Zod.' },
+      { type: 'trap', title: 'A type on JSON is a promise, not a check', html: '<code>response.json()</code> gives <code>any</code>, so TypeScript accepts any type you write. If the file has a different shape, you will only find out when the page runs. For your own files that is usually fine. For data from other people, check the important properties first (chapter 68), or use a validation library such as Zod.' },
 
       { type: 'buildalong', title: 'Types for the ferry timetable', jsMode: true, ts: true, height: 280,
         html: '<h2>Departures</h2>\n<ul id="list"></ul>\n<p id="cheap"></p>',
@@ -11734,7 +11937,7 @@ const b = first(['Naxos', 'Paros']);   // T is string  → b: string | undefined
 
 type Island = { name: string; group: string; port: string; hours: number };
 const islands = await getJSON<Island[]>('data/islands.json');   // islands: Island[]` },
-      { type: 'p', html: 'One helper for every file: the caller says what shape to expect, and everything after that is checked. (As chapter 65 warned, it is still a promise about the file, not a check of it.)' },
+      { type: 'p', html: 'One helper for every file: the caller says what shape to expect, and everything after that is checked. (As chapter 67 warned, it is still a promise about the file, not a check of it.)' },
 
       { type: 'h', text: 'Typed events' },
       { type: 'code', lang: 'ts', code:
@@ -15256,6 +15459,10 @@ function mountLab(page) {
 }
 
 const GLOSSARY = [
+  ['error summary', 'A box at the top of a form, shown after a failed Send, that lists every problem as a link to its field. It gets the focus.', 'js19'],
+  ['ValidityState', 'The object in field.validity: one true/false flag for each rule (valueMissing, typeMismatch, patternMismatch, tooShort and more).', 'js19'],
+  ['setCustomValidity', 'Adds your own error to a field, for rules HTML cannot express, like two passwords that must match. An empty string clears it.', 'js19'],
+  ['focusout', 'The event when an element loses focus. Unlike blur it bubbles, so one listener on a form hears every field.', 'js19'],
   ['accessibility tree', 'The simple list of roles, names and states that the browser builds from your HTML for screen readers.', 'ch41'],
   ['alt text', 'The text in an image’s alt attribute, read aloud or shown when the image cannot be seen. Empty for decoration.', 'ch04'],
   ['animation', 'Motion that runs on its own, described with @keyframes and attached with the animation property.', 'ch37'],
