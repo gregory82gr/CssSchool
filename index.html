@@ -588,14 +588,14 @@ const COURSE = [
       { id: 'ch09', n: 9, title: 'Text and fonts', min: 40, ready: true },
       { id: 'ch10', n: 10, title: 'The box model', min: 45, ready: true },
       { id: 'ch11', n: 11, title: 'Backgrounds, borders and shadows', min: 40, ready: true },
-      { id: 'p1', n: 'P1', title: 'Project 1 · Personal profile page', min: 60, project: true, ready: true },
     ]},
     { name: 'Part J1 · JavaScript first steps', items: [
-      { id: 'js01', n: 'JS1', title: 'What JavaScript does', min: 30 },
-      { id: 'js02', n: 'JS2', title: 'Values and variables', min: 30 },
-      { id: 'js03', n: 'JS3', title: 'Decisions and lists', min: 30 },
-      { id: 'js04', n: 'JS4', title: 'Functions', min: 30 },
-      { id: 'js05', n: 'JS5', title: 'Your first interactive page', min: 35 },
+      { id: 'js01', n: 'JS1', title: 'What JavaScript does', min: 30, ready: true },
+      { id: 'js02', n: 'JS2', title: 'Values and variables', min: 30, ready: true },
+      { id: 'js03', n: 'JS3', title: 'Decisions and lists', min: 30, ready: true },
+      { id: 'js04', n: 'JS4', title: 'Functions', min: 30, ready: true },
+      { id: 'js05', n: 'JS5', title: 'Your first interactive page', min: 35, ready: true },
+      { id: 'p1', n: 'P1', title: 'Project 1 · Personal profile page', min: 90, project: true, ready: true },
     ]},
   ]},
   { id: 'L2', name: 'Level 2 · Intermediate', goal: 'Build a complete site that works on every screen.', parts: [
@@ -744,6 +744,8 @@ const CK = {
   /* what the learner's script wrote with console.log, and its errors */
   logs: (d) => (d.defaultView.__logs || []).map((x) => x.text),
   errors: (d) => (d.defaultView.__errors || []).map((x) => x.text),
+  /* the value of a variable or expression in the learner's script (works for const and let too) */
+  val: (d, expr) => d.defaultView.eval(expr),
   /* the learner's JavaScript, as written */
   js: (d) => { const s = [...d.querySelectorAll('script:not([data-js-line0])')].pop(); return s ? s.textContent : ''; },
   /* how many degrees an element is turned by its transform */
@@ -3994,6 +3996,727 @@ body {
       ] },
     ],
   },
+  js01: {
+    sub: 'The third language of the web: what it is for, where it goes, and your first lines of code',
+    blocks: [
+      { type: 'lead', html: 'You already know two languages. <b>HTML</b> says what each part of a page <i>is</i>. <b>CSS</b> says how it <i>looks</i>. The third language, <b>JavaScript</b>, says what <i>happens</i>: when someone clicks a button, types in a box, or opens a menu on a phone. In this part you will learn just enough JavaScript to make your pages react to people.' },
+
+      { type: 'h', text: 'Three languages, three jobs' },
+      { type: 'trio', items: [
+        { badge: 'HTML', title: 'Structure', text: 'A heading, a list, a button, a menu. The content and what each part means.' },
+        { badge: 'CSS', title: 'Look', text: 'Colours, sizes, spacing, layout, and how all of it changes on a phone.' },
+        { badge: 'JS', title: 'Behaviour', text: 'What happens when the reader does something: a menu opens, a number goes up, a message appears.' },
+      ] },
+      { type: 'p', html: 'Keep the three jobs apart and your pages stay easy to change. A good rule for this whole course: <b>JavaScript changes the page, CSS decides how the change looks.</b> For example, JavaScript adds a class called <code>open</code> to a menu; CSS says what an open menu looks like.' },
+      { type: 'tip', title: 'Not the same as Java', html: 'JavaScript and Java are two different languages that only share part of a name. JavaScript is the one that runs inside every web browser, on every phone and computer, with nothing to install.' },
+
+      { type: 'h', text: 'Where JavaScript goes' },
+      { type: 'p', html: 'JavaScript lives inside a <code>&lt;script&gt;</code> element. The simplest place for it is at the <b>end of the body</b>, after all the HTML, so the elements it works with already exist when it runs:' },
+      { type: 'code', code:
+`<body>
+  <h1>Athens Bakery</h1>
+  <p class="today">Fresh bread every morning.</p>
+
+  <script>
+    console.log('Hello from JavaScript!');
+  <\/script>
+</body>` },
+      { type: 'p', html: 'On a real site, you usually put the code in its own file, such as <code>app.js</code>, and link it from the head with <code>defer</code>. <code>defer</code> means: “download it now, but run it only after the whole page is read”, which has the same effect as putting it at the end:' },
+      { type: 'code', code: '<script src="app.js" defer><\/script>' },
+      { type: 'p', html: 'In this course, the <b>JS</b> tab of every playground is that script. It always runs after the HTML, like a script at the end of the body.' },
+
+      { type: 'h', text: 'Your first line: console.log' },
+      { type: 'p', html: '<code>console.log(…)</code> writes a message to the <b>console</b>, a hidden panel that every browser has for developers. People who visit your page never see it. You use it to check what your code is doing. In this course, the console is shown under every preview that has JavaScript.' },
+      { type: 'code', lang: 'js', code:
+`console.log('Hello!');
+console.log(2 + 3);
+console.log('The answer is', 42);` },
+      { type: 'p', html: 'Text goes between quotes, numbers do not. You can give <code>console.log</code> several things, separated by commas. Each line ends with a semicolon <code>;</code>, like a full stop at the end of a sentence.' },
+      { type: 'tip', title: 'The console in your own browser', html: 'On a computer, press <b>F12</b> (or <b>Cmd + Option + J</b> on a Mac) and open the <b>Console</b> tab. You will see the same messages there, and also any errors on the page.' },
+
+      { type: 'h', text: 'Finding an element' },
+      { type: 'p', html: 'Before JavaScript can change something on the page, it has to find it. <code>document</code> means “this page”, and <code>querySelector</code> finds the first element that matches a <b>CSS selector</b>, the same selectors you already use in CSS:' },
+      { type: 'code', lang: 'js', code:
+`document.querySelector('h1');          // the first <h1>
+document.querySelector('.today');      // the first element with class="today"
+document.querySelector('#contact');    // the element with id="contact"
+document.querySelector('nav a');       // the first link inside a <nav>` },
+      { type: 'p', html: 'The text after <code>//</code> is a <b>comment</b>: a note for people, which JavaScript ignores, like <code>&lt;!-- --&gt;</code> in HTML and <code>/* */</code> in CSS.' },
+
+      { type: 'h', text: 'Changing the page' },
+      { type: 'p', html: 'Once you have found an element, you can change it. Two changes cover a lot of what you will do:' },
+      { type: 'table', head: ['Code', 'What it does'], rows: [
+        ['<code>el.textContent = \'Hi\'</code>', 'Replaces the text inside the element.'],
+        ['<code>el.classList.add(\'open\')</code>', 'Adds a class. CSS for that class then changes how it looks.'],
+        ['<code>el.classList.remove(\'open\')</code>', 'Takes the class away again.'],
+      ] },
+      { type: 'p', html: 'Read a line of JavaScript from left to right, like a sentence: <i>in this page, find the element with class “today”, and set its text to …</i>' },
+      { type: 'code', lang: 'js', code: "document.querySelector('.today').textContent = 'Sorry, we are closed today.';" },
+      { type: 'table', head: ['Part', 'Meaning'], rows: [
+        ['<code>document</code>', 'This page.'],
+        ['<code>.querySelector(\'.today\')</code>', 'Find the first element that matches the selector <code>.today</code>.'],
+        ['<code>.textContent</code>', 'Its text.'],
+        ['<code>= \'Sorry, …\'</code>', 'Set it to this new text.'],
+      ] },
+      { type: 'trap', title: 'Common mistake: capitals and spelling', html: 'JavaScript is <b>case sensitive</b>: <code>textContent</code> works, <code>textcontent</code> and <code>TextContent</code> do not, and <code>Document</code> is not <code>document</code>. Worse, a wrong name is often <i>silently ignored</i>. If nothing happens, check the spelling first.' },
+      { type: 'trap', title: 'Common mistake: nothing was found', html: 'If no element matches, <code>querySelector</code> gives back <code>null</code>, which means “nothing”. Changing the text of nothing is an error, and the rest of your script stops. The console shows <i>“Cannot set properties of null”</i>. Check the selector, and check that the element really exists in the HTML.' },
+
+      { type: 'buildalong', title: 'A bakery page that changes itself', jsMode: true, height: 260,
+        html: '<h1>Athens Bakery</h1>\n<p class="today">Fresh bread every morning.</p>\n<p class="offer">Ask about our offers.</p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.highlight {\n  background-color: #fff3c4;\n  border-left: 4px solid #e0a800;\n  padding: 0.5rem 0.75rem;\n}',
+        steps: [
+          { title: 'Just HTML and CSS', text: 'The page has a heading and two paragraphs. The CSS has a class <code>.highlight</code>, but nothing uses it yet. The script is empty.', js: '// Nothing here yet\n' },
+          { title: 'Say hello in the console', text: 'A first line of JavaScript. Nothing changes on the page, but look at the Console panel under the result: your message is there.', js: "// Nothing here yet\nconsole.log('The script is running');\n" },
+          { title: 'Change some text', text: 'Find the paragraph with class <code>today</code> and give it new text. The HTML file still says “Fresh bread every morning”, but the page shows the new text, because JavaScript changed it after the page loaded.', js: "// Nothing here yet\nconsole.log('The script is running');\ndocument.querySelector('.today').textContent = 'Today: olive bread and cheese pies.';\n" },
+          { title: 'Change the look with a class', text: 'Add the class <code>highlight</code> to the offer. JavaScript only adds the class; the yellow box comes from the CSS. That is the rule: JavaScript changes the page, CSS decides how the change looks.', js: "// Nothing here yet\nconsole.log('The script is running');\ndocument.querySelector('.today').textContent = 'Today: olive bread and cheese pies.';\ndocument.querySelector('.offer').classList.add('highlight');\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Change the text, try another selector, or make a mistake on purpose (write <code>#nothing</code> as the selector) to see how the Console panel explains it.' },
+      { type: 'playground', tab: 'js', height: 220,
+        html: '<h1>My page</h1>\n<p class="intro">This text comes from the HTML.</p>',
+        css: '.big {\n  font-size: 1.5rem;\n  color: #3a5bd9;\n}',
+        js: "console.log('Hello from the JS tab!');\ndocument.querySelector('h1').textContent = 'Changed by JavaScript';\ndocument.querySelector('.intro').classList.add('big');\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js01-e1', kind: 'practice', tab: 'js', title: 'Your first two lines', height: 200,
+        task: '<p>In the JS tab:</p><ol><li>write the message <b>Page ready</b> to the console;</li><li>change the text of the <code>h1</code> to <b>Welcome to Crete</b>.</li></ol>',
+        html: '<h1>Welcome</h1>\n<p>Beaches, mountains and the best food in Greece.</p>',
+        css: '',
+        js: '// Write your JavaScript here\n',
+        hint: "<code>console.log('Page ready');</code> for the first line. For the second, find the heading with <code>document.querySelector('h1')</code> and set its <code>textContent</code>.",
+        solution: { js: "console.log('Page ready');\ndocument.querySelector('h1').textContent = 'Welcome to Crete';\n" },
+        checks: [
+          { t: (d) => CK.logs(d).includes('Page ready'), msg: 'The console shows “Page ready”.' },
+          { t: (d) => CK.text(d.querySelector('h1')) === 'Welcome to Crete', msg: 'The heading says “Welcome to Crete”.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js01-e2', kind: 'target', tab: 'js', title: 'Make the notice stand out', height: 220,
+        task: '<p>Make the page match the target, using only JavaScript (the HTML and CSS are ready):</p><ul><li>the paragraph with class <code>note</code> gets the class <code>important</code>;</li><li>its text becomes <b>Closed on Sunday 5 May.</b></li></ul>',
+        html: '<h1>Market hall</h1>\n<p>Open every day from 8 am to 2 pm.</p>\n<p class="note">News about opening days.</p>',
+        css: '.important {\n  background-color: #fff3c4;\n  border-left: 4px solid #e0a800;\n  padding: 0.5rem 0.75rem;\n  font-weight: 600;\n}',
+        js: '// Write your JavaScript here\n',
+        hint: "Find the paragraph once for each change: <code>document.querySelector('.note').classList.add('important');</code> and then set its <code>textContent</code>.",
+        solution: { js: "document.querySelector('.note').classList.add('important');\ndocument.querySelector('.note').textContent = 'Closed on Sunday 5 May.';\n" },
+        checks: [
+          { t: (d) => d.querySelector('.note')?.classList.contains('important'), msg: 'The paragraph has the class <code>important</code>.' },
+          { t: (d) => CK.text(d.querySelector('.note')) === 'Closed on Sunday 5 May.', msg: 'Its text is “Closed on Sunday 5 May.”' },
+          { t: (d) => CK.isColor(d.querySelector('.note'), 'background-color', '#fff3c4'), msg: 'The CSS for <code>.important</code> now shows: a yellow box.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js01-e3', kind: 'fix', tab: 'js', title: 'Three small mistakes', height: 200,
+        task: '<p>This script should change both texts, but it does not work. There are three small mistakes. Read the Console panel, then fix them so that the heading says <b>Fresh fish today</b> and the paragraph says <b>Open until 11 pm</b>.</p>',
+        html: '<h1 id="main-title">Taverna</h1>\n<p class="info">Opening hours</p>',
+        css: '',
+        js: "document.querySelector('#title').textContent = 'Fresh fish today';\nDocument.querySelector('.info').textcontent = 'Open until 11 pm';\n",
+        hint: 'The heading’s id is <code>main-title</code>, not <code>title</code>. <code>document</code> starts with a small d. And <code>textContent</code> has a capital C.',
+        solution: { js: "document.querySelector('#main-title').textContent = 'Fresh fish today';\ndocument.querySelector('.info').textContent = 'Open until 11 pm';\n" },
+        explain: 'An error stops the script at that line, so you often fix mistakes one at a time: fix the first, look at the console again, fix the next.',
+        checks: [
+          { t: (d) => CK.text(d.querySelector('h1')) === 'Fresh fish today', msg: 'The heading says “Fresh fish today”.' },
+          { t: (d) => CK.text(d.querySelector('.info')) === 'Open until 11 pm', msg: 'The paragraph says “Open until 11 pm”.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'A menu should open when someone taps a button. Which language makes that happen?', options: ['HTML', 'CSS', 'JavaScript'], a: 2,
+          why: 'Reacting to what the reader does is behaviour, and behaviour is JavaScript’s job. CSS can then decide how the open menu looks.' },
+        { q: 'Why put the <code>&lt;script&gt;</code> at the end of the body (or use <code>defer</code>)?', options: ['It loads faster on phones', 'So the HTML elements already exist when the script runs', 'Browsers ignore scripts anywhere else'], a: 1,
+          why: 'A script runs as soon as the browser reaches it. If it runs before the HTML below it is read, <code>querySelector</code> finds nothing.' },
+        { q: 'What does <code>document.querySelector(\'.price\')</code> give you if there is no element with class <code>price</code>?', options: ['An empty element', '<code>null</code>, which means nothing', 'The first element on the page'], a: 1,
+          why: 'It gives <code>null</code>. Using <code>null</code> as if it were an element causes the error “Cannot set properties of null”.' },
+        { q: 'You want a box to turn red when something goes wrong. What is the best way?', options: ['Add a class with JavaScript, and give that class a red style in CSS', 'Write the colour inside the JavaScript', 'Change the HTML file'], a: 0,
+          why: 'JavaScript changes the page (it adds a class), CSS decides how it looks. Then all your colours stay in one place: the CSS.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'HTML is structure, CSS is the look, JavaScript is behaviour: what happens when people do things.',
+        'Put the script at the end of the body, or link a file with <code>&lt;script src="app.js" defer&gt;</code>.',
+        '<code>console.log()</code> writes messages for you, the developer, to the console.',
+        '<code>document.querySelector()</code> finds an element with a CSS selector; it gives <code>null</code> if nothing matches.',
+        'Change text with <code>textContent</code>, and change the look by adding a class with <code>classList.add()</code>.',
+        'JavaScript is case sensitive. Read the console when something does not work.',
+      ] },
+    ],
+  },
+  js02: {
+    sub: 'Text, numbers and true or false, and how to keep them in named boxes called variables',
+    blocks: [
+      { type: 'lead', html: 'Programs work with <b>values</b>: a name, a price, the number of items in a basket, whether a menu is open or not. To use a value more than once, you keep it in a <b>variable</b>, a box with a name on it. This chapter teaches the three most common kinds of value and the two ways to make a variable.' },
+
+      { type: 'h', text: 'Three kinds of value' },
+      { type: 'table', head: ['Kind', 'Examples', 'Used for'], rows: [
+        ['<b>String</b> (text)', '<code>\'Maria\'</code>, <code>"Crete"</code>, <code>\'12 Market St\'</code>', 'Anything made of letters, always between quotes.'],
+        ['<b>Number</b>', '<code>3</code>, <code>-10</code>, <code>2.5</code>, <code>0.24</code>', 'Counting and calculating. No quotes. A full stop for decimals.'],
+        ['<b>Boolean</b>', '<code>true</code>, <code>false</code>', 'Yes or no questions: is the menu open? Is the form filled in?'],
+      ] },
+      { type: 'p', html: 'There are two more values you will meet often: <code>null</code>, which means “nothing on purpose” (you saw it in chapter JS1), and <code>undefined</code>, which means “no value has been given yet”.' },
+      { type: 'trap', title: 'Common mistake: a number in quotes is text', html: '<code>5</code> is a number, but <code>\'5\'</code> is a string that happens to contain the digit 5. That difference matters a lot, as you will see below.' },
+
+      { type: 'h', text: 'Variables: const and let' },
+      { type: 'p', html: 'A variable gives a value a name, so you can use it later. You make one with <code>const</code> or <code>let</code>:' },
+      { type: 'code', lang: 'js', code:
+`const name = 'Maria';     // a box called name, holding the text Maria
+let visits = 3;           // a box called visits, holding the number 3
+
+visits = visits + 1;      // now visits holds 4
+console.log(name, visits); // Maria 4` },
+      { type: 'table', head: ['Keyword', 'Meaning', 'Use it for'], rows: [
+        ['<code>const</code>', 'The name always points to the same value. You cannot give it a new one.', 'Most things. Use <code>const</code> by default.'],
+        ['<code>let</code>', 'You can give it a new value later.', 'Things that change: a counter, a total, a “menu is open” flag.'],
+      ] },
+      { type: 'p', html: 'The <code>=</code> sign means “put this value in the box”, not “is equal to”. <code>visits = visits + 1</code> reads: take what is in <code>visits</code>, add 1, and put the result back in <code>visits</code>.' },
+      { type: 'tip', title: 'Old code uses var', html: 'You will see <code>var</code> in older code and tutorials. It is the old way to make a variable and has some surprising rules. In new code, use <code>const</code> and <code>let</code>.' },
+      { type: 'trap', title: 'Common mistake: changing a const', html: 'Giving a <code>const</code> a new value is an error: <i>“Assignment to constant variable”</i>. If a value must change, make it with <code>let</code>.' },
+
+      { type: 'h', text: 'Good names' },
+      { type: 'p', html: 'Names can use letters, digits, <code>_</code> and <code>$</code>, but cannot start with a digit or contain spaces. JavaScript developers write names made of several words in <b>camelCase</b>: the first word small, then a capital at the start of each new word.' },
+      { type: 'table', head: ['Good', 'Not good', 'Why'], rows: [
+        ['<code>totalPrice</code>', '<code>total price</code>', 'Spaces are not allowed.'],
+        ['<code>menuButton</code>', '<code>mb</code>', 'Short names are hard to understand a week later.'],
+        ['<code>isOpen</code>', '<code>open2</code>', 'A boolean reads well as a question: is open?'],
+      ] },
+
+      { type: 'h', text: 'Calculating with numbers' },
+      { type: 'code', lang: 'js', code:
+`const price = 12;
+const quantity = 3;
+const total = price * quantity;   // 36
+const withVat = total * 1.24;     // 44.64
+console.log(withVat.toFixed(2));  // "44.64", always two decimals` },
+      { type: 'p', html: '<code>+</code> adds, <code>-</code> takes away, <code>*</code> multiplies and <code>/</code> divides. <code>.toFixed(2)</code> turns a number into text with exactly two decimals, which is what you want for prices.' },
+
+      { type: 'h', text: 'Joining text' },
+      { type: 'p', html: 'With strings, <code>+</code> joins them together. There is also a newer, easier way: a <b>template string</b>, written between backticks <code>`</code>, where <code>${…}</code> puts a value into the text:' },
+      { type: 'code', lang: 'js', code:
+`const name = 'Maria';
+const visits = 4;
+
+const a = 'Hello, ' + name + '! Visit number ' + visits + '.';
+const b = \`Hello, \${name}! Visit number \${visits}.\`;
+// a and b are the same text: Hello, Maria! Visit number 4.` },
+      { type: 'tip', title: 'Where is the backtick key?', html: 'On most keyboards, the backtick <code>`</code> is at the top left, under Esc. On a Greek keyboard layout, switch to English first.' },
+      { type: 'trap', title: 'Common mistake: “5” + 3 = “53”', html: 'When one side of <code>+</code> is a string, JavaScript <i>joins</i> instead of adding: <code>\'5\' + 3</code> gives <code>\'53\'</code>. Text that comes from the page, like what someone typed in a box, is always a string. Turn it into a number first with <code>Number()</code>: <code>Number(\'5\') + 3</code> gives <code>8</code>.' },
+
+      { type: 'h', text: 'Showing values on the page' },
+      { type: 'p', html: 'Combine this with chapter JS1, and your values can appear on the page, not just in the console:' },
+      { type: 'buildalong', title: 'A price with VAT', jsMode: true, height: 220,
+        html: '<h2>Olive oil, 1 litre</h2>\n<p>Price: <span id="price">?</span></p>\n<p>With VAT: <b id="total">?</b></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#total { color: #1a7f37; font-size: 1.25rem; }',
+        steps: [
+          { title: 'Keep the values in variables', text: 'Two <code>const</code> variables: the price and the VAT rate. Nothing on the page changes yet. Variables live inside the script until you put them somewhere.', js: "const price = 9.5;\nconst vatRate = 0.24;\n" },
+          { title: 'Calculate', text: 'A third variable holds the result of a calculation. The Console panel shows it: 11.78. Using <code>console.log</code> to check a value is something you will do all the time.', js: "const price = 9.5;\nconst vatRate = 0.24;\nconst total = price + price * vatRate;\nconsole.log(total);\n" },
+          { title: 'Show it on the page', text: 'Put the values into the two spans with <code>textContent</code>, as text with two decimals and a euro sign.', js: "const price = 9.5;\nconst vatRate = 0.24;\nconst total = price + price * vatRate;\nconsole.log(total);\ndocument.querySelector('#price').textContent = '€' + price.toFixed(2);\ndocument.querySelector('#total').textContent = '€' + total.toFixed(2);\n" },
+          { title: 'Change one value', text: 'Change the price in one place, and everything that uses it follows. That is what variables are for. Look at the Console panel too: it shows 14.879999999999999, not 14.88. Computers store some decimal numbers with a tiny error, which is one more reason to show prices with <code>toFixed(2)</code>.', js: "const price = 12;\nconst vatRate = 0.24;\nconst total = price + price * vatRate;\nconsole.log(total);\ndocument.querySelector('#price').textContent = '€' + price.toFixed(2);\ndocument.querySelector('#total').textContent = '€' + total.toFixed(2);\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Change the values, try <code>\'5\' + 3</code> and <code>Number(\'5\') + 3</code> in a <code>console.log</code>, and try to change a <code>const</code> to see the error.' },
+      { type: 'playground', tab: 'js', height: 200,
+        html: '<p id="out"></p>',
+        js: "const city = 'Chania';\nlet temperature = 24;\ntemperature = temperature + 2;\nconst isSunny = true;\n\nconsole.log(city, temperature, isSunny);\nconsole.log('5' + 3, Number('5') + 3);\n\ndocument.querySelector('#out').textContent = `${city}: ${temperature}°C`;\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js02-e1', kind: 'practice', tab: 'js', title: 'A greeting with variables', height: 160,
+        task: '<p>In the JS tab:</p><ol><li>make a <code>const</code> called <code>name</code> with the value <b>Maria</b>;</li><li>make a <code>let</code> called <code>visits</code> with the value 3, and on the next line add 1 to it;</li><li>show <b>Hello, Maria! This is visit number 4.</b> in the paragraph with id <code>greeting</code>, built from the two variables.</li></ol>',
+        html: '<p id="greeting"></p>',
+        js: '// Write your JavaScript here\n',
+        hint: "<code>visits = visits + 1;</code> adds one. For the text, try a template string: <code>`Hello, ${name}! This is visit number ${visits}.`</code>",
+        solution: { js: "const name = 'Maria';\nlet visits = 3;\nvisits = visits + 1;\ndocument.querySelector('#greeting').textContent = `Hello, ${name}! This is visit number ${visits}.`;\n" },
+        checks: [
+          { t: (d) => CK.val(d, 'name') === 'Maria' && /const\s+name\b/.test(CK.js(d)), msg: 'A <code>const</code> called <code>name</code> holds “Maria”.' },
+          { t: (d) => CK.val(d, 'visits') === 4 && /let\s+visits\b/.test(CK.js(d)), msg: 'A <code>let</code> called <code>visits</code> now holds the number 4.' },
+          { t: (d) => CK.text(d.querySelector('#greeting')) === 'Hello, Maria! This is visit number 4.', msg: 'The page says “Hello, Maria! This is visit number 4.”' },
+          { t: (d) => !/visit number 4/.test(CK.js(d)), msg: 'The number in the text comes from the variable, not typed by hand.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js02-e2', kind: 'target', tab: 'js', title: 'Fill in the bill', height: 220,
+        task: '<p>A customer orders <b>3</b> coffees at <b>€2.40</b> each. Using variables and calculations (not typed answers), fill in the bill so it matches the target:</p><ul><li><code>#qty</code> shows <b>3</b>;</li><li><code>#subtotal</code> shows <b>€7.20</b>;</li><li><code>#tip</code> shows a 10% tip: <b>€0.72</b>;</li><li><code>#total</code> shows <b>€7.92</b>.</li></ul>',
+        html: '<h2>Café Kima</h2>\n<p>Coffees: <span id="qty"></span></p>\n<p>Subtotal: <span id="subtotal"></span></p>\n<p>Tip (10%): <span id="tip"></span></p>\n<p><b>Total: <span id="total"></span></b></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\nspan { font-variant-numeric: tabular-nums; }',
+        js: 'const price = 2.4;\nconst quantity = 3;\n\n// Your calculations here\n',
+        hint: "<code>const subtotal = price * quantity;</code>, then <code>const tip = subtotal * 0.1;</code> and <code>const total = subtotal + tip;</code>. Show each one with <code>'€' + subtotal.toFixed(2)</code>.",
+        solution: { js: "const price = 2.4;\nconst quantity = 3;\n\nconst subtotal = price * quantity;\nconst tip = subtotal * 0.1;\nconst total = subtotal + tip;\n\ndocument.querySelector('#qty').textContent = quantity;\ndocument.querySelector('#subtotal').textContent = '€' + subtotal.toFixed(2);\ndocument.querySelector('#tip').textContent = '€' + tip.toFixed(2);\ndocument.querySelector('#total').textContent = '€' + total.toFixed(2);\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#qty')) === '3', msg: 'Coffees: 3.' },
+          { t: (d) => CK.text(d.querySelector('#subtotal')) === '€7.20', msg: 'Subtotal: €7.20, with two decimals.' },
+          { t: (d) => CK.text(d.querySelector('#tip')) === '€0.72', msg: 'Tip: €0.72.' },
+          { t: (d) => CK.text(d.querySelector('#total')) === '€7.92', msg: 'Total: €7.92.' },
+          { t: (d) => !/7\.20|0\.72|7\.92/.test(CK.js(d)), msg: 'The amounts are calculated, not typed by hand.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js02-e3', kind: 'fix', tab: 'js', title: 'The basket that cannot count', height: 160,
+        task: '<p>The basket should show <b>3</b> items and <b>Total: 8</b>. Instead the console shows an error, and when that is fixed the total says 53. Fix the two problems. Keep the price as it is, written as text: it stands for a value read from the page.</p>',
+        html: '<p>Items: <span id="count"></span></p>\n<p id="total"></p>',
+        js: "const count = 2;\ncount = count + 1;\n\nconst price = '5';\nconst total = price + 3;\n\ndocument.querySelector('#count').textContent = count;\ndocument.querySelector('#total').textContent = 'Total: ' + total;\n",
+        hint: 'A value that changes needs <code>let</code>, not <code>const</code>. And <code>\'5\' + 3</code> joins text; use <code>Number(price) + 3</code> to add.',
+        solution: { js: "let count = 2;\ncount = count + 1;\n\nconst price = '5';\nconst total = Number(price) + 3;\n\ndocument.querySelector('#count').textContent = count;\ndocument.querySelector('#total').textContent = 'Total: ' + total;\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#count')) === '3', msg: 'The basket shows 3 items.' },
+          { t: (d) => CK.text(d.querySelector('#total')) === 'Total: 8', msg: 'The total says “Total: 8”.' },
+          { t: (d) => /const\s+price\s*=\s*'5'/.test(CK.js(d)), msg: 'The price is still the text <code>\'5\'</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which of these is a number, not a string?', options: ['<code>\'42\'</code>', '<code>42</code>', '<code>"42"</code>'], a: 1,
+          why: 'Only the value without quotes is a number. Anything in quotes is text, even if it looks like a number.' },
+        { q: 'A counter goes up each time a button is clicked. How do you make the variable?', options: ['<code>const count = 0;</code>', '<code>let count = 0;</code>', '<code>count == 0;</code>'], a: 1,
+          why: 'The value changes, so it needs <code>let</code>. Giving a <code>const</code> a new value is an error.' },
+        { q: 'What is <code>\'10\' + 5</code>?', options: ['<code>15</code>', '<code>\'105\'</code>', 'An error'], a: 1,
+          why: 'One side is a string, so <code>+</code> joins: the result is the text <code>\'105\'</code>. <code>Number(\'10\') + 5</code> gives 15.' },
+        { q: 'What does <code>`Hi, ${name}!`</code> give when <code>name</code> is <code>\'Nikos\'</code>?', options: ['<code>Hi, ${name}!</code>', '<code>Hi, Nikos!</code>', '<code>Hi, name!</code>'], a: 1,
+          why: 'In a template string, between backticks, <code>${…}</code> is replaced by the value inside it.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'The three common kinds of value: strings (text in quotes), numbers, and booleans (<code>true</code> or <code>false</code>).',
+        'Make variables with <code>const</code> by default, and with <code>let</code> when the value must change.',
+        '<code>=</code> puts a value into a variable. It does not compare.',
+        'Name variables in camelCase, with words that say what they hold.',
+        '<code>+</code> adds numbers but joins strings. Use <code>Number()</code> on text from the page before you calculate.',
+        'Template strings, between backticks, put values into text with <code>${…}</code>.',
+      ] },
+    ],
+  },
+  js03: {
+    sub: 'Make your code choose with if and else, keep many values in a list, and do something for each one',
+    blocks: [
+      { type: 'lead', html: 'So far your code runs every line, top to bottom. Real pages need to <b>choose</b>: show “Open now” or “Closed”, a warning or a thank-you. They also need to handle <b>lists</b>: the dishes on a menu, the islands a ferry visits, the items in a basket. This chapter teaches both, and how to turn a list into HTML.' },
+
+      { type: 'h', text: 'Comparing values' },
+      { type: 'p', html: 'A comparison asks a question and gets back a boolean, <code>true</code> or <code>false</code>:' },
+      { type: 'table', head: ['Code', 'Question', 'Example that is true'], rows: [
+        ['<code>a === b</code>', 'Is a the same as b?', '<code>3 === 3</code>'],
+        ['<code>a !== b</code>', 'Is a different from b?', '<code>\'Crete\' !== \'Rhodes\'</code>'],
+        ['<code>a &gt; b</code>, <code>a &lt; b</code>', 'Is a bigger, smaller?', '<code>10 &gt; 2</code>'],
+        ['<code>a &gt;= b</code>, <code>a &lt;= b</code>', 'Bigger or equal, smaller or equal?', '<code>18 &gt;= 18</code>'],
+      ] },
+      { type: 'p', html: 'You can join questions: <code>&amp;&amp;</code> means “and” (both must be true), <code>||</code> means “or” (at least one), and <code>!</code> means “not”:' },
+      { type: 'code', lang: 'js', code:
+`const hour = 14;
+const isWeekday = true;
+
+hour >= 9 && hour < 17      // true: between 9 and 5
+hour < 8 || hour > 22       // false: neither very early nor very late
+!isWeekday                  // false: it is a weekday` },
+      { type: 'tip', title: 'Three equals signs', html: 'Use <code>===</code> to compare. There is also <code>==</code> with two signs, which tries to convert values first, so <code>\'5\' == 5</code> is <code>true</code>. That causes surprises; <code>===</code> does not convert, so <code>\'5\' === 5</code> is <code>false</code>.' },
+
+      { type: 'h', text: 'Choosing with if and else' },
+      { type: 'p', html: '<code>if</code> runs a block of code only when a question is true. <code>else</code> runs the other block when it is false. The code for each choice goes between curly brackets <code>{ }</code>:' },
+      { type: 'code', lang: 'js', code:
+`const hour = 14;
+const status = document.querySelector('#status');
+
+if (hour >= 9 && hour < 17) {
+  status.textContent = 'Open now';
+  status.classList.add('open');
+} else {
+  status.textContent = 'Closed';
+  status.classList.add('closed');
+}` },
+      { type: 'p', html: 'Notice the second line: the element is kept in a variable, <code>status</code>, so you find it only once and then use the short name. You will do this all the time.' },
+      { type: 'p', html: 'For more than two choices, chain them with <code>else if</code>. JavaScript checks from the top and runs only the <b>first</b> block whose question is true:' },
+      { type: 'code', lang: 'js', code:
+`if (hour < 12) {
+  greeting = 'Good morning';
+} else if (hour < 18) {
+  greeting = 'Good afternoon';
+} else {
+  greeting = 'Good evening';
+}` },
+      { type: 'trap', title: 'Common mistake: one = inside if', html: '<code>if (total = 0)</code> does not compare: it <i>puts</i> 0 into <code>total</code>, and then the answer is “no”. No error appears; the code simply does the wrong thing. Inside <code>if ( )</code>, always use <code>===</code>.' },
+
+      { type: 'h', text: 'Lists: arrays' },
+      { type: 'p', html: 'An <b>array</b> is a list of values in square brackets, separated by commas. Each value has a number, its <b>index</b>, starting from <b>0</b>, not 1:' },
+      { type: 'code', lang: 'js', code:
+`const islands = ['Crete', 'Rhodes', 'Naxos'];
+
+islands[0]         // 'Crete', the first one
+islands[2]         // 'Naxos', the third one
+islands.length     // 3, how many there are
+
+islands.push('Corfu');   // add one to the end
+islands.length           // now 4` },
+      { type: 'p', html: 'You can still <code>push</code> to an array made with <code>const</code>: the name always points to the same list, but the list itself can grow.' },
+
+      { type: 'h', text: 'Doing something for each item: for…of' },
+      { type: 'p', html: 'A <b>loop</b> runs the same code several times. <code>for (const item of list)</code> runs its block once for every item in the list, with <code>item</code> holding the current one:' },
+      { type: 'code', lang: 'js', code:
+`const prices = [4, 7.5, 3];
+let total = 0;
+
+for (const price of prices) {
+  total = total + price;
+}
+console.log(total);   // 14.5` },
+
+      { type: 'h', text: 'From a list to HTML' },
+      { type: 'p', html: 'Here is the most useful pattern in this chapter. To show an array as a list on the page, make one <code>&lt;li&gt;</code> for each item and add it to the <code>&lt;ul&gt;</code>:' },
+      { type: 'table', head: ['Code', 'What it does'], rows: [
+        ['<code>document.createElement(\'li\')</code>', 'Makes a new, empty <code>&lt;li&gt;</code>. It is not on the page yet.'],
+        ['<code>li.textContent = \'Crete\'</code>', 'Gives it text.'],
+        ['<code>list.append(li)</code>', 'Puts it inside <code>list</code>, at the end. Now it is on the page.'],
+      ] },
+      { type: 'buildalong', title: 'A menu from an array', jsMode: true, height: 280,
+        html: '<h2>Today’s dishes</h2>\n<ul id="menu"></ul>\n<p id="count"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#menu { padding-left: 1.2rem; }\n.veg { color: #1a7f37; }\n.veg::after { content: " (V)"; }',
+        steps: [
+          { title: 'The data', text: 'The dishes are in an array. The <code>&lt;ul&gt;</code> in the HTML is empty, so the page shows only the heading.', js: "const dishes = ['Moussaka', 'Gemista', 'Souvlaki', 'Fava'];\n" },
+          { title: 'One li for each dish', text: 'A loop makes an <code>&lt;li&gt;</code> for each dish, gives it the dish name and appends it to the list. Four items appear. Add a fifth dish to the array, and a fifth item appears: the HTML never changes.', js: "const dishes = ['Moussaka', 'Gemista', 'Souvlaki', 'Fava'];\nconst menu = document.querySelector('#menu');\n\nfor (const dish of dishes) {\n  const li = document.createElement('li');\n  li.textContent = dish;\n  menu.append(li);\n}\n" },
+          { title: 'A decision inside the loop', text: 'An <code>if</code> inside the loop marks the vegetarian dishes with a class. The green colour and the “(V)” come from the CSS.', js: "const dishes = ['Moussaka', 'Gemista', 'Souvlaki', 'Fava'];\nconst vegetarian = ['Gemista', 'Fava'];\nconst menu = document.querySelector('#menu');\n\nfor (const dish of dishes) {\n  const li = document.createElement('li');\n  li.textContent = dish;\n  if (vegetarian.includes(dish)) {\n    li.classList.add('veg');\n  }\n  menu.append(li);\n}\n" },
+          { title: 'Count them', text: 'Finally, <code>.length</code> says how many dishes there are. <code>includes()</code>, used in the step before, asks whether an array holds a value.', js: "const dishes = ['Moussaka', 'Gemista', 'Souvlaki', 'Fava'];\nconst vegetarian = ['Gemista', 'Fava'];\nconst menu = document.querySelector('#menu');\n\nfor (const dish of dishes) {\n  const li = document.createElement('li');\n  li.textContent = dish;\n  if (vegetarian.includes(dish)) {\n    li.classList.add('veg');\n  }\n  menu.append(li);\n}\n\ndocument.querySelector('#count').textContent = dishes.length + ' dishes today.';\n" },
+        ] },
+      { type: 'phone', title: 'Lists, not long lines', html: 'When JavaScript builds content, build real HTML lists and headings, as you would by hand. A <code>&lt;ul&gt;</code> wraps nicely on a narrow phone and screen readers announce “list, 4 items”. A long line of names joined with commas does neither.' },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Change the hour to see the other messages, and add or remove ports from the array.' },
+      { type: 'playground', tab: 'js', height: 240,
+        html: '<p id="hello"></p>\n<h3>Ports</h3>\n<ol id="ports"></ol>',
+        css: '.morning { color: #b45309; }\n.evening { color: #3a5bd9; }',
+        js: "const hour = 20;\nconst hello = document.querySelector('#hello');\n\nif (hour < 12) {\n  hello.textContent = 'Good morning!';\n  hello.classList.add('morning');\n} else {\n  hello.textContent = 'Good evening!';\n  hello.classList.add('evening');\n}\n\nconst ports = ['Piraeus', 'Syros', 'Tinos', 'Mykonos'];\nfor (const port of ports) {\n  const li = document.createElement('li');\n  li.textContent = port;\n  document.querySelector('#ports').append(li);\n}\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js03-e1', kind: 'practice', tab: 'js', title: 'Open or closed?', height: 160,
+        task: '<p>The shop is open from 9 (9 am) until 17 (5 pm): open when the hour is 9 or more <b>and</b> less than 17. Use <code>if</code> and <code>else</code>:</p><ul><li>when it is open, the paragraph <code>#status</code> says <b>Open now</b> and gets the class <code>open</code>;</li><li>otherwise it says <b>Closed</b> and gets the class <code>closed</code>.</li></ul><p>The hour is 14, so you should see “Open now”. Then change it to 20 to test the other choice, and put it back to 14.</p>',
+        html: '<h2>Corner shop</h2>\n<p id="status"></p>',
+        css: '.open { color: #1a7f37; font-weight: 700; }\n.closed { color: #c1121f; font-weight: 700; }',
+        js: "const hour = 14;\nconst status = document.querySelector('#status');\n\n// Your if and else here\n",
+        hint: 'The question is <code>hour >= 9 && hour < 17</code>. Inside the first block, set <code>status.textContent</code> and add the class; do the same with the other words in the <code>else</code> block.',
+        solution: { js: "const hour = 14;\nconst status = document.querySelector('#status');\n\nif (hour >= 9 && hour < 17) {\n  status.textContent = 'Open now';\n  status.classList.add('open');\n} else {\n  status.textContent = 'Closed';\n  status.classList.add('closed');\n}\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#status')) === 'Open now' && d.querySelector('#status').classList.contains('open'), msg: 'At 14:00, the paragraph says “Open now” and has the class <code>open</code>.' },
+          { t: (d) => /\bif\s*\(/.test(CK.js(d)) && /\belse\b/.test(CK.js(d)) && /['"`]Closed['"`]/.test(CK.js(d)) && /['"`]closed['"`]/.test(CK.js(d)), msg: 'The code uses <code>if</code> and <code>else</code>, with “Closed” and the class <code>closed</code> in the else block.' },
+          { t: (d) => /hour\s*>=?\s*9|9\s*<=?\s*hour/.test(CK.js(d)) && /hour\s*<=?\s*1[67]|1[67]\s*>=?\s*hour/.test(CK.js(d)), msg: 'The question checks both ends: from 9, and before 17.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js03-e2', kind: 'target', tab: 'js', title: 'Where the ferry goes', height: 260,
+        task: '<p>Using the array <code>islands</code> and a loop, build the list so the page matches the target:</p><ul><li>one <code>&lt;li&gt;</code> inside <code>#islands</code> for each island, in the same order;</li><li><code>#count</code> says <b>We sail to 4 islands.</b>, using <code>islands.length</code>.</li></ul><p>Then add <b>Paros</b> to the array: the list and the sentence should update by themselves. (Remove it again before you check.)</p>',
+        html: '<h2>Summer routes</h2>\n<ul id="islands"></ul>\n<p id="count"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#islands { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; }\n#islands li { background: #e6f0ff; border-radius: 999px; padding: 0.25rem 0.75rem; }',
+        js: "const islands = ['Crete', 'Rhodes', 'Naxos', 'Corfu'];\n\n// Your loop here\n",
+        hint: "Find the list once: <code>const list = document.querySelector('#islands');</code>. Then <code>for (const island of islands) { … }</code>: inside, create an <code>li</code>, set its <code>textContent</code> and <code>append</code> it.",
+        solution: { js: "const islands = ['Crete', 'Rhodes', 'Naxos', 'Corfu'];\n\nconst list = document.querySelector('#islands');\nfor (const island of islands) {\n  const li = document.createElement('li');\n  li.textContent = island;\n  list.append(li);\n}\n\ndocument.querySelector('#count').textContent = 'We sail to ' + islands.length + ' islands.';\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#islands > li')].map(CK.text).join(',') === 'Crete,Rhodes,Naxos,Corfu', msg: 'The list holds the four islands, in order.' },
+          { t: (d) => CK.text(d.querySelector('#count')) === 'We sail to 4 islands.', msg: 'The sentence says “We sail to 4 islands.”' },
+          { t: (d) => /\bfor\s*\(/.test(CK.js(d)) && /\.length/.test(CK.js(d)) && !/<li>/.test(CK.js(d)), msg: 'The code uses a loop, <code>createElement</code> and <code>islands.length</code>.' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone, the list wraps and nothing scrolls sideways.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js03-e3', kind: 'fix', tab: 'js', title: 'The scoreboard says zero', height: 160,
+        task: '<p>The three scores add up to 37, so the page should say <b>Total: 37</b>. It says “Total: 0”, and the console shows no error. Find the two mistakes.</p>',
+        html: '<p id="result"></p>',
+        js: "const scores = [12, 18, 7];\nlet total = 0;\n\nfor (const score of scores) {\n  total = score;\n}\n\nconst result = document.querySelector('#result');\nif (total = 0) {\n  result.textContent = 'No points yet';\n} else {\n  result.textContent = 'Total: ' + total;\n}\n",
+        hint: 'Inside the loop, the total should <i>grow</i>: <code>total = total + score;</code>. And the <code>if</code> uses one <code>=</code>, which changes the total to 0 instead of comparing.',
+        solution: { js: "const scores = [12, 18, 7];\nlet total = 0;\n\nfor (const score of scores) {\n  total = total + score;\n}\n\nconst result = document.querySelector('#result');\nif (total === 0) {\n  result.textContent = 'No points yet';\n} else {\n  result.textContent = 'Total: ' + total;\n}\n" },
+        explain: 'Neither mistake makes an error, so the console stays quiet. When a page shows the wrong value, add <code>console.log(total)</code> at a few places to see where it goes wrong.',
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#result')) === 'Total: 37', msg: 'The page says “Total: 37”.' },
+          { t: (d) => !/if\s*\(\s*total\s*=\s*0/.test(CK.js(d)), msg: 'The <code>if</code> compares with <code>===</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What is <code>islands[1]</code> when <code>islands</code> is <code>[\'Crete\', \'Rhodes\', \'Naxos\']</code>?', options: ['<code>\'Crete\'</code>', '<code>\'Rhodes\'</code>', '<code>\'Naxos\'</code>'], a: 1,
+          why: 'Counting starts at 0: <code>[0]</code> is Crete, <code>[1]</code> is Rhodes.' },
+        { q: 'Which question is true only between 9 and 17?', options: ['<code>hour >= 9 || hour < 17</code>', '<code>hour >= 9 && hour < 17</code>', '<code>hour === 9 && hour === 17</code>'], a: 1,
+          why: '<code>&&</code> needs both parts to be true. With <code>||</code>, any hour at all would pass.' },
+        { q: 'What is wrong with <code>if (score = 10)</code>?', options: ['Nothing', 'It puts 10 into score instead of comparing', 'It is a syntax error'], a: 1,
+          why: 'One <code>=</code> gives a value. To compare, use <code>===</code>. No error appears, which makes this mistake hard to spot.' },
+        { q: 'After <code>const li = document.createElement(\'li\')</code>, why can you not see the new item?', options: ['It has no text', 'It is not on the page until you append it somewhere', 'createElement only works for divs'], a: 1,
+          why: 'A new element exists only in the script until you put it into the page, for example with <code>list.append(li)</code>.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Comparisons give <code>true</code> or <code>false</code>. Use <code>===</code> and <code>!==</code>, and join questions with <code>&amp;&amp;</code> (and), <code>||</code> (or) and <code>!</code> (not).',
+        '<code>if</code> / <code>else if</code> / <code>else</code> runs only the first block whose question is true.',
+        'An array is a list in square brackets. The first item is <code>[0]</code>; <code>.length</code> says how many there are.',
+        '<code>for (const item of list) { … }</code> runs its block once for each item.',
+        'To turn an array into HTML: <code>createElement</code>, set <code>textContent</code>, then <code>append</code>, inside a loop.',
+        'Keep an element you use often in a variable: find it once, use it many times.',
+      ] },
+    ],
+  },
+  js04: {
+    sub: 'Give a piece of code a name, feed it values, get an answer back, and use it as often as you like',
+    blocks: [
+      { type: 'lead', html: 'A <b>function</b> is a small machine with a name. You build it once; then you can use it as many times as you like, each time with different values. Functions keep your code short and tidy, and they are how JavaScript reacts to clicks: in the next chapter, you will give a function to a button and say “run this when someone clicks”.' },
+
+      { type: 'h', text: 'Making and calling a function' },
+      { type: 'code', lang: 'js', code:
+`function sayHello() {
+  console.log('Hello!');
+}
+
+sayHello();   // Hello!
+sayHello();   // Hello! again` },
+      { type: 'p', html: 'The first part <b>declares</b> the function: the word <code>function</code>, a name, round brackets and a block of code in curly brackets. Nothing runs yet. The code inside runs only when you <b>call</b> the function: its name followed by <code>()</code>.' },
+
+      { type: 'h', text: 'Parameters: values going in' },
+      { type: 'p', html: 'Inside the round brackets you can list <b>parameters</b>: names for the values the function needs. When you call it, you give the real values, called <b>arguments</b>, in the same order:' },
+      { type: 'code', lang: 'js', code:
+`function greet(name, island) {
+  console.log('Welcome to ' + island + ', ' + name + '!');
+}
+
+greet('Maria', 'Crete');    // Welcome to Crete, Maria!
+greet('Nikos', 'Rhodes');   // Welcome to Rhodes, Nikos!` },
+
+      { type: 'h', text: 'return: an answer coming out' },
+      { type: 'p', html: 'Most useful functions give back an answer with <code>return</code>. The call then <i>stands for</i> that answer, and you can keep it in a variable, show it, or pass it to another function:' },
+      { type: 'code', lang: 'js', code:
+`function withVat(price) {
+  return price * 1.24;
+}
+
+const a = withVat(10);        // 12.4
+const b = withVat(100);       // 124
+console.log(withVat(50));     // 62` },
+      { type: 'anatomy', parts: [
+        ['open', 'function withVat(price) {', 'name and parameter'],
+        ['content', 'return price * 1.24;', 'the answer it gives back'],
+        ['close', '}', 'end of the function'],
+      ], brace: 'declared once, then called as often as you like: <code>withVat(10)</code>' },
+      { type: 'p', html: '<code>return</code> also <b>ends</b> the function at once. Any lines after it, inside the function, do not run.' },
+      { type: 'trap', title: 'Common mistake: forgetting return', html: 'A function that calculates but does not <code>return</code> gives back <code>undefined</code>. Then something like <code>undefined.toFixed(2)</code> fails with <i>“Cannot read properties of undefined”</i>. If a function’s answer is missing, look for the <code>return</code>.' },
+      { type: 'trap', title: 'Common mistake: forgetting the brackets', html: '<code>withVat</code> without <code>()</code> is the machine itself, not its answer. Showing it on the page prints the function’s code. To get the answer, call it: <code>withVat(10)</code>.' },
+
+      { type: 'h', text: 'Functions that change the page' },
+      { type: 'p', html: 'A function can do anything your other code does, including changing the page. That lets you give a name to a job you do often:' },
+      { type: 'code', lang: 'js', code:
+`function showMessage(text) {
+  const box = document.querySelector('#message');
+  box.textContent = text;
+  box.classList.add('visible');
+}
+
+showMessage('Your table is booked.');` },
+      { type: 'tip', title: 'Variables inside stay inside', html: 'A variable made inside a function, like <code>box</code> above, exists only inside that function. Two functions can each have their own <code>box</code> without getting in each other’s way.' },
+
+      { type: 'h', text: 'Arrow functions: a shorter way' },
+      { type: 'p', html: 'You will often see a shorter way to write a function, with an arrow <code>=&gt;</code>. The two below do exactly the same thing:' },
+      { type: 'code', lang: 'js', code:
+`function double(n) {
+  return n * 2;
+}
+
+const double2 = (n) => n * 2;` },
+      { type: 'p', html: 'For a one-line answer, the arrow version needs no <code>return</code> and no curly brackets. Arrow functions are handy for small jobs, especially in the next chapter. Use whichever is clearer to you.' },
+
+      { type: 'buildalong', title: 'One function, many prices', jsMode: true, height: 260,
+        html: '<h2>Price list</h2>\n<ul>\n  <li>Coffee: <span class="price" data-price="2.4"></span></li>\n  <li>Bougatsa: <span class="price" data-price="3.2"></span></li>\n  <li>Fresh orange juice: <span class="price" data-price="4"></span></li>\n</ul>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.price { font-weight: 700; color: #1a7f37; }',
+        steps: [
+          { title: 'A function for the format', text: 'Every price should look the same: a euro sign and two decimals. The function <code>money</code> does that job. Nothing shows yet: the function is only declared. (<code>data-price</code> in the HTML is a place to keep a value for JavaScript; you will learn more about it in Level 2.)', js: "function money(amount) {\n  return '€' + amount.toFixed(2);\n}\n" },
+          { title: 'Test it in the console', text: 'Call it with two values and look at the Console panel. Testing a function on its own like this is a good habit.', js: "function money(amount) {\n  return '€' + amount.toFixed(2);\n}\n\nconsole.log(money(4));\nconsole.log(money(2.5));\n" },
+          { title: 'Use it for every price', text: '<code>querySelectorAll</code> finds <i>all</i> matching elements, not just the first, and a loop goes through them. Each span gets its price from its <code>data-price</code>, turned into a number, and formatted by the same function.', js: "function money(amount) {\n  return '€' + amount.toFixed(2);\n}\n\nfor (const span of document.querySelectorAll('.price')) {\n  span.textContent = money(Number(span.dataset.price));\n}\n" },
+          { title: 'Change one place', text: 'The shop wants “EUR 2.40” instead of “€2.40”. You change one line, in the function, and every price follows. That is the real power of functions.', js: "function money(amount) {\n  return 'EUR ' + amount.toFixed(2);\n}\n\nfor (const span of document.querySelectorAll('.price')) {\n  span.textContent = money(Number(span.dataset.price));\n}\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'playground', tab: 'js', height: 200,
+        html: '<p id="a"></p>\n<p id="b"></p>',
+        js: "function area(width, height) {\n  return width * height;\n}\n\nconst square = (side) => area(side, side);\n\nconsole.log(area(4, 5));\ndocument.querySelector('#a').textContent = 'A 4 × 5 room: ' + area(4, 5) + ' m²';\ndocument.querySelector('#b').textContent = 'A 3 × 3 room: ' + square(3) + ' m²';\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js04-e1', kind: 'practice', tab: 'js', title: 'A function that adds VAT', height: 160,
+        task: '<p>Write a function called <code>withVat</code> that takes a price and <b>returns</b> the price plus 24% (the price × 1.24). Then use it to show <b>€12.40</b> (the price with VAT for 10) in the paragraph <code>#out</code>.</p>',
+        html: '<p id="out"></p>',
+        js: '// Write your function here\n',
+        hint: "<code>function withVat(price) { return price * 1.24; }</code>. Then <code>'€' + withVat(10).toFixed(2)</code>.",
+        solution: { js: "function withVat(price) {\n  return price * 1.24;\n}\n\ndocument.querySelector('#out').textContent = '€' + withVat(10).toFixed(2);\n" },
+        checks: [
+          { t: (d) => typeof CK.val(d, 'withVat') === 'function', msg: 'There is a function called <code>withVat</code>.' },
+          { t: (d) => Math.abs(CK.val(d, 'withVat(100)') - 124) < 0.001 && Math.abs(CK.val(d, 'withVat(5)') - 6.2) < 0.001, msg: 'It returns the price with VAT: <code>withVat(100)</code> gives 124.' },
+          { t: (d) => CK.text(d.querySelector('#out')) === '€12.40', msg: 'The page shows €12.40.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js04-e2', kind: 'target', tab: 'js', title: 'Greetings for any time of day', height: 200,
+        task: '<p>Write a function <code>greeting(name, hour)</code> that returns:</p><ul><li><b>Good morning, Maria!</b> when the hour is less than 12;</li><li><b>Good afternoon, Maria!</b> when it is less than 18;</li><li><b>Good evening, Maria!</b> otherwise;</li></ul><p>with the right name, of course. Then use it to fill the three paragraphs, as in the target: Maria at 9, Nikos at 15 and Eleni at 21.</p>',
+        html: '<p id="g1"></p>\n<p id="g2"></p>\n<p id="g3"></p>',
+        js: '// Write your function here\n',
+        hint: 'Inside the function, use <code>if</code>, <code>else if</code> and <code>else</code> from chapter JS3, with a <code>return</code> in each block: <code>if (hour &lt; 12) { return \'Good morning, \' + name + \'!\'; }</code>.',
+        solution: { js: "function greeting(name, hour) {\n  if (hour < 12) {\n    return 'Good morning, ' + name + '!';\n  } else if (hour < 18) {\n    return 'Good afternoon, ' + name + '!';\n  } else {\n    return 'Good evening, ' + name + '!';\n  }\n}\n\ndocument.querySelector('#g1').textContent = greeting('Maria', 9);\ndocument.querySelector('#g2').textContent = greeting('Nikos', 15);\ndocument.querySelector('#g3').textContent = greeting('Eleni', 21);\n" },
+        checks: [
+          { t: (d) => CK.val(d, "greeting('Anna', 7)") === 'Good morning, Anna!' && CK.val(d, "greeting('Anna', 11)") === 'Good morning, Anna!', msg: 'Before 12, the function says “Good morning, …!”.' },
+          { t: (d) => CK.val(d, "greeting('Kostas', 12)") === 'Good afternoon, Kostas!' && CK.val(d, "greeting('Kostas', 17)") === 'Good afternoon, Kostas!', msg: 'From 12 to before 18, it says “Good afternoon, …!”.' },
+          { t: (d) => CK.val(d, "greeting('Sofia', 18)") === 'Good evening, Sofia!' && CK.val(d, "greeting('Sofia', 23)") === 'Good evening, Sofia!', msg: 'From 18, it says “Good evening, …!”.' },
+          { t: (d) => [CK.text(d.querySelector('#g1')), CK.text(d.querySelector('#g2')), CK.text(d.querySelector('#g3'))].join('|') === 'Good morning, Maria!|Good afternoon, Nikos!|Good evening, Eleni!', msg: 'The three paragraphs show the three greetings.' },
+          { t: (d) => (CK.js(d).match(/greeting\(/g) || []).length >= 3, msg: 'The paragraphs are filled by calling the function.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js04-e3', kind: 'fix', tab: 'js', title: 'The missing answer', height: 160,
+        task: '<p>The page should show <b>Total: €10.00</b> (4 items at €2.50) and <b>Each: €2.50</b>. Read the error in the Console panel, then fix both lines.</p>',
+        html: '<p id="total"></p>\n<p id="each"></p>',
+        js: "function cost(price, quantity) {\n  price * quantity;\n}\n\nfunction money(amount) {\n  return '€' + amount.toFixed(2);\n}\n\ndocument.querySelector('#total').textContent = 'Total: ' + money(cost(2.5, 4));\ndocument.querySelector('#each').textContent = 'Each: ' + money;\n",
+        hint: '<code>cost</code> calculates but never gives the answer back: add <code>return</code>. On the last line, <code>money</code> is not called: it needs brackets and a value, <code>money(2.5)</code>.',
+        solution: { js: "function cost(price, quantity) {\n  return price * quantity;\n}\n\nfunction money(amount) {\n  return '€' + amount.toFixed(2);\n}\n\ndocument.querySelector('#total').textContent = 'Total: ' + money(cost(2.5, 4));\ndocument.querySelector('#each').textContent = 'Each: ' + money(2.5);\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#total')) === 'Total: €10.00', msg: 'The page shows “Total: €10.00”.' },
+          { t: (d) => CK.text(d.querySelector('#each')) === 'Each: €2.50', msg: 'The page shows “Each: €2.50”.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'When does the code inside a function run?', options: ['When the function is declared', 'Each time the function is called', 'Once, when the page loads'], a: 1,
+          why: 'Declaring a function only builds the machine. Its code runs every time you call it, with <code>()</code>.' },
+        { q: 'What does <code>withVat(10)</code> give if the function has no <code>return</code>?', options: ['<code>12.4</code>', '<code>0</code>', '<code>undefined</code>'], a: 2,
+          why: 'Without <code>return</code>, a function gives back <code>undefined</code>, however much it calculates inside.' },
+        { q: 'In <code>function greet(name) { … }</code> and <code>greet(\'Maria\')</code>, what is <code>name</code>?', options: ['A parameter: inside the function, it holds \'Maria\'', 'A global variable', 'The name of the function'], a: 0,
+          why: '<code>name</code> is a parameter. Each call fills it with the argument given, here <code>\'Maria\'</code>.' },
+        { q: 'Which arrow function does the same as <code>function half(n) { return n / 2; }</code>?', options: ['<code>const half = (n) => n / 2;</code>', '<code>const half = n / 2;</code>', '<code>half => (n / 2)();</code>'], a: 0,
+          why: 'Parameters in brackets, an arrow, then the answer. For a one-line answer, no <code>return</code> is needed.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'A function is a named piece of code. Declare it once, call it with <code>name()</code> as often as you need.',
+        'Parameters are the values going in; <code>return</code> sends the answer out and ends the function.',
+        'Without <code>return</code>, a function gives back <code>undefined</code>.',
+        'Without <code>()</code>, you have the function itself, not its answer.',
+        'Put a job you do often in a function; then changing it in one place changes it everywhere.',
+        'Arrow functions, <code>(n) =&gt; n * 2</code>, are a short way to write small functions.',
+      ] },
+    ],
+  },
+  js05: {
+    sub: 'Listen for clicks and typing, and build a menu button that works on a phone and for everyone',
+    blocks: [
+      { type: 'lead', html: 'Everything so far ran once, when the page loaded. Now your page will <b>react</b>. You will tell an element: “when someone clicks you, run this function”. With that one idea, and what you learnt in JS1 to JS4, you can build counters, show-more buttons, live character counts, and the most common piece of JavaScript on the web: <b>the menu button on a phone</b>.' },
+
+      { type: 'h', text: 'Events and listeners' },
+      { type: 'p', html: 'An <b>event</b> is something that happens on the page: a click, a key press, text typed into a box. You ask an element to <b>listen</b> for an event and give it a function to run each time it happens:' },
+      { type: 'code', lang: 'js', code:
+`const button = document.querySelector('#hello');
+
+button.addEventListener('click', function () {
+  console.log('Someone clicked!');
+});` },
+      { type: 'table', head: ['Part', 'Meaning'], rows: [
+        ['<code>button.addEventListener(</code>', 'Dear button, please listen…'],
+        ['<code>\'click\',</code>', '…for clicks (and taps on a phone, and Enter or Space on a keyboard)…'],
+        ['<code>function () { … }</code>', '…and each time one happens, run this function.'],
+      ] },
+      { type: 'p', html: 'The function has no name: it is written right where it is needed. You can also write it as an arrow function, <code>() =&gt; { … }</code>, which you will see a lot. Note that you do <b>not</b> call the function yourself: you hand it over, and the browser calls it later, at every click.' },
+
+      { type: 'h', text: 'Use a real button' },
+      { type: 'p', html: 'Anything can listen for clicks, even a <code>&lt;div&gt;</code>. But a <code>&lt;div&gt;</code> cannot be reached with the Tab key, does not react to Enter or Space, and a screen reader does not say “button”. <code>&lt;button type="button"&gt;</code> does all of that for free.' },
+      { type: 'trap', title: 'Common mistake: a clickable div', html: '<code>&lt;div class="btn"&gt;Open&lt;/div&gt;</code> with a click listener works with a mouse and a finger, but not for someone who uses a keyboard or a screen reader. If it does something when clicked, make it a <code>&lt;button&gt;</code>. If it goes to another page, make it a link, <code>&lt;a href&gt;</code>.' },
+
+      { type: 'h', text: 'Remembering things between clicks' },
+      { type: 'p', html: 'A counter must remember the number between clicks. Make the variable with <code>let</code>, <i>outside</i> the function, so it is not reset each time:' },
+      { type: 'code', lang: 'js', code:
+`let count = 0;
+const output = document.querySelector('#count');
+
+document.querySelector('#add').addEventListener('click', () => {
+  count = count + 1;
+  output.textContent = count;
+});` },
+
+      { type: 'h', text: 'Show and hide: toggle and hidden' },
+      { type: 'p', html: 'Two easy ways to show and hide things on a click:' },
+      { type: 'table', head: ['Code', 'What it does'], rows: [
+        ['<code>el.classList.toggle(\'open\')</code>', 'Adds the class if it is missing, removes it if it is there. It also gives back <code>true</code> if the class is now on, <code>false</code> if it is off.'],
+        ['<code>el.hidden = !el.hidden</code>', 'The HTML <code>hidden</code> attribute hides an element. <code>!</code> turns <code>true</code> into <code>false</code> and back, so each click flips it.'],
+      ] },
+      { type: 'p', html: 'For anything that opens and closes, also tell screen readers its state with <code>aria-expanded</code> on the button: <code>"true"</code> when open, <code>"false"</code> when closed. Set it with <code>setAttribute</code>:' },
+      { type: 'code', lang: 'js', code: "button.setAttribute('aria-expanded', 'true');" },
+
+      { type: 'h', text: 'Listening to typing: the input event' },
+      { type: 'p', html: 'Form fields send an <code>input</code> event every time their text changes. The text itself is in <code>.value</code>, always as a string:' },
+      { type: 'code', lang: 'js', code:
+`const field = document.querySelector('#name');
+const preview = document.querySelector('#preview');
+
+field.addEventListener('input', () => {
+  preview.textContent = 'Hello, ' + field.value + '!';
+});` },
+      { type: 'trap', title: 'Common mistake: the wrong event', html: 'A <code>click</code> listener on a text box runs when someone clicks <i>into</i> it, not when they type. For typing, listen for <code>input</code>.' },
+
+      { type: 'h', text: 'The phone menu, step by step' },
+      { type: 'p', html: 'On a phone there is no room for a row of links, so they hide behind a <b>Menu</b> button. On a wider screen, the links fit in a row and the button is not needed. Notice how the work is shared: <b>CSS</b> decides what is shown at each width; <b>JavaScript</b> only switches a class and tells screen readers the state.' },
+      { type: 'buildalong', title: 'A menu button for phones', jsMode: true, height: 260,
+        html: '<header class="top">\n  <a class="logo" href="#">Kafeneio</a>\n  <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>\n  <nav id="nav" class="nav" aria-label="Main">\n    <ul>\n      <li><a href="#">Home</a></li>\n      <li><a href="#">Our menu</a></li>\n      <li><a href="#">Find us</a></li>\n    </ul>\n  </nav>\n</header>\n<p>Greek coffee, homemade sweets and the best view of the harbour.</p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 1rem; background: #1f3a5f; border-radius: 8px; }\n.logo { color: white; font-weight: 700; text-decoration: none; }\n.menu-btn { min-height: 44px; padding: 0 1rem; font: inherit; border: 2px solid white; border-radius: 6px; background: transparent; color: white; }\n.nav { display: none; width: 100%; }\n.nav.open { display: block; }\n.nav ul { list-style: none; margin: 0; padding: 0; }\n.nav a { display: block; padding: 0.75rem 0; color: white; }\n\n@media (min-width: 700px) {\n  .menu-btn { display: none; }\n  .nav { display: block; width: auto; }\n  .nav ul { display: flex; gap: 1.5rem; }\n}',
+        steps: [
+          { title: 'HTML and CSS only', text: 'On the Phone width, the links are hidden and the button does nothing yet. Press <b>Desktop</b>: the button disappears and the links sit in a row. That part is pure CSS, with a media query.', js: '// No JavaScript yet\n' },
+          { title: 'Find the two elements', text: 'Keep the button and the nav in variables. Still nothing happens on a click.', js: "const button = document.querySelector('.menu-btn');\nconst nav = document.querySelector('#nav');\n" },
+          { title: 'Toggle a class on click', text: 'On each click, <code>toggle</code> switches the class <code>open</code> on the nav. The CSS for <code>.nav.open</code> shows it. Tap the button on the Phone width: the menu opens and closes.', js: "const button = document.querySelector('.menu-btn');\nconst nav = document.querySelector('#nav');\n\nbutton.addEventListener('click', () => {\n  nav.classList.toggle('open');\n});\n" },
+          { title: 'Tell everyone the state', text: '<code>toggle</code> gives back whether the menu is now open. Use it to set <code>aria-expanded</code>, so a screen reader says “expanded” or “collapsed”, and to change the button’s word.', js: "const button = document.querySelector('.menu-btn');\nconst nav = document.querySelector('#nav');\n\nbutton.addEventListener('click', () => {\n  const isOpen = nav.classList.toggle('open');\n  button.setAttribute('aria-expanded', isOpen);\n  if (isOpen) {\n    button.textContent = 'Close';\n  } else {\n    button.textContent = 'Menu';\n  }\n});\n" },
+        ] },
+      { type: 'phone', title: 'Content first, JavaScript second', html: 'If the script fails to load, the menu above stays closed on a phone, and the links cannot be reached. In Level 2 (chapter JS10) you will learn to make the links visible <i>until</i> JavaScript is ready. For now, remember the order: the page should be usable first, and JavaScript makes it nicer.' },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'A show-more button and a live preview of what you type. Try both, then change the code.' },
+      { type: 'playground', tab: 'js', height: 280,
+        html: '<p>Our taverna opened in 1974.</p>\n<p id="more" hidden>Three generations of the same family have cooked here, always with oil from our own trees.</p>\n<button type="button" id="toggle" aria-expanded="false" aria-controls="more">Show more</button>\n\n<p><label for="name">Your name</label><br><input id="name"></p>\n<p id="preview">Hello!</p>',
+        css: 'button { min-height: 44px; padding: 0 1rem; font: inherit; }\ninput { font: inherit; padding: 0.4rem; }',
+        js: "const more = document.querySelector('#more');\nconst toggle = document.querySelector('#toggle');\n\ntoggle.addEventListener('click', () => {\n  more.hidden = !more.hidden;\n  toggle.setAttribute('aria-expanded', !more.hidden);\n  if (more.hidden) {\n    toggle.textContent = 'Show more';\n  } else {\n    toggle.textContent = 'Show less';\n  }\n});\n\nconst field = document.querySelector('#name');\nfield.addEventListener('input', () => {\n  document.querySelector('#preview').textContent = 'Hello, ' + field.value + '!';\n});\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js05-e1', kind: 'practice', tab: 'js', title: 'A like button', height: 160,
+        task: '<p>Each click on the <b>Like</b> button should add 1 to the number in <code>#count</code>. It starts at 0.</p>',
+        html: '<p>Likes: <span id="count">0</span></p>\n<button type="button" id="like">👍 Like</button>',
+        css: 'button { min-height: 44px; padding: 0 1rem; font: inherit; }',
+        js: '// Write your JavaScript here\n',
+        hint: "Make <code>let likes = 0;</code> outside the listener. Inside <code>document.querySelector('#like').addEventListener('click', () => { … })</code>, add one and set the span’s <code>textContent</code>.",
+        solution: { js: "let likes = 0;\nconst count = document.querySelector('#count');\n\ndocument.querySelector('#like').addEventListener('click', () => {\n  likes = likes + 1;\n  count.textContent = likes;\n});\n" },
+        checks: [
+          { t: async (d) => { await CK.click(d.querySelector('#like')); return CK.text(d.querySelector('#count')) === '1'; }, msg: 'After one click, the count is 1.' },
+          { t: async (d) => { await CK.click(d.querySelector('#like')); await CK.click(d.querySelector('#like')); return CK.text(d.querySelector('#count')) === '3'; }, msg: 'After three clicks, the count is 3.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js05-e2', kind: 'target', tab: 'js', title: 'Make the phone menu work', height: 260,
+        task: '<p>The HTML and CSS are ready; write the JavaScript. On a phone:</p><ul><li>clicking <b>Menu</b> toggles the class <code>open</code> on the nav, which shows it;</li><li>the button’s <code>aria-expanded</code> is <code>"true"</code> when the menu is open and <code>"false"</code> when it is closed;</li><li>the button says <b>Close</b> when open and <b>Menu</b> when closed.</li></ul><p>Compare with the target at the Phone and Desktop widths. Your page is checked on a 360px phone and a 1280px desktop.</p>',
+        html: '<header class="top">\n  <a class="logo" href="#">Kaiki Tours</a>\n  <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>\n  <nav id="nav" class="nav" aria-label="Main">\n    <ul>\n      <li><a href="#">Trips</a></li>\n      <li><a href="#">Prices</a></li>\n      <li><a href="#">Book</a></li>\n    </ul>\n  </nav>\n</header>',
+        css: 'body { font-family: system-ui, sans-serif; }\n.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 1rem; background: #0b5563; border-radius: 8px; }\n.logo { color: white; font-weight: 700; text-decoration: none; }\n.menu-btn { min-height: 44px; padding: 0 1rem; font: inherit; border: 2px solid white; border-radius: 6px; background: transparent; color: white; }\n.nav { display: none; width: 100%; }\n.nav.open { display: block; }\n.nav ul { list-style: none; margin: 0; padding: 0; }\n.nav a { display: block; padding: 0.75rem 0; color: white; }\n\n@media (min-width: 700px) {\n  .menu-btn { display: none; }\n  .nav { display: block; width: auto; }\n  .nav ul { display: flex; gap: 1.5rem; }\n}',
+        js: "const button = document.querySelector('.menu-btn');\nconst nav = document.querySelector('#nav');\n\n// Your listener here\n",
+        hint: "<code>const isOpen = nav.classList.toggle('open');</code> inside the listener gives you <code>true</code> or <code>false</code>. Use it for <code>button.setAttribute('aria-expanded', isOpen)</code> and in an <code>if</code> for the button text.",
+        solution: { js: "const button = document.querySelector('.menu-btn');\nconst nav = document.querySelector('#nav');\n\nbutton.addEventListener('click', () => {\n  const isOpen = nav.classList.toggle('open');\n  button.setAttribute('aria-expanded', isOpen);\n  if (isOpen) {\n    button.textContent = 'Close';\n  } else {\n    button.textContent = 'Menu';\n  }\n});\n" },
+        checks: [
+          { w: 360, t: (d) => CK.cs(d.querySelector('.nav'), 'display') === 'none', msg: 'On a phone, the menu starts closed.' },
+          { w: 360, t: async (d) => { const b = d.querySelector('.menu-btn'); await CK.click(b); return CK.cs(d.querySelector('.nav'), 'display') !== 'none' && d.querySelector('.nav').classList.contains('open'); }, msg: 'A click on Menu opens the nav (it gets the class <code>open</code>).' },
+          { w: 360, t: (d) => { const b = d.querySelector('.menu-btn'); return b.getAttribute('aria-expanded') === 'true' && CK.text(b) === 'Close'; }, msg: 'When open, the button has <code>aria-expanded="true"</code> and says “Close”.' },
+          { w: 360, t: async (d) => { const b = d.querySelector('.menu-btn'); await CK.click(b); return CK.cs(d.querySelector('.nav'), 'display') === 'none' && b.getAttribute('aria-expanded') === 'false' && CK.text(b) === 'Menu'; }, msg: 'A second click closes it again: <code>aria-expanded="false"</code> and “Menu”.' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone, nothing scrolls sideways.' },
+          { w: 1280, t: (d) => CK.cs(d.querySelector('.menu-btn'), 'display') === 'none' && CK.cs(d.querySelector('.nav'), 'display') !== 'none', msg: 'On a desktop, the links show in a row and the button is hidden.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js05-e3', kind: 'fix', tab: 'js', title: 'The counter that does not count', height: 220,
+        task: '<p>As someone types a message, <code>#left</code> should say how many of the 100 characters are left. After typing <b>Hello</b>, it should say <b>95 characters left</b>. It does not work. Fix the two mistakes. (Click into the box and type to test it.)</p>',
+        html: '<label for="message">Your message</label>\n<textarea id="message" maxlength="100" rows="3"></textarea>\n<p id="left">100 characters left</p>',
+        css: 'label { display: block; font-weight: 600; }\ntextarea { width: 100%; font: inherit; padding: 0.5rem; }',
+        js: "const box = document.querySelector('#message');\nconst left = document.querySelector('#left');\n\nbox.addEventListener('click', () => {\n  left.textContent = 100 - box.length + ' characters left';\n});\n",
+        hint: 'Typing sends <code>input</code> events, not <code>click</code>. And the text of a field is in <code>box.value</code>, so its length is <code>box.value.length</code>.',
+        solution: { js: "const box = document.querySelector('#message');\nconst left = document.querySelector('#left');\n\nbox.addEventListener('input', () => {\n  left.textContent = 100 - box.value.length + ' characters left';\n});\n" },
+        checks: [
+          { t: async (d) => { await CK.type(d.querySelector('#message'), 'Hello'); return CK.text(d.querySelector('#left')) === '95 characters left'; }, msg: 'After typing “Hello”, it says “95 characters left”.' },
+          { t: async (d) => { await CK.type(d.querySelector('#message'), 'Kalimera, Maria!'); return CK.text(d.querySelector('#left')) === '84 characters left'; }, msg: 'It updates as the text changes: “Kalimera, Maria!” leaves 84.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'In <code>button.addEventListener(\'click\', show)</code>, when does <code>show</code> run?', options: ['Right away, once', 'Every time the button is clicked', 'Only on a desktop'], a: 1,
+          why: 'You hand the function to the browser, which calls it at every click, tap, or Enter or Space on the button.' },
+        { q: 'Why is <code>&lt;button&gt;</code> better than a clickable <code>&lt;div&gt;</code>?', options: ['It looks nicer', 'It works with the keyboard and screen readers for free', 'Divs cannot have click listeners'], a: 1,
+          why: 'A button can be reached with Tab, reacts to Enter and Space, and is announced as a button. A div does none of that.' },
+        { q: 'A counter resets to 1 at every click. What is the likely mistake?', options: ['<code>let count = 0</code> is inside the listener', 'It uses <code>textContent</code>', 'The button has no id'], a: 0,
+          why: 'A variable made inside the function is made again at every click. Keep it outside, so it remembers its value.' },
+        { q: 'What should <code>aria-expanded</code> be on a menu button while the menu is open?', options: ['<code>"open"</code>', '<code>"true"</code>', 'It is not needed'], a: 1,
+          why: '<code>aria-expanded="true"</code> tells a screen reader the menu is open; set it back to <code>"false"</code> when it closes.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        '<code>el.addEventListener(\'click\', function)</code> runs the function at every click, tap, Enter or Space.',
+        'Use <code>&lt;button type="button"&gt;</code> for things that do something; never a clickable div.',
+        'Keep values that must be remembered between clicks in a <code>let</code> outside the listener.',
+        '<code>classList.toggle()</code> switches a class and says whether it is now on. Set <code>aria-expanded</code> to match.',
+        'Text fields send <code>input</code> events; their text is in <code>.value</code>.',
+        'For a phone menu, CSS decides what shows at each width, and JavaScript only switches the state.',
+      ] },
+    ],
+  },
   p1: {
     sub: 'Put Level 1 together: a complete, responsive profile page, built by you from an empty file',
     blocks: [
@@ -4111,8 +4834,160 @@ footer {
           { w: 1280, t: (d) => { const r = d.querySelector('.profile').getBoundingClientRect(); const bw = d.documentElement.clientWidth; return Math.abs(r.left - (bw - r.right)) < 3; }, msg: 'On a desktop, the card is centred.' },
         ] },
 
+      { type: 'h', text: 'Step 2: add JavaScript' },
+      { type: 'p', html: 'Your page is finished as HTML and CSS. Now use Part J1 to add two small features that make it nicer to use. The page must still work without them: JavaScript only adds to it.' },
+      { type: 'flow', items: [
+        '<b>A light and dark switch (chapter JS5).</b> A button at the top of the card. Each click toggles the class <code>dark</code> on the <code>&lt;body&gt;</code>. The CSS for <code>body.dark</code> is ready. The button says <b>Dark mode</b> while the page is light and <b>Light mode</b> while it is dark, and its <code>aria-pressed</code> is <code>"true"</code> while dark mode is on.',
+        '<b>A copy email button (chapters JS4 and JS5).</b> Next to the email link. A click copies the address with <code>navigator.clipboard.writeText(email)</code> and then shows <b>Copied!</b> in <code>#copied</code>. If copying fails, it shows <b>Copy failed: select the address instead.</b>',
+        '<b>Check on every width.</b> The buttons must be easy to tap (44px tall) and nothing may scroll sideways on a phone.',
+      ] },
+      { type: 'tip', title: 'Copying takes a moment', html: '<code>navigator.clipboard.writeText()</code> does not finish at once; it gives back a <b>promise</b>, a note that says “I will tell you when I am done”. Add <code>.then(() =&gt; { … })</code> for what happens when it worked, and <code>.catch(() =&gt; { … })</code> for when it failed. You will learn promises properly in chapter JS14; for now, copy the pattern:<br><code>navigator.clipboard.writeText(email).then(() =&gt; { … }).catch(() =&gt; { … });</code>' },
+      { type: 'exercise', id: 'p1-js', kind: 'project', tab: 'js', title: 'Dark mode and a copy button', height: 520,
+        task: '<p>The HTML and CSS are the finished profile page, with the two buttons and the dark CSS added. Write the JavaScript for both features. Your page is tested on a <b>360px phone</b> and a <b>1280px desktop</b>, by clicking the buttons like a visitor would.</p>',
+        html: `<main>
+  <article class="profile">
+    <button type="button" id="theme" class="small" aria-pressed="false">Dark mode</button>
+    <img src="images/avatar.svg" alt="Eleni smiling, with short dark hair" width="400" height="400">
+    <h1>Eleni Georgiou</h1>
+    <p>I am a primary school teacher in Thessaloniki. I am learning to build web pages so I can make a site for my class.</p>
+    <h2>Skills</h2>
+    <ul>
+      <li>Teaching</li>
+      <li>Drawing</li>
+      <li>HTML, CSS and JavaScript</li>
+      <li>Speaking English and French</li>
+    </ul>
+    <h2>Contact</h2>
+    <p>Write to me at <a id="email" href="mailto:eleni@example.com">eleni@example.com</a>.</p>
+    <p><button type="button" id="copy" class="small">Copy email</button> <span id="copied" role="status"></span></p>
+  </article>
+</main>
+<footer>
+  <p>&copy; 2026 Eleni Georgiou</p>
+</footer>`,
+        css: `*, *::before, *::after {
+  box-sizing: border-box;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+body {
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #2b2b2b;
+  background-color: #eef1f6;
+}
+.profile {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 10%);
+}
+.profile img {
+  width: 8rem;
+  height: 8rem;
+  border-radius: 50%;
+}
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
+}
+h2 {
+  font-size: 1.25rem;
+  color: #3a5bd9;
+}
+a {
+  color: #3a5bd9;
+}
+footer {
+  text-align: center;
+  font-size: 0.875rem;
+  color: #666;
+}
+.small {
+  min-height: 44px;
+  padding: 0 1rem;
+  font: inherit;
+  border: 2px solid #3a5bd9;
+  border-radius: 999px;
+  background: transparent;
+  color: #3a5bd9;
+}
+#theme {
+  float: right;
+}
+#copied {
+  font-weight: 600;
+}
+
+/* Dark mode: used when the body has the class dark */
+body.dark {
+  color: #e8e8e8;
+  background-color: #12151c;
+}
+body.dark .profile {
+  background-color: #1e232d;
+}
+body.dark h2,
+body.dark a,
+body.dark .small {
+  color: #9db4ff;
+  border-color: #9db4ff;
+}
+body.dark footer {
+  color: #aaa;
+}`,
+        js: "// 1. The light and dark switch\n\n\n// 2. The copy email button\n",
+        hint: "For the switch: <code>const isDark = document.body.classList.toggle('dark');</code>, then <code>setAttribute('aria-pressed', isDark)</code> and an <code>if</code> for the text. For copying: read the address from the link with <code>document.querySelector('#email').textContent</code>, then use the <code>.then</code> / <code>.catch</code> pattern from the tip above.",
+        solution: { js: `// 1. The light and dark switch
+const themeButton = document.querySelector('#theme');
+
+themeButton.addEventListener('click', () => {
+  const isDark = document.body.classList.toggle('dark');
+  themeButton.setAttribute('aria-pressed', isDark);
+  if (isDark) {
+    themeButton.textContent = 'Light mode';
+  } else {
+    themeButton.textContent = 'Dark mode';
+  }
+});
+
+// 2. The copy email button
+const copyButton = document.querySelector('#copy');
+const copied = document.querySelector('#copied');
+
+copyButton.addEventListener('click', () => {
+  const email = document.querySelector('#email').textContent;
+  navigator.clipboard.writeText(email)
+    .then(() => {
+      copied.textContent = 'Copied!';
+    })
+    .catch(() => {
+      copied.textContent = 'Copy failed: select the address instead.';
+    });
+});
+` },
+        explain: 'Both features follow the JS5 pattern: find, listen, change a class or a text, and keep screen readers informed. <code>role="status"</code> on <code>#copied</code> makes screen readers read “Copied!” aloud without moving the focus. In Project 3 you will make the dark mode choice remembered between visits.',
+        checks: [
+          { w: 360, t: async (d) => { await CK.click(d.querySelector('#theme')); return d.body.classList.contains('dark'); }, msg: 'A click on the switch puts the page in dark mode (class <code>dark</code> on the body).' },
+          { w: 360, t: (d) => { const b = d.querySelector('#theme'); return b.getAttribute('aria-pressed') === 'true' && CK.text(b) === 'Light mode'; }, msg: 'In dark mode, the switch says “Light mode” and has <code>aria-pressed="true"</code>.' },
+          { w: 360, t: async (d) => { const b = d.querySelector('#theme'); await CK.click(b); return !d.body.classList.contains('dark') && b.getAttribute('aria-pressed') === 'false' && CK.text(b) === 'Dark mode'; }, msg: 'A second click goes back to light: “Dark mode” and <code>aria-pressed="false"</code>.' },
+          { w: 360, t: async (d) => { const win = d.defaultView; win.__copied = null; Object.defineProperty(win.navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { win.__copied = t; return win.Promise.resolve(); } } }); await CK.click(d.querySelector('#copy')); await CK.wait(30); return win.__copied === 'eleni@example.com' && CK.text(d.querySelector('#copied')) === 'Copied!'; }, msg: 'The copy button copies the email address and shows “Copied!”.' },
+          { w: 360, t: async (d) => { const win = d.defaultView; d.querySelector('#copied').textContent = ''; Object.defineProperty(win.navigator, 'clipboard', { configurable: true, value: { writeText: () => win.Promise.reject(new win.Error('blocked')) } }); await CK.click(d.querySelector('#copy')); await CK.wait(30); return CK.text(d.querySelector('#copied')) === 'Copy failed: select the address instead.'; }, msg: 'If copying fails, it says “Copy failed: select the address instead.”' },
+          { w: 360, t: (d) => [...d.querySelectorAll('.small')].every((b) => b.getBoundingClientRect().height >= 44), msg: 'Both buttons are at least 44px tall.' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone, nothing scrolls sideways.' },
+          { w: 1280, t: async (d) => { await CK.click(d.querySelector('#theme')); return d.body.classList.contains('dark') && CK.isColor(d.querySelector('.profile'), 'background-color', '#1e232d'); }, msg: 'On a desktop, dark mode works too, and the card turns dark.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
       { type: 'h', text: 'When you are done' },
-      { type: 'p', html: 'Copy your HTML into a file called <code>index.html</code> (inside a full skeleton from chapter 2, with the viewport line), your CSS into <code>style.css</code>, link them, and open the page on your own phone. Seeing your page on a real device is the best reward of Level 1.' },
+      { type: 'p', html: 'Copy your HTML into a file called <code>index.html</code> (inside a full skeleton from chapter 2, with the viewport line), your CSS into <code>style.css</code> and your JavaScript into <code>app.js</code>, link them (the script with <code>&lt;script src="app.js" defer&gt;&lt;/script&gt;</code> in the head), and open the page on your own phone. Seeing your page on a real device is the best reward of Level 1.' },
       { type: 'tip', title: 'Next: Level 2', html: 'Level 2 adds forms, tables and media, explains exactly which CSS rule wins when two disagree, and then spends ten chapters on layout and responsive design: Flexbox, Grid, media queries, fluid sizes and more.' },
     ],
   },
@@ -9381,10 +10256,11 @@ function mountBuildAlong(el, b) {
   el.innerHTML = `<div class="ba-top"><div class="eyebrow">🧱 Build along</div><h3 style="margin:0">${esc(b.title)}</h3>
       <div class="ba-steps" role="group" aria-label="Steps">${b.steps.map((s, k) => `<button type="button" data-k="${k}" aria-label="Step ${k + 1}: ${esc(s.title)}">${k + 1}</button>`).join('')}</div>
       <div class="ba-text" aria-live="polite"></div></div>
-    ${b.cssMode ? '<div class="pg-label">CSS</div>' : ''}
+    ${b.cssMode ? '<div class="pg-label">CSS</div>' : b.jsMode ? '<div class="pg-label">JavaScript</div>' : ''}
     <pre class="code"><code></code></pre>
-    ${!b.cssMode && b.steps.some((st) => st.css) ? '<div class="ba-css" hidden><div class="pg-label">CSS</div><pre class="code"><code></code></pre></div>' : ''}
+    ${!b.cssMode && !b.jsMode && b.steps.some((st) => st.css) ? '<div class="ba-css" hidden><div class="pg-label">CSS</div><pre class="code"><code></code></pre></div>' : ''}
     ${b.cssMode ? '<details class="ba-html"><summary>Show the HTML (it stays the same)</summary><pre class="code"><code>' + highlightHTML(b.html) + '</code></pre></details>' : ''}
+    ${b.jsMode ? `<details class="ba-html"><summary>Show the HTML${b.css ? ' and CSS' : ''} (they stay the same)</summary><pre class="code"><code>${highlightHTML(b.html)}</code></pre>${b.css ? `<pre class="code"><code>${highlightCSS(b.css)}</code></pre>` : ''}</details>` : ''}
     <div class="pg-label">Result</div>
     <div class="preview"></div>
     <div class="ba-nav"><button type="button" class="btn ghost prev">← Back</button><button type="button" class="btn next">Next step →</button></div>`;
@@ -9393,10 +10269,10 @@ function mountBuildAlong(el, b) {
   function show(k) {
     i = k; seen.add(k);
     const step = b.steps[k];
-    const src = (st) => (b.cssMode ? st.css : st.code);
+    const src = (st) => (b.cssMode ? st.css : b.jsMode ? st.js : st.code);
     const before = k ? lineSet(src(b.steps[k - 1])) : new Set();
     const lines = src(step).split('\n').map((l) => {
-      const h = b.cssMode ? highlightCSS(l) : highlightHTML(l);
+      const h = b.cssMode ? highlightCSS(l) : b.jsMode ? highlightJS(l) : highlightHTML(l);
       return k && l.trim() && !before.has(l.trimEnd()) ? `<mark class="new">${h}</mark>` : h;
     });
     $('pre.code code', el).innerHTML = lines.join('\n');
@@ -9411,7 +10287,7 @@ function mountBuildAlong(el, b) {
     }
     $('.ba-text', el).innerHTML = `<h3>Step ${k + 1} of ${b.steps.length}: ${esc(step.title)}</h3><p>${step.text}</p>`;
     const js = step.js !== undefined ? step.js : b.js;
-    pv.show(b.cssMode ? buildDoc(b.html, step.css, b.full, js) : buildDoc(step.code, step.css, b.full, js));
+    pv.show(b.jsMode ? buildDoc(b.html, b.css, b.full, step.js) : b.cssMode ? buildDoc(b.html, step.css, b.full, js) : buildDoc(step.code, step.css, b.full, js));
     el.querySelectorAll('.ba-steps button').forEach((x) => {
       const n = +x.dataset.k;
       x.classList.toggle('seen', seen.has(n));
