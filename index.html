@@ -666,6 +666,14 @@ const COURSE = [
       { id: 'js17', n: 'JS17', title: 'JavaScript and accessibility', min: 30, ready: true },
       { id: 'js18', n: 'JS18', title: 'Debugging and quality', min: 30, ready: true },
       { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 160, project: true, ready: true },
+    ]},
+    { name: 'Part T · TypeScript', items: [
+      { id: 'ts01', n: 'TS1', title: 'Why TypeScript', min: 25 },
+      { id: 'ts02', n: 'TS2', title: 'Basic types', min: 30 },
+      { id: 'ts03', n: 'TS3', title: 'Objects and type aliases', min: 30 },
+      { id: 'ts04', n: 'TS4', title: 'Null safety and narrowing', min: 30 },
+      { id: 'ts05', n: 'TS5', title: 'Generics and the DOM', min: 30 },
+      { id: 'ts06', n: 'TS6', title: 'TypeScript in real projects', min: 30 },
       { id: 'p4', n: 'P4', title: 'Project 4 · Ferry timetable app', min: 150, project: true, ready: true },
     ]},
   ]},
@@ -777,6 +785,9 @@ const CK = {
   },
   /* Change the width of the test page, as when a phone turns or a window is resized. */
   resize: (d, w) => { d.defaultView.frameElement.style.width = w + 'px'; return CK.wait(120); },
+  /* TypeScript: the type errors (texts), and the learner's TypeScript as written */
+  typeErrors: (d) => (d.defaultView.__errors || []).filter((x) => x.type).map((x) => x.text),
+  ts: (d, file = 'main.ts') => ((d.defaultView.__tsInfo || {}).src || {})[file] || '',
   /* the learner's JavaScript, as written */
   js: (d) => { const s = [...d.querySelectorAll('script:not([data-js-line0])')].pop(); return s ? s.textContent : ''; },
   /* how many degrees an element is turned by its transform */
@@ -12835,7 +12846,7 @@ function highlightCSS(src) {
 }
 /* A small JavaScript highlighter: comments, strings, numbers and keywords. */
 function highlightJS(src) {
-  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:\\[\s\S]|[^`\\])*`|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|\b(\d+(?:\.\d+)?)\b|\b(const|let|var|function|return|if|else|for|of|in|while|do|break|continue|new|class|extends|import|export|from|default|async|await|try|catch|finally|throw|typeof|instanceof|true|false|null|undefined|this|switch|case)\b/g;
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:\\[\s\S]|[^`\\])*`|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|\b(\d+(?:\.\d+)?)\b|\b(const|let|var|function|return|if|else|for|of|in|while|do|break|continue|new|class|extends|import|export|from|default|async|await|try|catch|finally|throw|typeof|instanceof|true|false|null|undefined|this|switch|case|type|interface|readonly|as|keyof|enum|implements|unknown|never|any|number|string|boolean|void)\b/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
     out += esc(src.slice(last, m.index));
@@ -12845,7 +12856,7 @@ function highlightJS(src) {
   }
   return out + esc(src.slice(last));
 }
-const hl = (code, lang) => (lang === 'css' ? highlightCSS(code) : lang === 'js' ? highlightJS(code) : highlightHTML(code));
+const hl = (code, lang) => (lang === 'css' ? highlightCSS(code) : lang === 'js' || lang === 'ts' ? highlightJS(code) : highlightHTML(code));
 
 /* A small, safe HTML highlighter: works on the escaped text. */
 function highlightHTML(src) {
@@ -13083,8 +13094,9 @@ const BASE_CSS = '@layer preview-base{body{font-family:system-ui,-apple-system,"
 
 /* Turn the learner's code into a full document for an iframe.
    full: the code is already a whole page (chapter 2 onwards), so do not wrap it. */
-function buildDoc(html, css, full, js, files) {
-  const style = `<style>${BASE_CSS}</style>` + (css ? `<style>${css}</style>` : '') + (js !== undefined ? JS_PRELUDE : '');
+function buildDoc(html, css, full, js, files, info) {
+  const tsInfo = info ? `<script>window.__tsInfo = ${JSON.stringify(info).replace(/</g, '\\u003c')};<\/script>` : '';
+  const style = `<style>${BASE_CSS}</style>` + (css ? `<style>${css}</style>` : '') + (js !== undefined ? tsInfo + JS_PRELUDE : '');
   let doc;
   if (full) {
     const headTag = /<head(\s[^>]*)?>/i;
@@ -13113,6 +13125,142 @@ function buildDoc(html, css, full, js, files) {
   return before.replace('data-js-line0="0"', `data-js-line0="${line0}"`) + js.replace(/<\/script/gi, '<\\/script') + '\n<\/script>' + doc.slice(at);
 }
 const hasJS = (doc) => doc.includes('data-js-line0=');
+
+/* ============================================================
+   TypeScript: the official compiler runs in the browser, loaded only when a page needs it.
+   It checks the learner's code (strict mode) and turns it into JavaScript for the preview.
+   ============================================================ */
+let tsLoading = null;
+function loadTS() {
+  if (!tsLoading) {
+    tsLoading = Promise.all([
+      new Promise((ok, fail) => { const s = document.createElement('script'); s.src = 'vendor/typescript.min.js'; s.onload = ok; s.onerror = fail; document.head.append(s); }),
+      fetch('vendor/ts-libs.json').then((r) => r.json()),
+    ]).then(([, libs]) => makeTS(window.ts, libs));
+    tsLoading.catch(() => { tsLoading = null; });
+  }
+  return tsLoading;
+}
+function makeTS(ts, LIBS) {
+  const opts = {
+    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
+    moduleDetection: ts.ModuleDetectionKind.Force, strict: true, noEmit: true, allowImportingTsExtensions: true,
+    lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], skipLibCheck: true, types: [],
+  };
+  const libFiles = {};
+  const base = (f) => f.replace(/^.*\//, '');
+  function check(sources) {
+    const own = (f) => f.replace(/^\//, '');
+    const host = {
+      fileExists: (f) => own(f) in sources || base(f) in LIBS,
+      readFile: (f) => (own(f) in sources ? sources[own(f)] : LIBS[base(f)]),
+      getSourceFile: (f, lang) => {
+        if (own(f) in sources) return ts.createSourceFile(own(f), sources[own(f)], lang);
+        const lib = base(f);
+        if (lib in LIBS) return libFiles[lib] || (libFiles[lib] = ts.createSourceFile(lib, LIBS[lib], lang));
+        return undefined;
+      },
+      getDefaultLibFileName: () => 'lib.d.ts', getDefaultLibLocation: () => '/', writeFile: () => {},
+      getCurrentDirectory: () => '/', getDirectories: () => [], getCanonicalFileName: (f) => f,
+      useCaseSensitiveFileNames: () => true, getNewLine: () => '\n',
+    };
+    const program = ts.createProgram(Object.keys(sources).map((n) => '/' + n), opts, host);
+    return [...program.getSyntacticDiagnostics(), ...program.getSemanticDiagnostics()].map((d) => {
+      const p = d.file && d.start !== undefined ? d.file.getLineAndCharacterOfPosition(d.start) : { line: 0, character: 0 };
+      return { file: d.file ? own(d.file.fileName) : 'main.ts', line: p.line + 1, col: p.character + 1, code: d.code, text: ts.flattenDiagnosticMessageText(d.messageText, ' ') };
+    });
+  }
+  /* TypeScript → JavaScript, plus a list: line of the JavaScript → line of the TypeScript (from the source map). */
+  function transpile(src, name) {
+    const r = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, sourceMap: true }, fileName: name, reportDiagnostics: false });
+    const code = r.outputText
+      .replace(/\n\/\/# sourceMappingURL=.*$/, '')
+      .replace(/^export \{\};\s*$/m, '')
+      .replace(/((?:from|import)\s*\(?\s*)(['"])\.\/([\w-]+)(?:\.ts|\.js)?\2/g, '$1$2./$3.js$2');
+    return { code, map: lineMap(JSON.parse(r.sourceMapText).mappings) };
+  }
+  return { check, transpile, version: ts.version };
+}
+/* Read the "mappings" of a source map: for each JavaScript line, the TypeScript line it came from. */
+function lineMap(mappings) {
+  const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const out = [];
+  let srcLine = 0;
+  mappings.split(';').forEach((line, i) => {
+    let first = null;
+    line.split(',').filter(Boolean).forEach((seg) => {
+      const v = [];
+      let shift = 0, value = 0;
+      for (const ch of seg) {
+        const d = B64.indexOf(ch);
+        value += (d & 31) << shift;
+        if (d & 32) { shift += 5; } else { v.push(value & 1 ? -(value >> 1) : value >> 1); value = 0; shift = 0; }
+      }
+      if (v.length >= 3) { srcLine += v[2]; if (first === null) first = srcLine; }
+    });
+    out[i] = first === null ? 0 : first + 1;
+  });
+  return out;
+}
+const tsFileNames = (files) => Object.keys(files || {}).filter((n) => n.endsWith('.ts'));
+const usesTS = (c) => c.ts !== undefined || tsFileNames(c.files).length > 0;
+/* Check and compile the TypeScript of a page; the result goes to buildDoc as plain JavaScript. */
+async function tsPrepare(c) {
+  const T = await loadTS();
+  const sources = { 'main.ts': c.ts || '' };
+  tsFileNames(c.files).forEach((n) => { sources[n] = c.files[n]; });
+  const errors = T.check(sources);
+  const files = {}, maps = {};
+  Object.entries(c.files || {}).forEach(([n, src]) => { if (!n.endsWith('.ts')) files[n] = src; });
+  let js = '';
+  for (const [n, src] of Object.entries(sources)) {
+    const r = T.transpile(src, n);
+    if (n === 'main.ts') { js = r.code; maps['main.ts'] = r.map; } else { files[n.replace(/\.ts$/, '.js')] = r.code; maps[n] = r.map; }
+  }
+  return { html: c.html, css: c.css, js, files: Object.keys(files).length ? files : undefined, info: { errors, maps, src: sources } };
+}
+/* Build the preview document for a page, compiling TypeScript first when there is some. */
+async function docFor(c, full) {
+  if (!usesTS(c)) return buildDoc(c.html, c.css, full, c.js, c.files);
+  const p = await tsPrepare(c);
+  return buildDoc(p.html, p.css, full, p.js, p.files, p.info);
+}
+/* Show a page in a preview. A newer call wins over a slower older one (TypeScript takes a moment). */
+function showIn(pv, c, full) {
+  const k = (pv.__seq = (pv.__seq || 0) + 1);
+  if (usesTS(c) && !pv.__shown) pv.show(buildDoc('<p style="font: 16px system-ui, sans-serif; color: #5a6270">Loading TypeScript…</p>', ''));
+  return docFor(c, full).then((d) => { if (k === pv.__seq) { pv.__shown = true; pv.show(d); } return d; },
+    () => { if (k === pv.__seq) pv.show(buildDoc('<p style="font: 16px system-ui, sans-serif; color: #b3261e">TypeScript could not be loaded. Check your connection and reload the page.</p>', '')); });
+}
+const TS_HELP = {
+  2322: 'The value does not fit the declared type. Change the value, or the type if the value is right.',
+  2345: 'A function got an argument of the wrong type. Check what the function expects, and convert the value if needed, for example with Number(text).',
+  2339: 'This property does not exist on that type. Check the spelling, or narrow the type first, for example with instanceof HTMLInputElement.',
+  2551: 'This property does not exist. TypeScript suggests the name you probably meant.',
+  2304: 'This name does not exist here. Check the spelling, or declare or import it first.',
+  2552: 'This name does not exist here. TypeScript suggests the name you probably meant.',
+  18047: 'This value can be null, for example when querySelector finds nothing. Check it first with if, or use ?.',
+  18048: 'This value can be undefined. Check it first, or give a default with ??.',
+  2531: 'This value can be null. Check it first with if, or use ?.',
+  2532: 'This value can be undefined. Check it first, or give a default with ??.',
+  7006: 'This parameter has no type, so TypeScript cannot check it. Add one, for example (price: number).',
+  7005: 'This variable has no type, so TypeScript cannot check it. Add a type annotation.',
+  7034: 'This variable has no type, so TypeScript cannot check it. Add a type annotation.',
+  2554: 'The function is called with the wrong number of arguments.',
+  2741: 'An object is missing a property that its type requires. Add it, or make it optional with ? in the type.',
+  2353: 'This object has a property that its type does not know. Check the spelling.',
+  2367: 'This comparison can never be true: the two types never overlap. Check what you compare.',
+  2588: 'This is a const, so it cannot get a new value. Use let if it must change.',
+  2365: 'This operator cannot be used with these types, for example + between a number and an object.',
+  2362: 'Only numbers can be used here. Convert the value with Number().',
+  2363: 'Only numbers can be used here. Convert the value with Number().',
+  2769: 'None of the ways to call this function fits these arguments. Check their types.',
+};
+function explainTS(code) {
+  if (TS_HELP[code]) return TS_HELP[code];
+  if (code < 2000) return 'TypeScript cannot read this line: check brackets, commas and quotes.';
+  return 'TypeScript found a value that does not fit its type. The message says what was expected and what was found.';
+}
 
 /* Runs inside a preview before the learner's script: it copies console messages
    and errors to the page around it, and keeps them for the checks (window.__logs). */
@@ -13151,8 +13299,9 @@ const JS_PRELUDE = `<script data-js-line0="0">(function () {
     if (typeof v === 'string') return v;
     try { return v instanceof Element ? '<' + v.tagName.toLowerCase() + (v.id ? '#' + v.id : '') + (v.className && typeof v.className === 'string' ? '.' + v.className.trim().split(/\\s+/).join('.') : '') + '>' : JSON.stringify(v); } catch (e) { return String(v); }
   }
-  function send(kind, text, line) {
+  function send(kind, text, line, type) {
     var item = { kind: kind, text: text, line: line || 0 };
+    if (type) item.type = true;
     (kind === 'error' ? window.__errors : window.__logs).push(item);
     try { parent.postMessage({ cssSchoolConsole: true, item: item }, '*'); } catch (e) {}
   }
@@ -13164,13 +13313,24 @@ const JS_PRELUDE = `<script data-js-line0="0">(function () {
   console.assert = function (ok) { if (!ok) send('error', 'Assertion failed: ' + [].slice.call(arguments, 1).map(show).join(' ')); };
   var counts = {};
   console.count = function (l) { l = l === undefined ? 'default' : String(l); counts[l] = (counts[l] || 0) + 1; send('log', l + ': ' + counts[l]); };
+  /* TypeScript: the type errors found before the page ran, and line numbers of the TypeScript. */
+  var ti = window.__tsInfo;
+  var tsLine = function (file, n) { var m = ti && ti.maps[file]; return m && m[n - 1] ? m[n - 1] : n; };
+  if (ti) ti.errors.forEach(function (x) {
+    send('error', 'Type error TS' + x.code + ': ' + x.text + (x.file !== 'main.ts' ? ' (in ' + x.file + ', line ' + x.line + ')' : ''), x.file === 'main.ts' ? x.line : 0, true);
+  });
   window.addEventListener('error', function (e) {
     var where = e.lineno >= line0 ? e.lineno - line0 + 1 : 0;
+    if (ti && where) where = tsLine('main.ts', where);
     if (e.filename && e.filename.indexOf('data:') === 0) {
       /* an error inside one of the extra files: name the file */
       try {
         var m = JSON.parse(document.querySelector('script[type=importmap]').textContent).imports;
-        for (var k in m) if (m[k] === e.filename) { send('error', e.message + ' (in ' + k.slice(3) + ', line ' + e.lineno + ')', 0); return; }
+        for (var k in m) if (m[k] === e.filename) {
+          var name = k.slice(3), tsName = name.replace(/\\.js$/, '.ts'), ln = e.lineno;
+          if (ti && ti.maps[tsName]) { name = tsName; ln = tsLine(tsName, ln); }
+          send('error', e.message + ' (in ' + name + ', line ' + ln + ')', 0); return;
+        }
       } catch (x) {}
     }
     send('error', e.message, where);
@@ -13191,6 +13351,7 @@ const JS_PRELUDE = `<script data-js-line0="0">(function () {
 function explainError(text) {
   const t = String(text);
   let m;
+  if ((m = t.match(/^Type error TS(\d+)/))) return explainTS(+m[1]);
   if ((m = t.match(/Cannot read properties of (null|undefined) \(reading '([^']+)'\)/))) return `You used .${m[2]} on something that is ${m[1]}. ` + (m[1] === 'null' ? 'Often a querySelector found nothing: check the selector, and that the element exists in the HTML.' : 'Often a list index is past the end (the last index is length - 1), or a property or variable was never set.');
   if ((m = t.match(/Cannot set properties of (null|undefined) \(setting '([^']+)'\)/))) return `You set .${m[2]} on something that is ${m[1]}. Check that the element was found.`;
   if ((m = t.match(/(\w+) is not defined/))) return `“${m[1]}” does not exist here. Check the spelling (capitals count), or declare it with const or let first.`;
@@ -13268,7 +13429,7 @@ function devicePreview(box, opts = {}) {
 function makeEditors(box, code, onChange) {
   /* Extra JavaScript files (modules) get a tab each, named after the file: "f:format.js". */
   const fileNames = Object.keys(code.files || {});
-  const langs = ['html', ...(code.css !== undefined ? ['css'] : []), ...(code.js !== undefined ? ['js'] : []), ...fileNames.map((n) => 'f:' + n)];
+  const langs = ['html', ...(code.css !== undefined ? ['css'] : []), ...(code.js !== undefined ? ['js'] : []), ...(code.ts !== undefined ? ['ts'] : []), ...fileNames.map((n) => 'f:' + n)];
   const first = langs.includes(code.tab) ? code.tab : langs[0];
   const label = (l) => (l.startsWith('f:') ? l.slice(2) : l.toUpperCase());
   const tabs = langs.length > 1
@@ -13302,7 +13463,7 @@ function makeEditors(box, code, onChange) {
     bindTabs(root) { root.querySelectorAll('.pg-tab').forEach((b) => b.addEventListener('click', () => select(b.dataset.lang))); },
     get() {
       const files = fileNames.length ? Object.fromEntries(fileNames.map((n) => [n, ta['f:' + n].value])) : undefined;
-      return { html: ta.html.value, css: ta.css ? ta.css.value : '', js: ta.js ? ta.js.value : undefined, files };
+      return { html: ta.html.value, css: ta.css ? ta.css.value : '', js: ta.js ? ta.js.value : undefined, ts: ta.ts ? ta.ts.value : undefined, files };
     },
     set(c) { Object.entries(ta).forEach(([l, t]) => { t.value = valueOf(c, l); fitRows(t); }); onChange(); },
   };
@@ -13316,12 +13477,12 @@ function mountPlayground(el, b) {
     <div class="pg-label">Result · change the code above and watch it update</div>
     <div class="preview"></div>`;
   const pv = devicePreview($('.preview', el), { height: b.height || 320, width: b.width || 360, title: 'Playground result' });
-  const run = () => { const c = ed.get(); pv.show(buildDoc(c.html, c.css, b.full, c.js, c.files)); };
+  const run = () => showIn(pv, ed.get(), b.full);
   const ed = makeEditors($('.editors', el), b, run);
   $('.tabs-slot', el).outerHTML = ed.tabs;
   ed.bindTabs(el);
   $('.reset', el).addEventListener('click', () => ed.set(b));
-  if (b.js !== undefined) {
+  if (b.js !== undefined || b.ts !== undefined) {
     $('.reset', el).insertAdjacentHTML('beforebegin', '<button type="button" class="small-btn run">▶ Run again</button>');
     $('.run', el).addEventListener('click', run);
   }
@@ -13335,7 +13496,7 @@ function mountBuildAlong(el, b) {
   el.innerHTML = `<div class="ba-top"><div class="eyebrow">🧱 Build along</div><h3 style="margin:0">${esc(b.title)}</h3>
       <div class="ba-steps" role="group" aria-label="Steps">${b.steps.map((s, k) => `<button type="button" data-k="${k}" aria-label="Step ${k + 1}: ${esc(s.title)}">${k + 1}</button>`).join('')}</div>
       <div class="ba-text" aria-live="polite"></div></div>
-    ${b.cssMode ? '<div class="pg-label">CSS</div>' : b.jsMode ? `<div class="pg-label">${b.files ? 'main.js (the JS tab)' : 'JavaScript'}</div>` : ''}
+    ${b.cssMode ? '<div class="pg-label">CSS</div>' : b.jsMode ? `<div class="pg-label">${b.ts ? (b.files ? 'main.ts (the TS tab)' : 'TypeScript') : b.files ? 'main.js (the JS tab)' : 'JavaScript'}</div>` : ''}
     <pre class="code main-code"><code></code></pre>
     ${b.jsMode && b.files ? '<div class="ba-files"></div>' : ''}
     ${!b.cssMode && !b.jsMode && b.steps.some((st) => st.css) ? '<div class="ba-css" hidden><div class="pg-label">CSS</div><pre class="code"><code></code></pre></div>' : ''}
@@ -13375,7 +13536,8 @@ function mountBuildAlong(el, b) {
     }
     $('.ba-text', el).innerHTML = `<h3>Step ${k + 1} of ${b.steps.length}: ${esc(step.title)}</h3><p>${step.text}</p>`;
     const js = step.js !== undefined ? step.js : b.js;
-    pv.show(b.jsMode ? buildDoc(b.html, b.css, b.full, step.js, step.files || b.files) : b.cssMode ? buildDoc(b.html, step.css, b.full, js) : buildDoc(step.code, step.css, b.full, js));
+    if (b.jsMode && b.ts) showIn(pv, { html: b.html, css: b.css, ts: step.js, files: step.files || b.files }, b.full);
+    else pv.show(b.jsMode ? buildDoc(b.html, b.css, b.full, step.js, step.files || b.files) : b.cssMode ? buildDoc(b.html, step.css, b.full, js) : buildDoc(step.code, step.css, b.full, js));
     el.querySelectorAll('.ba-steps button').forEach((x) => {
       const n = +x.dataset.k;
       x.classList.toggle('seen', seen.has(n));
@@ -13435,6 +13597,7 @@ function mountExercise(el, b) {
   if (b.solution.html === undefined) b.solution.html = b.html; /* CSS-only solutions keep the start HTML */
   if (b.solution.css === undefined) b.solution.css = b.css; /* HTML-only solutions keep the start CSS */
   if (b.solution.js === undefined) b.solution.js = b.js; /* and the start JavaScript */
+  if (b.solution.ts === undefined) b.solution.ts = b.ts; /* and the start TypeScript */
   if (b.files) b.solution.files = { ...b.files, ...(b.solution.files || {}) };
   const [cls, kindName] = EX_KINDS[b.kind];
   const solved = () => state.ex && state.ex[b.id];
@@ -13461,21 +13624,22 @@ function mountExercise(el, b) {
   let tv = null;
   if (b.kind === 'target' || b.kind === 'project') {
     tv = devicePreview($('.target-view', el), { height: b.height || 260, width: b.width || 360, title: 'Target page' });
-    tv.show(buildDoc(b.solution.html, b.solution.css, b.full, b.solution.js, b.solution.files));
+    showIn(tv, b.solution, b.full);
     tv.onWidth((w) => pv.setWidth(w, true));
     pv.onWidth((w) => tv.setWidth(w, true));
   }
-  const start = { html: b.html, css: b.css, js: b.js, files: b.files, tab: b.tab };
-  const doc = () => { const c = ed.get(); return buildDoc(c.html, c.css, b.full, c.js, c.files); };
-  const ed = makeEditors($('.editors', el), start, () => pv.show(doc()));
+  const start = { html: b.html, css: b.css, js: b.js, ts: b.ts, files: b.files, tab: b.tab };
+  const doc = () => docFor(ed.get(), b.full);
+  const ed = makeEditors($('.editors', el), start, () => showIn(pv, ed.get(), b.full));
   $('.tabs-slot', el).outerHTML = ed.tabs;
   ed.bindTabs(el);
-  pv.show(doc());
+  showIn(pv, ed.get(), b.full);
 
   const report = $('.report', el);
   $('.check', el).addEventListener('click', async () => {
     report.innerHTML = '<p class="results-summary">Checking…</p>';
-    const res = await runChecks(doc(), b.checks);
+    let res;
+    try { res = await runChecks(await doc(), b.checks); } catch (e) { report.innerHTML = '<p class="results-summary bad">TypeScript could not be loaded. Check your connection and try again.</p>'; return; }
     const allOk = res.every((r) => r.ok);
     const multiW = new Set(res.map((r) => r.w)).size > 1;
     report.innerHTML = `<p class="results-summary ${allOk ? 'ok' : 'bad'}">${allOk ? '🎉 Well done! Everything is right.' : `${res.filter((r) => r.ok).length} of ${res.length} checks pass. Fix the ones marked ✗ and check again.`}</p>
@@ -13496,6 +13660,7 @@ function mountExercise(el, b) {
       ${b.solution.html !== b.html ? `<pre class="code"><code>${highlightHTML(b.solution.html)}</code></pre>` : ''}
       ${b.solution.css && b.solution.css !== b.css ? `<pre class="code"><code>${highlightCSS(b.solution.css)}</code></pre>` : ''}
       ${b.solution.js ? `<pre class="code"><code>${highlightJS(b.solution.js)}</code></pre>` : ''}
+      ${b.solution.ts ? `<pre class="code"><code>${highlightJS(b.solution.ts)}</code></pre>` : ''}
       ${Object.entries(b.solution.files || {}).filter(([n, src]) => src !== (b.files || {})[n]).map(([n, src]) => `<div class="pg-label">${esc(n)}</div><pre class="code"><code>${highlightJS(src)}</code></pre>`).join('')}
       ${b.explain ? `<p>${b.explain}</p>` : ''}
       <p><button type="button" class="small-btn use-sol">Put it in the editor</button></p></aside>`;
