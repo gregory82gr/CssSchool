@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CSS School · Learn HTML, CSS and JavaScript, step by step</title>
+<title>Web School · Learn HTML, CSS, JavaScript and TypeScript, step by step</title>
 <meta name="description" content="A free course that teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, with responsive design at its heart.">
 <style>
 /* ============================================================
-   CSS School · one page, no install
+   Web School · one page, no install
    Theme: light by default, dark on request or by system setting
    ============================================================ */
 :root {
@@ -557,7 +557,7 @@ mark.new { background: color-mix(in srgb, var(--good) 22%, transparent); color: 
 
 <header class="topbar">
   <button class="icon-btn menu-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false" aria-label="Open the course menu">☰</button>
-  <a class="brand" href="#overview"><span class="brand-mark">&lt;/&gt;</span><span>CSS School</span></a>
+  <a class="brand" href="#overview"><span class="brand-mark">&lt;/&gt;</span><span>Web School</span></a>
   <span class="spacer"></span>
   <button class="icon-btn" id="themeBtn" aria-label="Switch between light and dark theme">◐ <span class="theme-label">Theme</span></button>
 </header>
@@ -4825,10 +4825,10 @@ body {
         ] },
       { type: 'exercise', id: 'ch11-e2', kind: 'target', title: 'A welcome banner', tab: 'css', height: 260,
         task: '<p>Style the banner to match the target:</p><ul><li>a <b>linear gradient</b> background from <code>#3a5bd9</code> to <code>#7a4fd6</code>, going <b>to right</b>;</li><li>white text, <code>2rem</code> padding;</li><li>corners rounded by <code>16px</code>;</li><li>a soft shadow: <code>0 8px 24px rgb(0 0 0 / 20%)</code>.</li></ul>',
-        html: '<div class="banner">\n  <h1>Welcome to CSS School</h1>\n  <p>Learn to build pages that work on every screen.</p>\n</div>',
+        html: '<div class="banner">\n  <h1>Welcome to Web School</h1>\n  <p>Learn to build pages that work on every screen.</p>\n</div>',
         css: '',
         hint: '<code>background-image: linear-gradient(to right, #3a5bd9, #7a4fd6);</code> is the gradient. Then <code>color</code>, <code>padding</code>, <code>border-radius</code> and <code>box-shadow</code>.',
-        solution: { html: '<div class="banner">\n  <h1>Welcome to CSS School</h1>\n  <p>Learn to build pages that work on every screen.</p>\n</div>', css: '.banner {\n  background-image: linear-gradient(to right, #3a5bd9, #7a4fd6);\n  color: white;\n  padding: 2rem;\n  border-radius: 16px;\n  box-shadow: 0 8px 24px rgb(0 0 0 / 20%);\n}' },
+        solution: { html: '<div class="banner">\n  <h1>Welcome to Web School</h1>\n  <p>Learn to build pages that work on every screen.</p>\n</div>', css: '.banner {\n  background-image: linear-gradient(to right, #3a5bd9, #7a4fd6);\n  color: white;\n  padding: 2rem;\n  border-radius: 16px;\n  box-shadow: 0 8px 24px rgb(0 0 0 / 20%);\n}' },
         checks: [
           { t: (d) => { const v = CK.cs(d.querySelector('.banner'), 'background-image'); return /linear-gradient\(to right/.test(v) && v.includes(CK.color(d, '#3a5bd9')) && v.includes(CK.color(d, '#7a4fd6')); }, msg: 'The background is a gradient to the right, from #3a5bd9 to #7a4fd6.' },
           { t: (d) => CK.isColor(d.querySelector('.banner h1'), 'color', 'white') && CK.cs(d.querySelector('.banner'), 'padding-top') === '32px', msg: 'The text is white, and the padding is 2rem.' },
@@ -10817,7 +10817,7 @@ check('money(0)', money(0), '€0.00');` },
         ] },
 
       { type: 'h', text: 'You built an app' },
-      { type: 'p', html: 'Look at your app at every width, with the keyboard only, and with a screen reader if you can. It loads real data, handles slow and broken networks, remembers what people chose, and tells everyone what changed. That is the work of a front-end developer. <b>Congratulations on finishing CSS School!</b>' },
+      { type: 'p', html: 'Look at your app at every width, with the keyboard only, and with a screen reader if you can. It loads real data, handles slow and broken networks, remembers what people chose, and tells everyone what changed. That is the work of a front-end developer. <b>Congratulations on finishing Web School!</b>' },
       { type: 'p', html: 'Where to go next: put your projects online (GitHub Pages and Netlify are free), add a service worker to this app, move it into a Vite project (chapter TS6), and try a test runner such as Vitest on <b>format.ts</b>. When you are comfortable, a framework such as React, Vue or Svelte will feel familiar: it is the same idea of state and one function that draws the page.' },
       { type: 'takeaways', items: [
         'Keep data and choices in variables, and let one function draw the page from them.',
@@ -13775,7 +13775,7 @@ function renderOverview() {
   <section class="hero">
     <div class="eyebrow">Free course · HTML, CSS, JavaScript and TypeScript</div>
     <h1>Learn to build web pages that work on every screen</h1>
-    <p class="sub">CSS School teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, one small step at a time. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
+    <p class="sub">Web School teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, one small step at a time. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
     <div class="hero-actions">
       <a class="btn" href="#${firstOpen.id}">${started ? 'Continue' : 'Start'}: ${esc(firstOpen.title)}</a>
       <a class="btn ghost" href="#ch26">Jump to responsive design</a>
@@ -13812,7 +13812,7 @@ function renderOverview() {
 
   <h2>Your progress</h2>
   <p>Your progress is saved in this browser only. Nothing is sent anywhere, and you do not need an account. Mark a chapter as done at the end of it, and a ✓ appears in the menu.</p>
-  <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
+  <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
 }
 
 function renderBlock(b) {
@@ -13884,7 +13884,7 @@ function renderChapter(it) {
     <button class="btn ${done ? 'done' : ''}" id="doneBtn" aria-pressed="${done}">${done ? '✓ Marked as done' : 'Mark this chapter as done'}</button>
   </div>
   ${next ? `<a class="card next-card" href="#${next.id}"><div class="eyebrow">Next${next.ready ? '' : ' · coming soon'}</div><b>${next.project ? '' : `Chapter ${next.n}, `}${esc(next.title)}</b></a>` : ''}
-  <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
+  <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
 }
 
 /* ============================================================
@@ -14655,7 +14655,7 @@ function renderLab() {
   <h2>One width, in detail</h2>
   <p>Drag the slider slowly from narrow to wide and watch for the moment something breaks: that is where a breakpoint is needed.</p>
   <div class="pg"><div class="preview lab-big"></div></div>
-  <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
+  <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
 }
 
 function mountLab(page) {
@@ -14868,7 +14868,7 @@ function renderGlossary() {
     </div>`).join('')}
   </dl>
   <p class="gl-none" hidden>No word matches. Try a shorter search.</p>
-  <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
+  <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
 }
 function mountGlossary(page) {
   const input = $('#glFilter', page), items = [...page.querySelectorAll('.gl-item')];
@@ -14891,7 +14891,7 @@ function renderHelp() {
   return `
   <div class="eyebrow">More</div>
   <h1>Help</h1>
-  <p class="sub">How to use CSS School: moving around, the interactive parts, JavaScript previews, and your saved progress.</p>
+  <p class="sub">How to use Web School: moving around, the interactive parts, JavaScript previews, and your saved progress.</p>
 
   <h2>Finding your way</h2>
   <ul>
@@ -14931,7 +14931,7 @@ function renderHelp() {
     <li>If a preview looks empty, check your code for a missing <code>&gt;</code>, <code>}</code> or closing quote. A small mistake can hide everything after it.</li>
     <li>If your JavaScript does nothing, look at the <b>Console</b> panel first: the first error is the one to fix. Chapter <a href="#js18">JS18</a> shows a method for any bug.</li>
   </ul>
-  <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
+  <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
 }
 function mountHelp(page) {
   const btn = $('#resetProgress', page);
@@ -14953,7 +14953,7 @@ function renderAbout() {
   const count = (lv) => { let c = 0, p = 0; lv.parts.forEach((pt) => pt.items.forEach((i) => (i.project ? p++ : c++))); return [c, p]; };
   return `
   <div class="eyebrow">More</div>
-  <h1>About CSS School</h1>
+  <h1>About Web School</h1>
   <p class="sub">A free course in HTML, CSS, JavaScript and TypeScript, in clear and simple English, with responsive design in every chapter.</p>
 
   <h2>Who it is for</h2>
@@ -14978,7 +14978,7 @@ function renderAbout() {
 
   <h2>Licence</h2>
   <p>The code is published under the MIT licence. You may use and share it; please keep the copyright line.</p>
-  <footer class="site">CSS School · © 2026 Grigorios Agathangelidis</footer>`;
+  <footer class="site">Web School · © 2026 Grigorios Agathangelidis</footer>`;
 }
 
 function renderSoon(title, extra) {
@@ -15027,7 +15027,7 @@ function route() {
     page.innerHTML = renderOverview();
   }
   renderSidebar(it || EXTRA.find((x) => x.id === id) ? id : 'overview');
-  document.title = `${title} · CSS School`;
+  document.title = `${title} · Web School`;
   window.scrollTo(0, 0);
   $('#main').focus({ preventScroll: true });
 }
