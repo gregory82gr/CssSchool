@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSS School · Learn HTML, CSS and JavaScript, step by step</title>
-<meta name="description" content="A free course that teaches HTML, CSS and JavaScript in clear, simple English, with responsive design at its heart.">
+<meta name="description" content="A free course that teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, with responsive design at its heart.">
 <style>
 /* ============================================================
    CSS School · one page, no install
@@ -671,10 +671,10 @@ const COURSE = [
       { id: 'ts01', n: 'TS1', title: 'Why TypeScript', min: 25, ready: true },
       { id: 'ts02', n: 'TS2', title: 'Basic types', min: 30, ready: true },
       { id: 'ts03', n: 'TS3', title: 'Objects and type aliases', min: 30, ready: true },
-      { id: 'ts04', n: 'TS4', title: 'Null safety and narrowing', min: 30 },
-      { id: 'ts05', n: 'TS5', title: 'Generics and the DOM', min: 30 },
-      { id: 'ts06', n: 'TS6', title: 'TypeScript in real projects', min: 30 },
-      { id: 'p4', n: 'P4', title: 'Project 4 · Ferry timetable app', min: 150, project: true, ready: true },
+      { id: 'ts04', n: 'TS4', title: 'Null safety and narrowing', min: 30, ready: true },
+      { id: 'ts05', n: 'TS5', title: 'Generics and the DOM', min: 30, ready: true },
+      { id: 'ts06', n: 'TS6', title: 'TypeScript in real projects', min: 30, ready: true },
+      { id: 'p4', n: 'P4', title: 'Project 4 · Ferry timetable app', min: 210, project: true, ready: true },
     ]},
   ]},
 ];
@@ -2458,6 +2458,9 @@ window.addEventListener('online', load);
     titles: (d) => [...d.querySelectorAll('#list li.ferry h3')].map(CK.text),
   };
 })();
+/* Step 6: the same app in TypeScript (the solution) */
+P4.ts6 = "import { money, hours, routeKey } from './format.js';\n\ntype Route = {\n  from: string;\n  to: string;\n  depart: string;\n  hours: number;\n  price: number;\n  company: string;\n};\ntype Timetable = { updated: string; routes: Route[] };\ntype SortKey = 'depart' | 'price' | 'hours';\ntype State = { query: string; port: string; sort: SortKey; favsOnly: boolean };\n\n// Find an element that the page must have, with its real type\nfunction need<T extends Element>(selector: string): T {\n  const found = document.querySelector<T>(selector);\n  if (!found) throw new Error('Missing element: ' + selector);\n  return found;\n}\n\nconst list = need<HTMLUListElement>('#list');\nconst status = need<HTMLParagraphElement>('#status');\nconst net = need<HTMLParagraphElement>('#net');\nconst state: State = { query: '', port: 'all', sort: 'depart', favsOnly: false };\nconst favourites = new Set<string>(JSON.parse(localStorage.getItem('ferry-favs') || '[]'));\nlet timetable: Timetable = { updated: '', routes: [] };\n\nfunction el(tag: string, className = '', text = ''): HTMLElement {\n  const node = document.createElement(tag);\n  if (className) node.className = className;\n  if (text) node.textContent = text;\n  return node;\n}\n\nfunction ferryCard(route: Route): HTMLElement {\n  const li = el('li', 'ferry');\n  const main = el('div', 'ferry__main');\n  main.append(\n    el('h3', '', route.from + ' → ' + route.to),\n    el('p', '', route.depart + ' · ' + hours(route.hours) + ' · ' + route.company),\n  );\n  const key = routeKey(route);\n  const on = favourites.has(key);\n  const fav = document.createElement('button');\n  fav.className = 'fav';\n  fav.type = 'button';\n  fav.dataset.key = key;\n  fav.setAttribute('aria-pressed', String(on));\n  fav.setAttribute('aria-label', 'Save ' + route.from + ' → ' + route.to + ' ' + route.depart);\n  const star = el('span', '', on ? '★' : '☆');\n  star.setAttribute('aria-hidden', 'true');\n  fav.append(star);\n  li.append(main, el('p', 'ferry__price', money(route.price)), fav);\n  return li;\n}\n\nfunction render(routes: Route[]): void {\n  list.replaceChildren(...routes.map(ferryCard));\n}\n\nfunction visibleRoutes(): Route[] {\n  const q = state.query.trim().toLowerCase();\n  const key = state.sort;\n  const found = timetable.routes\n    .filter((r) => r.to.toLowerCase().includes(q))\n    .filter((r) => state.port === 'all' || r.from === state.port)\n    .filter((r) => !state.favsOnly || favourites.has(routeKey(r)));\n  return [...found].sort((a, b) =>\n    key === 'depart' ? a.depart.localeCompare(b.depart) : a[key] - b[key]);\n}\n\nfunction update(): void {\n  const routes = visibleRoutes();\n  render(routes);\n  if (routes.length === 0) {\n    status.textContent = state.favsOnly && favourites.size === 0\n      ? 'You have no favourites yet.'\n      : 'No departures match. Try another search.';\n  } else {\n    const word = routes.length === 1 ? ' departure' : ' departures';\n    status.textContent = routes.length + word + ' · updated ' + timetable.updated;\n  }\n}\n\nfunction debounce(fn: () => void, ms: number): () => void {\n  let timer: number | undefined;\n  return () => {\n    clearTimeout(timer);\n    timer = setTimeout(fn, ms);\n  };\n}\n\nasync function load(): Promise<void> {\n  status.textContent = 'Loading the timetable…';\n  list.setAttribute('aria-busy', 'true');\n  try {\n    const response = await fetch('data/timetable.json');\n    if (!response.ok) {\n      throw new Error('HTTP ' + response.status);\n    }\n    timetable = await response.json();\n    localStorage.setItem('ferry-cache', JSON.stringify(timetable));\n    net.textContent = '';\n    update();\n  } catch (error) {\n    const saved = localStorage.getItem('ferry-cache');\n    if (saved) {\n      timetable = JSON.parse(saved);\n      net.textContent = 'You are offline. Showing the timetable saved on ' + timetable.updated + '.';\n      update();\n    } else {\n      status.textContent = 'Sorry, the timetable could not be loaded. Connect to the internet and try again.';\n    }\n  } finally {\n    list.setAttribute('aria-busy', 'false');\n  }\n}\n\nconst search = need<HTMLInputElement>('#q');\nconst port = need<HTMLSelectElement>('#port');\nconst sort = need<HTMLSelectElement>('#sort');\nconst favsOnly = need<HTMLInputElement>('#favs-only');\n\nsearch.addEventListener('input', debounce(() => {\n  state.query = search.value;\n  update();\n}, 250));\nport.addEventListener('change', () => {\n  state.port = port.value;\n  update();\n});\nsort.addEventListener('change', () => {\n  const value = sort.value;\n  if (value === 'depart' || value === 'price' || value === 'hours') {\n    state.sort = value;\n    update();\n  }\n});\n\nlist.addEventListener('click', (event) => {\n  if (!(event.target instanceof Element)) return;\n  const button = event.target.closest<HTMLButtonElement>('.fav');\n  const key = button?.dataset.key;\n  if (!button || !key) return;\n  if (favourites.has(key)) {\n    favourites.delete(key);\n  } else {\n    favourites.add(key);\n  }\n  localStorage.setItem('ferry-favs', JSON.stringify([...favourites]));\n  if (state.favsOnly) {\n    // The card may leave the list: put the focus somewhere useful\n    update();\n    need<HTMLHeadingElement>('#results-title').focus();\n  } else {\n    const on = favourites.has(key);\n    button.setAttribute('aria-pressed', String(on));\n    if (button.firstChild) button.firstChild.textContent = on ? '★' : '☆';\n  }\n});\nfavsOnly.addEventListener('change', () => {\n  state.favsOnly = favsOnly.checked;\n  update();\n});\n\nwindow.addEventListener('offline', () => {\n  net.textContent = 'You are offline. Showing the saved timetable.';\n});\nwindow.addEventListener('online', load);\n\nload();\n";
+P4.format6 = "// Small pure helpers for the app\n\nexport function money(n: number): string {\n  return '€' + n.toFixed(2);\n}\n\nexport function hours(h: number): string {\n  const whole = Math.floor(h);\n  const minutes = Math.round((h - whole) * 60);\n  return minutes ? whole + ' h ' + minutes + ' min' : whole + ' h';\n}\n\n// One text that names a departure: \"Piraeus-Naxos-07:25\"\nexport function routeKey(route: { from: string; to: string; depart: string }): string {\n  return route.from + '-' + route.to + '-' + route.depart;\n}\n";
 
 
 const CHAPTERS = {
@@ -10687,9 +10690,9 @@ check('money(0)', money(0), '€0.00');` },
     ],
   },
   p4: {
-    sub: 'An optional final project: a ferry timetable app with search, filters, saved favourites and an offline mode, built in five steps',
+    sub: 'An optional final project: a ferry timetable app with search, filters, saved favourites and an offline mode, built in six steps and finished in TypeScript',
     blocks: [
-      { type: 'lead', html: 'In the last project you build a small but real <b>app</b>: a ferry timetable that people can search, filter and sort, where they can star their favourite departures, and which still works when the phone loses its connection on the boat. Step 1 is the responsive layout in CSS; steps 2 to 5 are JavaScript, using everything from Parts J1 to J3. Each step starts from the result of the one before and is checked at <b>360</b>, <b>768</b> and <b>1280px</b>. Plan about two and a half hours.' },
+      { type: 'lead', html: 'In the last project you build a small but real <b>app</b>: a ferry timetable that people can search, filter and sort, where they can star their favourite departures, and which still works when the phone loses its connection on the boat. Step 1 is the responsive layout in CSS; steps 2 to 5 are JavaScript, using everything from Parts J1 to J3; step 6 turns the app into TypeScript with Part T. Each step starts from the result of the one before and is checked at <b>360</b>, <b>768</b> and <b>1280px</b>. Plan about three and a half hours.' },
 
       { type: 'h', text: 'The plan' },
       { type: 'table', head: ['Step', 'You build', 'Chapters'], rows: [
@@ -10698,6 +10701,7 @@ check('money(0)', money(0), '€0.00');` },
         ['3', 'One state object for search, port and sort; a debounced search; results announced', 'JS15, JS16, JS17'],
         ['4', 'Favourites: star buttons, saved in localStorage, and an “Only my favourites” filter', 'JS10, JS12, JS17'],
         ['5', 'Offline: keep the last timetable, use it when the network fails, and say so', 'JS12, JS14, JS18'],
+        ['6', 'TypeScript: types for the data and the state, null-safe elements, no type errors in strict mode', 'TS2–TS6'],
       ] },
       { type: 'tip', title: 'How the app is organised', html: 'The app follows the pattern of chapter JS15: the data (<code>timetable</code>) and the choices (<code>state</code>) live in variables, and <b>one function</b>, <code>update()</code>, draws the list and the status from them. Every event only changes the state and calls <code>update()</code>. Small pure helpers live in their own module, <b>format.js</b> (chapter JS13).' },
 
@@ -10791,9 +10795,30 @@ check('money(0)', money(0), '€0.00');` },
           { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
         ] },
 
+      { type: 'h', text: 'Step 6 · The app in TypeScript' },
+      { type: 'p', html: 'The app works, and it is about 150 lines: big enough that types start to pay off. The JavaScript from step 5 is already in the <b>TS</b> tab, and <b>format.ts</b> holds the helpers. Look at the Console: strict TypeScript finds more than 40 problems. None of them breaks the page today; every one of them is a crash or a wrong value waiting for the day the HTML or the data changes. Fix them all, using Part T.' },
+      { type: 'code', lang: 'ts', code: "// One small generic helper solves most of the null errors at once:\nfunction need<T extends Element>(selector: string): T {\n  const found = document.querySelector<T>(selector);\n  if (!found) throw new Error('Missing element: ' + selector);\n  return found;\n}\nconst list = need<HTMLUListElement>('#list');   // HTMLUListElement, never null" },
+      { type: 'exercise', id: 'p4-s6', kind: 'project', title: 'Step 6 · The app in TypeScript', tab: 'ts', height: 460,
+        task: '<p>Make the app type-safe in strict mode, with <b>no type errors</b>, and without <code>any</code>, <code>@ts-ignore</code> or <code>as any</code>. Everything from steps 2 to 5 must still work.</p><ul><li><b>format.ts</b>: type the parameters and results of <code>money</code>, <code>hours</code> and <code>routeKey</code> (TS2);</li><li><b>main.ts</b>: types <code>Route</code> and <code>Timetable</code> for the data, and a <code>State</code> type whose <code>sort</code> is <code>\'depart\' | \'price\' | \'hours\'</code> (TS2, TS3);</li><li>handle elements that may be <code>null</code>, for example with a <code>need&lt;T&gt;()</code> helper (TS4, TS5);</li><li>read values from the elements you already have, not from <code>event.target</code>, and narrow <code>event.target</code> where you need it (TS5);</li><li><code>setAttribute</code> needs text: <code>String(on)</code>.</li></ul>',
+        html: P4.html, css: P4.css, ts: P4.js5, files: { 'format.ts': P4.files['format.js'] },
+        hint: 'Work from the top of the Console list down; many errors disappear together. Start with format.ts, then the types, then <code>need&lt;T&gt;()</code> for every <code>querySelector</code>. For the sort select, check the value before you store it: <code>if (value === \'depart\' || value === \'price\' || value === \'hours\') state.sort = value;</code>. For <code>debounce</code>, a simple type is enough: <code>function debounce(fn: () =&gt; void, ms: number): () =&gt; void</code>.',
+        solution: { ts: P4.ts6, files: { 'format.ts': P4.format6 } },
+        checks: [
+          { t: (d) => CK.typeErrors(d).length === 0, msg: 'There are no type errors.' },
+          { t: (d) => /(type\s+Route\s*=|interface\s+Route\b)/.test(CK.ts(d)) && /(type\s+Timetable\s*=|interface\s+Timetable\b)/.test(CK.ts(d)) && /['"]depart['"]\s*\|\s*['"]price['"]\s*\|\s*['"]hours['"]/.test(CK.ts(d)), msg: 'main.ts has <code>Route</code> and <code>Timetable</code> types, and the sort is <code>\'depart\' | \'price\' | \'hours\'</code>.' },
+          { t: (d) => /money\(\s*\w+\s*:\s*number\s*\)\s*:\s*string/.test(CK.ts(d, 'format.ts')) && /hours\(\s*\w+\s*:\s*number\s*\)\s*:\s*string/.test(CK.ts(d, 'format.ts')), msg: 'format.ts has typed helpers.' },
+          { t: (d) => !/\bany\b|@ts-ignore|@ts-nocheck|@ts-expect-error/.test(CK.ts(d) + CK.ts(d, 'format.ts')), msg: 'No <code>any</code> and no <code>@ts-</code> comments.' },
+          { t: async (d) => (await CK.until(() => P4.cards(d).length === 12)) && P4.titles(d)[0] === 'Piraeus → Santorini' && CK.text(d.querySelector('#status')) === '12 departures · updated 2026-12-01', msg: 'The 12 departures load, sorted by time, with the status.' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); await CK.type(d.querySelector('#q'), 'myk'); await CK.wait(400); const ok1 = P4.titles(d).join('|') === 'Piraeus → Mykonos|Rafina → Mykonos'; await CK.type(d.querySelector('#q'), ''); await CK.wait(400); await CK.type(d.querySelector('#sort'), 'price'); return ok1 && P4.titles(d)[0] === 'Lavrio → Kea'; }, msg: 'Search and sort still work.' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); const b = P4.cards(d)[1].querySelector('.fav'); await CK.click(b); const d2 = await CK.revisit(d); await CK.until(() => P4.cards(d2).length === 12); return b.getAttribute('aria-pressed') === 'true' && P4.cards(d2).filter((c) => c.querySelector('.fav').getAttribute('aria-pressed') === 'true').length === 1; }, msg: 'Favourites still work and are saved.' },
+          { t: async (d) => { await CK.until(() => P4.cards(d).length === 12); const d2 = await CK.offline(d); await CK.until(() => P4.cards(d2).length === 12, 1500); return CK.text(d2.querySelector('#net')) === 'You are offline. Showing the timetable saved on 2026-12-01.'; }, msg: 'The offline mode still works.' },
+          ...P4.noScroll,
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
       { type: 'h', text: 'You built an app' },
       { type: 'p', html: 'Look at your app at every width, with the keyboard only, and with a screen reader if you can. It loads real data, handles slow and broken networks, remembers what people chose, and tells everyone what changed. That is the work of a front-end developer. <b>Congratulations on finishing CSS School!</b>' },
-      { type: 'p', html: 'Where to go next: put your projects online (GitHub Pages and Netlify are free), add a service worker to this app, and try a test runner such as Vitest on <b>format.js</b>. When you are comfortable, a framework such as React, Vue or Svelte will feel familiar: it is the same idea of state and one function that draws the page.' },
+      { type: 'p', html: 'Where to go next: put your projects online (GitHub Pages and Netlify are free), add a service worker to this app, move it into a Vite project (chapter TS6), and try a test runner such as Vitest on <b>format.ts</b>. When you are comfortable, a framework such as React, Vue or Svelte will feel familiar: it is the same idea of state and one function that draws the page.' },
       { type: 'takeaways', items: [
         'Keep data and choices in variables, and let one function draw the page from them.',
         'Put small pure helpers in their own module: easy to reuse and to test.',
@@ -11161,6 +11186,425 @@ data.routes[0].price.toFixed(2);                    // ✓ fully checked from he
         'prop?: type is optional (check it before use); readonly prop cannot change after creation.',
         'Types can be nested: a Timetable holds routes: Route[]. Interfaces can extend each other.',
         'A type on JSON is a promise: check data from other people before you trust it.',
+      ] },
+    ],
+  },
+  ts04: {
+    sub: 'Values that may be missing, values of several types, and how to check them so TypeScript knows which one you have',
+    blocks: [
+      { type: 'lead', html: 'The most common crash in JavaScript is <i>“Cannot read properties of null”</i>. TypeScript’s strict mode prevents it: when a value <b>may be</b> <code>null</code> or <code>undefined</code>, it will not let you use it until you have checked. After a check, TypeScript knows more about the value; this is called <b>narrowing</b>.' },
+
+      { type: 'h', text: 'Why querySelector can give null' },
+      { type: 'code', lang: 'ts', code:
+`const title = document.querySelector('h1');   // type: HTMLHeadingElement | null
+title.textContent = 'Hi';                      // ✗ 'title' is possibly 'null'.
+
+if (title) {
+  title.textContent = 'Hi';                    // ✓ inside the if, title is HTMLHeadingElement
+}
+title?.classList.add('big');                   // ✓ ?. does nothing when title is null` },
+      { type: 'p', html: 'A selector may match nothing (a typo, or the element is not on this page), so the honest type includes <code>null</code>. For <code>\'h1\'</code> TypeScript even knows the element type; for <code>\'#name\'</code> it only knows <code>Element</code>, which has no <code>value</code>. That is the next problem.' },
+
+      { type: 'h', text: 'Narrowing: checks TypeScript understands' },
+      { type: 'table', head: ['Check', 'After it, TypeScript knows'], rows: [
+        ['<code>if (x)</code> / <code>if (x !== null)</code>', 'x is not null (or undefined).'],
+        ['<code>typeof x === \'string\'</code>', 'x is a string (also <code>\'number\'</code>, <code>\'boolean\'</code>…).'],
+        ['<code>x instanceof HTMLInputElement</code>', 'x is an input, so <code>x.value</code> is allowed.'],
+        ['<code>\'message\' in x</code>', 'x is a type that has a <code>message</code> property.'],
+        ['<code>x.state === \'error\'</code>', 'x is the member of a union with that <code>state</code> (see below).'],
+        ['<code>if (!x) return;</code> at the top', 'x is not null in the rest of the function (an <b>early return</b>).'],
+      ] },
+      { type: 'code', lang: 'ts', code:
+`const field = document.querySelector('#name');     // Element | null
+if (field instanceof HTMLInputElement) {
+  console.log(field.value);                         // ✓ an input has a value
+}
+
+function seatLabel(seat: string | number): string {
+  if (typeof seat === 'number') return 'Seat ' + seat;   // seat: number here
+  return 'Deck: ' + seat.toUpperCase();                  // seat: string here
+}
+
+const name = savedName ?? 'traveller';   // ?? gives a default only for null or undefined` },
+
+      { type: 'h', text: 'Unions that describe states' },
+      { type: 'p', html: 'A loading page is in one of three states. Give each state its own shape, with a shared property that says which one it is. This is a <b>discriminated union</b>, and it makes impossible states impossible: you cannot read the data while it is still loading.' },
+      { type: 'code', lang: 'ts', code:
+`type Load =
+  | { state: 'loading' }
+  | { state: 'ok'; count: number }
+  | { state: 'error'; message: string };
+
+function text(l: Load): string {
+  switch (l.state) {
+    case 'loading': return 'Loading…';
+    case 'ok': return l.count + ' ferries';          // count exists only here
+    case 'error': return 'Sorry: ' + l.message;      // message exists only here
+  }
+}` },
+
+      { type: 'trap', title: 'The ! and as shortcuts', html: '<code>document.querySelector(\'#name\')!</code> tells TypeScript “trust me, it is not null”, and <code>as HTMLInputElement</code> tells it “trust me, it is an input”. Both switch the check off; if you are wrong, the page crashes exactly as in JavaScript. Use them only when you are certain (for example, an element in the same HTML file that your script always runs with), and prefer a real check.' },
+
+      { type: 'buildalong', title: 'Safe DOM code for a search box', jsMode: true, ts: true, height: 230,
+        html: '<label for="q">Island</label>\n<input id="q" type="search" value="Nax">\n<p id="status" role="status"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\ninput { font: inherit; min-height: 44px; margin-left: 0.5rem; }\n#status { font-weight: 700; }',
+        steps: [
+          { title: 'Code that works, but is not safe', text: 'This runs today, but TypeScript lists three problems: <code>input</code> and <code>status</code> may be <code>null</code>, and an <code>Element</code> has no <code>value</code>. Each is a crash waiting for the day the HTML changes.', js: "const input = document.querySelector('#q');\nconst status = document.querySelector('#status');\n\nstatus.textContent = 'You searched for “' + input.value + '”';\n" },
+          { title: 'Narrow with instanceof', text: 'One check does two jobs: <code>input instanceof HTMLInputElement</code> is false for <code>null</code>, and after it <code>input.value</code> is allowed. <code>status</code> only needs to exist. No errors left, and no “trust me” shortcuts.', js: "const input = document.querySelector('#q');\nconst status = document.querySelector('#status');\n\nif (input instanceof HTMLInputElement && status) {\n  status.textContent = 'You searched for “' + input.value + '”';\n}\n" },
+          { title: 'A union for the states', text: 'The search can be loading, done or failed. A <code>Load</code> union and one <code>switch</code> give the status text for each state. Try adding <code>l.count</code> to the <code>\'loading\'</code> case: TypeScript refuses, because a loading search has no count yet.', js: "type Load =\n  | { state: 'loading' }\n  | { state: 'ok'; count: number }\n  | { state: 'error'; message: string };\n\nfunction text(l: Load): string {\n  switch (l.state) {\n    case 'loading': return 'Searching…';\n    case 'ok': return l.count + (l.count === 1 ? ' island' : ' islands') + ' found';\n    case 'error': return 'Sorry: ' + l.message;\n  }\n}\n\nconst input = document.querySelector('#q');\nconst status = document.querySelector('#status');\n\nif (input instanceof HTMLInputElement && status) {\n  status.textContent = text({ state: 'loading' });\n  const found = ['Naxos', 'Paros', 'Syros'].filter((n) => n.toLowerCase().startsWith(input.value.toLowerCase()));\n  status.textContent = text({ state: 'ok', count: found.length });\n}\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Remove the <code>if</code> and read the error; change <code>savedName</code> to <code>\'Eleni\'</code>; call <code>seatLabel</code> with <code>true</code>.' },
+      { type: 'playground', tab: 'ts', height: 180,
+        html: '<p id="a"></p>\n<p id="b"></p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.1rem; }',
+        ts: "function seatLabel(seat: string | number): string {\n  if (typeof seat === 'number') return 'Seat ' + seat;\n  return 'Deck: ' + seat.toUpperCase();\n}\n\nconst savedName: string | null = null;\nconst name = savedName ?? 'traveller';\n\nconst a = document.querySelector('#a');\nconst b = document.querySelector('#b');\nif (a) a.textContent = 'Hello, ' + name + '!';\nif (b) b.textContent = seatLabel(12) + ' · ' + seatLabel('upper');\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ts04-e1', kind: 'practice', tab: 'ts', title: 'Check before you use', height: 170,
+        task: '<p>Make this code type-safe <b>with real checks</b>: no <code>!</code> after a value and no <code>as</code>. The page must say <b>Hello, Maria!</b> and <b>3 items in your basket</b>.</p>',
+        html: '<h2 id="hello"></h2>\n<p class="count"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }',
+        ts: "const hello = document.querySelector('#hello');\nconst count = document.querySelector('.count');\n\nhello.textContent = 'Hello, Maria!';\ncount.textContent = 3 + ' items in your basket';\n",
+        hint: 'Wrap each line in <code>if (hello) { … }</code>, or write <code>hello?.…</code> … but note that <code>?.</code> cannot be used on the left of <code>=</code>. An <code>if</code> is the simplest.',
+        solution: { ts: "const hello = document.querySelector('#hello');\nconst count = document.querySelector('.count');\n\nif (hello) hello.textContent = 'Hello, Maria!';\nif (count) count.textContent = 3 + ' items in your basket';\n" },
+        checks: [
+          { t: (d) => CK.typeErrors(d).length === 0, msg: 'There are no type errors.' },
+          { t: (d) => !/[\w)\]]!\s*[.;)]/.test(CK.ts(d)) && !/\bas\s+[A-Z]/.test(CK.ts(d)), msg: 'No <code>!</code> shortcut and no <code>as</code>.' },
+          { t: (d) => CK.text(d.querySelector('#hello')) === 'Hello, Maria!' && CK.text(d.querySelector('.count')) === '3 items in your basket', msg: 'The page says “Hello, Maria!” and “3 items in your basket”.' },
+        ] },
+      { type: 'exercise', id: 'ts04-e2', kind: 'target', tab: 'ts', title: 'One of two types', height: 200,
+        task: '<p>Write two functions and match the target list:</p><ul><li><code>seatLabel(seat: string | number): string</code>: a number gives <b>Seat 12</b>; text gives <b>Deck: UPPER</b> (in capitals). Use <code>typeof</code>.</li><li><code>greet(name?: string): string</code>: <b>Hello, Eleni!</b>, or <b>Hello, traveller!</b> when there is no name. Use <code>??</code>.</li></ul>',
+        html: '<ul id="list"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.1rem; }',
+        ts: "const list = document.querySelector('#list');\n\nfunction add(text: string): void {\n  const li = document.createElement('li');\n  li.textContent = text;\n  list?.append(li);\n}\n\n// Your two functions here\n\nadd(seatLabel(12));\nadd(seatLabel('upper'));\nadd(greet('Eleni'));\nadd(greet());\n",
+        hint: "<code>if (typeof seat === 'number') return 'Seat ' + seat;</code> then <code>return 'Deck: ' + seat.toUpperCase();</code>. And <code>return 'Hello, ' + (name ?? 'traveller') + '!';</code>",
+        solution: { ts: "const list = document.querySelector('#list');\n\nfunction add(text: string): void {\n  const li = document.createElement('li');\n  li.textContent = text;\n  list?.append(li);\n}\n\nfunction seatLabel(seat: string | number): string {\n  if (typeof seat === 'number') return 'Seat ' + seat;\n  return 'Deck: ' + seat.toUpperCase();\n}\n\nfunction greet(name?: string): string {\n  return 'Hello, ' + (name ?? 'traveller') + '!';\n}\n\nadd(seatLabel(12));\nadd(seatLabel('upper'));\nadd(greet('Eleni'));\nadd(greet());\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#list li')].map(CK.text).join('|') === 'Seat 12|Deck: UPPER|Hello, Eleni!|Hello, traveller!', msg: 'The list shows “Seat 12”, “Deck: UPPER”, “Hello, Eleni!” and “Hello, traveller!”.' },
+          { t: (d) => /seatLabel\(\s*\w+\s*:\s*(string\s*\|\s*number|number\s*\|\s*string)\s*\)/.test(CK.ts(d)) && /typeof\s+\w+\s*===?\s*['"](number|string)['"]/.test(CK.ts(d)), msg: '<code>seatLabel</code> takes <code>string | number</code> and narrows with <code>typeof</code>.' },
+          { t: (d) => /name\s*\?\s*:\s*string/.test(CK.ts(d)) && /\?\?/.test(CK.ts(d)), msg: '<code>greet</code> has an optional <code>name</code> and uses <code>??</code>.' },
+          { t: (d) => CK.typeErrors(d).length === 0 && !/\bany\b/.test(CK.ts(d)), msg: 'There are no type errors and no <code>any</code>.' },
+        ] },
+      { type: 'exercise', id: 'ts04-e3', kind: 'fix', tab: 'ts', title: 'States and a search box', height: 230,
+        task: '<p>Four lines should say <b>Loading…</b>, <b>12 ferries</b>, <b>Sorry: No connection</b> and <b>You typed: Naxos</b>. Fix the type errors (and the bug they reveal) without <code>!</code>, <code>as</code> or <code>any</code>:</p><ol><li>the error case returns the wrong text;</li><li>a state name is misspelt;</li><li>the search box may be <code>null</code>, and an <code>Element</code> has no <code>value</code>.</li></ol>',
+        html: '<input id="q" type="search" value="Naxos" aria-label="Island">\n<p id="a"></p>\n<p id="b"></p>\n<p id="c"></p>\n<p id="d"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\ninput { font: inherit; min-height: 44px; }',
+        ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\ntype Load =\n  | { state: 'loading' }\n  | { state: 'ok'; count: number }\n  | { state: 'error'; message: string };\n\nfunction text(l: Load): string {\n  if (l.state === 'loading') return 'Loading…';\n  if (l.state === 'ok') return l.count + ' ferries';\n  return l.count + ' ferries';\n}\n\nshow('a', text({ state: 'loading' }));\nshow('b', text({ state: 'ok', count: 12 }));\nshow('c', text({ state: 'eror', message: 'No connection' }));\n\nconst input = document.querySelector('#q');\nshow('d', 'You typed: ' + input.value);\n",
+        hint: "The last line of <code>text</code> is the error case: <code>return 'Sorry: ' + l.message;</code>. Write <code>'error'</code> correctly. For the input: <code>if (input instanceof HTMLInputElement) show('d', …);</code>",
+        solution: { ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\ntype Load =\n  | { state: 'loading' }\n  | { state: 'ok'; count: number }\n  | { state: 'error'; message: string };\n\nfunction text(l: Load): string {\n  if (l.state === 'loading') return 'Loading…';\n  if (l.state === 'ok') return l.count + ' ferries';\n  return 'Sorry: ' + l.message;\n}\n\nshow('a', text({ state: 'loading' }));\nshow('b', text({ state: 'ok', count: 12 }));\nshow('c', text({ state: 'error', message: 'No connection' }));\n\nconst input = document.querySelector('#q');\nif (input instanceof HTMLInputElement) show('d', 'You typed: ' + input.value);\n" },
+        checks: [
+          { t: (d) => ['a', 'b', 'c', 'd'].map((id) => CK.text(d.querySelector('#' + id))).join('|') === 'Loading…|12 ferries|Sorry: No connection|You typed: Naxos', msg: 'The four lines are right.' },
+          { t: (d) => CK.typeErrors(d).length === 0, msg: 'There are no type errors.' },
+          { t: (d) => !/[\w)\]]!\s*[.;)]/.test(CK.ts(d)) && !/\bas\s+[A-Z]/.test(CK.ts(d)) && !/\bany\b/.test(CK.ts(d)), msg: 'No <code>!</code>, <code>as</code> or <code>any</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Why is the type of <code>document.querySelector(\'#name\')</code> <code>Element | null</code>?', options: ['Because of a TypeScript bug', 'Because the selector may match nothing', 'Because ids are optional'], a: 1,
+          why: 'querySelector gives null when nothing matches, so TypeScript makes you check.' },
+        { q: 'After <code>if (field instanceof HTMLInputElement)</code>, what can you use inside the if?', options: ['Nothing new', 'field.value', 'field.href'], a: 1,
+          why: 'instanceof narrows field to an input, and inputs have a value.' },
+        { q: 'What does <code>name ?? \'traveller\'</code> give when name is an empty string?', options: ['\'traveller\'', '\'\' (the empty string)', 'null'], a: 1,
+          why: '?? only replaces null and undefined. An empty string stays. (|| would replace it.)' },
+        { q: 'What is risky about <code>document.querySelector(\'#q\')!</code>?', options: ['Nothing', 'It switches the null check off; if the element is missing, the page crashes', 'It is slower'], a: 1,
+          why: 'The ! is a promise you make. Prefer a real check unless you are certain.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Strict mode makes values that may be null or undefined visible, and stops you using them unchecked.',
+        'Narrow with if, typeof, instanceof, in, or an early return; after the check, TypeScript knows more.',
+        'Use ?. to skip a call on null, and ?? to give a default for null or undefined.',
+        'Describe states with a discriminated union and a switch: impossible states become impossible.',
+        'Avoid ! and as unless you are certain; they switch the check off.',
+      ] },
+    ],
+  },
+  ts05: {
+    sub: 'Generics: functions and types that work for many types at once; typed fetch, typed events and typed elements; Partial, Pick, Omit and Record',
+    blocks: [
+      { type: 'lead', html: 'You have already used generics without knowing it: <code>string[]</code> is short for <code>Array&lt;string&gt;</code>, “an array <i>of</i> strings”. A <b>generic</b> is a type with a blank to fill in, written in angle brackets. With generics you can write one function that works for numbers, strings or routes, and still keep every check.' },
+
+      { type: 'h', text: 'A generic function' },
+      { type: 'code', lang: 'ts', code:
+`function first<T>(list: T[]): T | undefined {
+  return list[0];
+}
+
+const a = first([12, 8, 15]);          // T is number  → a: number | undefined
+const b = first(['Naxos', 'Paros']);   // T is string  → b: string | undefined` },
+      { type: 'p', html: '<code>&lt;T&gt;</code> declares a <b>type parameter</b>: a name for “whatever type the caller uses”. TypeScript fills it in from the arguments, so you rarely write it yourself. The result keeps the right type: <code>b.toUpperCase()</code> is allowed (after a check), <code>a.toUpperCase()</code> is not.' },
+
+      { type: 'h', text: 'Generics you use every day' },
+      { type: 'table', head: ['Type', 'Means'], rows: [
+        ['<code>Array&lt;Route&gt;</code> = <code>Route[]</code>', 'A list of routes.'],
+        ['<code>Promise&lt;Route[]&gt;</code>', 'A list of routes that will arrive later. <code>await</code> gives the <code>Route[]</code>.'],
+        ['<code>Set&lt;string&gt;</code>, <code>Map&lt;string, number&gt;</code>', 'A set of texts; a map from texts to numbers.'],
+        ['<code>querySelector&lt;HTMLInputElement&gt;(\'#q\')</code>', 'Tells TypeScript which element you expect (still <code>| null</code>).'],
+        ['<code>Record&lt;string, number&gt;</code>', 'An object used as a dictionary: any text key, number values.'],
+      ] },
+
+      { type: 'h', text: 'A typed fetch helper' },
+      { type: 'code', lang: 'ts', code:
+`async function getJSON<T>(url: string): Promise<T> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json();
+}
+
+type Island = { name: string; group: string; port: string; hours: number };
+const islands = await getJSON<Island[]>('data/islands.json');   // islands: Island[]` },
+      { type: 'p', html: 'One helper for every file: the caller says what shape to expect, and everything after that is checked. (As chapter TS3 warned, it is still a promise about the file, not a check of it.)' },
+
+      { type: 'h', text: 'Typed events' },
+      { type: 'code', lang: 'ts', code:
+`const search = document.querySelector<HTMLInputElement>('#q');
+
+search?.addEventListener('input', () => {
+  console.log(search.value);              // ✓ search is an input
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') { … }       // ✓ TypeScript knows event is a KeyboardEvent
+});
+
+list.addEventListener('click', (event) => {
+  const target = event.target;            // EventTarget | null: could be anything
+  if (target instanceof HTMLElement) { … }
+});` },
+      { type: 'p', html: 'For standard events, TypeScript knows the event type from its name: <code>\'click\'</code> gives a <code>MouseEvent</code>, <code>\'keydown\'</code> a <code>KeyboardEvent</code>. But <code>event.target</code> can be any node (a text, an image, the button), so narrow it with <code>instanceof</code> before you use it, or use the element you already have.' },
+
+      { type: 'h', text: 'Utility types: new types from old ones' },
+      { type: 'table', head: ['Type', 'Gives', 'Use for'], rows: [
+        ['<code>Partial&lt;Route&gt;</code>', 'Route with every property optional', 'Changes: <code>update(route, { price: 35 })</code>'],
+        ['<code>Pick&lt;Route, \'to\' | \'price\'&gt;</code>', 'Only those properties', 'A short summary'],
+        ['<code>Omit&lt;Route, \'id\'&gt;</code>', 'All but those', 'A new route before it has an id'],
+        ['<code>Readonly&lt;Route&gt;</code>', 'Every property readonly', 'Data that must not change'],
+      ] },
+
+      { type: 'buildalong', title: 'A typed fetch helper for the islands', jsMode: true, ts: true, height: 300,
+        html: '<label for="q">Island</label>\n<input id="q" type="search" autocomplete="off">\n<p id="status" role="status"></p>\n<ul id="list"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; }\ninput { font: inherit; min-height: 44px; margin-left: 0.5rem; }',
+        steps: [
+          { title: 'getJSON<T>', text: 'A generic helper loads <code>data/islands.json</code> as <code>Island[]</code>. Inside <code>main</code>, <code>islands</code> is fully typed, so <code>i.name</code> and <code>i.hours</code> are checked.', js: "type Island = { name: string; group: string; port: string; hours: number };\n\nasync function getJSON<T>(url: string): Promise<T> {\n  const response = await fetch(url);\n  if (!response.ok) throw new Error('HTTP ' + response.status);\n  return response.json();\n}\n\nconst list = document.querySelector<HTMLUListElement>('#list');\nconst status = document.querySelector('#status');\n\nfunction render(items: Island[]): void {\n  list?.replaceChildren(...items.map((i) => {\n    const li = document.createElement('li');\n    li.textContent = i.name + ' · ' + i.hours + ' h';\n    return li;\n  }));\n  if (status) status.textContent = items.length + ' islands';\n}\n\nasync function main(): Promise<void> {\n  const islands = await getJSON<Island[]>('data/islands.json');\n  render(islands);\n}\nmain();\n" },
+          { title: 'A typed input event', text: '<code>querySelector&lt;HTMLInputElement&gt;</code> says which element we expect, so inside the listener <code>search.value</code> is allowed. We use the element we have, not <code>event.target</code>.', js: "type Island = { name: string; group: string; port: string; hours: number };\n\nasync function getJSON<T>(url: string): Promise<T> {\n  const response = await fetch(url);\n  if (!response.ok) throw new Error('HTTP ' + response.status);\n  return response.json();\n}\n\nconst list = document.querySelector<HTMLUListElement>('#list');\nconst status = document.querySelector('#status');\nconst search = document.querySelector<HTMLInputElement>('#q');\n\nfunction render(items: Island[]): void {\n  list?.replaceChildren(...items.map((i) => {\n    const li = document.createElement('li');\n    li.textContent = i.name + ' · ' + i.hours + ' h';\n    return li;\n  }));\n  if (status) status.textContent = items.length + ' islands';\n}\n\nasync function main(): Promise<void> {\n  const islands = await getJSON<Island[]>('data/islands.json');\n  render(islands);\n  search?.addEventListener('input', () => {\n    const q = search.value.trim().toLowerCase();\n    render(islands.filter((i) => i.name.toLowerCase().includes(q)));\n  });\n}\nmain();\n" },
+          { title: 'Record and Pick', text: 'A <code>Record&lt;string, number&gt;</code> counts islands per group, and a <code>Pick</code> type describes the short form we show in the status. The types are built from <code>Island</code>, so if <code>Island</code> changes, they change with it.', js: "type Island = { name: string; group: string; port: string; hours: number };\ntype Short = Pick<Island, 'name' | 'hours'>;\n\nasync function getJSON<T>(url: string): Promise<T> {\n  const response = await fetch(url);\n  if (!response.ok) throw new Error('HTTP ' + response.status);\n  return response.json();\n}\n\nconst list = document.querySelector<HTMLUListElement>('#list');\nconst status = document.querySelector('#status');\nconst search = document.querySelector<HTMLInputElement>('#q');\n\nfunction countByGroup(items: Island[]): Record<string, number> {\n  const counts: Record<string, number> = {};\n  for (const i of items) counts[i.group] = (counts[i.group] ?? 0) + 1;\n  return counts;\n}\n\nfunction quickest(items: Island[]): Short | undefined {\n  const sorted = [...items].sort((a, b) => a.hours - b.hours);\n  return sorted[0];\n}\n\nfunction render(items: Island[]): void {\n  list?.replaceChildren(...items.map((i) => {\n    const li = document.createElement('li');\n    li.textContent = i.name + ' · ' + i.hours + ' h';\n    return li;\n  }));\n  const groups = Object.entries(countByGroup(items)).map(([g, n]) => g + ' ' + n).join(', ');\n  const q = quickest(items);\n  if (status) status.textContent = items.length + ' islands (' + groups + ')' + (q ? ' · quickest: ' + q.name : '');\n}\n\nasync function main(): Promise<void> {\n  const islands = await getJSON<Island[]>('data/islands.json');\n  render(islands);\n  search?.addEventListener('input', () => {\n    const q = search.value.trim().toLowerCase();\n    render(islands.filter((i) => i.name.toLowerCase().includes(q)));\n  });\n}\nmain();\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Call <code>first</code> with an empty list, or try <code>update(route, { prise: 35 })</code>.' },
+      { type: 'playground', tab: 'ts', height: 180,
+        html: '<p id="a"></p>\n<p id="b"></p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.1rem; }',
+        ts: "type Route = { to: string; price: number };\n\nfunction first<T>(list: T[]): T | undefined {\n  return list[0];\n}\n\nfunction update(route: Route, changes: Partial<Route>): Route {\n  return { ...route, ...changes };\n}\n\nconst island = first(['Naxos', 'Paros']);\nconst cheaper = update({ to: 'Naxos', price: 39 }, { price: 35 });\n\nconst a = document.querySelector('#a');\nconst b = document.querySelector('#b');\nif (a) a.textContent = 'First: ' + (island ?? 'none');\nif (b) b.textContent = cheaper.to + ' now €' + cheaper.price;\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ts05-e1', kind: 'practice', tab: 'ts', title: 'Your first generic', height: 160,
+        task: '<p>Write a generic function <code>last&lt;T&gt;(list: T[]): T | undefined</code> that gives the last item of a list. The page then says <b>Last price: 15</b> and <b>Last island: KEA</b>.</p>',
+        html: '<p id="a"></p>\n<p id="b"></p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.1rem; }',
+        ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\n// Your function last<T> here\n\nconst price = last([12, 8, 15]);\nconst island = last(['Naxos', 'Paros', 'Kea']);\n\nshow('a', 'Last price: ' + price);\nif (island) show('b', 'Last island: ' + island.toUpperCase());\n",
+        hint: '<code>function last&lt;T&gt;(list: T[]): T | undefined { return list[list.length - 1]; }</code>',
+        solution: { ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\nfunction last<T>(list: T[]): T | undefined {\n  return list[list.length - 1];\n}\n\nconst price = last([12, 8, 15]);\nconst island = last(['Naxos', 'Paros', 'Kea']);\n\nshow('a', 'Last price: ' + price);\nif (island) show('b', 'Last island: ' + island.toUpperCase());\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#a')) === 'Last price: 15' && CK.text(d.querySelector('#b')) === 'Last island: KEA', msg: 'The page says “Last price: 15” and “Last island: KEA”.' },
+          { t: (d) => /last\s*<\s*T\s*>\s*\(\s*\w+\s*:\s*(T\[\]|Array<T>)\s*\)\s*:\s*T\s*\|\s*undefined/.test(CK.ts(d)), msg: '<code>last</code> is generic: <code>last&lt;T&gt;(list: T[]): T | undefined</code>.' },
+          { t: (d) => CK.typeErrors(d).length === 0 && !/\bany\b/.test(CK.ts(d)), msg: 'There are no type errors and no <code>any</code>.' },
+        ] },
+      { type: 'exercise', id: 'ts05-e2', kind: 'target', tab: 'ts', title: 'A typed fetch', height: 160,
+        task: '<p>Write <code>async function getJSON&lt;T&gt;(url: string): Promise&lt;T&gt;</code> that fetches a file, throws an <code>Error</code> when <code>response.ok</code> is false, and returns the JSON. In <code>main</code>, load <code>data/islands.json</code> as <code>Island[]</code> and show <b>15 islands, from Andros to Zakynthos</b> (the first and last names in the file).</p>',
+        html: '<p id="out">Loading…</p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.1rem; }',
+        ts: "type Island = { name: string; group: string; port: string; hours: number };\n\nfunction show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\n// Your getJSON<T> here\n\nasync function main(): Promise<void> {\n  // Load the islands and show the sentence\n}\nmain();\n",
+        hint: "In <code>main</code>: <code>const islands = await getJSON&lt;Island[]&gt;('data/islands.json');</code> then <code>islands[0].name</code> and <code>islands[islands.length - 1].name</code>.",
+        solution: { ts: "type Island = { name: string; group: string; port: string; hours: number };\n\nfunction show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\nasync function getJSON<T>(url: string): Promise<T> {\n  const response = await fetch(url);\n  if (!response.ok) throw new Error('HTTP ' + response.status);\n  return response.json();\n}\n\nasync function main(): Promise<void> {\n  const islands = await getJSON<Island[]>('data/islands.json');\n  show('out', islands.length + ' islands, from ' + islands[0].name + ' to ' + islands[islands.length - 1].name);\n}\nmain();\n" },
+        checks: [
+          { t: async (d) => CK.until(() => CK.text(d.querySelector('#out')) === '15 islands, from Andros to Zakynthos'), msg: 'The page says “15 islands, from Andros to Zakynthos”.' },
+          { t: (d) => /getJSON\s*<\s*T\s*>\s*\(\s*url\s*:\s*string\s*\)\s*:\s*Promise\s*<\s*T\s*>/.test(CK.ts(d)) && /getJSON\s*<\s*Island\[\]\s*>/.test(CK.ts(d)), msg: '<code>getJSON&lt;T&gt;</code> returns <code>Promise&lt;T&gt;</code>, and is called with <code>Island[]</code>.' },
+          { t: (d) => /response\.ok/.test(CK.ts(d)) && /throw\s+new\s+Error/.test(CK.ts(d)), msg: 'It throws an <code>Error</code> when <code>response.ok</code> is false.' },
+          { t: (d) => CK.typeErrors(d).length === 0 && !/\bany\b/.test(CK.ts(d)), msg: 'There are no type errors and no <code>any</code>.' },
+        ] },
+      { type: 'exercise', id: 'ts05-e3', kind: 'fix', tab: 'ts', title: 'Typed events', height: 240,
+        task: '<p>Typing <b>pa</b> should leave only Paros, and clicking an island should show <b>Chosen: Paros</b>. Fix the type errors (no <code>!</code>, <code>as</code> or <code>any</code>):</p><ol><li>tell <code>querySelector</code> which element <code>#q</code> is, and check that it was found;</li><li>read the text from the input you already have, not from <code>event.target</code>;</li><li>the click handler’s event has the wrong type, and its target must be narrowed before use.</li></ol>',
+        html: '<input id="q" type="search" aria-label="Island" autocomplete="off">\n<ul id="list"></ul>\n<p id="chosen"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\ninput { font: inherit; min-height: 44px; }\nli { cursor: pointer; padding: 0.4rem 0; }',
+        ts: "const islands: string[] = ['Naxos', 'Paros', 'Syros'];\nconst input = document.querySelector('#q');\nconst list = document.querySelector<HTMLUListElement>('#list');\nconst chosen = document.querySelector('#chosen');\n\nfunction render(names: string[]): void {\n  list?.replaceChildren(...names.map((n) => {\n    const li = document.createElement('li');\n    li.textContent = n;\n    return li;\n  }));\n}\nrender(islands);\n\ninput.addEventListener('input', (event) => {\n  const q = event.target.value.toLowerCase();\n  render(islands.filter((n) => n.toLowerCase().includes(q)));\n});\n\nlist?.addEventListener('click', (event: KeyboardEvent) => {\n  if (chosen) chosen.textContent = 'Chosen: ' + event.target.textContent;\n});\n",
+        hint: "<code>document.querySelector&lt;HTMLInputElement&gt;('#q')</code> and <code>input?.addEventListener(…)</code> with <code>input.value</code>. For the click: <code>(event) =&gt; { if (event.target instanceof HTMLLIElement &amp;&amp; chosen) … }</code>.",
+        solution: { ts: "const islands: string[] = ['Naxos', 'Paros', 'Syros'];\nconst input = document.querySelector<HTMLInputElement>('#q');\nconst list = document.querySelector<HTMLUListElement>('#list');\nconst chosen = document.querySelector('#chosen');\n\nfunction render(names: string[]): void {\n  list?.replaceChildren(...names.map((n) => {\n    const li = document.createElement('li');\n    li.textContent = n;\n    return li;\n  }));\n}\nrender(islands);\n\ninput?.addEventListener('input', () => {\n  const q = input.value.toLowerCase();\n  render(islands.filter((n) => n.toLowerCase().includes(q)));\n});\n\nlist?.addEventListener('click', (event) => {\n  if (event.target instanceof HTMLLIElement && chosen) {\n    chosen.textContent = 'Chosen: ' + event.target.textContent;\n  }\n});\n" },
+        checks: [
+          { t: async (d) => { await CK.type(d.querySelector('#q'), 'pa'); return [...d.querySelectorAll('#list li')].map(CK.text).join('|') === 'Paros'; }, msg: 'Typing “pa” leaves only Paros.' },
+          { t: async (d) => { await CK.click(d.querySelector('#list li')); return CK.text(d.querySelector('#chosen')) === 'Chosen: Paros'; }, msg: 'Clicking Paros shows “Chosen: Paros”.' },
+          { t: (d) => CK.typeErrors(d).length === 0, msg: 'There are no type errors.' },
+          { t: (d) => !/[\w)\]]!\s*[.;)]/.test(CK.ts(d)) && !/\bas\s+[A-Z]/.test(CK.ts(d)) && !/\bany\b/.test(CK.ts(d)) && !/KeyboardEvent/.test(CK.ts(d)), msg: 'No <code>!</code>, <code>as</code>, <code>any</code>, and no wrong event type.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>&lt;T&gt;</code> in <code>function first&lt;T&gt;(list: T[])</code> mean?', options: ['A tag in HTML', 'A type parameter: whatever type the caller uses', 'The type text'], a: 1,
+          why: 'T is filled in from the arguments: number for [1, 2], string for [\'a\'].' },
+        { q: 'What is <code>Promise&lt;Island[]&gt;</code>?', options: ['A list of promises', 'A list of islands that will arrive later', 'An error'], a: 1,
+          why: 'await on it gives the Island[].' },
+        { q: 'Why is <code>event.target.value</code> an error?', options: ['event.target may be any node, or null, and most nodes have no value', 'Events have no target', 'value is read-only'], a: 0,
+          why: 'Narrow it with instanceof, or use the element you already have.' },
+        { q: 'Which type makes every property of Route optional?', options: ['Pick<Route>', 'Partial<Route>', 'Readonly<Route>'], a: 1,
+          why: 'Partial is ideal for a set of changes, such as { price: 35 }.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'A generic has a type parameter in angle brackets; TypeScript fills it in from the arguments.',
+        'You use generics daily: Array<T>, Promise<T>, Set<T>, Map<K, V>, Record<K, V>.',
+        'One getJSON<T>() helper loads any file with the type the caller expects.',
+        'Standard events are typed by name; narrow event.target, or use the element you already have.',
+        'Build types from types: Partial, Pick, Omit, Readonly.',
+      ] },
+    ],
+  },
+  ts06: {
+    sub: 'Use TypeScript in your own projects: the compiler and tsconfig, Vite, modules and import type, types for libraries, and moving a JavaScript project step by step',
+    blocks: [
+      { type: 'lead', html: 'In this course the TypeScript compiler runs inside the page. In your own projects it runs on your computer, as part of a small toolchain. This chapter shows the setup professionals use, how to bring an existing JavaScript project over without stopping work, and the habits that keep TypeScript useful.' },
+
+      { type: 'h', text: 'Set up a project' },
+      { type: 'code', lang: 'js', code:
+`// With Node.js installed, in an empty folder:
+//   npm create vite@latest ferry-app -- --template vanilla-ts
+//   cd ferry-app
+//   npm install
+//   npm run dev        (a local server that reloads as you save)
+//   npm run build      (checks the types, then builds the files to publish into dist/)
+//
+// Or just the compiler, without Vite:
+//   npm install --save-dev typescript
+//   npx tsc --init     (creates tsconfig.json)
+//   npx tsc --watch    (checks and compiles every time you save)` },
+      { type: 'p', html: '<b>Vite</b> is a fast development server and build tool. With its TypeScript template you write <code>.ts</code> files, import them from <code>index.html</code>, and Vite turns them into JavaScript. Your editor (VS Code, for example) checks the types as you type, with the same messages you have seen here.' },
+
+      { type: 'h', text: 'tsconfig.json: the settings that matter' },
+      { type: 'code', lang: 'js', code:
+`{
+  "compilerOptions": {
+    "target": "ES2022",            // which JavaScript to write
+    "module": "ESNext",            // keep import / export
+    "moduleResolution": "Bundler", // find files the way Vite does
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],  // which built-in types exist (DOM = the browser)
+    "strict": true,                // all the safety checks: always on
+    "noEmit": true,                // Vite builds the files; tsc only checks
+    "skipLibCheck": true           // do not re-check the libraries' own types
+  },
+  "include": ["src"]
+}` },
+      { type: 'tip', title: 'Keep strict on', html: '<code>"strict": true</code> switches on the checks this course uses: no implicit <code>any</code>, null checks, and more. Starting a project without it and switching it on later is much harder than starting with it.' },
+
+      { type: 'h', text: 'Modules and import type' },
+      { type: 'code', lang: 'ts', code:
+`// types.ts
+export type Route = { from: string; to: string; depart: string; price: number };
+
+// format.ts
+import type { Route } from './types.ts';     // only a type: removed from the JavaScript
+export function line(r: Route): string { … }
+
+// main.ts
+import type { Route } from './types.ts';
+import { line } from './format.ts';` },
+      { type: 'p', html: 'Put shared types in their own module and import them with <code>import type</code>. It says clearly that only a type is needed, and the import disappears completely from the JavaScript.' },
+
+      { type: 'h', text: 'Types for libraries' },
+      { type: 'table', head: ['The library…', 'Then'], rows: [
+        ['ships its own types (most modern ones)', 'Nothing to do: install it and the types come along.'],
+        ['has types in DefinitelyTyped', 'Install them too: <code>npm install --save-dev @types/leaflet</code>.'],
+        ['has no types at all', 'Write a small <code>.d.ts</code> file that declares only what you use, or keep that part loosely typed.'],
+      ] },
+
+      { type: 'h', text: 'Moving a JavaScript project, one step at a time' },
+      { type: 'flow', items: [
+        'Add <code>// @ts-check</code> at the top of a <code>.js</code> file: your editor checks it with TypeScript, with no build changes.',
+        'Describe types in comments where needed: <code>/** @param {number} price */</code> (JSDoc).',
+        'Rename one file at a time to <code>.ts</code>, starting with small helpers (format, data); fix its errors; commit.',
+        'Allow <code>.js</code> and <code>.ts</code> together while you move (<code>"allowJs": true</code>).',
+        'When everything is moved, switch on <code>strict</code> if it was off, and fix the rest.',
+      ] },
+
+      { type: 'h', text: 'Habits that keep TypeScript useful' },
+      { type: 'table', head: ['Instead of', 'Prefer', 'Why'], rows: [
+        ['<code>any</code>', 'a real type, or <code>unknown</code> and a check', '<code>any</code> switches the checks off.'],
+        ['<code>value!</code>, <code>value as Type</code>', 'a check: <code>if</code>, <code>instanceof</code>', 'A wrong promise crashes the page.'],
+        ['<code>// @ts-ignore</code>', '<code>// @ts-expect-error</code> with a reason, and only as a last step', 'ts-ignore hides every error on the next line, even future ones.'],
+        ['types repeated in many files', 'one type, exported and imported', 'One change updates everything.'],
+      ] },
+      { type: 'tip', title: 'Lint with typescript-eslint', html: 'ESLint (chapter JS18) understands TypeScript with the <b>typescript-eslint</b> package. Its recommended rules warn about <code>any</code>, unnecessary <code>!</code> and forgotten <code>await</code>.' },
+
+      { type: 'buildalong', title: 'Move a small JavaScript project to TypeScript', jsMode: true, ts: true, height: 230,
+        html: '<h2>Next ferries</h2>\n<ul id="list"></ul>\n<p id="total"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#total { font-weight: 700; }',
+        files: { 'format.ts': "export function money(n) {\n  return '€' + n.toFixed(2);\n}\n\nexport function line(r) {\n  return r.depart + ' ' + r.to + ' · ' + money(r.price);\n}\n" },
+        steps: [
+          { title: 'Renamed, not yet typed', text: 'Both files were just renamed from <code>.js</code> to <code>.ts</code>. The page works, but strict TypeScript lists every parameter without a type (TS7006). This list is your to-do list.', js: "import { money, line } from './format.ts';\n\nconst routes = [\n  { to: 'Naxos', depart: '07:25', price: 39 },\n  { to: 'Andros', depart: '07:45', price: 19 },\n];\n\nconst list = document.querySelector('#list');\nfor (const r of routes) {\n  const li = document.createElement('li');\n  li.textContent = line(r);\n  list?.append(li);\n}\n\nconst total = routes.reduce((sum, r) => sum + r.price, 0);\nconst totalBox = document.querySelector('#total');\nif (totalBox) totalBox.textContent = 'Both: ' + money(total);\n" },
+          { title: 'A shared type', text: 'A new module, <b>types.ts</b>, exports the <code>Route</code> type. <b>format.ts</b> imports it with <code>import type</code> and types its parameters, and main.ts types the list. No errors left.', js: "import type { Route } from './types.ts';\nimport { money, line } from './format.ts';\n\nconst routes: Route[] = [\n  { to: 'Naxos', depart: '07:25', price: 39 },\n  { to: 'Andros', depart: '07:45', price: 19 },\n];\n\nconst list = document.querySelector('#list');\nfor (const r of routes) {\n  const li = document.createElement('li');\n  li.textContent = line(r);\n  list?.append(li);\n}\n\nconst total = routes.reduce((sum, r) => sum + r.price, 0);\nconst totalBox = document.querySelector('#total');\nif (totalBox) totalBox.textContent = 'Both: ' + money(total);\n",
+            files: { 'types.ts': "export type Route = {\n  to: string;\n  depart: string;\n  price: number;\n};\n", 'format.ts': "import type { Route } from './types.ts';\n\nexport function money(n: number): string {\n  return '€' + n.toFixed(2);\n}\n\nexport function line(r: Route): string {\n  return r.depart + ' ' + r.to + ' · ' + money(r.price);\n}\n" } },
+          { title: 'A change, checked everywhere', text: 'The data now gets a <code>from</code> port. Add it to the type once: TypeScript immediately points at every route that lacks it and every place that should show it. Here everything is updated, so the page shows the port and there are no errors.', js: "import type { Route } from './types.ts';\nimport { money, line } from './format.ts';\n\nconst routes: Route[] = [\n  { from: 'Piraeus', to: 'Naxos', depart: '07:25', price: 39 },\n  { from: 'Rafina', to: 'Andros', depart: '07:45', price: 19 },\n];\n\nconst list = document.querySelector('#list');\nfor (const r of routes) {\n  const li = document.createElement('li');\n  li.textContent = line(r);\n  list?.append(li);\n}\n\nconst total = routes.reduce((sum, r) => sum + r.price, 0);\nconst totalBox = document.querySelector('#total');\nif (totalBox) totalBox.textContent = 'Both: ' + money(total);\n",
+            files: { 'types.ts': "export type Route = {\n  from: string;\n  to: string;\n  depart: string;\n  price: number;\n};\n", 'format.ts': "import type { Route } from './types.ts';\n\nexport function money(n: number): string {\n  return '€' + n.toFixed(2);\n}\n\nexport function line(r: Route): string {\n  return r.depart + ' ' + r.from + ' → ' + r.to + ' · ' + money(r.price);\n}\n" } },
+        ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ts06-e1', kind: 'practice', tab: 'ts', title: 'Import a type', height: 180,
+        task: '<p>The files are ready: <b>types.ts</b> exports the type <code>Island</code>, and <b>format.ts</b> exports <code>describe(i: Island): string</code>. In the TS tab, import the type with <code>import type</code> and the function with a normal import, type the list as <code>Island[]</code>, and show one <code>li</code> per island: <b>Naxos (Cyclades)</b>, <b>Corfu (Ionian)</b>.</p>',
+        html: '<ul id="list"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.1rem; }',
+        ts: "// Your imports here\n\nconst islands = [\n  { name: 'Naxos', group: 'Cyclades' },\n  { name: 'Corfu', group: 'Ionian' },\n];\n\nconst list = document.querySelector('#list');\n// Add one li per island, using describe()\n",
+        files: { 'types.ts': "export type Island = {\n  name: string;\n  group: string;\n};\n", 'format.ts': "import type { Island } from './types.ts';\n\nexport function describe(i: Island): string {\n  return i.name + ' (' + i.group + ')';\n}\n" },
+        hint: "<code>import type { Island } from './types.ts';</code> and <code>import { describe } from './format.ts';</code>, then <code>const islands: Island[] = …</code> and a <code>for … of</code> loop.",
+        solution: { ts: "import type { Island } from './types.ts';\nimport { describe } from './format.ts';\n\nconst islands: Island[] = [\n  { name: 'Naxos', group: 'Cyclades' },\n  { name: 'Corfu', group: 'Ionian' },\n];\n\nconst list = document.querySelector('#list');\nfor (const island of islands) {\n  const li = document.createElement('li');\n  li.textContent = describe(island);\n  list?.append(li);\n}\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#list li')].map(CK.text).join('|') === 'Naxos (Cyclades)|Corfu (Ionian)', msg: 'The list shows “Naxos (Cyclades)” and “Corfu (Ionian)”.' },
+          { t: (d) => /import\s+type\s*\{\s*Island\s*\}\s*from\s*['"]\.\/types(\.ts|\.js)?['"]/.test(CK.ts(d)) && /import\s*\{\s*describe\s*\}\s*from\s*['"]\.\/format(\.ts|\.js)?['"]/.test(CK.ts(d)), msg: 'The type comes in with <code>import type</code>, the function with <code>import</code>.' },
+          { t: (d) => /islands\s*:\s*Island\[\]/.test(CK.ts(d)), msg: 'The list is typed <code>Island[]</code>.' },
+          { t: (d) => CK.typeErrors(d).length === 0 && CK.errors(d).length === 0, msg: 'There are no type errors or other errors.' },
+        ] },
+      { type: 'exercise', id: 'ts06-e2', kind: 'target', tab: 'ts', title: 'Types from types', height: 170,
+        task: '<p>Using the <code>Route</code> type, write:</p><ul><li><code>type Summary = Pick&lt;Route, \'to\' | \'price\'&gt;</code> and <code>summarise(r: Route): Summary</code>;</li><li><code>update(r: Route, changes: Partial&lt;Route&gt;): Route</code>, which returns a <b>new</b> route with the changes (<code>{ ...r, ...changes }</code>).</li></ul><p>The page then says <b>Naxos €39</b> and, after a price change, <b>Naxos €35</b>.</p>',
+        html: '<p id="a"></p>\n<p id="b"></p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.1rem; }',
+        ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\ntype Route = { from: string; to: string; depart: string; price: number };\n\n// Your Summary type, summarise() and update() here\n\nconst naxos: Route = { from: 'Piraeus', to: 'Naxos', depart: '07:25', price: 39 };\nconst s1 = summarise(naxos);\nshow('a', s1.to + ' €' + s1.price);\nconst s2 = summarise(update(naxos, { price: 35 }));\nshow('b', s2.to + ' €' + s2.price);\n",
+        hint: "<code>function summarise(r: Route): Summary { return { to: r.to, price: r.price }; }</code>",
+        solution: { ts: "function show(id: string, text: string): void {\n  const el = document.getElementById(id);\n  if (el) el.textContent = text;\n}\n\ntype Route = { from: string; to: string; depart: string; price: number };\ntype Summary = Pick<Route, 'to' | 'price'>;\n\nfunction summarise(r: Route): Summary {\n  return { to: r.to, price: r.price };\n}\n\nfunction update(r: Route, changes: Partial<Route>): Route {\n  return { ...r, ...changes };\n}\n\nconst naxos: Route = { from: 'Piraeus', to: 'Naxos', depart: '07:25', price: 39 };\nconst s1 = summarise(naxos);\nshow('a', s1.to + ' €' + s1.price);\nconst s2 = summarise(update(naxos, { price: 35 }));\nshow('b', s2.to + ' €' + s2.price);\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#a')) === 'Naxos €39' && CK.text(d.querySelector('#b')) === 'Naxos €35', msg: 'The page says “Naxos €39” and “Naxos €35”.' },
+          { t: (d) => /type\s+Summary\s*=\s*Pick\s*<\s*Route\s*,\s*['"](to|price)['"]\s*\|\s*['"](to|price)['"]\s*>/.test(CK.ts(d)) && /summarise\(\s*\w+\s*:\s*Route\s*\)\s*:\s*Summary/.test(CK.ts(d)), msg: '<code>Summary</code> is a <code>Pick</code> of <code>Route</code>, returned by <code>summarise</code>.' },
+          { t: (d) => /changes\s*:\s*Partial\s*<\s*Route\s*>/.test(CK.ts(d)) && /\.\.\.\s*\w+\s*,\s*\.\.\.\s*changes/.test(CK.ts(d)), msg: '<code>update</code> takes <code>Partial&lt;Route&gt;</code> and builds a new object.' },
+          { t: (d) => CK.typeErrors(d).length === 0 && !/\bany\b/.test(CK.ts(d)), msg: 'There are no type errors and no <code>any</code>.' },
+        ] },
+      { type: 'exercise', id: 'ts06-e3', kind: 'fix', tab: 'ts', title: 'Hidden by shortcuts', height: 170,
+        task: '<p>Someone made the errors go away with <code>// @ts-ignore</code> and <code>as any</code>, and the page is broken. Remove every <code>@ts-ignore</code> and <code>as any</code>, then fix the real problems TypeScript shows. The page should say <b>Total: €75.00</b>.</p>',
+        html: '<p id="total"></p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.2rem; }',
+        ts: "type Ticket = { name: string; price: number };\n\nconst tickets: Ticket[] = [\n  // @ts-ignore\n  { name: 'Naxos', price: '39' },\n  { name: 'Paros', price: 36 },\n];\n\nconst total = tickets.reduce((sum, t) => sum + t.price, 0);\n\nconst box = document.querySelector('#total') as any;\nbox.textContnt = 'Total: €' + total.toFixed(2);\n",
+        hint: "The price <code>'39'</code> is text: write <code>39</code>. Then <code>const box = document.querySelector('#total');</code> and <code>if (box) box.textContent = …</code> (note the spelling of <code>textContent</code>).",
+        solution: { ts: "type Ticket = { name: string; price: number };\n\nconst tickets: Ticket[] = [\n  { name: 'Naxos', price: 39 },\n  { name: 'Paros', price: 36 },\n];\n\nconst total = tickets.reduce((sum, t) => sum + t.price, 0);\n\nconst box = document.querySelector('#total');\nif (box) box.textContent = 'Total: €' + total.toFixed(2);\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#total')) === 'Total: €75.00', msg: 'The page says “Total: €75.00”.' },
+          { t: (d) => !/@ts-ignore|@ts-expect-error|@ts-nocheck/.test(CK.ts(d)) && !/\bas\s+any\b/.test(CK.ts(d)) && !/\bany\b/.test(CK.ts(d)), msg: 'No <code>@ts-ignore</code> and no <code>any</code> are left.' },
+          { t: (d) => CK.typeErrors(d).length === 0 && CK.errors(d).length === 0, msg: 'There are no type errors or other errors.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>"strict": true</code> do?', options: ['Makes the page faster', 'Switches on all the safety checks, such as null checks and no implicit any', 'Forbids JavaScript files'], a: 1,
+          why: 'Strict mode is the setting professionals use. Start every project with it.' },
+        { q: 'Why use <code>import type</code>?', options: ['It is faster to type', 'It says only a type is needed, and disappears from the JavaScript', 'It is required for all imports'], a: 1,
+          why: 'Type-only imports are removed completely when the code is compiled.' },
+        { q: 'A library has no types of its own. What do you try first?', options: ['Rewrite the library', 'npm install --save-dev @types/the-library', 'Use any everywhere'], a: 1,
+          why: 'DefinitelyTyped has types for thousands of libraries.' },
+        { q: 'What is wrong with <code>// @ts-ignore</code>?', options: ['Nothing', 'It hides every error on the next line, including future ones', 'It deletes the line'], a: 1,
+          why: 'Fix the cause instead. If you really must, use @ts-expect-error with a reason.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Start projects with Vite’s TypeScript template, or npm install typescript and npx tsc --init.',
+        'Keep strict on in tsconfig.json; let tsc check and your build tool build.',
+        'Share types from one module with import type.',
+        'Libraries: built-in types, @types packages, or a small .d.ts file.',
+        'Move JavaScript step by step: // @ts-check, then one file at a time to .ts.',
+        'Prefer real types and checks to any, !, as and @ts-ignore.',
       ] },
     ],
   },
@@ -13329,9 +13773,9 @@ function renderOverview() {
 
   return `
   <section class="hero">
-    <div class="eyebrow">Free course · HTML, CSS and JavaScript</div>
+    <div class="eyebrow">Free course · HTML, CSS, JavaScript and TypeScript</div>
     <h1>Learn to build web pages that work on every screen</h1>
-    <p class="sub">CSS School teaches HTML, CSS and JavaScript in clear, simple English, one small step at a time. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
+    <p class="sub">CSS School teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, one small step at a time. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
     <div class="hero-actions">
       <a class="btn" href="#${firstOpen.id}">${started ? 'Continue' : 'Start'}: ${esc(firstOpen.title)}</a>
       <a class="btn ghost" href="#ch26">Jump to responsive design</a>
@@ -13339,7 +13783,7 @@ function renderOverview() {
   </section>
 
   <h2>Three levels</h2>
-  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Every level begins with HTML, moves on to CSS, then adds JavaScript, and ends with a project.</p>
+  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Every level begins with HTML, moves on to CSS, then adds JavaScript, and ends with a project. Level 3 also teaches TypeScript.</p>
   <div class="levels">${levels}</div>
 
   <h2>Start here: how every chapter works</h2>
@@ -13357,6 +13801,7 @@ function renderOverview() {
     <div><dt>HTML</dt><dd>The language that gives a page its structure: headings, paragraphs, lists, links.</dd></div>
     <div><dt>CSS</dt><dd>The language that sets how the page looks: colours, sizes, spacing, layout.</dd></div>
     <div><dt>JavaScript</dt><dd>The language that makes a page react: it changes the HTML and CSS while the page is open.</dd></div>
+    <div><dt>TypeScript</dt><dd>JavaScript with types, checked before it runs, so many bugs are found early.</dd></div>
     <div><dt>element</dt><dd>One piece of a page, such as a paragraph: an opening tag, content and a closing tag.</dd></div>
     <div><dt>attribute</dt><dd>Extra information inside an opening tag, such as the address of a link.</dd></div>
     <div><dt>browser</dt><dd>The program that reads the files and draws the page: Chrome, Firefox, Safari, Edge.</dd></div>
@@ -14378,6 +14823,29 @@ const GLOSSARY = [
   ['test', 'Code that checks that a function gives the expected result.', 'js18'],
   ['try and catch', 'Run code in try; if it throws an error, catch handles it, so the page can show a friendly message.', 'js14'],
   ['variable', 'A name that holds a value, so you can use and change it later.', 'js02'],
+  ['TypeScript', 'JavaScript with types. It is checked before it runs, then turned into plain JavaScript.', 'ts01'],
+  ['type annotation', 'A type written after a name, such as price: number.', 'ts01'],
+  ['type error', 'A problem TypeScript finds before the page runs, such as text where a number is expected. Each has a number, such as TS2345.', 'ts01'],
+  ['strict mode', 'The TypeScript setting with all safety checks on, such as null checks and no implicit any.', 'ts01'],
+  ['type inference', 'TypeScript working out a type from a value, so you do not have to write it.', 'ts02'],
+  ['union type', 'A type that is one of several, such as string | number.', 'ts02'],
+  ['literal type', 'A type that allows exactly one value, such as \'dark\'. Unions of them list the allowed values.', 'ts02'],
+  ['any', 'A TypeScript type that switches checking off for a value. Avoid it.', 'ts02'],
+  ['unknown', 'A TypeScript type for a value you have not checked yet. You must narrow it before using it.', 'ts02'],
+  ['type alias', 'A name for a type, written with type, such as type Route = { … }.', 'ts03'],
+  ['interface', 'A named description of an object’s shape in TypeScript. It can extend another interface.', 'ts03'],
+  ['optional property', 'A property marked with ? that may be missing, such as note?: string.', 'ts03'],
+  ['readonly', 'A property that cannot be changed after the object is created.', 'ts03'],
+  ['narrowing', 'A check (if, typeof, instanceof) after which TypeScript knows a more exact type.', 'ts04'],
+  ['discriminated union', 'A union of object types that share a property, such as state, which tells them apart.', 'ts04'],
+  ['non-null assertion', 'The ! after a value, telling TypeScript it is not null. It switches the check off.', 'ts04'],
+  ['type assertion', 'value as Type: telling TypeScript a type it cannot check. Use with care.', 'ts04'],
+  ['generic', 'A function or type with a type parameter, such as first<T>(list: T[]).', 'ts05'],
+  ['utility types', 'Built-in types that make new types from old ones: Partial, Pick, Omit, Readonly, Record.', 'ts05'],
+  ['tsconfig.json', 'The file with a project’s TypeScript settings, such as strict and target.', 'ts06'],
+  ['import type', 'An import of types only. It disappears completely from the JavaScript.', 'ts06'],
+  ['DefinitelyTyped', 'The shared collection of types for libraries that have none of their own, installed as @types packages, such as @types/leaflet.', 'ts06'],
+  ['Vite', 'A fast development server and build tool, with a ready template for TypeScript projects.', 'ts06'],
 ].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
 
 function renderGlossary() {
@@ -14427,15 +14895,16 @@ function renderHelp() {
 
   <h2>Finding your way</h2>
   <ul>
-    <li>The menu lists every chapter, grouped in <b>three levels</b> and twelve parts. On a phone, open it with the <b>☰ Menu</b> button at the top.</li>
+    <li>The menu lists every chapter, grouped in <b>three levels</b> and thirteen parts. On a phone, open it with the <b>☰ Menu</b> button at the top.</li>
     <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
     <li>The <b>Theme</b> button at the top switches between light and dark.</li>
   </ul>
 
   <h2>Playgrounds and previews</h2>
   <ul>
-    <li>Change the code in a <b>🧪 Playground</b> and the result updates by itself. Use the <b>HTML</b>, <b>CSS</b> and <b>JS</b> tabs to switch between the languages (some exercises have extra tabs for more JavaScript files, such as <b>format.js</b>), and <b>Reset</b> to get the original code back.</li>
+    <li>Change the code in a <b>🧪 Playground</b> and the result updates by itself. Use the <b>HTML</b>, <b>CSS</b>, <b>JS</b> and <b>TS</b> tabs to switch between the languages (some exercises have extra tabs for more files, such as <b>format.js</b> or <b>format.ts</b>), and <b>Reset</b> to get the original code back.</li>
     <li>When there is JavaScript, a <b>Console</b> panel appears under the result. It shows what <code>console.log()</code> writes, and every error with its line number and a short explanation in plain English.</li>
+    <li>TypeScript is checked in <b>strict mode</b> by the real TypeScript compiler, which loads the first time you open a TypeScript page (it takes a moment). Type errors appear in the Console, marked <b>Type error</b>, with their number (such as TS2345) and an explanation. The page still runs, so you can see what would happen.</li>
     <li>Under every result: <b>📱 Phone</b> (360px), <b>Tablet</b> (768px) and <b>🖥 Desktop</b> (1280px), and a slider for any width. The page is really drawn at that width; on a small screen it is shrunk to fit, and a note says by how much.</li>
     <li>In a code box, <kbd>Tab</kbd> adds two spaces. To leave the box with the keyboard, press <kbd>Shift</kbd>+<kbd>Tab</kbd>, or click outside it.</li>
     <li>A <b>Build along</b> shows a page growing step by step. New lines are marked; use the step buttons to go back and forth.</li>
@@ -14485,7 +14954,7 @@ function renderAbout() {
   return `
   <div class="eyebrow">More</div>
   <h1>About CSS School</h1>
-  <p class="sub">A free course in HTML, CSS and JavaScript, in clear and simple English, with responsive design in every chapter.</p>
+  <p class="sub">A free course in HTML, CSS, JavaScript and TypeScript, in clear and simple English, with responsive design in every chapter.</p>
 
   <h2>Who it is for</h2>
   <p>For anyone who wants to build web pages: complete beginners, people who know a little and want to do it properly, and people whose English is a second language. You need only a browser.</p>
@@ -14500,12 +14969,12 @@ function renderAbout() {
   <ul>
     <li><b>Responsive from the first day.</b> Every preview can show a phone, a tablet and a desktop, and every example is written mobile first.</li>
     <li><b>Learning by doing.</b> Playgrounds, build alongs and three kinds of exercises in every chapter, checked automatically at real screen widths, and, for JavaScript, by using the page as a person would.</li>
-    <li><b>HTML first, then CSS, then JavaScript,</b> in each level, so you always style something that is well built, and add behaviour to a page that already works without it.</li>
+    <li><b>HTML first, then CSS, then JavaScript</b> (and TypeScript at the end of Level 3) in each level, so you always style something that is well built, and add behaviour to a page that already works without it.</li>
     <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
   </ul>
 
   <h2>How it is built</h2>
-  <p>The whole course is one HTML file with plain CSS and JavaScript: no frameworks, no tracking, no account. Your progress stays in your browser. The pictures are simple drawings made for the course.</p>
+  <p>The whole course is one HTML file with plain CSS and JavaScript: no frameworks, no tracking, no account. TypeScript pages use the official TypeScript compiler (Apache 2.0 licence), stored with the course and loaded only when needed. Your progress stays in your browser. The pictures are simple drawings made for the course.</p>
 
   <h2>Licence</h2>
   <p>The code is published under the MIT licence. You may use and share it; please keep the copyright line.</p>
