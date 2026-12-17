@@ -928,6 +928,12 @@ h2, h3 { font-weight: 600; }
 .creator-mark { flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--m3-primary-container); color: var(--m3-on-primary-container); font-weight: 700; font-size: 1.15rem; }
 .creator-name { margin: 0; font-size: 1.25rem; font-weight: 700; }
 .creator-note { margin: 0.1rem 0 0; color: var(--muted); }
+.books { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.books a { display: flex; flex-direction: column; gap: 0.25rem; height: 100%; box-sizing: border-box; padding: 0.8rem 1rem 0.8rem 1.1rem; border-radius: 12px; border-left: 4px solid var(--m3-primary); background: var(--panel); box-shadow: var(--elev-1); color: inherit; text-decoration: none; }
+.books a:hover { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+.books a:focus-visible { outline: 3px solid var(--m3-primary); outline-offset: 2px; }
+.book-title { font-weight: 700; line-height: 1.3; }
+.book-sub { font-size: 0.9rem; color: var(--muted); line-height: 1.4; }
 .nav-credit { margin: 1.5rem 0.85rem 0; padding-top: 1rem; border-top: 1px solid var(--m3-outline-variant); font-size: 0.8rem; color: var(--muted); }
 
 /* ============================================================
@@ -21068,6 +21074,34 @@ function mountHelp(page) {
   });
 }
 
+/* Books by the creator, on Leanpub. Plain links: no covers or scripts are loaded from Leanpub,
+   so the About page still makes no outside requests. */
+const AUTHOR_PAGE = 'https://leanpub.com/u/grigorios-kyriakos-agathangelidis';
+const AUTHOR_BOOKS = [
+  { title: "From Grid to Core", sub: "How a Nuclear Power Plant Works, for the Engineer Who Has Never Seen One", slug: "nexus-1" },
+  { title: "From Flood to Cause", sub: "", slug: "fromfloodtocause" },
+  { title: "From Trial to Policy", sub: "", slug: "Q-Learning" },
+  { title: "From Entity to Context", sub: "", slug: "fromentitytocontext" },
+  { title: "From Schema to System", sub: "", slug: "schematosystem" },
+  { title: "From Queue to Core", sub: "Birth-Death Processes and the Stochastic Foundations of Reactor Kinetics", slug: "fromqueuetocore" },
+  { title: "From Context to Flow", sub: "", slug: "fromcontexttoflow" },
+  { title: "From Domain to Twin", sub: "", slug: "fromdomaintotwin" },
+  { title: "From Table to Twin", sub: "", slug: "fromtabletotwin" },
+  { title: "From Flow to Services", sub: "", slug: "fromflowtoservices" },
+  { title: "From Flow to Proof", sub: "", slug: "fromflowtoproof" },
+  { title: "From Core to Contract", sub: "", slug: "fromcoretocontract" },
+  { title: "From Blueprint to Core", sub: "", slug: "fromblueprinttocore" },
+  { title: "From Certainty to Calibration", sub: "", slug: "fromcertaintytocalibration" },
+  { title: "From Services to Runtime", sub: "", slug: "fromservicestoruntime" },
+  { title: "From Runtime to Distribution, Volume I", sub: "", slug: "fromruntimetodistribution-volumei" },
+  { title: "From Runtime to Distribution, Volume II", sub: "", slug: "fromruntimetodistribution-volumeii" },
+  { title: "From Runtime to Distribution, Volume III", sub: "", slug: "fromruntimetodistribution-volumeiii" },
+  { title: "From Contract to Container", sub: "", slug: "fromcontracttocontainer1" },
+  { title: "From File to Framework", sub: "", slug: "fromfiletoframework" },
+  { title: "From Core to Quantum", sub: "", slug: "fromcoretoquantum" },
+  { title: "From Stochastic Chaos to Deterministic Certainty", sub: "", slug: "fromstochasticchaostodeterministiccertainty" }
+];
+
 function renderAbout() {
   const count = (lv) => { let c = 0, p = 0; lv.parts.forEach((pt) => pt.items.forEach((i) => (i.project ? p++ : c++))); return [c, p]; };
   return `
@@ -21079,6 +21113,11 @@ function renderAbout() {
     <span class="creator-mark" aria-hidden="true">AG</span>
     <div><div class="eyebrow">Created by</div><p class="creator-name">Agathangelidis Grigorios</p><p class="creator-note">Author and creator of Web School: the course, the exercises and the app.</p></div>
   </div>
+
+  <h2 id="books">Books by the author</h2>
+  <p>Agathangelidis Grigorios also writes books for engineers, on subjects from software systems to nuclear power. They are published on Leanpub, where you can read a free sample of each.</p>
+  <ul class="books">${AUTHOR_BOOKS.map((b) => `<li><a href="https://leanpub.com/${b.slug}"><span class="book-title">${esc(b.title)}</span>${b.sub ? `<span class="book-sub">${esc(b.sub)}</span>` : ''}</a></li>`).join('')}</ul>
+  <p><a class="btn" href="${AUTHOR_PAGE}">All ${AUTHOR_BOOKS.length} books on Leanpub</a></p>
 
   <h2>Who it is for</h2>
   <p>For anyone who wants to build web pages: complete beginners, people who know a little and want to do it properly, and people whose English is a second language. For Levels 1 to 3 you need only a browser. For Level 4 you also need a computer with Node.js, which is free (<a href="#node-setup">how to set it up</a>).</p>
