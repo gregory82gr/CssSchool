@@ -1,6 +1,7 @@
 // Checks every Node.js exercise of Web School:
 //   - the starter code must FAIL its tests (there is something to do),
 //   - the solution must PASS them.
+// The Git exercises need git on the PATH.
 // Run: node tools/check-node-exercises.mjs
 import { cpSync, mkdtempSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,7 +21,13 @@ for (const name of readdirSync(kit, { withFileTypes: true }).filter((d) => d.isD
 
   const start = test();
   if (!existsSync(join(sols, name))) { console.log(`✖ ${name}: no solution folder`); failed++; continue; }
-  cpSync(join(sols, name), join(work, name), { recursive: true });
+  // A solution is files laid over the starter, and/or a solve.mjs script
+  // that does the steps a learner types (such as git commands) in the folder.
+  cpSync(join(sols, name), join(work, name), { recursive: true, filter: (src) => !src.endsWith('solve.mjs') });
+  if (existsSync(join(sols, name, 'solve.mjs'))) {
+    const run = spawnSync(process.execPath, [join(sols, name, 'solve.mjs')], { cwd: join(work, name), encoding: 'utf8' });
+    if (run.status !== 0) console.log(run.stdout + run.stderr);
+  }
   const solution = test();
 
   const ok = start !== 0 && solution === 0;

@@ -26,7 +26,7 @@ Level 4 has exercises that run on the learner's computer with Node.js (22 or new
 - `node-exercises/`: the starter kit that learners download, one folder per exercise (each with a README, a starter file and `.test.js` files), and `p5-ferry-api/` for Project 5.
 - `node-exercises-solutions/`: the solution files, laid over the starter files.
 - `downloads/web-school-node-exercises.zip`: the download, built with `python3 tools/build-node-zip.py`.
-- `node tools/check-node-exercises.mjs` checks that every starter fails its tests and every solution passes. GitHub Actions runs it with Node 22 and 26, and checks that the zip is up to date.
+- `node tools/check-node-exercises.mjs` checks that every starter fails its tests and every solution passes. For the Git exercises of chapter 79, the solution is a `solve.mjs` script that types the learner's git commands; they need `git` on the PATH. GitHub Actions runs it with Node 22 and 26, and checks that the zip is up to date.
 
 ## Checking the in-page exercises
 
