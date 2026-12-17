@@ -19,14 +19,14 @@ then open http://localhost:8000/.
 
 Progress is saved in the browser only. There is no account, no tracking and no build step.
 
-## Node.js exercises (Level 4)
+## Node.js exercises (Levels 4 and 5)
 
-Level 4 has exercises that run on the learner's computer with Node.js (22 or newer; the course uses 26 LTS). They use only Node's built-in modules and test runner, with no npm dependencies.
+Levels 4 and 5 have exercises that run on the learner's computer with Node.js (22 or newer; the course uses 26 LTS). They use only Node's built-in modules and test runner, with no npm dependencies.
 
 - `node-exercises/`: the starter kit that learners download, one folder per exercise (each with a README, a starter file and `.test.js` files), `p5-ferry-api/` for Project 5 and `p6-kaiki-live/` for Project 6.
 - `node-exercises-solutions/`: the solution files, laid over the starter files.
 - `downloads/web-school-node-exercises.zip`: the download, built with `python3 tools/build-node-zip.py`.
-- `node tools/check-node-exercises.mjs` checks that every starter fails its tests and every solution passes. For the Git exercises of chapter 79, the solution is a `solve.mjs` script that types the learner's git commands; they need `git` on the PATH. GitHub Actions runs it with Node 22 and 26, and checks that the zip is up to date.
+- `node tools/check-node-exercises.mjs` checks that every starter fails its tests and every solution passes. For the Git exercises of chapter 79, the solution is a `solve.mjs` script that types the learner's git commands; they need `git` on the PATH. The Level 5 folders (`84-…`, `86-…`) speak DNS over UDP and raw TCP/HTTP against small servers that the tests start on 127.0.0.1, so they need no internet. GitHub Actions runs it with Node 22 and 26, and checks that the zip is up to date.
 
 ## Checking the in-page exercises
 
@@ -34,7 +34,7 @@ Level 4 has exercises that run on the learner's computer with Node.js (22 or new
 
 ## Third-party code
 
-`vendor/` holds the TypeScript compiler (Apache 2.0, see `vendor/TYPESCRIPT-LICENSE.txt`), loaded only on TypeScript pages.
+`vendor/` holds the TypeScript compiler (Apache 2.0, see `vendor/TYPESCRIPT-LICENSE.txt`), loaded only on TypeScript pages, and three.js (MIT, see `vendor/THREE-LICENSE.txt`), loaded only for the 3D models of Level 5.
 
 ## Licence
 

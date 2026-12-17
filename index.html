@@ -498,10 +498,11 @@ mark.new { background: color-mix(in srgb, var(--good) 22%, transparent); color: 
 .quiz { margin: 2rem 0; }
 .quiz h2 { margin-bottom: 0.3rem; }
 .q { margin: 1rem 0; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
-.q-text { font-weight: 600; margin: 0 0 0.6rem; }
+.q-text { font-weight: 600; margin: 0 0 0.6rem; overflow-wrap: break-word; }
 .q-text .qn { color: var(--muted); margin-right: 0.3rem; }
 .q-opts { display: grid; gap: 0.4rem; }
 .q-opts button {
+  overflow-wrap: anywhere;
   text-align: left; min-height: 44px; padding: 0.5rem 0.8rem; border-radius: 8px;
   border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; cursor: pointer;
 }
@@ -1011,6 +1012,8 @@ h2, h3 { font-weight: 600; }
 .nm-l dd { margin: 0; font-family: var(--mono); font-size: 0.82rem; overflow-wrap: anywhere; }
 .nm-l dd small { font-size: 0.95em; color: var(--muted); }
 .nm-empty { color: var(--muted); margin: 0.2rem 0; }
+.nm-gone { color: #b3261e; font-weight: 600; }
+:root[data-theme="dark"] .nm-gone { color: #ff8a80; }
 .nm-log { max-height: 16rem; overflow: auto; font-size: 0.9rem; }
 .nm-log ol { margin: 0; padding-left: 1.5rem; }
 .nm-log > ol > li { margin: 0.3rem 0; }
@@ -1036,6 +1039,32 @@ h2, h3 { font-weight: 600; }
 .ld .cur.ld-note span { border-style: solid; border-color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) { .ld-row.cur, .ld-note.cur { animation: ld-in 0.35s ease-out; } }
 @keyframes ld-in { from { opacity: 0; transform: translateY(-4px); } }
+.c-icmp { --lc: #d0393c; } .c-dns { --lc: #12867a; }
+:root[data-theme="dark"] .c-icmp { --lc: #ff8a80; } :root[data-theme="dark"] .c-dns { --lc: #4fd8c8; }
+.ld-row.icmp { --lc: #d0393c; } .ld-row.dns { --lc: #12867a; }
+:root[data-theme="dark"] .ld-row.icmp { --lc: #ff8a80; } :root[data-theme="dark"] .ld-row.dns { --lc: #4fd8c8; }
+.ld-row.lost .ld-arrow { background: repeating-linear-gradient(90deg, var(--lc) 0 8px, transparent 8px 13px); }
+.ld-row.lost .ld-arrow::after { display: none; }
+.ld-x { position: absolute; top: -0.62rem; color: #b3261e; font-weight: 700; font-size: 1.05rem; line-height: 1; }
+:root[data-theme="dark"] .ld-x { color: #ff8a80; }
+.ld-arrow.r .ld-x { right: -0.45rem; } .ld-arrow.l .ld-x { left: -0.45rem; }
+.cw { margin: 1.4rem 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+.cw-head { padding: 0.7rem 1rem; border-bottom: 1px solid var(--line); }
+.cw-bar { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; padding: 0.5rem 1rem; }
+.cw-chart { padding: 0 0.6rem; }
+.cw-chart svg { display: block; width: 100%; height: auto; }
+.cw-grid { stroke: var(--line); stroke-width: 1; }
+.cw-rwnd { stroke: var(--muted); stroke-dasharray: 2 4; stroke-width: 1.5; }
+.cw-ax { fill: var(--muted); font-size: 12px; font-family: var(--font); }
+.cw-ss { fill: var(--l-trans); background: var(--l-trans); } .cw-ca { fill: var(--l-inet); background: var(--l-inet); } .cw-loss { fill: #d0393c; background: #d0393c; }
+.cw-x { fill: #d0393c; font-size: 14px; font-weight: 700; }
+.cw-th { fill: none; stroke: var(--l-app); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.cw-key { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; list-style: none; margin: 0.2rem 0.4rem 0; padding: 0; font-size: 0.85rem; color: var(--muted); }
+.cw-key i { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; margin-right: 0.35rem; vertical-align: -0.1rem; }
+.cw-key i.cw-thk { height: 0; border-top: 3px dashed var(--l-app); border-radius: 0; vertical-align: 0.2rem; }
+.cw-read { margin: 0.6rem 1rem; }
+.cw-tab { margin: 0 1rem 0.9rem; }
+.cw-tab summary { cursor: pointer; color: var(--accent); min-height: 36px; display: flex; align-items: center; }
 </style>
 </head>
 <body>
@@ -1192,9 +1221,9 @@ const COURSE = [
     { name: 'Part P · How the internet works', items: [
       { id: 'net01', n: 82, title: 'The journey of one click', min: 45, ready: true },
       { id: 'net02', n: 83, title: 'Layers: TCP/IP and OSI', min: 50, ready: true },
-      { id: 'net03', n: 84, title: 'Names and addresses', min: 45 },
-      { id: 'net04', n: 85, title: 'Inside a TCP segment', min: 50 },
-      { id: 'net05', n: 86, title: 'TCP in motion', min: 55 },
+      { id: 'net03', n: 84, title: 'Names and addresses', min: 45, ready: true },
+      { id: 'net04', n: 85, title: 'Inside a TCP segment', min: 50, ready: true },
+      { id: 'net05', n: 86, title: 'TCP in motion', min: 55, ready: true },
       { id: 'net06', n: 87, title: 'UDP, QUIC and HTTP/3', min: 40 },
       { id: 'net07', n: 88, title: 'TLS and HTTPS', min: 45 },
       { id: 'net08', n: 89, title: 'HTTP on the wire', min: 45 },
@@ -16730,6 +16759,427 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
       ] },
     ],
   },
+  net03: {
+    sub: 'IPv4 and IPv6 addresses, networks and masks, ports, and how DNS finds an address for a name',
+    blocks: [
+      { type: 'lead', html: 'To send a packet you need two numbers: an <b>IP address</b>, which names the computer, and a <b>port</b>, which names the program on it. People do not remember numbers, so the <b>Domain Name System</b> turns names into addresses. In this chapter you read addresses the way routers do, as bits, you watch a DNS lookup climb the name tree, and you find every router between you and GitHub with the same trick that <code>traceroute</code> uses.' },
+
+      { type: 'h', text: 'IPv4: 32 bits in four parts' },
+      { type: 'p', html: 'An IPv4 address is one 32-bit number. We write it as four bytes in decimal with dots between them: <code>185.199.108.153</code> is <code>10111001 11000111 01101100 10011001</code>. 32 bits give about 4.3 billion addresses, far fewer than the devices on the internet today. The last free blocks were handed out in 2011–2019; since then the internet lives with <b>private addresses and NAT</b>, and moves, slowly, to IPv6.' },
+      { type: 'p', html: 'Some ranges have a fixed meaning. You will meet them in every network:' },
+      { type: 'table', head: ['Range', 'Meaning', 'Standard'], rows: [
+        ['<code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>', 'Private: free for any home or company network, never routed on the internet. Your laptop’s <code>192.168.1.20</code> is one.', 'RFC 1918'],
+        ['<code>127.0.0.0/8</code>', 'Loopback: “this computer”. <code>127.0.0.1</code> is <code>localhost</code>, where your Node.js servers listened.', 'RFC 1122'],
+        ['<code>169.254.0.0/16</code>', 'Link-local: a computer gives itself one when no DHCP server answers. Seeing it usually means “no network”.', 'RFC 3927'],
+        ['<code>100.64.0.0/10</code>', 'Shared address space: mobile and some home providers put a second NAT in front of their customers (carrier-grade NAT).', 'RFC 6598'],
+        ['<code>192.0.2.0/24</code>, <code>198.51.100.0/24</code>, <code>203.0.113.0/24</code>', 'Documentation only, like <code>example.com</code>. The routers in this course’s models use them, so no real address is shown by mistake.', 'RFC 5737'],
+        ['<code>0.0.0.0</code>', '“Any address of this computer”: a server that listens on <code>0.0.0.0</code> accepts connections on every network card.', 'RFC 1122'],
+      ] },
+
+      { type: 'h', text: 'Networks, masks and CIDR' },
+      { type: 'p', html: 'An address has two parts: the <b>network</b> and the <b>host</b> inside it. The <b>prefix length</b> says how many bits from the left belong to the network. <code>192.168.1.20/24</code> means: the first 24 bits (<code>192.168.1</code>) name the network, the last 8 bits (<code>20</code>) name the host. The same thing as a <b>mask</b> is <code>255.255.255.0</code>: 24 ones, then 8 zeros. This way of writing is called <b>CIDR</b> (RFC 4632).' },
+      { type: 'code', lang: 'txt', code: `address   192.168.1.20    11000000 10101000 00000001 00010100
+mask /24  255.255.255.0   11111111 11111111 11111111 00000000
+AND       192.168.1.0     11000000 10101000 00000001 00000000   ← the network
+hosts     192.168.1.1 … 192.168.1.254 (254 hosts; .0 names the network, .255 is broadcast)` },
+      { type: 'p', html: 'This one AND decides what your laptop does with every packet. If the destination is in <b>its own network</b>, it sends the frame straight to that device. If not, it sends it to the <b>default gateway</b>, your home router. Routers do the same with thousands of prefixes: when several match, the <b>longest prefix</b> wins, because it is the most exact route. A core router on the internet holds about a million IPv4 prefixes.' },
+      { type: 'trap', title: 'JavaScript bit operators are 32-bit and signed', html: '<code>192 &lt;&lt; 24</code> is <code>-1073741824</code>, not 3,221,225,472: the operators <code>&amp;</code>, <code>|</code>, <code>&lt;&lt;</code> and <code>~</code> work on <b>signed</b> 32-bit numbers, and the top bit becomes the sign. Add <code>&gt;&gt;&gt; 0</code> to read the result as unsigned: <code>(192 &lt;&lt; 24) &gt;&gt;&gt; 0</code> is 3221225472. And a shift by 32 is a shift by 0, so <code>~0 &lt;&lt; 32</code> is not 0. Every network tool written in JavaScript has to remember both.' },
+
+      { type: 'h', text: 'IPv6: 128 bits' },
+      { type: 'p', html: 'IPv6 (RFC 8200) has 128-bit addresses: 2<sup>128</sup>, about 3.4 × 10<sup>38</sup>, enough to give every network its own <code>/64</code> with 18 billion billion addresses. We write it as eight groups of 16 bits in hexadecimal. GitHub Pages also answers on <code>2606:50c0:8000::153</code>, which in full is:' },
+      { type: 'code', lang: 'txt', code: `2606:50c0:8000:0000:0000:0000:0000:0153   the full form
+2606:50c0:8000::153                       the short form (RFC 5952)` },
+      { type: 'p', html: 'The short form follows exact rules (RFC 5952), so that one address is always written one way: lower-case letters; no leading zeros in a group; the <b>longest</b> run of two or more zero groups becomes <code>::</code>, the first one if two runs are equally long; a single zero group stays <code>0</code>. <code>::1</code> is loopback, addresses starting with <code>fe80:</code> are link-local, and <code>fd</code>… are private (unique local). With so many addresses, IPv6 usually needs no NAT: every device can have a global address, and the firewall decides what may come in.' },
+
+      { type: 'h', text: 'Ports: which program?' },
+      { type: 'p', html: 'An address finds the computer; a 16-bit <b>port</b> (0–65535) finds the program. A server <b>listens</b> on a fixed, well-known port. The client’s operating system picks a free <b>ephemeral</b> port for every new connection.' },
+      { type: 'table', head: ['Ports', 'Name', 'Examples'], rows: [
+        ['0–1023', 'Well-known (system) ports, given by IANA', '22 SSH, 25 SMTP, 53 DNS, 80 HTTP, 443 HTTPS. On Linux and macOS only an administrator can listen on them.'],
+        ['1024–49151', 'Registered ports', '3000 and 8080 are common for development servers, 5432 PostgreSQL.'],
+        ['49152–65535', 'Dynamic (ephemeral) ports, per RFC 6335', 'Windows and macOS pick client ports here. Linux uses 32768–60999 by default.'],
+      ] },
+      { type: 'p', html: 'One TCP connection is named by four numbers, the <b>4-tuple</b>: source address, source port, destination address, destination port (plus the protocol, TCP or UDP, which makes it a 5-tuple). Ten tabs to the same server use ten different source ports, so the server keeps ten separate connections on its one port 443.' },
+
+      { type: 'h', text: 'DNS: from a name to an address' },
+      { type: 'p', html: 'DNS (RFC 1034 and 1035) is a huge distributed database, shaped like a tree. A name is read from the right: <code>gregory82gr.github.io.</code> sits under <code>github.io</code>, which sits under <code>io</code>, under the root <code>.</code>. No server knows everything; each knows its part of the tree and who is responsible below it. Press play and follow a first lookup.' },
+      { type: 'netmodel', scenario: 'dns', title: 'A DNS lookup from the root down' },
+      { type: 'p', html: 'Your laptop only asks one question and gets one answer: it is a <b>stub resolver</b>. The <b>recursive resolver</b> of your provider (or a public one such as 1.1.1.1 or 8.8.8.8) does the walk: root, then <code>.io</code>, then the <b>authoritative</b> name servers of <code>github.io</code>. There are 13 root server names (a to m), but each is hundreds of machines around the world that share one address by <b>anycast</b>: the nearest copy answers.' },
+      { type: 'table', head: ['Record', 'Holds', 'Example'], rows: [
+        ['A', 'An IPv4 address', '<code>gregory82gr.github.io. 3600 IN A 185.199.108.153</code>'],
+        ['AAAA', 'An IPv6 address', '<code>… AAAA 2606:50c0:8000::153</code>'],
+        ['CNAME', '“This name is another name”: look that one up instead', '<code>www.example.com. CNAME example.com.</code>'],
+        ['NS', 'The name servers responsible for a zone', '<code>example.com. NS a.iana-servers.net.</code>'],
+        ['MX', 'The mail servers of a domain, with a priority', '<code>example.com. MX 10 mail.example.com.</code>'],
+        ['TXT', 'Free text: domain checks, SPF rules for mail', '<code>example.com. TXT "v=spf1 -all"</code>'],
+      ] },
+      { type: 'p', html: 'Every record has a <b>TTL</b> in seconds: how long any cache may keep it. Caches are everywhere: in the browser, in the operating system, in the resolver. That is why DNS is fast, and also why a changed record takes up to its TTL to reach everyone. You can ask DNS yourself:' },
+      { type: 'code', lang: 'sh', code: `$ dig +short gregory82gr.github.io
+185.199.108.153
+185.199.109.153
+185.199.110.153
+185.199.111.153
+$ nslookup gregory82gr.github.io     # on Windows, or anywhere` },
+      { type: 'trap', title: 'Plain DNS is not private', html: 'Classic DNS goes over <b>UDP port 53, unencrypted</b>. Anyone on the path, such as the Wi-Fi owner or your provider, sees every name you look up, even when the page itself is HTTPS. <b>DNS over HTTPS</b> (DoH, RFC 8484) and <b>DNS over TLS</b> (DoT, RFC 7858) encrypt the questions; browsers can turn DoH on in their settings. DNSSEC is something else: it <b>signs</b> the answers so they cannot be forged, but it does not hide them.' },
+      { type: 'tip', title: 'Why UDP?', html: 'A DNS question and its answer usually fit in one small packet each. TCP would add a whole round trip for the handshake before the question. If no answer comes, the resolver simply asks again. Large answers, and transfers between servers, do use TCP on the same port 53.' },
+
+      { type: 'h', text: 'Every router on the way' },
+      { type: 'p', html: 'IP has a helper protocol, <b>ICMP</b> (RFC 792): small messages about the network itself. <code>ping</code> sends an <b>Echo Request</b> and waits for the <b>Echo Reply</b>. A router that drops a packet because its TTL reached 0 sends back a <b>Time Exceeded</b>. <code>traceroute</code> uses that on purpose.' },
+      { type: 'netmodel', scenario: 'traceroute', title: 'traceroute: finding every hop with the TTL' },
+      { type: 'trap', title: 'No answer does not mean down', html: 'Many routers and servers are set not to answer ICMP, or to answer slowly, to save work and to hide. A line of <code>* * *</code> in a trace, or a <code>ping</code> that times out, often only means “this device does not talk ICMP”. Test the service itself: open the page, or connect to its port.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'net03-e1', kind: 'practice', tab: 'js', title: 'Private, public or loopback?', height: 260,
+        task: '<p>Write <code>classify(ip)</code> that returns:</p><ul><li><code>\'invalid\'</code> if the text is not four parts of 1 to 3 digits, each from 0 to 255;</li><li><code>\'loopback\'</code> for <code>127.x.x.x</code>;</li><li><code>\'private\'</code> for the three ranges of RFC 1918: <code>10.x.x.x</code>, <code>172.16.x.x</code> to <code>172.31.x.x</code>, and <code>192.168.x.x</code>;</li><li><code>\'public\'</code> for everything else.</li></ul><p>Then show one list item per address in <code>#out</code>, such as <code>192.168.1.20 private</code>.</p>',
+        html: '<ul id="out"></ul>',
+        css: '#out { font: 0.95rem ui-monospace, monospace; line-height: 1.6; }',
+        js: "const addresses = ['192.168.1.20', '185.199.108.153', '10.0.0.7', '127.0.0.1', '172.20.3.4', '172.32.0.1', '8.8.8.8', '256.1.1.1'];\n\n// 'loopback', 'private', 'public' or 'invalid'\nfunction classify(ip) {\n}\n\n// Then one item per address in #out, like: 192.168.1.20 private\n",
+        hint: 'Start with <code>const parts = ip.split(\'.\');</code>. Check <code>parts.length === 4</code> and, for every part, <code>/^\\d{1,3}$/.test(p) &amp;&amp; Number(p) &lt;= 255</code>. Then <code>const [a, b] = parts.map(Number);</code> and compare <code>a</code> and <code>b</code>: 172 is private only when <code>b &gt;= 16 &amp;&amp; b &lt;= 31</code>.',
+        solution: { js: "const addresses = ['192.168.1.20', '185.199.108.153', '10.0.0.7', '127.0.0.1', '172.20.3.4', '172.32.0.1', '8.8.8.8', '256.1.1.1'];\n\n// 'loopback', 'private', 'public' or 'invalid'\nfunction classify(ip) {\n  const parts = ip.split('.');\n  const ok = parts.length === 4 && parts.every((p) => /^\\d{1,3}$/.test(p) && Number(p) <= 255);\n  if (!ok) return 'invalid';\n  const [a, b] = parts.map(Number);\n  if (a === 127) return 'loopback';\n  if (a === 10) return 'private';\n  if (a === 172 && b >= 16 && b <= 31) return 'private';\n  if (a === 192 && b === 168) return 'private';\n  return 'public';\n}\n\n// Then one item per address in #out, like: 192.168.1.20 private\nconst out = document.querySelector('#out');\nfor (const ip of addresses) {\n  const li = document.createElement('li');\n  li.textContent = ip + ' ' + classify(ip);\n  out.append(li);\n}\n" },
+        checks: [
+          { t: (d) => typeof CK.val(d, 'classify') === 'function', msg: 'There is a function called <code>classify</code>.' },
+          { t: (d) => ['192.168.1.20', '10.0.0.7', '172.16.0.1', '172.31.255.254'].every((ip) => CK.val(d, `classify('${ip}')`) === 'private'), msg: 'All three private ranges give <code>\'private\'</code>, including 172.16 and 172.31.' },
+          { t: (d) => ['127.0.0.1', '127.8.9.10'].every((ip) => CK.val(d, `classify('${ip}')`) === 'loopback'), msg: 'Everything in 127.0.0.0/8 is <code>\'loopback\'</code>.' },
+          { t: (d) => ['185.199.108.153', '8.8.8.8', '172.32.0.1', '172.15.0.1', '192.169.0.1', '11.0.0.1'].every((ip) => CK.val(d, `classify('${ip}')`) === 'public'), msg: 'Addresses just outside the private ranges, such as 172.32.0.1 and 192.169.0.1, are <code>\'public\'</code>.' },
+          { t: (d) => ['256.1.1.1', '1.2.3', '1.2.3.4.5', 'a.b.c.d', '', '1..2.3', '1.2.3.-4', '1234.1.1.1'].every((ip) => CK.val(d, `classify('${ip}')`) === 'invalid'), msg: 'Wrong texts, such as 256.1.1.1, 1.2.3 or a.b.c.d, are <code>\'invalid\'</code>.' },
+          { t: (d) => [...d.querySelectorAll('#out li')].map((li) => CK.text(li)).join('|') === '192.168.1.20 private|185.199.108.153 public|10.0.0.7 private|127.0.0.1 loopback|172.20.3.4 private|172.32.0.1 public|8.8.8.8 public|256.1.1.1 invalid', msg: 'The list shows every address with its kind, in order.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net03-e2', kind: 'target', tab: 'js', title: 'Same network, or through the router?', height: 230,
+        task: '<p>Your laptop asks this question for every packet. Write three functions:</p><ul><li><code>toNumber(ip)</code>: the address as one <b>positive</b> 32-bit number, so <code>toNumber(\'192.168.1.20\')</code> is <code>3232235796</code>;</li><li><code>networkOf(ip, prefix)</code>: the network address as text, so <code>networkOf(\'192.168.1.20\', 24)</code> is <code>\'192.168.1.0\'</code>; it must work for every prefix from 0 to 32;</li><li><code>sameNetwork(a, b, prefix)</code>: <code>true</code> when both have the same network.</li></ul><p>Then, for every pair, show the line of the target: <code>… same network 192.168.1.0/24, sent directly</code> or <code>… another network, sent to the router</code> (the arrow is <code>→</code>).</p>',
+        html: '<ul id="out"></ul>',
+        css: '#out { font: 0.9rem ui-monospace, monospace; line-height: 1.6; padding-left: 1.2rem; }',
+        js: "const pairs = [\n  ['192.168.1.20', '192.168.1.1', 24],\n  ['192.168.1.20', '185.199.108.153', 24],\n  ['10.1.2.3', '10.200.0.9', 8],\n  ['172.16.5.4', '172.31.0.1', 12],\n  ['172.16.5.4', '172.32.0.1', 12],\n];\n\n// '192.168.1.20' -> 3232235796 (always a positive number)\nfunction toNumber(ip) {\n}\n\n// The network address: networkOf('192.168.1.20', 24) -> '192.168.1.0'\nfunction networkOf(ip, prefix) {\n}\n\n// true when both addresses are in the same network\nfunction sameNetwork(a, b, prefix) {\n}\n\n// Then one item per pair in #out\n",
+        hint: '<code>toNumber</code>: <code>ip.split(\'.\').reduce((n, part) =&gt; n * 256 + Number(part), 0)</code> stays positive, because it multiplies instead of shifting. The mask is <code>(~0 &lt;&lt; (32 - prefix)) &gt;&gt;&gt; 0</code>, except for prefix 0, where it must be 0. The network is <code>(toNumber(ip) &amp; mask) &gt;&gt;&gt; 0</code>; turn it back into text with <code>[n &gt;&gt;&gt; 24, (n &gt;&gt;&gt; 16) &amp; 255, (n &gt;&gt;&gt; 8) &amp; 255, n &amp; 255].join(\'.\')</code>.',
+        solution: { js: "const pairs = [\n  ['192.168.1.20', '192.168.1.1', 24],\n  ['192.168.1.20', '185.199.108.153', 24],\n  ['10.1.2.3', '10.200.0.9', 8],\n  ['172.16.5.4', '172.31.0.1', 12],\n  ['172.16.5.4', '172.32.0.1', 12],\n];\n\n// '192.168.1.20' -> 3232235796 (always a positive number)\nfunction toNumber(ip) {\n  return ip.split('.').reduce((n, part) => n * 256 + Number(part), 0);\n}\n\nconst toText = (n) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');\nconst maskOf = (prefix) => (prefix === 0 ? 0 : (~0 << (32 - prefix)) >>> 0);\n\n// The network address: networkOf('192.168.1.20', 24) -> '192.168.1.0'\nfunction networkOf(ip, prefix) {\n  return toText((toNumber(ip) & maskOf(prefix)) >>> 0);\n}\n\n// true when both addresses are in the same network\nfunction sameNetwork(a, b, prefix) {\n  return networkOf(a, prefix) === networkOf(b, prefix);\n}\n\n// Then one item per pair in #out\nconst out = document.querySelector('#out');\nfor (const [a, b, prefix] of pairs) {\n  const li = document.createElement('li');\n  li.textContent = sameNetwork(a, b, prefix)\n    ? `${a} \u2192 ${b}: same network ${networkOf(a, prefix)}/${prefix}, sent directly`\n    : `${a} \u2192 ${b}: another network, sent to the router`;\n  out.append(li);\n}\n" },
+        checks: [
+          { t: (d) => CK.val(d, "toNumber('192.168.1.20')") === 3232235796 && CK.val(d, "toNumber('255.255.255.255')") === 4294967295 && CK.val(d, "toNumber('0.0.0.1')") === 1, msg: '<code>toNumber</code> gives positive numbers: 3232235796 for 192.168.1.20 and 4294967295 for 255.255.255.255.' },
+          { t: (d) => CK.val(d, "networkOf('192.168.1.20', 24)") === '192.168.1.0' && CK.val(d, "networkOf('185.199.108.153', 22)") === '185.199.108.0' && CK.val(d, "networkOf('172.20.3.4', 12)") === '172.16.0.0', msg: '<code>networkOf</code> keeps only the network bits: 172.20.3.4/12 is in 172.16.0.0.' },
+          { t: (d) => CK.val(d, "networkOf('10.1.2.3', 32)") === '10.1.2.3' && CK.val(d, "networkOf('10.1.2.3', 0)") === '0.0.0.0' && CK.val(d, "networkOf('200.1.2.3', 1)") === '128.0.0.0', msg: 'The edges work: /32 keeps the whole address, /0 gives 0.0.0.0, and /1 of 200.1.2.3 is 128.0.0.0.' },
+          { t: (d) => CK.val(d, "sameNetwork('192.168.1.20', '192.168.1.1', 24)") === true && CK.val(d, "sameNetwork('192.168.1.20', '192.168.2.1', 24)") === false && CK.val(d, "sameNetwork('192.168.1.20', '192.168.2.1', 16)") === true, msg: '<code>sameNetwork</code> depends on the prefix: 192.168.1.20 and 192.168.2.1 differ in a /24 but share a /16.' },
+          { t: (d) => [...d.querySelectorAll('#out li')].map((li) => CK.text(li)).join('|') === '192.168.1.20 → 192.168.1.1: same network 192.168.1.0/24, sent directly|192.168.1.20 → 185.199.108.153: another network, sent to the router|10.1.2.3 → 10.200.0.9: same network 10.0.0.0/8, sent directly|172.16.5.4 → 172.31.0.1: same network 172.16.0.0/12, sent directly|172.16.5.4 → 172.32.0.1: another network, sent to the router', msg: 'The page shows the five lines of the target.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net03-e3', kind: 'fix', tab: 'js', title: 'The IPv6 shortener', height: 200,
+        task: '<p><code>shorten(full)</code> should write an IPv6 address by the rules of RFC 5952, and it breaks three of them:</p><ol><li>letters must be <b>lower case</b>;</li><li>a group of zeros must keep <b>one</b> zero: <code>0000</code> becomes <code>0</code>, not nothing;</li><li>only the <b>longest</b> run of <b>two or more</b> zero groups becomes <code>::</code> (the first one if two runs are equally long); a single zero group stays <code>0</code>.</li></ol><p>The last address must come out as <code>::1</code>, and all zeros as <code>::</code>.</p>',
+        html: '<ul id="out"></ul>',
+        css: '#out { font: 0.95rem ui-monospace, monospace; line-height: 1.6; }',
+        js: "const full = [\n  '2606:50C0:8000:0000:0000:0000:0000:0153',\n  '2001:0DB8:0000:0001:0000:0000:0000:0001',\n  'FE80:0000:0000:0000:1A2B:3CFF:FE4D:5E6F',\n  '0000:0000:0000:0000:0000:0000:0000:0001',\n];\n\n// Write an IPv6 address the short way (RFC 5952)\nfunction shorten(full) {\n  // Every group without its leading zeros\n  const groups = full.toUpperCase().split(':').map((g) => g.replace(/^0+/, ''));\n  // The run of zero groups becomes ::\n  return groups.join(':').replace(/:{2,}/, '::');\n}\n\nconst out = document.querySelector('#out');\nfor (const a of full) {\n  const li = document.createElement('li');\n  li.textContent = shorten(a);\n  out.append(li);\n}\n",
+        hint: 'Remove leading zeros with <code>g.replace(/^0+(?=.)/, \'\')</code>: the <code>(?=.)</code> keeps the last digit. Then loop over the groups to find where the longest run of <code>\'0\'</code> starts and how long it is. If it is at least 2, return <code>groups.slice(0, start).join(\':\') + \'::\' + groups.slice(start + length).join(\':\')</code>; that also gives <code>::1</code> and <code>::</code> at the edges.',
+        solution: { js: "const full = [\n  '2606:50C0:8000:0000:0000:0000:0000:0153',\n  '2001:0DB8:0000:0001:0000:0000:0000:0001',\n  'FE80:0000:0000:0000:1A2B:3CFF:FE4D:5E6F',\n  '0000:0000:0000:0000:0000:0000:0000:0001',\n];\n\n// Write an IPv6 address the short way (RFC 5952)\nfunction shorten(full) {\n  // Every group in lower case, without its leading zeros, but at least one digit\n  const groups = full.toLowerCase().split(':').map((g) => g.replace(/^0+(?=.)/, ''));\n  // Find the longest run of zero groups; on a tie, the first one\n  let start = -1, length = 0;\n  for (let i = 0; i < groups.length; i++) {\n    if (groups[i] !== '0') continue;\n    let j = i;\n    while (j < groups.length && groups[j] === '0') j++;\n    if (j - i > length) { start = i; length = j - i; }\n    i = j;\n  }\n  // A single zero group stays as it is\n  if (length < 2) return groups.join(':');\n  return groups.slice(0, start).join(':') + '::' + groups.slice(start + length).join(':');\n}\n\nconst out = document.querySelector('#out');\nfor (const a of full) {\n  const li = document.createElement('li');\n  li.textContent = shorten(a);\n  out.append(li);\n}\n" },
+        checks: [
+          { t: (d) => CK.val(d, "shorten('2606:50C0:8000:0000:0000:0000:0000:0153')") === '2606:50c0:8000::153', msg: 'GitHub Pages’ address becomes <code>2606:50c0:8000::153</code>, in lower case.' },
+          { t: (d) => CK.val(d, "shorten('2001:0db8:0000:0001:0000:0000:0000:0001')") === '2001:db8:0:1::1', msg: 'The <b>longest</b> run gets <code>::</code>, and the single zero group stays <code>0</code>: <code>2001:db8:0:1::1</code>.' },
+          { t: (d) => CK.val(d, "shorten('2001:0db8:0000:0000:0001:0000:0000:0001')") === '2001:db8::1:0:0:1', msg: 'When two runs are equally long, the first one gets <code>::</code>: <code>2001:db8::1:0:0:1</code>.' },
+          { t: (d) => CK.val(d, "shorten('2001:0db8:0000:0001:0001:0001:0001:0001')") === '2001:db8:0:1:1:1:1:1', msg: 'One zero group alone is never <code>::</code>: <code>2001:db8:0:1:1:1:1:1</code>.' },
+          { t: (d) => CK.val(d, "shorten('0000:0000:0000:0000:0000:0000:0000:0001')") === '::1' && CK.val(d, "shorten('0000:0000:0000:0000:0000:0000:0000:0000')") === '::' && CK.val(d, "shorten('fe80:0000:0000:0000:0000:0000:0000:0000')") === 'fe80::', msg: 'The edges work: <code>::1</code>, <code>::</code> and <code>fe80::</code>.' },
+          { t: (d) => [...d.querySelectorAll('#out li')].map((li) => CK.text(li)).join('|') === '2606:50c0:8000::153|2001:db8:0:1::1|fe80::1a2b:3cff:fe4d:5e6f|::1', msg: 'The list shows the four short forms.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'net03-e4', kind: 'practice', title: 'A DNS question in bytes', folder: '84-dns-query',
+        task: '<p>Open the folder <code>84-dns-query</code>. In <b>dns.js</b>, write the two functions that speak real DNS (RFC 1035), byte by byte:</p><ol><li><code>buildQuery(id, name)</code> returns a Buffer: a 12-byte header (the id, flags <code>0x0100</code> “recursion desired”, one question) and the question (the name as length-prefixed labels, a 0 byte, type A = 1, class IN = 1);</li><li><code>parseAnswer(buf)</code> reads an answer into <code>{ id, rcode, answers: [{ address, ttl }] }</code>, skipping records that are not A records.</li></ol><p><code>lookup()</code> is ready: it sends your question over UDP and waits for the answer with the same id. The tests start a small pretend DNS server on your computer. When they pass, ask a real resolver:</p>',
+        example: `$ node --test
+✔ the question for gregory82gr.github.io is 39 bytes, as on the wire
+…
+$ node ask.js gregory82gr.github.io 1.1.1.1
+185.199.108.153  (TTL 3600 s)
+185.199.109.153  (TTL 3600 s)
+…`,
+        hint: 'For the question, <code>name.split(\'.\')</code> gives the labels; each one is <code>Buffer.from([label.length])</code> followed by <code>Buffer.from(label)</code>. Join everything with <code>Buffer.concat</code>. To read, use <code>buf.readUInt16BE(at)</code> and <code>buf.readUInt32BE(at)</code>; <code>skipName</code> is ready and returns where the next field starts. An answer record is: name, type (2 bytes), class (2), TTL (4), data length (2), then the data.',
+        solution: { file: 'dns.js', code: "import dgram from 'node:dgram';\n\n// 1. The question, as bytes (RFC 1035):\n//    header: id, flags 0x0100 (recursion desired), 1 question, 0, 0, 0   (2 bytes each)\n//    question: the name as labels (length byte + letters), a 0 byte, type A = 1, class IN = 1\nexport function buildQuery(id, name) {\n  const header = Buffer.alloc(12);\n  header.writeUInt16BE(id, 0);\n  header.writeUInt16BE(0x0100, 2);\n  header.writeUInt16BE(1, 4);\n  const labels = name.split('.').filter(Boolean)\n    .flatMap((label) => [Buffer.from([label.length]), Buffer.from(label, 'ascii')]);\n  const end = Buffer.from([0, 0, 1, 0, 1]); // end of the name, type A, class IN\n  return Buffer.concat([header, ...labels, end]);\n}\n\n// Ready: returns where the field after a name starts.\n// A name is labels ending with a 0 byte, or ends with a 2-byte pointer\n// (the top two bits are 1) to a name written earlier in the message.\nexport function skipName(buf, at) {\n  while (true) {\n    const length = buf[at];\n    if (length === 0) return at + 1;\n    if ((length & 0xc0) === 0xc0) return at + 2;\n    at += 1 + length;\n  }\n}\n\n// 2. Read an answer: { id, rcode, answers: [{ address, ttl }] }, only A records\nexport function parseAnswer(buf) {\n  const id = buf.readUInt16BE(0);\n  const rcode = buf.readUInt16BE(2) & 0x0f;\n  const questions = buf.readUInt16BE(4);\n  const count = buf.readUInt16BE(6);\n  let at = 12;\n  for (let i = 0; i < questions; i++) at = skipName(buf, at) + 4; // name, type, class\n  const answers = [];\n  for (let i = 0; i < count; i++) {\n    at = skipName(buf, at);\n    const type = buf.readUInt16BE(at);\n    const ttl = buf.readUInt32BE(at + 4);\n    const length = buf.readUInt16BE(at + 8);\n    at += 10;\n    if (type === 1 && length === 4) answers.push({ address: [...buf.subarray(at, at + 4)].join('.'), ttl });\n    at += length;\n  }\n  return { id, rcode, answers };\n}\n\n// Ready: send one question over UDP and wait for the answer with the same id\nexport function lookup(name, { host = '127.0.0.1', port = 53, timeout = 2000 } = {}) {\n  return new Promise((resolve, reject) => {\n    const socket = dgram.createSocket('udp4');\n    const id = Math.floor(Math.random() * 65536);\n    const timer = setTimeout(() => { socket.close(); reject(new Error('No answer in time')); }, timeout);\n    socket.on('message', (message) => {\n      const answer = parseAnswer(message);\n      if (answer.id !== id) return; // not the answer to our question: ignore it\n      clearTimeout(timer);\n      socket.close();\n      resolve(answer);\n    });\n    socket.send(buildQuery(id, name), port, host, (err) => {\n      if (err) { clearTimeout(timer); socket.close(); reject(err); }\n    });\n  });\n}\n" },
+        explain: 'The question you built is exactly what your browser’s operating system sends to port 53. Compare with the model above: 39 bytes of DNS, inside 8 bytes of UDP, inside 20 of IP. The answer repeats the question, then uses a <b>pointer</b> (<code>0xC00C</code>, “the name at byte 12”) instead of writing the name again: that is DNS compression.' },
+
+      { type: 'quiz', questions: [
+        { q: 'Which of these addresses is private (RFC 1918)?', options: ['172.32.10.1', '172.20.10.1', '192.169.1.1'], a: 1,
+          why: 'The private 172 range is 172.16.0.0/12: from 172.16.x.x to 172.31.x.x. 172.32 and 192.169 are just outside.' },
+        { q: 'Your laptop is 192.168.1.20/24. Where does it send a packet for 192.168.1.77?', options: ['Straight to that device, on the local network', 'To the home router', 'To the DNS resolver'], a: 0,
+          why: 'Both addresses have the same first 24 bits, so they are in the same network. Only packets for other networks go to the default gateway.' },
+        { q: 'Which is the correct short form of 2001:0db8:0000:0000:0001:0000:0000:0001?', options: ['2001:db8::1::1', '2001:db8::1:0:0:1', '2001:db8:0:0:1::1'], a: 1,
+          why: '<code>::</code> may appear only once. The two runs are equally long, so RFC 5952 shortens the first one.' },
+        { q: 'A DNS record changes, but some people still reach the old address for an hour. Why?', options: ['DNS is broken', 'Caches keep the old answer until its TTL runs out', 'The root servers are slow'], a: 1,
+          why: 'Every resolver and device may keep an answer for its TTL. Lowering the TTL some time before a change makes the switch faster.' },
+        { q: 'How does traceroute learn the address of the third router?', options: ['It asks DNS', 'It sends a probe with TTL 3; the third router drops it and answers with ICMP Time Exceeded from its own address', 'The server tells it'], a: 1,
+          why: 'Each router lowers the TTL. Where it reaches 0, the router drops the packet and reports back, and that report shows its address.' },
+        { q: 'Two tabs open connections to the same server on port 443. What keeps them apart?', options: ['The client picks a different source port for each, so the 4-tuples differ', 'They share one connection', 'The server uses two ports'], a: 0,
+          why: 'A connection is named by source address, source port, destination address and destination port. One different number is enough.' },
+      ] },
+      { type: 'takeaways', items: [
+        'An IPv4 address is 32 bits; a prefix such as /24 splits it into network and host. One AND with the mask tells a computer whether to send directly or to the router.',
+        'Private ranges (10/8, 172.16/12, 192.168/16) never cross the internet; NAT and IPv6 are the two answers to too few addresses.',
+        'IPv6 addresses are 128 bits; RFC 5952 gives one short way to write each one.',
+        'Ports name programs: servers listen on well-known ports, clients get ephemeral ones. The 4-tuple names one connection.',
+        'DNS is a tree: a recursive resolver walks from the root to the authoritative server, and caches every answer for its TTL. Plain DNS is not encrypted; DoH and DoT are.',
+        'ICMP reports on the network; traceroute uses TTL and Time Exceeded to find every hop.',
+      ] },
+    ],
+  },
+  net04: {
+    sub: 'Every field of the TCP header, the handshake in bytes, options, the starting number and the checksum',
+    blocks: [
+      { type: 'lead', html: 'Every TCP segment starts with at least 20 bytes that make a messy network look like a clean, ordered stream: ports, two 32-bit counters, eight flags, a window and a checksum. In this chapter you open the first two segments of a real connection, the SYN and the SYN-ACK, and read them bit by bit. Turn the flags on and off and watch the checksum change; then write the code that reads a header and checks it, as every computer on the path does.' },
+
+      { type: 'h', text: 'The SYN, bit by bit' },
+      { type: 'p', html: 'This is the first segment your laptop sends to GitHub Pages, exactly as it leaves the Wi-Fi card: 74 bytes. Each row of the diagram is 32 bits, as in the RFCs. Tap any field. Then use the flag switches below it: the meaning and the checksum are computed again at once, as the receiver would compute them.' },
+      { type: 'header', sample: 'syn', show: 'tcp', toggles: true, title: 'The SYN: your laptop opens a connection to port 443' },
+      { type: 'table', head: ['Field', 'Bits', 'In this SYN', 'Why it matters'], rows: [
+        ['Source port', '16', '52814', 'An ephemeral port, chosen for this connection only.'],
+        ['Destination port', '16', '443', 'HTTPS. The server listens here.'],
+        ['Sequence number', '32', '0x8a3f91c2', 'The random <b>initial sequence number</b>. The first data byte will be ISN + 1.'],
+        ['Acknowledgment number', '32', '0', 'Not used yet: ACK is off.'],
+        ['Data offset', '4', '10 (40 bytes)', '20 fixed bytes + 20 bytes of options.'],
+        ['Reserved', '4', '0', 'Must be 0.'],
+        ['Flags', '8', 'SYN', 'CWR, ECE, URG, ACK, PSH, RST, SYN, FIN (RFC 9293).'],
+        ['Window', '16', '64240', 'Room in the receive buffer, in bytes. Never scaled in a SYN.'],
+        ['Checksum', '16', '0x2232', 'Over a pseudo-header, the TCP header and the data.'],
+        ['Urgent pointer', '16', '0', 'Only with URG; almost never used.'],
+        ['Options', '0–320', '20 bytes', 'MSS, SACK permitted, timestamps, NOP, window scale.'],
+      ] },
+      { type: 'trap', title: 'Where did the NS flag go?', html: 'Older diagrams show 6 reserved bits and 6 flags, or a ninth flag, <b>NS</b> (an ECN experiment, RFC 3540). That experiment was ended in 2018 (RFC 8311) and the bit is reserved again. The current standard, RFC 9293 (2022), has 4 reserved bits and <b>8 control flags</b>, as in the diagram above.' },
+
+      { type: 'h', text: 'The answer: SYN-ACK' },
+      { type: 'p', html: 'The server answers with both SYN and ACK on. Compare the two segments field by field: the ports are swapped, the server has its <b>own</b> random sequence number, and its acknowledgment number is the client’s ISN <b>plus one</b>, because the SYN uses up one sequence number. Open the IPv4 layer too: the TTL arrives lower than it left, and the destination is your private address again, because your router has undone its NAT.' },
+      { type: 'header', sample: 'synack', show: 'tcp', title: 'The SYN-ACK: GitHub Pages accepts' },
+      { type: 'p', html: 'After the third segment, a plain ACK from the client with ack = server ISN + 1, both sides are <b>ESTABLISHED</b>. Tools such as Wireshark show <b>relative</b> numbers, counted from each ISN, so the handshake reads “seq 0, seq 0 ack 1, seq 1 ack 1”. The real numbers on the wire are the ones in the diagrams.' },
+
+      { type: 'h', text: 'Why the first number is random' },
+      { type: 'p', html: 'A receiver accepts a segment only if its sequence number falls inside the expected window. If an attacker could <b>guess</b> the numbers, they could send fake segments into someone else’s connection without seeing any of its packets. In 1994 exactly that was used to break into a computer that trusted the address of another one. So the ISN is made unpredictable (RFC 6528): a clock that ticks every 4 microseconds, plus a secret hash of the four-tuple. Each connection starts somewhere different, and its numbers grow so slowly that old packets from a previous connection on the same ports cannot be mistaken for new ones.' },
+
+      { type: 'h', text: 'Options: agreed in the handshake' },
+      { type: 'p', html: 'Options are written as kind, length, value. Most are only allowed in the SYN and SYN-ACK: each side says what it can do, and a feature is used only if <b>both</b> say so.' },
+      { type: 'table', head: ['Kind', 'Option', 'Size', 'What it does'], rows: [
+        ['0, 1', 'End of list, NOP', '1 byte', 'NOP is padding, so the next option starts on a 4-byte boundary.'],
+        ['2', 'MSS', '4 bytes', 'Maximum segment size: the largest data part I can take. 1460 on Ethernet (1500 − 20 − 20), 1440 over IPv6.'],
+        ['3', 'Window scale', '3 bytes', 'Multiply my window by 2<sup>n</sup> (RFC 7323), up to 2<sup>14</sup>: a window of up to 1 GiB instead of 64 KiB.'],
+        ['4, 5', 'SACK permitted, SACK', '2, 10–34 bytes', 'Tell the sender exactly which blocks arrived after a gap (RFC 2018). Chapter 86 shows it at work.'],
+        ['8', 'Timestamps', '10 bytes', 'A clock value and the echo of the other side’s, for exact round-trip times and to protect against old sequence numbers wrapping round (RFC 7323).'],
+      ] },
+      { type: 'p', html: 'Options cost room in every segment. With timestamps on, which Linux and macOS do by default, every segment carries 12 bytes of options, so the data part of a full segment is 1,448 bytes, not 1,460.' },
+
+      { type: 'h', text: 'The checksum' },
+      { type: 'p', html: 'The <b>internet checksum</b> (RFC 1071) is the same for IPv4, TCP, UDP and ICMP. Read the bytes as 16-bit numbers and add them; every carry out of the top bit is added back at the bottom (<b>end-around carry</b>); the checksum is the ones’ complement of the sum: every bit flipped. The receiver adds everything <b>including</b> the checksum and must get <code>0xFFFF</code>. TCP and UDP also add a <b>pseudo-header</b>: the two IP addresses, the protocol number and the length. So a segment delivered to the wrong address fails the check, even if its own bytes are perfect.' },
+      { type: 'p', html: 'Here is the IPv4 header of the SYN, checked by hand. The checksum field is set to 0 first:' },
+      { type: 'code', lang: 'txt', code: `  4500 + 003c + 5c1e + 4000 + 4006 + 0000 + c0a8 + 0114 + b9c7 + 6c99
+= 0x3097c                  more than 16 bits: the carry is 0x3
+→ 0x097c + 0x3 = 0x097f     the end-around carry
+→ ~0x097f = 0xf680          every bit flipped: the value in the header ✓` },
+      { type: 'p', html: 'The receiver adds all ten words, checksum included: <code>0x097f + 0xf680 = 0xffff</code>, so the header is fine. A router lowers the TTL in every packet, so it must update the checksum too, at every hop. You will write this function in the exercises.' },
+      { type: 'trap', title: 'Wireshark says “checksum incorrect” on your own packets', html: 'Modern network cards compute the TCP and IP checksums themselves (<b>checksum offload</b>). Wireshark captures your outgoing packets <b>before</b> the card fills the field in, so it sees a wrong or empty checksum. That is normal for packets you send; on received packets a wrong checksum is a real problem.' },
+      { type: 'tip', title: 'A weak check, on purpose', html: 'The internet checksum is cheap to compute, but weak: it does not notice two 16-bit words that swap places. Stronger checks sit around it: Ethernet and Wi-Fi have a 32-bit CRC per frame, and TLS gives every record a cryptographic tag that catches any change at all, by accident or by an attacker.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'net04-e1', kind: 'practice', tab: 'js', title: 'Name the flags', height: 230,
+        task: '<p>The flags are one byte. Write <code>flagNames(byte)</code> that returns the names of the bits that are 1, in the order of <code>FLAGS</code> (from bit 7 on the left to bit 0 on the right). <code>flagNames(0x12)</code> is <code>[\'ACK\', \'SYN\']</code>, <code>flagNames(0)</code> is <code>[]</code>.</p><p>Then show one list item per byte, such as <code>0x12 ACK SYN</code>: <code>0x</code> and two lower-case hex digits, a space, the names with spaces between them.</p>',
+        html: '<ul id="out"></ul>',
+        css: '#out { font: 0.95rem ui-monospace, monospace; line-height: 1.6; }',
+        js: "const bytes = [0x02, 0x12, 0x10, 0x18, 0x11, 0x04, 0xc2];\n\n// The 8 flags from the left (bit 7) to the right (bit 0)\nconst FLAGS = ['CWR', 'ECE', 'URG', 'ACK', 'PSH', 'RST', 'SYN', 'FIN'];\n\n// 0x12 -> ['ACK', 'SYN']\nfunction flagNames(byte) {\n}\n\n// Then one item per byte in #out, like: 0x12 ACK SYN\n",
+        hint: 'The name at index <code>i</code> belongs to bit <code>7 - i</code>, whose value is <code>1 &lt;&lt; (7 - i)</code>. <code>FLAGS.filter((name, i) =&gt; (byte &amp; (1 &lt;&lt; (7 - i))) !== 0)</code> keeps the ones that are on. For the label, <code>b.toString(16).padStart(2, \'0\')</code>.',
+        solution: { js: "const bytes = [0x02, 0x12, 0x10, 0x18, 0x11, 0x04, 0xc2];\n\n// The 8 flags from the left (bit 7) to the right (bit 0)\nconst FLAGS = ['CWR', 'ECE', 'URG', 'ACK', 'PSH', 'RST', 'SYN', 'FIN'];\n\n// 0x12 -> ['ACK', 'SYN']\nfunction flagNames(byte) {\n  return FLAGS.filter((name, i) => (byte & (1 << (7 - i))) !== 0);\n}\n\n// Then one item per byte in #out, like: 0x12 ACK SYN\nconst out = document.querySelector('#out');\nfor (const b of bytes) {\n  const li = document.createElement('li');\n  li.textContent = '0x' + b.toString(16).padStart(2, '0') + ' ' + flagNames(b).join(' ');\n  out.append(li);\n}\n" },
+        checks: [
+          { t: (d) => typeof CK.val(d, 'flagNames') === 'function', msg: 'There is a function called <code>flagNames</code>.' },
+          { t: (d) => JSON.stringify(CK.val(d, 'flagNames(0x02)')) === '["SYN"]' && JSON.stringify(CK.val(d, 'flagNames(0x01)')) === '["FIN"]' && JSON.stringify(CK.val(d, 'flagNames(0x80)')) === '["CWR"]', msg: 'Single flags: 0x02 is SYN, 0x01 is FIN, 0x80 is CWR.' },
+          { t: (d) => JSON.stringify(CK.val(d, 'flagNames(0x12)')) === '["ACK","SYN"]' && JSON.stringify(CK.val(d, 'flagNames(0x18)')) === '["ACK","PSH"]' && JSON.stringify(CK.val(d, 'flagNames(0xff)')) === '["CWR","ECE","URG","ACK","PSH","RST","SYN","FIN"]', msg: 'Several flags come in the order of <code>FLAGS</code>: 0x12 is ACK SYN, 0xff is all eight.' },
+          { t: (d) => JSON.stringify(CK.val(d, 'flagNames(0)')) === '[]', msg: 'No bits, no flags: <code>[]</code>.' },
+          { t: (d) => [...d.querySelectorAll('#out li')].map((li) => CK.text(li)).join('|') === '0x02 SYN|0x12 ACK SYN|0x10 ACK|0x18 ACK PSH|0x11 ACK FIN|0x04 RST|0xc2 CWR ECE SYN', msg: 'The list shows each byte and its flags.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net04-e2', kind: 'target', tab: 'js', title: 'Read a TCP header', height: 360,
+        task: '<p><code>syn</code> holds the 40 bytes of the TCP header in the diagram above. Write <code>parseTcp(b)</code> that returns an object with <code>srcPort</code>, <code>dstPort</code>, <code>seq</code>, <code>ack</code>, <code>headerLength</code> (in bytes), <code>flags</code> (an array of names, as in the last exercise), <code>window</code>, <code>checksum</code>, <code>urgent</code> and <code>options</code> (the bytes after the first 20, up to the header length).</p><p>All numbers are big-endian, and <code>seq</code> and <code>ack</code> must be <b>positive</b>, even when the top bit is 1. Then fill the table as in the target.</p>',
+        html: '<table>\n  <caption>The SYN</caption>\n  <tbody id="rows"></tbody>\n</table>',
+        css: 'table { border-collapse: collapse; font: 0.92rem system-ui, sans-serif; }\ncaption { font-weight: 700; text-align: left; padding-bottom: 0.3rem; }\nth, td { border: 1px solid #c6c5d0; padding: 0.25rem 0.7rem; text-align: left; }\ntd { font-family: ui-monospace, monospace; }',
+        js: "// The 40 bytes of the TCP header of the SYN in this chapter\nconst syn = [\n  0xce, 0x4e, 0x01, 0xbb, 0x8a, 0x3f, 0x91, 0xc2, 0x00, 0x00, 0x00, 0x00, 0xa0, 0x02, 0xfa, 0xf0,\n  0x22, 0x32, 0x00, 0x00, 0x02, 0x04, 0x05, 0xb4, 0x04, 0x02, 0x08, 0x0a, 0x3a, 0x6f, 0x1c, 0x45,\n  0x00, 0x00, 0x00, 0x00, 0x01, 0x03, 0x03, 0x07,\n];\nconst FLAGS = ['CWR', 'ECE', 'URG', 'ACK', 'PSH', 'RST', 'SYN', 'FIN'];\n\n// Read the header into an object\nfunction parseTcp(b) {\n}\n\n// Then fill the table: one row per field, as in the target\n",
+        hint: 'Two bytes: <code>b[i] * 256 + b[i + 1]</code>. Four bytes: two such numbers, the first times 65536. Multiplying keeps the number positive; <code>b[4] &lt;&lt; 24</code> would not, because 0x8a has its top bit set. The header length is the top 4 bits of byte 12, times 4: <code>(b[12] &gt;&gt; 4) * 4</code>. The flags are byte 13.',
+        solution: { js: "// The 40 bytes of the TCP header of the SYN in this chapter\nconst syn = [\n  0xce, 0x4e, 0x01, 0xbb, 0x8a, 0x3f, 0x91, 0xc2, 0x00, 0x00, 0x00, 0x00, 0xa0, 0x02, 0xfa, 0xf0,\n  0x22, 0x32, 0x00, 0x00, 0x02, 0x04, 0x05, 0xb4, 0x04, 0x02, 0x08, 0x0a, 0x3a, 0x6f, 0x1c, 0x45,\n  0x00, 0x00, 0x00, 0x00, 0x01, 0x03, 0x03, 0x07,\n];\nconst FLAGS = ['CWR', 'ECE', 'URG', 'ACK', 'PSH', 'RST', 'SYN', 'FIN'];\n\nconst u16 = (b, i) => b[i] * 256 + b[i + 1];\nconst u32 = (b, i) => u16(b, i) * 65536 + u16(b, i + 2);\n\n// Read the header into an object\nfunction parseTcp(b) {\n  const headerLength = (b[12] >> 4) * 4;\n  return {\n    srcPort: u16(b, 0),\n    dstPort: u16(b, 2),\n    seq: u32(b, 4),\n    ack: u32(b, 8),\n    headerLength,\n    flags: FLAGS.filter((name, i) => (b[13] & (1 << (7 - i))) !== 0),\n    window: u16(b, 14),\n    checksum: u16(b, 16),\n    urgent: u16(b, 18),\n    options: b.slice(20, headerLength),\n  };\n}\n\n// Then fill the table: one row per field, as in the target\nconst t = parseTcp(syn);\nconst rows = [\n  ['Source port', t.srcPort],\n  ['Destination port', t.dstPort],\n  ['Sequence number', t.seq],\n  ['Acknowledgment number', t.ack],\n  ['Header length', t.headerLength + ' bytes'],\n  ['Flags', t.flags.join(' ')],\n  ['Window', t.window],\n  ['Checksum', '0x' + t.checksum.toString(16).padStart(4, '0')],\n  ['Options', t.options.length + ' bytes'],\n];\ndocument.querySelector('#rows').innerHTML = rows.map(([name, value]) => `<tr><th>${name}</th><td>${value}</td></tr>`).join('');\n" },
+        checks: [
+          { t: (d) => { const t = CK.val(d, 'parseTcp(syn)'); return !!t && t.srcPort === 52814 && t.dstPort === 443; }, msg: 'The ports are 52814 and 443.' },
+          { t: (d) => { const t = CK.val(d, 'parseTcp(syn)'); return !!t && t.seq === 2319421890 && t.ack === 0; }, msg: 'The sequence number is the positive 2319421890 (0x8a3f91c2), and ack is 0.' },
+          { t: (d) => { const t = CK.val(d, 'parseTcp(syn)'); return !!t && t.headerLength === 40 && JSON.stringify(t.flags) === '["SYN"]' && t.window === 64240 && t.checksum === 0x2232 && t.urgent === 0; }, msg: 'Header length 40, flags SYN, window 64240, checksum 0x2232, urgent 0.' },
+          { t: (d) => { const t = CK.val(d, 'parseTcp(syn)'); return !!t && t.options && t.options.length === 20 && t.options[0] === 2 && t.options[19] === 7; }, msg: 'The options are the 20 bytes from byte 20 to byte 39.' },
+          { t: (d) => { const t = CK.val(d, 'parseTcp([0x01, 0xbb, 0xce, 0x4e, 0xff, 0xff, 0xff, 0xff, 0x80, 0x00, 0x00, 0x01, 0x50, 0x11, 0x01, 0xf5, 0x00, 0x00, 0x00, 0x00])'); return !!t && t.seq === 4294967295 && t.ack === 2147483649 && t.headerLength === 20 && t.options.length === 0 && JSON.stringify(t.flags) === '["ACK","FIN"]' && t.window === 501; }, msg: 'It works for any header: a 20-byte FIN + ACK with seq 0xffffffff gives 4294967295, no options, window 501.' },
+          { t: (d) => [...d.querySelectorAll('#rows tr')].map((tr) => [...tr.cells].map((c) => CK.text(c)).join(':')).join('|') === 'Source port:52814|Destination port:443|Sequence number:2319421890|Acknowledgment number:0|Header length:40 bytes|Flags:SYN|Window:64240|Checksum:0x2232|Options:20 bytes', msg: 'The table has the nine rows of the target.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net04-e3', kind: 'fix', tab: 'js', title: 'The checksum that lies', height: 170,
+        task: '<p><code>checksum(bytes)</code> should compute the internet checksum of RFC 1071, as every router does for every IPv4 header. It has three bugs:</p><ol><li>an <b>odd</b> number of bytes loses the last one; it should count as a word with a 0 after it;</li><li>the carries above 16 bits are thrown away; they must be <b>added back</b> at the bottom, again and again while there are any;</li><li>it returns the sum; the checksum is its <b>ones’ complement</b>, every bit flipped, in 16 bits.</li></ol><p>When it is right, the page shows <code>0xf680</code> and says the header is correct.</p>',
+        html: '<p>Computed: <code id="calc"></code></p>\n<p id="ok"></p>',
+        css: 'p { font: 1rem system-ui, sans-serif; }',
+        js: "// The IPv4 header of the SYN; bytes 10 and 11 hold its checksum, 0xf680\nconst header = [0x45, 0x00, 0x00, 0x3c, 0x5c, 0x1e, 0x40, 0x00, 0x40, 0x06, 0xf6, 0x80,\n  0xc0, 0xa8, 0x01, 0x14, 0xb9, 0xc7, 0x6c, 0x99];\n\n// The internet checksum (RFC 1071)\nfunction checksum(bytes) {\n  let sum = 0;\n  // Add the bytes as 16-bit words\n  for (let i = 0; i < bytes.length - 1; i += 2) {\n    sum += bytes[i] * 256 + bytes[i + 1];\n  }\n  // Keep it in 16 bits\n  sum = sum & 0xffff;\n  return sum;\n}\n\n// Compute it again with the checksum field set to 0, and check the whole header\nconst blank = [...header];\nblank[10] = 0;\nblank[11] = 0;\nconst value = checksum(blank);\ndocument.querySelector('#calc').textContent = '0x' + value.toString(16).padStart(4, '0');\ndocument.querySelector('#ok').textContent = checksum(header) === 0 ? 'The header is correct \u2713' : 'The header is damaged \u2717';\n",
+        hint: 'Loop while <code>i &lt; bytes.length</code> and use <code>(bytes[i + 1] || 0)</code>. Fold with <code>while (sum &gt; 0xffff) sum = (sum &amp; 0xffff) + Math.floor(sum / 65536);</code>. Return <code>~sum &amp; 0xffff</code>.',
+        solution: { js: "// The IPv4 header of the SYN; bytes 10 and 11 hold its checksum, 0xf680\nconst header = [0x45, 0x00, 0x00, 0x3c, 0x5c, 0x1e, 0x40, 0x00, 0x40, 0x06, 0xf6, 0x80,\n  0xc0, 0xa8, 0x01, 0x14, 0xb9, 0xc7, 0x6c, 0x99];\n\n// The internet checksum (RFC 1071)\nfunction checksum(bytes) {\n  let sum = 0;\n  // Add the bytes as 16-bit words; an odd last byte gets a 0 after it\n  for (let i = 0; i < bytes.length; i += 2) {\n    sum += bytes[i] * 256 + (bytes[i + 1] || 0);\n  }\n  // Fold the carries back in (end-around carry)\n  while (sum > 0xffff) sum = (sum & 0xffff) + Math.floor(sum / 65536);\n  // The ones' complement of the sum\n  return ~sum & 0xffff;\n}\n\n// Compute it again with the checksum field set to 0, and check the whole header\nconst blank = [...header];\nblank[10] = 0;\nblank[11] = 0;\nconst value = checksum(blank);\ndocument.querySelector('#calc').textContent = '0x' + value.toString(16).padStart(4, '0');\ndocument.querySelector('#ok').textContent = checksum(header) === 0 ? 'The header is correct \u2713' : 'The header is damaged \u2717';\n" },
+        checks: [
+          { t: (d) => CK.val(d, 'checksum([0x00, 0x01, 0xf2, 0x03, 0xf4, 0xf5, 0xf6, 0xf7])') === 0x220d, msg: 'The example of RFC 1071 (00 01 f2 03 f4 f5 f6 f7) gives 0x220d.' },
+          { t: (d) => CK.val(d, 'checksum([0xff, 0xff, 0x00, 0x01])') === 0xfffe, msg: 'A carry is added back: ffff + 0001 = 1 0000 → 0001, so the checksum is 0xfffe.' },
+          { t: (d) => CK.val(d, 'checksum([0x01])') === 0xfeff && CK.val(d, 'checksum([0x12, 0x34, 0x56])') === CK.val(d, 'checksum([0x12, 0x34, 0x56, 0x00])'), msg: 'An odd last byte counts as a word with a 0 after it.' },
+          { t: (d) => CK.val(d, 'checksum(blank)') === 0xf680 && CK.val(d, 'checksum(header)') === 0, msg: 'The IPv4 header gives 0xf680, and the whole header, checksum included, checks to 0.' },
+          { t: (d) => { const h = CK.val(d, '[...header]'); h[8] = 0x3f; return CK.val(d, `checksum(${JSON.stringify(h)})`) !== 0; }, msg: 'A changed byte (the TTL after one router, without a new checksum) is caught.' },
+          { t: (d) => CK.text(d.querySelector('#calc')) === '0xf680' && CK.text(d.querySelector('#ok')) === 'The header is correct ✓', msg: 'The page shows <code>0xf680</code> and “The header is correct ✓”.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'The client’s SYN has seq 1000. What is the ack number in the server’s SYN-ACK?', options: ['1000', '1001', 'The server’s own ISN + 1'], a: 1,
+          why: 'The SYN uses up one sequence number, so the next byte the server expects from the client is 1001.' },
+        { q: 'A TCP header has data offset 8. How long is it, and how many option bytes does it have?', options: ['8 bytes, no options', '32 bytes, 12 of options', '40 bytes, 20 of options'], a: 1,
+          why: 'The offset counts 32-bit words: 8 × 4 = 32 bytes, of which 20 are the fixed part.' },
+        { q: 'Why is the initial sequence number random?', options: ['To save memory', 'So that an attacker cannot guess it and slip fake segments into a connection', 'Because clocks are not exact'], a: 1,
+          why: 'A segment is only accepted with a sequence number in the expected window. Unpredictable ISNs (RFC 6528) stop blind spoofing.' },
+        { q: 'Your laptop sends MSS 1460 and both sides use timestamps. How many data bytes fit in a full segment?', options: ['1460', '1448', '1500'], a: 1,
+          why: 'The timestamp option takes 12 bytes (with 2 NOPs) in every segment, so 1460 − 12 = 1448.' },
+        { q: 'What does the TCP checksum cover, besides the TCP header and data?', options: ['Nothing else', 'A pseudo-header: both IP addresses, the protocol and the TCP length', 'The Ethernet header'], a: 1,
+          why: 'The pseudo-header makes a segment that reached the wrong address fail its check.' },
+        { q: 'Which flag combination is never valid?', options: ['SYN + ACK', 'FIN + ACK', 'SYN + FIN'], a: 2,
+          why: 'A segment cannot open and close a connection at once. Port scanners send such segments to see how a computer reacts; firewalls drop them.' },
+      ] },
+      { type: 'takeaways', items: [
+        'The TCP header is 20 bytes plus up to 40 of options: ports, sequence and acknowledgment numbers, data offset, 8 flags (RFC 9293), window, checksum and urgent pointer.',
+        'The handshake sets two random ISNs; SYN and FIN each use one sequence number, so the answer acknowledges ISN + 1.',
+        'Options are agreed in the SYN and SYN-ACK: MSS, window scale, SACK and timestamps. They cost bytes in every segment.',
+        'The internet checksum is a 16-bit ones’ complement sum with end-around carry; TCP adds a pseudo-header with the IP addresses.',
+        'Read binary protocols with multiplication or <code>&gt;&gt;&gt; 0</code>, so 32-bit numbers stay positive in JavaScript.',
+      ] },
+    ],
+  },
+  net05: {
+    sub: 'A connection from SYN to TIME-WAIT, lost packets and fast retransmit, flow control and congestion control',
+    blocks: [
+      { type: 'lead', html: 'IP may lose, copy, delay or reorder any packet, and it never tells anyone. TCP builds a perfect, ordered stream of bytes on top of that, and shares every busy link fairly with millions of other connections. It does it with a few numbers that you already know from chapter 85: sequence numbers, acknowledgments and windows. In this chapter they move. You watch a whole connection, a lost segment and its rescue, a receiver that asks the sender to wait, and the sawtooth of congestion control.' },
+
+      { type: 'h', text: 'A whole connection' },
+      { type: 'p', html: 'The model shows one short HTTPS exchange from the first SYN to the last ACK. The numbers are relative, as Wireshark shows them. Watch the acknowledgment numbers: each one is “the next byte I expect”, so it is always the other side’s sequence number plus the bytes it has received.' },
+      { type: 'netmodel', scenario: 'tcplife', title: 'Open, send, close: one TCP connection' },
+      { type: 'table', head: ['State', 'Means', 'You see it'], rows: [
+        ['LISTEN', 'A server waits for SYNs on a port.', 'Every server you started with <code>listen()</code>.'],
+        ['SYN-SENT, SYN-RECEIVED', 'The handshake is half done.', 'Only for a moment, or many of them during a SYN flood attack.'],
+        ['ESTABLISHED', 'Open: data flows both ways.', 'Every open tab, every SSH session.'],
+        ['FIN-WAIT-1, FIN-WAIT-2', 'I sent FIN; I wait for its ACK, then for the other side’s FIN.', 'On the side that closes first.'],
+        ['CLOSE-WAIT, LAST-ACK', 'The other side sent FIN; my program has not closed yet.', 'Many CLOSE-WAITs mean a program forgets to close its sockets: a bug.'],
+        ['TIME-WAIT', 'Closed, but the 4-tuple is kept for 2 × MSL.', 'On the side that closed first; 60 s on Linux.'],
+      ] },
+      { type: 'code', lang: 'sh', code: `$ ss -tan          # Linux: every TCP connection and its state
+State      Recv-Q Send-Q  Local Address:Port    Peer Address:Port
+ESTAB      0      0       192.168.1.20:52816    185.199.108.153:443
+TIME-WAIT  0      0       192.168.1.20:52814    185.199.108.153:443
+LISTEN     0      511     127.0.0.1:3000        0.0.0.0:*
+$ netstat -an      # Windows and macOS` },
+      { type: 'trap', title: 'FIN is polite, RST is not', html: 'A <b>FIN</b> says “I have nothing more to send”, after all earlier data has been delivered. Each direction closes on its own, so a connection can be <b>half closed</b>. A <b>RST</b> aborts at once and throws away any data still on the way. You get a RST when you connect to a port where nothing listens (the browser says “connection refused”), and when a program crashes with an open connection (“connection reset by peer”).' },
+
+      { type: 'h', text: 'When a segment is lost' },
+      { type: 'p', html: 'Routers drop packets when their queues are full; that is how the internet says “too much”. TCP notices a loss in two ways. The fast way: the receiver acknowledges every segment that arrives <b>after a gap</b> with the same ack number again. Three such <b>duplicate ACKs</b> make the sender retransmit at once. The slow way: a timer. If no ACK comes for a whole <b>retransmission timeout</b> (RTO), the sender assumes the worst.' },
+      { type: 'netmodel', scenario: 'loss', title: 'A lost segment, three duplicate ACKs and a fast retransmit' },
+      { type: 'p', html: 'The RTO is computed from measured round trips: the smoothed RTT plus four times its variation (RFC 6298). It starts at 1 second before anything is measured; Linux never goes below 200 ms. After each timeout it <b>doubles</b> (exponential backoff), so a broken path is not flooded with copies. This is why a lossy Wi-Fi feels so much worse than a slow one: every timeout costs at least a fifth of a second with nothing moving.' },
+      { type: 'tip', title: 'Why three?', html: 'One or two duplicate ACKs can come from packets that were only <b>reordered</b> on the way, not lost. Three is the rule of RFC 5681: rare enough by chance, early enough to save a timeout. Modern Linux goes further with RACK (RFC 8985), which uses timestamps: a segment counts as lost when one sent <b>after</b> it has already been acknowledged, plus a short reorder window.' },
+
+      { type: 'h', text: 'Flow control: the receiver’s window' },
+      { type: 'p', html: 'The window field of every ACK says how much more the receiver can take right now. The sender may have at most that many unacknowledged bytes in flight: a <b>sliding window</b> over the byte stream, whose left edge moves with each ACK, and whose size the receiver sets. When the application reads slowly, the window closes.' },
+      { type: 'netmodel', scenario: 'window', title: 'A slow reader closes the window' },
+
+      { type: 'h', text: 'Congestion control: the network’s window' },
+      { type: 'p', html: 'The receiver can be fast while the network between is full. The sender cannot see the network, so it <b>guesses</b> a second window, the <b>congestion window</b> (cwnd), and learns from what happens. Classic TCP Reno (RFC 5681) does it in phases:' },
+      { type: 'table', head: ['Phase', 'Rule, per round trip', 'Why'], rows: [
+        ['Slow start', 'cwnd doubles: +1 segment for every ACK. It starts at 10 segments (RFC 6928).', 'Find the capacity fast. Despite the name, it grows exponentially.'],
+        ['Congestion avoidance', 'Once cwnd reaches <b>ssthresh</b>: +1 segment per round trip.', 'Near the limit, probe gently.'],
+        ['Three duplicate ACKs', 'ssthresh = cwnd / 2 (at least 2); cwnd = ssthresh; go on.', 'One loss, but packets still flow: a mild sign. Halve.'],
+        ['Timeout', 'ssthresh = cwnd / 2 (at least 2); cwnd = 1; slow start again.', 'Nothing came back: a strong sign. Start over.'],
+      ] },
+      { type: 'cwnd', title: 'Reno’s congestion window, round trip by round trip' },
+      { type: 'p', html: 'Additive increase, multiplicative decrease (<b>AIMD</b>) gives the famous sawtooth, and something more important: when many connections share a link, AIMD pushes them towards equal shares. Today’s defaults go further. <b>CUBIC</b> (RFC 9438), the default in Linux, Windows and macOS, grows along a cubic curve: fast far from the last loss point, careful near it, so it fills fast, long links. <b>BBR</b>, from Google, does not wait for losses at all: it measures the bandwidth and the shortest RTT and sends at that rate.' },
+      { type: 'trap', title: 'Bandwidth is not speed', html: 'A sender can only have one window in flight per round trip, so a connection’s throughput is at most <b>window ÷ RTT</b>. With the 64 KiB that fits in the window field without scaling and a 40 ms round trip: 65,535 × 8 ÷ 0.04 ≈ <b>13 Mbit/s</b>, even on a 1 Gbit/s fibre. That is why window scaling exists, and why a server far away feels slower than a near one on the same line. It is also why a new connection starts slowly: slow start needs several round trips to open the window, which is one more reason for CDNs.' },
+
+      { type: 'h', text: 'A stream of bytes, not of messages' },
+      { type: 'p', html: 'TCP delivers <b>bytes in order</b>. It does not keep the edges of your <code>write()</code> calls: two writes may arrive as one chunk, one write as three. Every protocol on top of TCP must mark where its messages end itself: HTTP/1.1 with an empty line and a <code>Content-Length</code>, a chat protocol with a newline. And because of the strict order, one lost segment holds back everything behind it, even bytes that belong to another image or another request: <b>head-of-line blocking</b>. That is the problem chapter 87 solves with QUIC.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'net05-e1', kind: 'practice', tab: 'js', title: 'Count like TCP', height: 220,
+        task: '<p>Write <code>nextSeq(seg)</code>: the sequence number just after a segment, which is also the ACK the receiver sends for it. It is <code>seq + len</code>, plus 1 for a SYN and plus 1 for a FIN, because each of them uses up one number. Sequence numbers are 32 bits, so after 4294967295 they <b>wrap round</b> to 0.</p><p>Then show one item per segment, such as <code>seq 1 + 420 → ack 421</code>.</p>',
+        html: '<ul id="out"></ul>',
+        css: '#out { font: 0.95rem ui-monospace, monospace; line-height: 1.6; }',
+        js: "const segments = [\n  { seq: 0, len: 0, flags: ['SYN'] },\n  { seq: 1, len: 420, flags: ['PSH', 'ACK'] },\n  { seq: 1461, len: 840, flags: ['PSH', 'ACK'] },\n  { seq: 421, len: 0, flags: ['FIN', 'ACK'] },\n  { seq: 4294967000, len: 1460, flags: ['ACK'] },\n];\n\n// The sequence number right after this segment: the ACK it gets back\nfunction nextSeq(seg) {\n}\n\n// Then one item per segment in #out, like: seq 1 + 420 \u2192 ack 421\n",
+        hint: 'Start with <code>let next = seg.seq + seg.len;</code>, add 1 if <code>seg.flags.includes(\'SYN\')</code> and 1 for FIN, and return <code>next % 2 ** 32</code>.',
+        solution: { js: "const segments = [\n  { seq: 0, len: 0, flags: ['SYN'] },\n  { seq: 1, len: 420, flags: ['PSH', 'ACK'] },\n  { seq: 1461, len: 840, flags: ['PSH', 'ACK'] },\n  { seq: 421, len: 0, flags: ['FIN', 'ACK'] },\n  { seq: 4294967000, len: 1460, flags: ['ACK'] },\n];\n\n// The sequence number right after this segment: the ACK it gets back\nfunction nextSeq(seg) {\n  let next = seg.seq + seg.len;\n  if (seg.flags.includes('SYN')) next += 1;\n  if (seg.flags.includes('FIN')) next += 1;\n  return next % 2 ** 32; // sequence numbers wrap around after 2^32 - 1\n}\n\n// Then one item per segment in #out, like: seq 1 + 420 \u2192 ack 421\nconst out = document.querySelector('#out');\nfor (const seg of segments) {\n  const li = document.createElement('li');\n  li.textContent = `seq ${seg.seq} + ${seg.len} \u2192 ack ${nextSeq(seg)}`;\n  out.append(li);\n}\n" },
+        checks: [
+          { t: (d) => CK.val(d, "nextSeq({ seq: 1, len: 420, flags: ['PSH', 'ACK'] })") === 421 && CK.val(d, "nextSeq({ seq: 421, len: 0, flags: ['ACK'] })") === 421, msg: 'Data counts its bytes: seq 1 + 420 bytes → 421. An empty ACK uses no number.' },
+          { t: (d) => CK.val(d, "nextSeq({ seq: 0, len: 0, flags: ['SYN'] })") === 1 && CK.val(d, "nextSeq({ seq: 0, len: 0, flags: ['SYN', 'ACK'] })") === 1, msg: 'A SYN uses one number: seq 0 → 1.' },
+          { t: (d) => CK.val(d, "nextSeq({ seq: 421, len: 0, flags: ['FIN', 'ACK'] })") === 422 && CK.val(d, "nextSeq({ seq: 100, len: 50, flags: ['FIN', 'PSH', 'ACK'] })") === 151, msg: 'A FIN uses one number too, also after data: 100 + 50 + 1 = 151.' },
+          { t: (d) => CK.val(d, "nextSeq({ seq: 4294967000, len: 1460, flags: ['ACK'] })") === 1164 && CK.val(d, "nextSeq({ seq: 4294967295, len: 0, flags: ['FIN'] })") === 0, msg: 'The numbers wrap round after 2³² − 1: 4294967000 + 1460 → 1164.' },
+          { t: (d) => [...d.querySelectorAll('#out li')].map((li) => CK.text(li)).join('|') === 'seq 0 + 0 → ack 1|seq 1 + 420 → ack 421|seq 1461 + 840 → ack 2301|seq 421 + 0 → ack 422|seq 4294967000 + 1460 → ack 1164', msg: 'The list shows the five lines.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net05-e2', kind: 'target', tab: 'js', title: 'Put the stream back together', height: 200,
+        task: '<p>This is the receiver’s job. Segments arrive out of order, one twice, and one is missing. Write <code>reassemble(segments, first = 1)</code> that returns:</p><ul><li><code>text</code>: the bytes from <code>first</code> on, in order, <b>up to the first gap</b>: the application may read only these;</li><li><code>ack</code>: the number of the first missing byte, the ACK to send.</li></ul><p>A byte that arrives twice counts once, and overlapping segments must work too. Then show the text in <code>#text</code> and <code>ACK 25: waiting for byte 25</code> in <code>#ack</code>.</p>',
+        html: '<p>The application can read: <code id="text"></code></p>\n<p id="ack"></p>',
+        css: 'p { font: 1rem system-ui, sans-serif; }\n#text { background: #eef; padding: 0.1rem 0.3rem; white-space: pre; }',
+        js: "// Segments as they arrived: out of order, one twice, one missing\nconst arrived = [\n  { seq: 9, data: 'School/ H' },\n  { seq: 1, data: 'GET /Css' },\n  { seq: 27, data: 'Host' },\n  { seq: 18, data: 'TTP/1.1' },\n  { seq: 9, data: 'School/ H' },\n];\n\n// The bytes the application may read now (in order, no gap), and the ACK to send\nfunction reassemble(segments, first = 1) {\n}\n\n// Then show the text and the ACK, as in the target\n",
+        hint: 'Put every byte in a <code>Map</code> from its sequence number to its character: the character at index <code>i</code> of a segment has number <code>seg.seq + i</code>. A copy simply writes the same value again. Then walk from <code>first</code> while <code>bytes.has(next)</code>, adding each character; where you stop is the ACK.',
+        solution: { js: "// Segments as they arrived: out of order, one twice, one missing\nconst arrived = [\n  { seq: 9, data: 'School/ H' },\n  { seq: 1, data: 'GET /Css' },\n  { seq: 27, data: 'Host' },\n  { seq: 18, data: 'TTP/1.1' },\n  { seq: 9, data: 'School/ H' },\n];\n\n// The bytes the application may read now (in order, no gap), and the ACK to send\nfunction reassemble(segments, first = 1) {\n  const bytes = new Map(); // sequence number -> character\n  for (const seg of segments) {\n    [...seg.data].forEach((ch, i) => bytes.set(seg.seq + i, ch));\n  }\n  let next = first;\n  let text = '';\n  while (bytes.has(next)) {\n    text += bytes.get(next);\n    next++;\n  }\n  return { text, ack: next };\n}\n\n// Then show the text and the ACK, as in the target\nconst { text, ack } = reassemble(arrived);\ndocument.querySelector('#text').textContent = text;\ndocument.querySelector('#ack').textContent = `ACK ${ack}: waiting for byte ${ack}`;\n" },
+        checks: [
+          { t: (d) => { const r = CK.val(d, 'reassemble(arrived)'); return !!r && r.text === 'GET /CssSchool/ HTTP/1.1' && r.ack === 25; }, msg: 'From the five segments: <code>GET /CssSchool/ HTTP/1.1</code> and ack 25. “Host” waits behind the gap.' },
+          { t: (d) => { const r = CK.val(d, "reassemble([...arrived, { seq: 25, data: '\\r\\n' }])"); return !!r && r.text === 'GET /CssSchool/ HTTP/1.1\r\nHost' && r.ack === 31; }, msg: 'When the missing piece comes, the gap closes and the ACK jumps to 31, past “Host”.' },
+          { t: (d) => { const r = CK.val(d, 'reassemble([])'); return !!r && r.text === '' && r.ack === 1; }, msg: 'Nothing arrived: empty text and ack 1.' },
+          { t: (d) => { const r = CK.val(d, "reassemble([{ seq: 1, data: 'abc' }, { seq: 2, data: 'bcd' }])"); const s = CK.val(d, "reassemble([{ seq: 101, data: 'xy' }], 101)"); return !!r && r.text === 'abcd' && r.ack === 5 && !!s && s.text === 'xy' && s.ack === 103; }, msg: 'Overlapping segments work (abc + bcd = abcd), and so does another first number.' },
+          { t: (d) => { const r = CK.val(d, "reassemble([{ seq: 2, data: 'bc' }])"); return !!r && r.text === '' && r.ack === 1; }, msg: 'If the first byte is missing, nothing can be read yet.' },
+          { t: (d) => CK.text(d.querySelector('#text')) === 'GET /CssSchool/ HTTP/1.1' && CK.text(d.querySelector('#ack')) === 'ACK 25: waiting for byte 25', msg: 'The page shows the text and <code>ACK 25: waiting for byte 25</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net05-e3', kind: 'fix', tab: 'js', title: 'Reno, by the book', height: 300,
+        task: '<p><code>next(s, event)</code> takes the state <code>{ cwnd, ssthresh }</code> (in segments) and what happened in one round trip, and returns the new state. Three rules of RFC 5681 are broken:</p><ol><li>on a <b>timeout</b>, ssthresh must also become half of cwnd;</li><li>a half is a <b>whole number</b> of segments (round down) and never less than <b>2</b>, for timeouts and duplicate ACKs alike;</li><li>slow start doubles cwnd, but <b>never past ssthresh</b>: from 20 with ssthresh 24, the next cwnd is 24.</li></ol><p>The page runs twelve round trips with a loss in round 5 and a timeout in round 9.</p>',
+        html: '<ol id="out" style="list-style: none; padding: 0"></ol>',
+        css: '#out { font: 0.92rem ui-monospace, monospace; line-height: 1.5; }',
+        js: "// Reno, one round trip at a time (RFC 5681). Windows are in segments.\nfunction next(s, event) {\n  // A timeout: start again from one segment\n  if (event === 'timeout') return { cwnd: 1, ssthresh: s.ssthresh };\n  // Three duplicate ACKs: halve the window\n  if (event === 'dupacks') return { cwnd: s.cwnd / 2, ssthresh: s.cwnd / 2 };\n  // Slow start: double the window every round trip\n  if (s.cwnd < s.ssthresh) return { cwnd: s.cwnd * 2, ssthresh: s.ssthresh };\n  // Congestion avoidance: one more segment every round trip\n  return { cwnd: s.cwnd + 1, ssthresh: s.ssthresh };\n}\n\n// A loss by three duplicate ACKs in round 5, a timeout in round 9\nconst events = ['ack', 'ack', 'ack', 'ack', 'dupacks', 'ack', 'ack', 'ack', 'timeout', 'ack', 'ack', 'ack'];\nlet state = { cwnd: 10, ssthresh: 24 };\nconst out = document.querySelector('#out');\nevents.forEach((event, i) => {\n  const li = document.createElement('li');\n  li.textContent = `${i + 1}. cwnd ${state.cwnd} \u00b7 ${event}`;\n  out.append(li);\n  state = next(state, event);\n});\n",
+        hint: 'Compute <code>const half = Math.max(Math.floor(s.cwnd / 2), 2);</code> once at the top and use it for both losses. In slow start, return <code>Math.min(s.cwnd * 2, s.ssthresh)</code>.',
+        solution: { js: "// Reno, one round trip at a time (RFC 5681). Windows are in segments.\nfunction next(s, event) {\n  const half = Math.max(Math.floor(s.cwnd / 2), 2);\n  // A timeout: start again from one segment\n  if (event === 'timeout') return { cwnd: 1, ssthresh: half };\n  // Three duplicate ACKs: halve the window\n  if (event === 'dupacks') return { cwnd: half, ssthresh: half };\n  // Slow start: double the window every round trip, but not past ssthresh\n  if (s.cwnd < s.ssthresh) return { cwnd: Math.min(s.cwnd * 2, s.ssthresh), ssthresh: s.ssthresh };\n  // Congestion avoidance: one more segment every round trip\n  return { cwnd: s.cwnd + 1, ssthresh: s.ssthresh };\n}\n\n// A loss by three duplicate ACKs in round 5, a timeout in round 9\nconst events = ['ack', 'ack', 'ack', 'ack', 'dupacks', 'ack', 'ack', 'ack', 'timeout', 'ack', 'ack', 'ack'];\nlet state = { cwnd: 10, ssthresh: 24 };\nconst out = document.querySelector('#out');\nevents.forEach((event, i) => {\n  const li = document.createElement('li');\n  li.textContent = `${i + 1}. cwnd ${state.cwnd} \u00b7 ${event}`;\n  out.append(li);\n  state = next(state, event);\n});\n" },
+        checks: [
+          { t: (d) => JSON.stringify(CK.val(d, "next({ cwnd: 20, ssthresh: 24 }, 'timeout')")) === '{"cwnd":1,"ssthresh":10}', msg: 'A timeout sets cwnd to 1 <b>and</b> ssthresh to half: 20 → cwnd 1, ssthresh 10.' },
+          { t: (d) => JSON.stringify(CK.val(d, "next({ cwnd: 25, ssthresh: 24 }, 'dupacks')")) === '{"cwnd":12,"ssthresh":12}' && JSON.stringify(CK.val(d, "next({ cwnd: 3, ssthresh: 8 }, 'dupacks')")) === '{"cwnd":2,"ssthresh":2}', msg: 'Halves are whole and at least 2: 25 → 12, and 3 → 2.' },
+          { t: (d) => JSON.stringify(CK.val(d, "next({ cwnd: 3, ssthresh: 50 }, 'timeout')")) === '{"cwnd":1,"ssthresh":2}', msg: 'After a timeout from cwnd 3, ssthresh is 2, not 1.5.' },
+          { t: (d) => JSON.stringify(CK.val(d, "next({ cwnd: 20, ssthresh: 24 }, 'ack')")) === '{"cwnd":24,"ssthresh":24}' && JSON.stringify(CK.val(d, "next({ cwnd: 10, ssthresh: 24 }, 'ack')")) === '{"cwnd":20,"ssthresh":24}', msg: 'Slow start doubles, but stops at ssthresh: 10 → 20 → 24.' },
+          { t: (d) => JSON.stringify(CK.val(d, "next({ cwnd: 24, ssthresh: 24 }, 'ack')")) === '{"cwnd":25,"ssthresh":24}', msg: 'At ssthresh, congestion avoidance adds one segment.' },
+          { t: (d) => [...d.querySelectorAll('#out li')].map((li) => CK.text(li)).join('|') === '1. cwnd 10 · ack|2. cwnd 20 · ack|3. cwnd 24 · ack|4. cwnd 25 · ack|5. cwnd 26 · dupacks|6. cwnd 13 · ack|7. cwnd 14 · ack|8. cwnd 15 · ack|9. cwnd 16 · timeout|10. cwnd 1 · ack|11. cwnd 2 · ack|12. cwnd 4 · ack', msg: 'The twelve rounds show the sawtooth: 10, 20, 24, 25, 26, then 13 after the loss, and 1, 2, 4 after the timeout.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'net05-e4', kind: 'fix', title: 'An echo server that trusts the chunks', folder: '86-echo',
+        task: '<p>Open the folder <code>86-echo</code>. <b>server.js</b> is a TCP server without HTTP: it answers every line with <code>echo: </code> and the line, and <code>bye</code> ends the conversation. It treats every <code>\'data\'</code> event as one line, which is only true when you are lucky. Fix it:</p><ol><li>collect the text and answer only <b>whole lines</b> (ending with <code>\\n</code>; remove a <code>\\r</code> before it);</li><li>call <code>socket.setEncoding(\'utf8\')</code>, so a Greek letter cut between two chunks is not broken;</li><li>answer <code>bye</code> with <code>bye!</code> and close with <code>socket.end()</code>.</li></ol><p>The tests cut the lines in odd places on purpose.</p>',
+        example: `$ node start.js
+Echo server on port 7007. Try: nc localhost 7007
+# in a second terminal:
+$ nc localhost 7007
+καλημέρα
+echo: καλημέρα
+bye
+bye!`,
+        hint: 'Keep <code>let buffered = \'\';</code> per connection. On every chunk, add it, then <code>while ((end = buffered.indexOf(\'\\n\')) !== -1)</code> take the line before <code>end</code> and keep the rest after it. Whatever has no newline yet waits for the next chunk.',
+        solution: { file: 'server.js', code: "import net from 'node:net';\n\n// A line-based echo server: every line comes back as \"echo: <line>\"\nexport function createServer() {\n  return net.createServer((socket) => {\n    socket.setEncoding('utf8'); // keeps half a letter until the rest arrives\n    let buffered = '';\n    socket.on('data', (chunk) => {\n      buffered += chunk;\n      let end;\n      while ((end = buffered.indexOf('\\n')) !== -1) {\n        const line = buffered.slice(0, end).replace(/\\r$/, '');\n        buffered = buffered.slice(end + 1);\n        if (line === 'bye') {\n          socket.end('bye!\\n');\n          return;\n        }\n        socket.write('echo: ' + line + '\\n');\n      }\n    });\n    socket.on('error', () => {}); // a client that disappears must not crash the server\n  });\n}\n" },
+        explain: 'Every protocol on TCP needs a way to find where its messages end; this one uses newlines. <code>setEncoding</code> matters because UTF-8 letters can be 2 to 4 bytes long, and TCP may cut between any two bytes.' },
+      { type: 'local', id: 'net05-e5', kind: 'practice', title: 'Speak HTTP yourself', folder: '86-raw-http',
+        task: '<p>Open the folder <code>86-raw-http</code>. In <b>raw.js</b>, write <code>rawGet(url)</code> with nothing but <code>node:net</code>: write the request yourself (request line, <code>Host</code>, <code>Connection: close</code>, an empty line, every line ending with <code>\\r\\n</code>), and read the answer in <code>parse(text)</code> into <code>{ status, statusText, headers, body }</code>, with lower-case header names.</p><p>The tests start a small HTTP server on your computer. Then try a real site:</p>',
+        example: `$ node get.js http://example.com/
+200 OK
+{ 'content-type': 'text/html', 'content-length': '…', connection: 'close', … }
+<!doctype html>…`,
+        hint: 'The request is one string: <code>`GET ${pathname}${search} HTTP/1.1\\r\\nHost: ${host}\\r\\nConnection: close\\r\\n\\r\\n`</code>. In <code>parse</code>, <code>text.indexOf(\'\\r\\n\\r\\n\')</code> finds the end of the head; split the head into lines, the first one is the status line. A header value may contain <code>:</code> itself (as in a time), so split each line at its <b>first</b> colon only.',
+        solution: { file: 'raw.js', code: "import net from 'node:net';\n\n// GET a page by speaking HTTP/1.1 yourself, over a plain TCP connection.\n// Resolves to { status, statusText, headers, body }\nexport function rawGet(url) {\n  const { hostname, host, port, pathname, search } = new URL(url);\n  return new Promise((resolve, reject) => {\n    const socket = net.connect(Number(port) || 80, hostname);\n    socket.setTimeout(3000, () => socket.destroy(new Error('No answer: did you send the whole request, with the empty line at the end?')));\n    const chunks = [];\n    socket.on('connect', () => {\n      // 1. Write the request: request line, Host, Connection: close, empty line.\n      //    Every line ends with \\r\\n.\n      socket.write(\n        `GET ${pathname}${search} HTTP/1.1\\r\\n` +\n        `Host: ${host}\\r\\n` +\n        'Connection: close\\r\\n' +\n        '\\r\\n',\n      );\n    });\n    socket.on('data', (chunk) => chunks.push(chunk));\n    socket.on('end', () => resolve(parse(Buffer.concat(chunks).toString('utf8'))));\n    socket.on('error', reject);\n  });\n}\n\n// 2-4. Turn the text of an answer into { status, statusText, headers, body }\nexport function parse(text) {\n  const split = text.indexOf('\\r\\n\\r\\n');\n  const head = text.slice(0, split);\n  const body = text.slice(split + 4);\n  const [statusLine, ...lines] = head.split('\\r\\n');\n  const [, code, ...words] = statusLine.split(' ');\n  const headers = {};\n  for (const line of lines) {\n    const colon = line.indexOf(':');\n    headers[line.slice(0, colon).trim().toLowerCase()] = line.slice(colon + 1).trim();\n  }\n  return { status: Number(code), statusText: words.join(' '), headers, body };\n}\n" },
+        explain: 'This is all that <code>fetch</code> does for plain HTTP/1.1, apart from many details: chunked bodies, redirects, keeping connections open, and, for <code>https:</code>, TLS around everything (chapter 88). Chapter 89 opens HTTP on the wire in full.' },
+
+      { type: 'quiz', questions: [
+        { q: 'The receiver has bytes 1–1460 and 2921–4380, but not 1461–2920. What ack number does it send?', options: ['4381', '1461', '2921'], a: 1,
+          why: 'The ack is the first missing byte. With SACK it can add the block 2921–4381 that it already has.' },
+        { q: 'Why does the sender retransmit after three duplicate ACKs, not after one?', options: ['To save bandwidth', 'One or two can come from reordering; three strongly mean a loss', 'Because the RFC needs three handshakes'], a: 1,
+          why: 'Packets can overtake each other. Three duplicates are rare by chance and come long before a timeout.' },
+        { q: 'The receiver sends window 0. What does the sender do?', options: ['Closes the connection', 'Stops sending data and sends small window probes until the window opens', 'Sends faster to fill the gap'], a: 1,
+          why: 'Window 0 is flow control: the receiver’s buffer is full. The persist timer and its probes make sure a lost window update cannot freeze the connection.' },
+        { q: 'cwnd is 40 segments and three duplicate ACKs arrive. What does Reno do?', options: ['cwnd = 1', 'ssthresh = 20 and cwnd = 20', 'cwnd = 80'], a: 1,
+          why: 'Three duplicate ACKs: multiplicative decrease, halving. Only a timeout sends cwnd back to 1.' },
+        { q: 'A connection has a 64 KiB window and a 100 ms round trip. What is its best throughput?', options: ['About 5 Mbit/s', 'About 50 Mbit/s', 'As fast as the line'], a: 0,
+          why: 'Throughput ≤ window ÷ RTT = 65,535 × 8 bits ÷ 0.1 s ≈ 5.2 Mbit/s. A larger, scaled window is needed for more.' },
+        { q: 'Which side of a connection waits in TIME-WAIT?', options: ['The server, always', 'The side that sent the first FIN', 'The side that sent the last FIN'], a: 1,
+          why: 'The side that closes first ends in TIME-WAIT for 2 × MSL, so late packets of this connection die before the same 4-tuple is used again.' },
+      ] },
+      { type: 'takeaways', items: [
+        'A connection goes from the three-way handshake to ESTABLISHED, and closes with a FIN and an ACK in each direction; the side that closes first waits in TIME-WAIT.',
+        'The ack number is the next byte expected. Out-of-order data brings duplicate ACKs (with SACK blocks); three of them trigger a fast retransmit, otherwise the RTO timer fires.',
+        'Flow control: the receiver’s window protects the receiver. Congestion control: cwnd protects the network. The sender uses the smaller one.',
+        'Reno: slow start doubles, congestion avoidance adds one, a loss halves, a timeout starts over. CUBIC and BBR are today’s defaults.',
+        'Throughput is at most window ÷ RTT. TCP is a byte stream: protocols on top must mark their own message edges, and one loss blocks everything behind it.',
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -17067,6 +17517,7 @@ function renderBlock(b) {
     case 'exercise': return `<div class="ex" data-rt="${rt(b)}"></div>`;
     case 'local': return `<div class="lx" data-rt="${rt(b)}"></div>`;
     case 'header': return `<figure class="hd" data-rt="${rt(b)}"></figure>`;
+    case 'cwnd': return `<figure class="cw" data-rt="${rt(b)}"></figure>`;
     case 'netmodel': return `<section class="nm" data-rt="${rt(b)}" aria-label="${esc(b.title || 'Live model')}"></section>`;
     case 'quiz': return `<section class="quiz" data-rt="${rt(b)}"></section>`;
     case 'phones': return renderPhones(b);
@@ -17971,7 +18422,14 @@ const NET = (() => {
       eth: { dst: '02:1a:2b:3c:4d:5e', src: '02:aa:bb:cc:dd:01' },
       ip: { src: '192.168.1.20', dst: '185.199.108.153', ttl: 64, id: 0x5c1e, df: true },
       tcp: { sport: 52814, dport: 443, seq: 0x8a3f91c2, ack: 0, flags: 0x02, win: 64240, options: '020405b4 0402 080a 3a6f1c45 00000000 01 030307' },
-      meta: { syn: true },
+      meta: { syn: true, dir: 'out' },
+    }),
+    /* The server's answer: SYN + ACK, its own random ISN, ack = client ISN + 1, its own options. Seen on the last link, after NAT. */
+    synack: () => build({
+      eth: { dst: '02:aa:bb:cc:dd:01', src: '02:1a:2b:3c:4d:5e' },
+      ip: { src: '185.199.108.153', dst: '192.168.1.20', ttl: 57, id: 0, df: true },
+      tcp: { sport: 443, dport: 52814, seq: 0x5e1a77b3, ack: 0x8a3f91c3, flags: 0x12, win: 65535, options: '020405b4 0402 080a 7c2e0d91 3a6f1c45 01 030309' },
+      meta: { syn: true, dir: 'in' },
     }),
     /* A plain-HTTP request in an open connection: PSH+ACK, NOP NOP timestamps, a scaled window */
     get: () => build({
@@ -17979,7 +18437,7 @@ const NET = (() => {
       ip: { src: '192.168.1.20', dst: '185.199.108.153', ttl: 64, id: 0x5c1f, df: true },
       tcp: { sport: 52816, dport: 80, seq: 0x1b0c4e22, ack: 0x6e2d5a11, flags: 0x18, win: 502, options: '0101 080a 3a6f1d02 9c41b7e0' },
       data: 'GET /CssSchool/ HTTP/1.1\r\nHost: gregory82gr.github.io\r\nUser-Agent: Mozilla/5.0\r\nAccept: text/html\r\n\r\n',
-      meta: { scale: 7 },
+      meta: { scale: 7, dir: 'out' },
     }),
   };
   return { SAMPLES, checksum, tcpChecksum, u16 };
@@ -17990,8 +18448,8 @@ const PORT_NAMES = { 53: 'DNS', 80: 'HTTP', 443: 'HTTPS (TLS)', 22: 'SSH', 25: '
 const portText = (v) => (PORT_NAMES[v] ? `the well-known port of ${PORT_NAMES[v]}` : v >= 32768 ? 'a temporary (ephemeral) port that the operating system picked for this connection' : 'a registered port');
 const HD_FIELDS = {
   eth: { name: 'Ethernet II frame header', short: 'Ethernet', fields: [
-    { k: 'dmac', s: 'Destination MAC', n: 'Destination MAC address', bits: 48, fmt: 'mac', d: 'The network card that must take this frame on <b>this link</b>. It is the next device, here your home router, <b>not</b> the server. Each router on the way builds a new frame with new MAC addresses.' },
-    { k: 'smac', s: 'Source MAC', n: 'Source MAC address', bits: 48, fmt: 'mac', d: 'The card that sent the frame, here your laptop. The first 3 bytes usually name the maker (the OUI); in this example the address is a locally administered one (second-lowest bit of the first byte is 1), as phones and laptops use for privacy.' },
+    { k: 'dmac', s: 'Destination MAC', n: 'Destination MAC address', bits: 48, fmt: 'mac', d: 'The network card that must take this frame on <b>this link</b>: the next device, <b>not</b> the far end. Each router on the way builds a new frame with new MAC addresses.', why: (v, x) => (x.meta.dir === 'in' ? 'Your laptop: on this last link the frame comes from your home router.' : 'Your home router, the first hop. The server never sees this address.') },
+    { k: 'smac', s: 'Source MAC', n: 'Source MAC address', bits: 48, fmt: 'mac', d: 'The card that sent the frame on this link. The first 3 bytes usually name the maker (the OUI); these examples use locally administered addresses (second-lowest bit of the first byte is 1), as phones and laptops do for privacy.', why: (v, x) => (x.meta.dir === 'in' ? 'Your home router, not the server: the server’s own MAC address stayed on its own first link.' : 'Your laptop’s Wi-Fi card.') },
     { k: 'type', s: 'EtherType', n: 'EtherType', bits: 16, fmt: 'hex', d: 'What is inside the frame: <code>0x0800</code> IPv4, <code>0x86DD</code> IPv6, <code>0x0806</code> ARP.', why: (v) => (v === 0x0800 ? '0x0800: the payload is an IPv4 packet.' : '') },
   ] },
   ipv4: { name: 'IPv4 header (RFC 791)', short: 'IPv4', fields: [
@@ -18005,17 +18463,17 @@ const HD_FIELDS = {
     { k: 'df', s: 'DF', n: 'Don’t Fragment', bits: 1, d: 'If 1, routers must not cut this packet into fragments. Too big? They drop it and send back an ICMP message, and the sender learns the path MTU (path MTU discovery). Modern TCP sets DF.' },
     { k: 'mf', s: 'MF', n: 'More Fragments', bits: 1, d: '1 on every fragment except the last one.' },
     { k: 'frag', s: 'Fragment offset', n: 'Fragment offset', bits: 13, d: 'Where this fragment belongs in the original packet, in units of 8 bytes. 0 for a packet that was not cut.' },
-    { k: 'ttl', s: 'TTL', n: 'Time To Live', bits: 8, d: 'A hop limit. Every router subtracts 1; when it reaches 0 the packet is dropped and an ICMP “Time Exceeded” message goes back. That stops packets from circling for ever, and <code>traceroute</code> uses it to find every router on the way.', why: (v) => (v === 64 ? '64 is where Linux, macOS, Android and iOS start; Windows starts at 128.' : '') },
+    { k: 'ttl', s: 'TTL', n: 'Time To Live', bits: 8, d: 'A hop limit. Every router subtracts 1; when it reaches 0 the packet is dropped and an ICMP “Time Exceeded” message goes back. That stops packets from circling for ever, and <code>traceroute</code> uses it to find every router on the way.', why: (v) => (v === 64 ? '64 is where Linux, macOS, Android and iOS start; Windows starts at 128.' : v < 64 ? `It most likely started at 64 and crossed ${64 - v} routers on the way here.` : '') },
     { k: 'proto', s: 'Protocol', n: 'Protocol', bits: 8, d: 'What is inside: 6 = TCP, 17 = UDP, 1 = ICMP.', why: (v) => (v === 6 ? '6: the payload is a TCP segment.' : '') },
     { k: 'hcs', s: 'Header checksum', n: 'Header checksum', bits: 16, fmt: 'hex', d: 'Checks the <b>header only</b>. Every router recomputes it, because it changes the TTL.', why: (v, x) => (NET.checksum(x.bytes.slice(x.l.start, x.l.start + 20)) === 0 ? '✓ Correct: the sum over the whole header gives 0xFFFF, as it must.' : '✗ Wrong: a router would drop this packet.') },
-    { k: 'src', s: 'Source address', n: 'Source IP address', bits: 32, fmt: 'ip', d: 'Who sent the packet.', why: (v) => (/^192\.168\./.test(v) ? 'A private address (192.168.0.0/16), used only inside your home network. Your home router replaces it with its public address on the way out (NAT).' : '') },
-    { k: 'dst', s: 'Destination address', n: 'Destination IP address', bits: 32, fmt: 'ip', d: 'Where the packet must go. Routers look only at this address to choose the next hop. It stays the same for the whole trip.', why: (v) => (v === '185.199.108.153' ? 'One of the four addresses of GitHub Pages (185.199.108–111.153). DNS gave it.' : '') },
+    { k: 'src', s: 'Source address', n: 'Source IP address', bits: 32, fmt: 'ip', d: 'Who sent the packet.', why: (v) => (/^192\.168\./.test(v) ? 'A private address (192.168.0.0/16), used only inside your home network. Your home router replaces it with its public address on the way out (NAT).' : v === '185.199.108.153' ? 'GitHub Pages, answering from port 443.' : '') },
+    { k: 'dst', s: 'Destination address', n: 'Destination IP address', bits: 32, fmt: 'ip', d: 'Where the packet must go. Routers look only at this address to choose the next hop. It stays the same for the whole trip.', why: (v) => (v === '185.199.108.153' ? 'One of the four addresses of GitHub Pages (185.199.108–111.153). DNS gave it.' : /^192\.168\./.test(v) ? 'Your laptop’s private address. The packet left GitHub addressed to your router’s public address; the router translated it back (NAT).' : '') },
   ] },
   tcp: { name: 'TCP header (RFC 9293)', short: 'TCP', fields: [
     { k: 'sport', s: 'Source port', n: 'Source port', bits: 16, d: 'The port of the program that sent the segment.', why: (v) => `${v} is ${portText(v)}.` },
     { k: 'dport', s: 'Destination port', n: 'Destination port', bits: 16, d: 'The port of the program that must receive it. Together, the two addresses and the two ports name exactly one connection.', why: (v) => `${v} is ${portText(v)}.` },
-    { k: 'seq', s: 'Sequence number', n: 'Sequence number', bits: 32, d: 'The number of the first data byte in this segment. TCP counts every byte it sends, so the receiver can put segments in order and find gaps.', why: (v, x) => (x.flag('SYN') ? 'In a SYN this is the <b>initial sequence number</b> (ISN). It is picked at random (RFC 6528), so attackers cannot guess it. The SYN itself counts as one byte.' : 'Wireshark shows it as a small relative number counted from the ISN.') },
-    { k: 'ack', s: 'Acknowledgment number', n: 'Acknowledgment number', bits: 32, d: 'When ACK is on: the next byte the sender expects to receive. It confirms every byte before it.', why: (v, x) => (x.flag('ACK') ? '' : 'ACK is off, so this field means nothing here and is 0.') },
+    { k: 'seq', s: 'Sequence number', n: 'Sequence number', bits: 32, d: 'The number of the first data byte in this segment. TCP counts every byte it sends, so the receiver can put segments in order and find gaps.', why: (v, x) => (x.flag('SYN') && x.flag('ACK') ? 'The <b>server’s own</b> initial sequence number, also random. Each direction of a connection counts its bytes separately.' : x.flag('SYN') ? 'In a SYN this is the <b>initial sequence number</b> (ISN). It is picked at random (RFC 6528), so attackers cannot guess it. The SYN itself counts as one byte.' : 'Wireshark shows it as a small relative number counted from the ISN.') },
+    { k: 'ack', s: 'Acknowledgment number', n: 'Acknowledgment number', bits: 32, d: 'When ACK is on: the next byte the sender expects to receive. It confirms every byte before it.', why: (v, x) => (!x.flag('ACK') ? 'ACK is off, so this field means nothing here and is 0.' : x.flag('SYN') ? `= the client’s ISN + 1 (0x${(v - 1 >>> 0).toString(16)} + 1): the SYN used up one sequence number, so the next byte expected is this one.` : '') },
     { k: 'off', s: 'Offset', n: 'Data offset', bits: 4, d: 'The length of the TCP header in 32-bit words, so the receiver knows where the data starts. From 5 (20 bytes) to 15 (60 bytes).', why: (v) => `${v} × 4 = ${v * 4} bytes: 20 fixed + ${v * 4 - 20} of options.` },
     { k: 'rsv', s: 'Rsv', n: 'Reserved', bits: 4, d: 'Kept for the future; must be 0.' },
     { k: 'CWR', s: 'C', n: 'CWR flag · Congestion Window Reduced', bits: 1, flag: 1, d: 'The sender has slowed down after an ECN warning (RFC 3168).' },
@@ -18026,7 +18484,7 @@ const HD_FIELDS = {
     { k: 'RST', s: 'R', n: 'RST flag · Reset', bits: 1, flag: 1, d: 'Abort the connection at once. A computer also answers RST when nothing listens on the port.' },
     { k: 'SYN', s: 'S', n: 'SYN flag · Synchronize', bits: 1, flag: 1, d: 'Start a connection and set the first sequence number. Only in the first segment from each side.' },
     { k: 'FIN', s: 'F', n: 'FIN flag · Finish', bits: 1, flag: 1, d: 'The sender has no more data. This starts a polite close.' },
-    { k: 'win', s: 'Window', n: 'Window', bits: 16, d: 'How many more bytes the sender of this segment can receive right now (flow control). A slow receiver makes it smaller.', why: (v, x) => (x.flag('SYN') ? 'Never scaled in a SYN: 64,240 bytes = 44 × 1,460.' : x.meta.scale ? `Multiplied by 2^${x.meta.scale} = ${2 ** x.meta.scale}, as agreed in the handshake: ${(v * 2 ** x.meta.scale).toLocaleString('en-US')} bytes.` : '') },
+    { k: 'win', s: 'Window', n: 'Window', bits: 16, d: 'How many more bytes the sender of this segment can receive right now (flow control). A slow receiver makes it smaller.', why: (v, x) => (x.flag('SYN') ? `Never scaled in a SYN or SYN-ACK (RFC 7323): ${v.toLocaleString('en-US')} bytes${v === 64240 ? ' = 44 × 1,460' : ''}.` : x.meta.scale ? `Multiplied by 2^${x.meta.scale} = ${2 ** x.meta.scale}, as agreed in the handshake: ${(v * 2 ** x.meta.scale).toLocaleString('en-US')} bytes.` : '') },
     { k: 'sum', s: 'Checksum', n: 'Checksum', bits: 16, fmt: 'hex', d: 'Finds damaged segments. Computed over a pseudo-header (both IP addresses, the protocol and the TCP length), the TCP header and the data.', why: (v, x) => (x.tcpOk() ? '✓ Correct for this segment and these IP addresses.' : '✗ Wrong: the receiver would drop this segment.') },
     { k: 'urg', s: 'Urgent pointer', n: 'Urgent pointer', bits: 16, d: 'Only used with URG. Here 0.' },
     { k: 'opt', s: 'Options', n: 'Options', bits: 0, d: 'Extra settings, most of them only in the SYN and SYN-ACK.' },
@@ -18234,26 +18692,49 @@ function mountHeader(el, b) {
 
 /* ---------- The live packet model: the network, the scenarios, the player ---------- */
 const NM_NODES = {
-  c: { name: 'Your laptop', sub: '192.168.1.20 · Wi-Fi', kind: 'host', x: -7, z: 0 },
-  r1: { name: 'Home router', sub: 'NAT · public 203.0.113.7', kind: 'router', x: -3.5, z: 0 },
-  r2: { name: 'ISP router', sub: 'your internet provider', kind: 'router', x: 0, z: 0 },
-  r3: { name: 'Backbone router', sub: 'between networks', kind: 'router', x: 3.5, z: 0 },
-  s: { name: 'GitHub Pages', sub: '185.199.108.153 · CDN edge', kind: 'host', x: 7, z: 0 },
-  d: { name: 'DNS resolver', sub: '198.51.100.53', kind: 'host', x: 0, z: -4.6 },
+  c: { name: 'Your laptop', sub: '192.168.1.20 · Wi-Fi', kind: 'host', x: -7, z: 0, ip: '192.168.1.20' },
+  r1: { name: 'Home router', sub: 'NAT · public 203.0.113.7', kind: 'router', x: -3.5, z: 0, ip: '192.168.1.1' },
+  r2: { name: 'ISP router', sub: 'your internet provider', kind: 'router', x: 0, z: 0, ip: '198.51.100.1' },
+  r3: { name: 'Backbone router', sub: 'between networks', kind: 'router', x: 3.5, z: 0, ip: '192.0.2.254' },
+  s: { name: 'GitHub Pages', sub: '185.199.108.153 · CDN edge', kind: 'host', x: 7, z: 0, ip: '185.199.108.153' },
+  d: { name: 'DNS resolver', sub: '198.51.100.53', kind: 'host', x: 0, z: -4.6, ip: '198.51.100.53' },
+  root: { name: 'Root name server', sub: 'a.root-servers.net · 198.41.0.4', kind: 'host', x: -5, z: -9.4, ip: '198.41.0.4' },
+  tld: { name: '.io name server', sub: 'knows who answers for github.io', kind: 'host', x: 0, z: -10.2, ip: '192.0.2.53' },
+  auth: { name: 'github.io name server', sub: 'has the real answer', kind: 'host', x: 5, z: -9.4, ip: '192.0.2.153' },
 };
+const NM_BASE = ['c', 'r1', 'r2', 'r3', 's', 'd'];
+const NM_PUBLIC = '203.0.113.7';
 const NM_INFO = {
   c: 'Your laptop runs all four layers. The browser is the application; the operating system does TCP and IP; the Wi-Fi card does the link layer.',
   r1: 'Your home router is a router, a Wi-Fi access point and a NAT box in one. NAT (network address translation) swaps your private address 192.168.1.20 for the one public address your provider gave you, and remembers the port, so answers find their way back.',
   r2: 'Your provider’s router. Like every router it reads only the IP header, looks up the destination in its routing table, takes 1 from the TTL and sends the packet on. It never opens the TCP segment inside.',
   r3: 'A router in the core of the internet, where networks meet. A real trip crosses 10 to 20 routers like this one; the model shows three.',
   s: 'GitHub Pages runs on a CDN (content delivery network): many servers around the world share the same addresses (anycast), and the one nearest to you answers. It runs all four layers, like your laptop.',
-  d: 'The DNS resolver of your provider. It turns names into IP addresses, asks other DNS servers when it does not know, and keeps answers for a while (chapter 84).',
+  d: 'The DNS resolver of your provider. It turns names into IP addresses, asks other DNS servers when it does not know, and keeps the answers for as long as their TTL allows.',
+  root: 'The root of DNS: 13 server names, a. to m.root-servers.net, run by 12 organisations on well over a thousand machines around the world (anycast). It does not know github.io, but it knows who serves .io.',
+  tld: 'A name server of the top-level domain .io. It does not know the address either, but it knows which name servers are responsible for github.io, and sends the resolver there (a referral).',
+  auth: 'An authoritative name server of github.io: it holds the real records, so its answer is final. The addresses of these DNS servers in the model are examples.',
 };
-const NM_LINKS = [['c', 'r1', 'wifi'], ['r1', 'r2'], ['r2', 'r3'], ['r3', 's'], ['r2', 'd']];
+const NM_LINKS = [['c', 'r1', 'wifi'], ['r1', 'r2'], ['r2', 'r3'], ['r3', 's'], ['r2', 'd'], ['d', 'root', 'net'], ['d', 'tld', 'net'], ['d', 'auth', 'net']];
 const NM_MACS = { 'c>r1': '02:aa:bb:cc:dd:01', 'r1>c': '02:1a:2b:3c:4d:5e', 'r1>r2': '02:1a:2b:3c:4d:5f', 'r2>r1': '02:5c:10:00:00:01', 'r2>r3': '02:5c:10:00:00:02', 'r2>d': '02:5c:10:00:00:03', 'r3>r2': '02:7e:20:00:00:01', 'r3>s': '02:7e:20:00:00:02', 's>r3': '02:9d:30:00:00:01', 'd>r2': '02:3b:40:00:00:01' };
-const NM_ROUTES = { 'c>s': ['c', 'r1', 'r2', 'r3', 's'], 'c>d': ['c', 'r1', 'r2', 'd'] };
-const nmRoute = (a, b) => NM_ROUTES[a + '>' + b] || [...NM_ROUTES[b + '>' + a]].reverse();
-const NM_COLORS = { app: { HTTP: '#f2b233', DNS: '#20b2a2', TLS: '#e0529c' }, TCP: '#3d7bf0', UDP: '#f07b3d', ip: '#2fa86b', eth: '#8e6cef' };
+const nmMac = (a, b) => NM_MACS[a + '>' + b] || '02:' + [a, b].map((k) => Object.keys(NM_NODES).indexOf(k).toString(16).padStart(2, '0')).join(':') + ':00:00:01';
+/* The path between two nodes: a breadth-first search over the links */
+function nmRoute(a, b) {
+  const prev = { [a]: null };
+  const q = [a];
+  while (q.length) {
+    const n = q.shift();
+    if (n === b) break;
+    for (const [x, y] of NM_LINKS) {
+      const m = x === n ? y : y === n ? x : null;
+      if (m && !(m in prev)) { prev[m] = n; q.push(m); }
+    }
+  }
+  const path = [];
+  for (let n = b; n != null; n = prev[n]) path.unshift(n);
+  return path;
+}
+const NM_COLORS = { app: { HTTP: '#f2b233', DNS: '#20b2a2', TLS: '#e0529c', ICMP: '#ef5350' }, TCP: '#3d7bf0', UDP: '#f07b3d', ip: '#2fa86b', eth: '#8e6cef' };
 const NM_LAYER_Y = { link: 0.35, internet: 1.05, transport: 1.75, application: 2.45 };
 const NM_FRONT = 1.0; /* packets travel just in front of the towers, so they are always visible */
 
@@ -18285,6 +18766,92 @@ const NM_SCENES = {
       { local: 'c', label: 'The page appears', text: 'index.html is about 2 MB, but it travels compressed, about 500 KB: some 340 segments of up to 1,460 bytes. The model showed the first few. The browser starts to draw before the last one arrives, and the connection stays open for the next requests (it closes later with FIN, chapter 86).' },
     ] };
   },
+  dns: () => {
+    const q = (from, to, sport, text, extra = {}) => ({ from, to, ttl: 64, tr: { p: 'UDP', sport, dport: 53, len: 39 }, app: { name: 'DNS', text }, ...extra });
+    const a = (from, to, dport, len, text, extra = {}) => ({ from, to, ttl: 64, tr: { p: 'UDP', sport: 53, dport, len }, app: { name: 'DNS', text }, ...extra });
+    return { lanes: ['c', 'd', 'root', 'tld', 'auth'], nodes: [...NM_BASE, 'root', 'tld', 'auth'], events: [
+      { local: 'c', label: 'Look in the caches', text: 'The browser, then the operating system, look for <code>gregory82gr.github.io</code> in their caches. On a first visit there is nothing, so the laptop asks the DNS resolver that the network gave it.' },
+      q('c', 'd', 53124, 'Query, id 0x3f2a: A record of gregory82gr.github.io? (recursion desired)', { label: 'Query: A gregory82gr.github.io?', text: 'One UDP packet to port 53. It has a random 16-bit <b>id</b> and comes from a random port; the answer must match both, which makes fake answers hard to slip in.' }),
+      { local: 'd', label: 'Not in the resolver’s cache', text: 'The resolver has no fresh answer either. It starts at the top of the tree: a root server. It knows their addresses already, from a built-in list (the root hints).' },
+      q('d', 'root', 41733, 'Query: A record of gregory82gr.github.io?', { label: 'Ask a root server', text: 'The resolver asks the root. Each name is read from the right: <b>.</b> (the root), then <b>io</b>, then <b>github</b>, then <b>gregory82gr</b>.' }),
+      a('root', 'd', 41733, 512, 'Referral: I do not know, but here are the name servers of io (NS records) and their addresses', { label: 'Referral: ask the .io servers', text: 'The root does not know the answer. It sends a <b>referral</b>: the NS records of the .io servers, with their addresses (called glue).' }),
+      q('d', 'tld', 52918, 'Query: A record of gregory82gr.github.io?', { label: 'Ask a .io server', text: 'Same question, one level down.' }),
+      a('tld', 'd', 52918, 220, 'Referral: the name servers of github.io are …', { label: 'Referral: ask github.io’s servers', text: 'Another referral: the NS records of github.io, the servers that GitHub uses for it.' }),
+      q('d', 'auth', 60127, 'Query: A record of gregory82gr.github.io?', { label: 'Ask github.io’s server', text: 'Now the resolver asks the <b>authoritative</b> server, the one that holds the real records.' }),
+      a('auth', 'd', 60127, 103, 'Answer: A 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153', { label: 'Answer: 4 A records', text: 'The final answer: four IPv4 addresses, the same for every GitHub Pages site, each with a <b>TTL</b>, the number of seconds it may be kept.' }),
+      a('d', 'c', 53124, 103, 'Answer, id 0x3f2a: gregory82gr.github.io is 185.199.108.153 (and 3 more)', { label: 'Answer to the laptop', text: 'The resolver answers the laptop, with the same id. It keeps the answer in its cache until the TTL runs out, so the next person who asks gets it at once.' }),
+      { local: 'c', label: 'The next lookup is instant', text: 'The laptop caches the answer too. Six packets and three servers were needed once; the next lookup needs none. Plain DNS is <b>not encrypted</b>: your provider can see every name you look up. DNS over HTTPS (DoH) or over TLS (DoT) hides them.' },
+    ] };
+  },
+  traceroute: () => {
+    const probe = (ttl) => ({ from: 'c', to: 's', ttl, label: `Echo request · TTL ${ttl}`, text: ttl === 1 ? 'The first probe has <b>TTL 1</b>. The first router takes 1, the TTL becomes 0, and the router must drop it.' : `The next probe starts with <b>TTL ${ttl}</b>, so it gets one router further.`, tr: { p: 'ICMP', type: 8, code: 0, name: 'Echo request', made: 'traceroute' } });
+    const te = (k, n, ms) => ({ from: k, to: 'c', ttl: 64, label: `Time Exceeded from ${NM_NODES[k].ip}`, text: `${nmName(k)} answers with <b>ICMP Time Exceeded</b> (type 11). The answer comes from its address, so hop ${n} is <b>${NM_NODES[k].ip}</b>, about ${ms} ms away.`, tr: { p: 'ICMP', type: 11, code: 0, name: 'Time Exceeded', made: nmName(k) } });
+    return { lanes: ['c', 'r1', 'r2', 'r3', 's'], events: [
+      { local: 'c', label: 'traceroute starts', text: '<code>traceroute</code> (<code>tracert</code> on Windows) finds every router on the way with a trick: it sends probes with TTL 1, 2, 3 … and listens to the routers that drop them. Here the probes are ICMP Echo requests, as <code>tracert</code> and <code>traceroute -I</code> send.' },
+      probe(1), te('r1', 1, 2),
+      probe(2), te('r2', 2, 9),
+      probe(3), te('r3', 3, 18),
+      probe(4),
+      { from: 's', to: 'c', ttl: 64, label: 'Echo reply', text: 'The probe with TTL 4 reaches the server itself, which answers with an <b>Echo Reply</b> (type 0). The trace is complete: 4 hops.', tr: { p: 'ICMP', type: 0, code: 0, name: 'Echo reply', made: 'GitHub Pages' } },
+      { local: 'c', label: 'The result', text: 'What traceroute prints, one line per hop:<br><code>1&nbsp;&nbsp;192.168.1.1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2 ms</code><br><code>2&nbsp;&nbsp;198.51.100.1&nbsp;&nbsp;&nbsp;&nbsp;9 ms</code><br><code>3&nbsp;&nbsp;192.0.2.254&nbsp;&nbsp;&nbsp;&nbsp;18 ms</code><br><code>4&nbsp;&nbsp;185.199.108.153&nbsp;21 ms</code><br>A real trace has more hops, and some routers do not answer at all: they show as <code>* * *</code>.' },
+    ] };
+  },
+  tcplife: () => {
+    const c = (seq, ack, flags, len, o = {}) => ({ from: 'c', to: 's', ttl: 64, tr: { p: 'TCP', sport: 52816, dport: 443, seq, ack, flags, len, ...(o.tr || {}) }, ...o });
+    const s = (seq, ack, flags, len, o = {}) => ({ from: 's', to: 'c', ttl: 64, tr: { p: 'TCP', sport: 443, dport: 52816, seq, ack, flags, len, ...(o.tr || {}) }, ...o });
+    return { lanes: ['c', 's'], events: [
+      c(0, null, ['SYN'], 0, { label: 'SYN · seq 0', text: '<b>Open, step 1.</b> The client picks a random ISN (shown as relative 0) and lists its options.', tr: { win: 64240, opts: 'MSS 1460, SACK permitted, timestamps, window scale 7' } }),
+      s(0, 1, ['SYN', 'ACK'], 0, { label: 'SYN-ACK · seq 0 ack 1', text: '<b>Step 2.</b> The server picks its own ISN, acknowledges the client’s SYN (ack 1) and sends its options. Both sides now know where the other one starts counting.', tr: { win: 65535, opts: 'MSS 1460, SACK permitted, timestamps, window scale 9' } }),
+      c(1, 1, ['ACK'], 0, { label: 'ACK · seq 1 ack 1', text: '<b>Step 3.</b> The client acknowledges the server’s SYN. State: <b>ESTABLISHED</b> on both sides.', tr: { win: 502 } }),
+      c(1, 1, ['PSH', 'ACK'], 420, { label: 'Request · 420 B', text: 'The request: 420 bytes, numbered 1 to 420. (The TLS handshake that comes first is left out here; it is in chapter 88.)', app: { name: 'TLS', text: 'GET /CssSchool/ (HTTP/2, encrypted)' }, tr: { win: 502 } }),
+      s(1, 421, ['ACK'], 1460, { label: 'Answer · 1460 B', text: 'The answer starts. <b>ack 421</b> confirms the 420 request bytes. This segment carries bytes 1 to 1460 of the answer.', app: { name: 'TLS', text: '200 OK and the data (part 1), encrypted' }, tr: { win: 501 } }),
+      s(1461, 421, ['PSH', 'ACK'], 840, { label: 'part 2 · 840 B', text: 'The rest: seq 1461, 840 bytes, so bytes 1461 to 2300.', app: { name: 'TLS', text: 'The data (part 2, the end), encrypted' }, tr: { win: 501 } }),
+      c(421, 2301, ['ACK'], 0, { label: 'ACK 2301', text: 'The client has all 2,300 bytes: the next one it expects is 2301.', tr: { win: 501 } }),
+      c(421, 2301, ['FIN', 'ACK'], 0, { label: 'FIN · seq 421', text: '<b>Close, step 1.</b> The client has nothing more to send: FIN. Like SYN, a FIN counts as one byte.', tr: { win: 501 } }),
+      s(2301, 422, ['ACK'], 0, { label: 'ACK 422', text: '<b>Step 2.</b> The server acknowledges the FIN (421 + 1). It could still send data now: the connection is half closed.', tr: { win: 501 } }),
+      s(2301, 422, ['FIN', 'ACK'], 0, { label: 'FIN · seq 2301', text: '<b>Step 3.</b> The server is done too.', tr: { win: 501 } }),
+      c(422, 2302, ['ACK'], 0, { label: 'ACK 2302', text: '<b>Step 4.</b> The last ACK. The client, which closed first, now waits in <b>TIME-WAIT</b> for twice the maximum segment lifetime (60 seconds on Linux), so that a late packet cannot be mistaken for part of a new connection on the same ports.', tr: { win: 501 } }),
+    ] };
+  },
+  loss: () => {
+    const seg = (n, o = {}) => ({ from: 's', to: 'c', ttl: 64, label: `seq ${1 + (n - 1) * 1460}`, tr: { p: 'TCP', sport: 443, dport: 52814, seq: 1 + (n - 1) * 1460, ack: 1, flags: ['ACK'], len: 1460 }, app: { name: 'TLS', text: `Data, segment ${n} of 6, encrypted` }, ...o });
+    const ack = (sack, o = {}) => ({ from: 'c', to: 's', ttl: 64, tr: { p: 'TCP', sport: 52814, dport: 443, seq: 1, ack: 1461, flags: ['ACK'], len: 0, sack, win: 2048 }, ...o });
+    return { lanes: ['c', 's'], events: [
+      { local: 's', label: 'Six segments to send', text: 'The server has six full segments of data, and the windows allow all of them at once. Watch segment 2.' },
+      seg(1, { text: 'Segment 1, bytes 1 to 1460: arrives.' }),
+      seg(2, { drop: 'r2', text: 'Segment 2, bytes 1461 to 2920. The ISP router is busy and its queue is full: it <b>drops</b> the packet. Nobody is told.' }),
+      seg(3, { text: 'Segment 3 arrives, but there is a gap before it: bytes 1461 to 2920 are missing.' }),
+      ack('2921–4381', { label: 'ACK 1461 · SACK 2921–4381', text: 'A segment out of order makes the receiver answer <b>at once</b>: “I still need byte 1461”. With <b>SACK</b> it adds what it does have: 2921 up to 4381.' }),
+      seg(4, { text: 'Segment 4 arrives.' }),
+      ack('2921–5841', { label: 'Dup ACK 1 · SACK 2921–5841', text: 'Again ack 1461: a <b>duplicate ACK</b>. The SACK block grows.' }),
+      seg(5, { text: 'Segment 5 arrives.' }),
+      ack('2921–7301', { label: 'Dup ACK 2 · SACK 2921–7301', text: 'Duplicate ACK number 2.' }),
+      seg(6, { text: 'Segment 6 arrives.' }),
+      ack('2921–8761', { label: 'Dup ACK 3 · SACK 2921–8761', text: 'Duplicate ACK number 3. Three duplicates are a strong sign that one segment was lost, not just late.' }),
+      seg(2, { label: 'Retransmit seq 1461', text: '<b>Fast retransmit</b> (RFC 5681): after three duplicate ACKs the sender sends the missing segment again at once, without waiting for a timeout. Thanks to SACK it sends only this one.' }),
+      { from: 'c', to: 's', ttl: 64, label: 'ACK 8761', text: 'The gap is filled. The ACK jumps from 1461 to <b>8761</b>: everything up to byte 8760 arrived, and the browser gets all the data in order.', tr: { p: 'TCP', sport: 52814, dport: 443, seq: 1, ack: 8761, flags: ['ACK'], len: 0, win: 2048 } },
+      { local: 's', label: 'Slow down', text: 'A loss means the network is full, so the sender also <b>halves its congestion window</b> (see below). If the duplicate ACKs had not come, it would have waited for its retransmission timeout (RTO, at least 200 ms on Linux), and started again from a window of one segment.' },
+    ] };
+  },
+  window: () => {
+    const seg = (seq, label, text) => ({ from: 's', to: 'c', ttl: 64, label, text, tr: { p: 'TCP', sport: 443, dport: 52814, seq, ack: 1, flags: ['ACK'], len: 1460 }, app: { name: 'TLS', text: 'Data, encrypted' } });
+    const ack = (a, win, label, text) => ({ from: 'c', to: 's', ttl: 64, label, text, tr: { p: 'TCP', sport: 52814, dport: 443, seq: 1, ack: a, flags: ['ACK'], len: 0, win } });
+    return { lanes: ['c', 's'], events: [
+      { local: 'c', label: 'A slow reader', text: 'The browser is busy and reads its data slowly. Its TCP receive buffer has room for <b>4,380 bytes</b>: three segments. The window numbers here are already multiplied by the window scale.' },
+      seg(1, 'seq 1 · window had 4380', 'Segment 1. The sender may have at most 4,380 bytes on the way without an ACK.'),
+      seg(1461, 'seq 1461', 'Segment 2.'),
+      seg(2921, 'seq 2921 · window full', 'Segment 3. Now 4,380 bytes are in flight: the window is full and the sender <b>must stop</b>, even if the network could carry more.'),
+      ack(4381, 0, 'ACK 4381 · window 0', 'Everything arrived, but the application has not read it yet: the buffer is full. The receiver says <b>window 0</b>: “stop sending”.'),
+      { local: 's', label: 'Persist timer', text: 'The sender waits. So that a lost window update cannot freeze the connection for ever, it starts a <b>persist timer</b> and sends small probes now and then (RFC 9293).' },
+      { from: 's', to: 'c', ttl: 64, label: 'Window probe', text: 'A tiny probe: “any room yet?”', tr: { p: 'TCP', sport: 443, dport: 52814, seq: 4380, ack: 1, flags: ['ACK'], len: 0 } },
+      ack(4381, 0, 'ACK 4381 · window 0', 'Still full.'),
+      ack(4381, 2920, 'Window update · 2920', 'The browser has read 2,920 bytes. A <b>window update</b>: room for two segments again.'),
+      seg(4381, 'seq 4381', 'The sender goes on.'),
+      seg(5841, 'seq 5841 · window full', 'And stops again when the new window is full.'),
+      ack(7301, 2920, 'ACK 7301 · window 2920', 'The reader keeps up now: the window stays open.'),
+      { local: 'c', label: 'Two windows', text: 'This is <b>flow control</b>: the receiver’s window protects the <b>receiver</b>. The <b>congestion window</b> protects the <b>network</b>. The sender may have in flight only the smaller of the two.' },
+    ] };
+  },
   layers: () => ({ lanes: ['c', 's'], layers: true, events: [
     { local: 'c', label: 'An open connection', text: 'The browser already has a TCP connection to port <b>80</b> (plain HTTP, no encryption), so we can read everything. Turn on <b>Show the layers</b> to watch every layer at work, and press Step or Play.' },
     { from: 'c', to: 's', ttl: 64, label: 'GET /CssSchool/', text: 'One HTTP request goes down the layers of the laptop, across three routers, and up the layers of the server.', tr: { p: 'TCP', sport: 52816, dport: 80, seq: 1, ack: 1, flags: ['PSH', 'ACK'], len: 101 }, app: { name: 'HTTP', text: 'GET /CssSchool/ HTTP/1.1, Host: gregory82gr.github.io (101 bytes)' } },
@@ -18295,47 +18862,80 @@ const NM_SCENES = {
 
 /* The packet as it is on one link: headers of every layer. Changes at routers (TTL, MACs, NAT). */
 function nmPacket(e) {
-  const src = e.from === 'c' ? '192.168.1.20' : e.from === 's' ? '185.199.108.153' : '198.51.100.53';
-  const dst = e.to === 'c' ? '203.0.113.7' : e.to === 's' ? '185.199.108.153' : '198.51.100.53';
-  return { app: e.app || null, tr: { ...e.tr }, ip: { src, dst, ttl: e.ttl, proto: e.tr.p === 'UDP' ? 17 : 6 }, eth: null };
+  const path = nmRoute(e.from, e.to);
+  const src = NM_NODES[e.from].ip;
+  /* answers from outside your home come to the public address; the home router's NAT puts the private one back */
+  const dst = e.to === 'c' && e.from !== 'r1' ? NM_PUBLIC : NM_NODES[e.to].ip;
+  const proto = { UDP: 17, TCP: 6, ICMP: 1 }[e.tr.p];
+  return { app: e.app || null, tr: { ...e.tr }, ip: { src, dst, ttl: e.ttl, proto }, eth: null, path };
 }
 const nmName = (k) => NM_NODES[k].name;
 const nmFlags = (f) => f.join(', ');
 const nmTrText = (t) => (t.p === 'UDP'
   ? `UDP adds an 8-byte header: port ${t.sport} → ${t.dport}, length and checksum. No connection, no sequence numbers.`
-  : `TCP adds its header: port ${t.sport} → ${t.dport}, seq ${t.seq}${t.ack !== null ? `, ack ${t.ack}` : ''}, flags ${nmFlags(t.flags)}${t.win ? `, window ${t.win.toLocaleString('en-US')}` : ''}.`);
+  : `TCP adds its header: port ${t.sport} → ${t.dport}, seq ${t.seq}${t.ack !== null ? `, ack ${t.ack}` : ''}, flags ${nmFlags(t.flags)}${t.win !== undefined ? `, window ${t.win.toLocaleString('en-US')}` : ''}${t.opts ? `, options ${t.opts}` : ''}${t.sack ? `, SACK ${t.sack}` : ''}.`);
+/* Where a packet ends early: a router whose queue is full (e.drop), or the router where the TTL reaches 0 */
+function nmFate(e) {
+  const path = nmRoute(e.from, e.to);
+  for (let h = 1; h < path.length; h++) {
+    const k = path[h];
+    if (NM_NODES[k].kind !== 'router') continue;
+    if (e.drop === k) return { at: k, why: 'queue' };
+    if (e.ttl - h <= 0) return { at: k, why: 'ttl' };
+  }
+  return null;
+}
 
 /* The steps of one trip, with what each layer and each router does. Each step: where the packet goes and what changes. */
 function nmPlan(e, layers) {
   const pk = nmPacket(e);
-  const path = nmRoute(e.from, e.to);
+  const path = pk.path;
   const P = (k, y) => [NM_NODES[k].x, y, NM_NODES[k].z + NM_FRONT];
   const steps = [];
   const L = NM_LAYER_Y;
   const linkName = (a, b) => (a + b === 'cr1' || a + b === 'r1c' ? 'Wi-Fi' : 'Ethernet');
-  const frame = (a, b) => { pk.eth = { src: NM_MACS[a + '>' + b], dst: NM_MACS[b + '>' + a], link: linkName(a, b), from: a, to: b }; };
-  const isUDP = pk.tr.p === 'UDP';
+  const frame = (a, b) => { pk.eth = { src: nmMac(a, b), dst: nmMac(b, a), link: linkName(a, b), from: a, to: b }; };
+  const t = pk.tr;
+  const isUDP = t.p === 'UDP', isICMP = t.p === 'ICMP';
+  const protoName = isICMP ? 'ICMP' : isUDP ? 'UDP' : 'TCP';
   const appWord = pk.app ? pk.app.name : null;
+  const fate = nmFate(e);
   if (layers) {
-    steps.push({ to: P(e.from, L.application), dur: 0, shells: { core: !!pk.app }, log: pk.app ? `Application · ${appWord}: ${pk.app.text}.` : `Application · nothing to send: this ${e.tr.flags ? nmFlags(e.tr.flags) : ''} segment is made by TCP itself.` });
-    steps.push({ to: P(e.from, L.application), dur: 0.5 });
-    steps.push({ to: P(e.from, L.transport), dur: 0.55, shells: { tr: true }, log: `Transport · ${nmTrText(pk.tr)}` });
-    steps.push({ to: P(e.from, L.internet), dur: 0.55, shells: { ip: true }, log: `Internet · IP adds 20 bytes: ${pk.ip.src} → ${pk.ip.dst}, TTL ${pk.ip.ttl}, protocol ${pk.ip.proto} (${isUDP ? 'UDP' : 'TCP'}).` });
-    steps.push({ to: P(e.from, L.link), dur: 0.55, shells: { eth: true }, act: () => frame(path[0], path[1]), log: () => `Link · a ${pk.eth.link} frame to ${nmName(path[1])} (MAC ${pk.eth.dst}). The frame goes only to the next device, not to the server.` });
+    if (isICMP) {
+      steps.push({ to: P(e.from, L.internet), dur: 0, shells: { core: true, ip: true }, log: `Internet · ${t.made || 'The system'} builds an ICMP ${t.name} (type ${t.type}, code ${t.code}). IP carries it directly, with no TCP or UDP: ${pk.ip.src} → ${pk.ip.dst}, TTL ${pk.ip.ttl}, protocol 1.` });
+      steps.push({ to: P(e.from, L.internet), dur: 0.5 });
+    } else {
+      steps.push({ to: P(e.from, L.application), dur: 0, shells: { core: !!pk.app }, log: pk.app ? `Application · ${appWord}: ${pk.app.text}.` : `Application · nothing to send: this ${nmFlags(t.flags)} segment is made by TCP itself.` });
+      steps.push({ to: P(e.from, L.application), dur: 0.5 });
+      steps.push({ to: P(e.from, L.transport), dur: 0.55, shells: { tr: true }, log: `Transport · ${nmTrText(t)}` });
+      steps.push({ to: P(e.from, L.internet), dur: 0.55, shells: { ip: true }, log: `Internet · IP adds 20 bytes: ${pk.ip.src} → ${pk.ip.dst}, TTL ${pk.ip.ttl}, protocol ${pk.ip.proto} (${protoName}).` });
+    }
+    steps.push({ to: P(e.from, L.link), dur: 0.55, shells: { eth: true }, act: () => frame(path[0], path[1]), log: () => `Link · a ${pk.eth.link} frame to ${nmName(path[1])} (MAC ${pk.eth.dst}). A frame only goes to the next device.` });
   } else {
-    steps.push({ to: P(e.from, L.link), dur: 0, shells: { core: !!pk.app, tr: true, ip: true, eth: true }, act: () => frame(path[0], path[1]) });
+    steps.push({ to: P(e.from, L.link), dur: 0, shells: { core: !!pk.app || isICMP, tr: !isICMP, ip: true, eth: true }, act: () => frame(path[0], path[1]) });
   }
   for (let h = 1; h < path.length; h++) {
-    const k = path[h], prev = path[h - 1], next = path[h + 1];
-    steps.push({ to: P(k, L.link), dur: 0.95, travel: true });
+    const k = path[h], next = path[h + 1];
+    const net = NM_LINKS.some(([x, y, kind]) => kind === 'net' && ((x === k && y === path[h - 1]) || (y === k && x === path[h - 1])));
+    steps.push({ to: P(k, L.link), dur: net ? 1.3 : 0.95, travel: true, log: net && layers ? `Across the internet: many routers, not drawn here, carry it on.` : undefined });
     if (NM_NODES[k].kind === 'router') {
       const nat = k === 'r1';
       const act = () => {
         pk.ip.ttl -= 1;
-        if (nat && pk.ip.src === '192.168.1.20') pk.ip.src = '203.0.113.7';
-        else if (nat && pk.ip.dst === '203.0.113.7') pk.ip.dst = '192.168.1.20';
+        if (nat && pk.ip.src === NM_NODES.c.ip && next !== 'c') pk.ip.src = NM_PUBLIC;
+        else if (nat && pk.ip.dst === NM_PUBLIC && next === 'c') pk.ip.dst = NM_NODES.c.ip;
       };
-      const natText = () => (!nat ? '' : pk.ip.src === '203.0.113.7' ? ' NAT: the source 192.168.1.20 becomes the public 203.0.113.7.' : ' NAT: the destination 203.0.113.7 becomes 192.168.1.20 again, from its table.');
+      const natText = () => (!nat ? '' : pk.ip.src === NM_PUBLIC ? ` NAT: the source ${NM_NODES.c.ip} becomes the public ${NM_PUBLIC}.` : pk.ip.dst === NM_NODES.c.ip && next === 'c' ? ` NAT: the destination ${NM_PUBLIC} becomes ${NM_NODES.c.ip} again, from its table.` : '');
+      if (fate && fate.at === k) {
+        const why = fate.why === 'ttl'
+          ? () => `${nmName(k)} · TTL ${pk.ip.ttl + 1} → ${pk.ip.ttl}: it reached 0, so the router drops the packet and sends an ICMP Time Exceeded message back to ${pk.ip.src}.`
+          : () => `${nmName(k)} · its queue is full: the packet is dropped. No message goes back; TCP must notice the loss by itself.`;
+        if (layers) steps.push({ to: P(k, L.internet), dur: 0.45, shells: { eth: false }, router: k, act: () => { pk.eth = null; }, log: () => `${nmName(k)} · removes the frame and reads the IP header.` });
+        else steps.push({ to: P(k, L.link), dur: 0.25, router: k });
+        steps.push({ to: layers ? P(k, L.internet) : P(k, L.link), dur: 0.8, drop: true, act: fate.why === 'ttl' ? () => { pk.ip.ttl -= 1; } : undefined, log: why });
+        steps.push({ to: layers ? P(k, L.internet) : P(k, L.link), dur: 0, shells: { core: false, tr: false, ip: false, eth: false }, end: true, act: () => { pk.lost = fate.why; pk.lostAt = k; } });
+        return { pk, steps, fate };
+      }
       if (layers) {
         steps.push({ to: P(k, L.internet), dur: 0.45, shells: { eth: false }, router: k, act: () => { pk.eth = null; }, log: () => `${nmName(k)} · removes the frame and reads only the IP header: to ${pk.ip.dst}.` });
         steps.push({ to: P(k, L.internet), dur: 0.5, act, log: () => `${nmName(k)} · TTL ${pk.ip.ttl + 1} → ${pk.ip.ttl}, new header checksum.${natText()}` });
@@ -18345,28 +18945,37 @@ function nmPlan(e, layers) {
       }
     } else if (layers) {
       steps.push({ to: P(k, L.internet), dur: 0.5, shells: { eth: false }, act: () => { pk.eth = null; }, log: () => `${nmName(k)} · Link: the frame is for my MAC address, so I remove it.` });
+      if (isICMP) {
+        steps.push({ to: P(k, L.internet), dur: 0.6, log: () => `${nmName(k)} · Internet: ${pk.ip.dst} is my address. The ICMP ${t.name} is for the system itself${t.type === 8 ? ', which answers with an Echo Reply' : ''}.` });
+        steps.push({ to: P(k, L.internet), dur: 0, shells: { core: false, ip: false }, end: true });
+        continue;
+      }
       steps.push({ to: P(k, L.transport), dur: 0.5, shells: { ip: false }, log: () => `${nmName(k)} · Internet: ${pk.ip.dst} is my address, so I remove the IP header.` });
-      steps.push({ to: P(k, L.application), dur: 0.5, shells: { tr: false }, log: `${nmName(k)} · Transport: port ${pk.tr.dport} belongs to ${k === 'd' ? 'the DNS server' : k === 's' ? 'the web server' : 'the browser'}.${isUDP ? '' : pk.tr.flags.includes('SYN') ? ' A SYN: someone asks to open a connection.' : pk.tr.len === 0 ? ` An acknowledgment of everything before byte ${pk.tr.ack}.` : ` Bytes from seq ${pk.tr.seq} are the next ones I expected, so they are in order.`}` });
+      const prog = isUDP ? (t.dport === 53 ? 'the DNS server' : 'the program that asked') : k === 's' ? 'the web server' : 'the browser';
+      steps.push({ to: P(k, L.application), dur: 0.5, shells: { tr: false }, log: `${nmName(k)} · Transport: port ${t.dport} belongs to ${prog}.${isUDP ? '' : t.flags.includes('SYN') ? ' A SYN: someone asks to open a connection.' : t.flags.includes('FIN') ? ' A FIN: the other side has no more data.' : t.len === 0 ? ` An acknowledgment of everything before byte ${t.ack}${t.win !== undefined ? `, and room for ${t.win.toLocaleString('en-US')} more bytes` : ''}.` : ` Bytes from seq ${t.seq}: TCP puts them in order.`}` });
       steps.push({ to: P(k, L.application), dur: 0.6, log: pk.app ? `${nmName(k)} · Application: ${appWord} reads the data.` : `${nmName(k)} · Application: nothing to read, TCP used this segment itself.` });
       steps.push({ to: P(k, L.application), dur: 0, shells: { core: false }, end: true });
     } else {
       steps.push({ to: P(k, L.link), dur: 0.15, shells: { core: false, tr: false, ip: false, eth: false }, end: true });
     }
   }
-  return { pk, steps };
+  return { pk, steps, fate };
 }
 
 /* The headers of the packet, as text, for the panel beside the model */
 function nmPacketHTML(pk, shells) {
   if (!pk) return '<p class="nm-empty">No packet on the way right now.</p>';
+  if (pk.lost) return `<p class="nm-empty nm-gone"><span aria-hidden="true">✕ </span>Dropped at the ${esc(nmName(pk.lostAt))}: ${pk.lost === 'ttl' ? 'its TTL reached 0' : 'the queue was full'}. This packet is gone.</p>`;
   const row = (cls, name, val) => `<div class="nm-l ${cls}"><dt>${name}</dt><dd>${val}</dd></div>`;
   const t = pk.tr;
   let h = '<dl>';
   if (shells.eth && pk.eth) h += row('c-link', `Link · ${pk.eth.link}`, `${pk.eth.src} → ${pk.eth.dst}<br><small>${nmName(pk.eth.from)} → ${nmName(pk.eth.to)}</small>`);
   if (shells.ip) h += row('c-inet', 'Internet · IPv4', `${pk.ip.src} → ${pk.ip.dst}<br><small>TTL ${pk.ip.ttl} · protocol ${pk.ip.proto} (${t.p})</small>`);
-  if (shells.tr) h += row(t.p === 'UDP' ? 'c-udp' : 'c-trans', `Transport · ${t.p}`, `port ${t.sport} → ${t.dport}${t.p === 'TCP' ? `<br><small>seq ${t.seq}${t.ack !== null ? ` · ack ${t.ack}` : ''} · ${nmFlags(t.flags)}${t.win ? ` · window ${t.win.toLocaleString('en-US')}` : ''} · ${t.len} data bytes</small>` : `<br><small>${t.len} bytes of data</small>`}`);
-  if (shells.core && pk.app) h += row(pk.app.name === 'TLS' ? 'c-tls' : 'c-app', `Application · ${pk.app.name}`, esc(pk.app.text) + (pk.app.name === 'TLS' && /encrypted/.test(pk.app.text) ? '<br><small>Only the two ends can read this.</small>' : ''));
-  if (shells.tr && !pk.app) h += row('c-none', 'Application', '<small>No data: TCP itself made this segment.</small>');
+  if (t.p === 'ICMP' && shells.core) h += row('c-icmp', 'Internet · ICMP', `type ${t.type} · code ${t.code}<br><small>${esc(t.name)}</small>`);
+  if (shells.tr && t.p !== 'ICMP') h += row(t.p === 'UDP' ? 'c-udp' : 'c-trans', `Transport · ${t.p}`, `port ${t.sport} → ${t.dport}${t.p === 'TCP' ? `<br><small>seq ${t.seq}${t.ack !== null ? ` · ack ${t.ack}` : ''} · ${nmFlags(t.flags)}${t.win !== undefined ? ` · window ${t.win.toLocaleString('en-US')}` : ''} · ${t.len} data bytes${t.opts ? ` · ${t.opts}` : ''}${t.sack ? ` · SACK ${t.sack}` : ''}</small>` : `<br><small>${t.len} bytes of data</small>`}`);
+  if (shells.core && pk.app) h += row(pk.app.name === 'TLS' ? 'c-tls' : pk.app.name === 'DNS' ? 'c-dns' : 'c-app', `Application · ${pk.app.name}`, esc(pk.app.text) + (pk.app.name === 'TLS' && /encrypted/.test(pk.app.text) ? '<br><small>Only the two ends can read this.</small>' : ''));
+  if (shells.tr && !pk.app && t.p === 'TCP') h += row('c-none', 'Application', '<small>No data: TCP itself made this segment.</small>');
+  if (h === '<dl>') return '<p class="nm-empty">Delivered: every layer read its own header and took it off.</p>';
   return h + '</dl>';
 }
 
@@ -18374,7 +18983,7 @@ function nmPacketHTML(pk, shells) {
 let threeLoading = null;
 const loadThree = () => (threeLoading ||= import('./vendor/three.min.js').catch((e) => { threeLoading = null; throw e; }));
 
-async function nmThree(canvas, api) {
+async function nmThree(canvas, api, nodes = NM_BASE) {
   const THREE = await loadThree();
   let renderer;
   try {
@@ -18431,7 +19040,7 @@ async function nmThree(canvas, api) {
   const LAYER = { application: ['Application', '#b7791f'], transport: ['Transport', '#2f63cc'], internet: ['Internet', '#23885a'], link: ['Link', '#6b4fd1'] };
   const nodeMeshes = [];
   const slabs = {};
-  for (const [k, n] of Object.entries(NM_NODES)) {
+  for (const [k, n] of Object.entries(NM_NODES).filter(([k]) => nodes.includes(k))) {
     const g = new THREE.Group(); g.position.set(n.x, 0, n.z); g.userData.node = k;
     const names = n.kind === 'host' ? ['link', 'internet', 'transport', 'application'] : ['link', 'internet'];
     const w = n.kind === 'host' ? 2.0 : 1.5, dpt = 1.3;
@@ -18468,11 +19077,11 @@ async function nmThree(canvas, api) {
   }
 
   /* links: Wi-Fi as a dashed line, cables as thin tubes */
-  for (const [a, b, kind] of NM_LINKS) {
+  for (const [a, b, kind] of NM_LINKS.filter(([a, b]) => nodes.includes(a) && nodes.includes(b))) {
     const A = new THREE.Vector3(NM_NODES[a].x, 0.06, NM_NODES[a].z + NM_FRONT), B = new THREE.Vector3(NM_NODES[b].x, 0.06, NM_NODES[b].z + NM_FRONT);
-    if (kind === 'wifi') {
+    if (kind === 'wifi' || kind === 'net') {
       const geo = keep(new THREE.BufferGeometry().setFromPoints([A.clone().setY(0.06), B.clone().setY(0.06)]));
-      const line = new THREE.Line(geo, keep(new THREE.LineDashedMaterial({ color: 0x8e6cef, dashSize: 0.22, gapSize: 0.16 })));
+      const line = new THREE.Line(geo, keep(new THREE.LineDashedMaterial(kind === 'net' ? { color: 0x8a93b8, dashSize: 0.5, gapSize: 0.25 } : { color: 0x8e6cef, dashSize: 0.22, gapSize: 0.16 })));
       line.computeLineDistances(); scene.add(line);
     } else {
       const len = A.distanceTo(B);
@@ -18515,7 +19124,10 @@ async function nmThree(canvas, api) {
   }
 
   /* camera: drag to turn, keys too */
-  const cam = { yaw: 0, pitch: 0.6, r: 20, tx: 0, ty: 1.0, tz: -1.4, follow: false };
+  const zs = nodes.map((k) => NM_NODES[k].z), xs = nodes.map((k) => Math.abs(NM_NODES[k].x));
+  const centreZ = (Math.min(...zs) + Math.max(...zs) + NM_FRONT) / 2 + 0.4;
+  const deep = Math.max(...zs) - Math.min(...zs) > 6;
+  const cam = { yaw: 0, pitch: 0.6, r: 20, tx: 0, ty: 1.0, tz: centreZ, follow: false };
   const home = { yaw: 0, pitch: 0.6, r: 20 };
   let fitted = false;
   const goal = { ...cam };
@@ -18526,9 +19138,11 @@ async function nmThree(canvas, api) {
     const hf = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
     /* wide screens see the network from the front; narrow ones from the side, so it runs into the depth */
     const narrow = camera.aspect < 1.25;
-    home.yaw = narrow ? 0.72 : 0; home.pitch = narrow ? 0.52 : 0.6;
-    const half = narrow ? 6.4 : 9.4;
-    home.r = Math.min(40, Math.max(9, half / Math.tan(hf) + 1.5));
+    home.yaw = narrow ? 0.72 : 0; home.pitch = narrow ? 0.52 : deep ? 0.72 : 0.6;
+    const half = narrow ? (deep ? 8.2 : 6.4) : Math.max(...xs) + 2.4;
+    /* in a deep scene the front row is nearer the camera than the centre, so it looks wider: step back by that much */
+    const nearer = deep && !narrow ? (Math.max(...zs) + NM_FRONT - centreZ) * 0.5 : 0;
+    home.r = Math.min(46, Math.max(9, half / Math.tan(hf) + 1.5 + nearer));
     if (!cam.follow) { goal.r = home.r; if (!fitted) { goal.yaw = cam.yaw = home.yaw; goal.pitch = cam.pitch = home.pitch; cam.r = goal.r; } }
     fitted = true;
     wake();
@@ -18586,6 +19200,7 @@ async function nmThree(canvas, api) {
     if (st.shells) applyShells(st.shells, a.shown);
     if (st.act) st.act();
     if (st.router) { flash = { m: slabs[st.router].internet, t: 0 }; }
+    if (st.drop) for (const m of Object.values(S)) { m.material.color.set('#e5484d'); m.material.emissive.set('#e5484d'); m.children[0].material.color.set('#e5484d'); }
     if (st.log) api.sub(typeof st.log === 'function' ? st.log() : st.log);
     const pk = a.pk;
     const lines = [a.ev.label];
@@ -18597,10 +19212,11 @@ async function nmThree(canvas, api) {
     return new Promise((resolve) => {
       if (anim) anim.resolve(false);
       const { pk, steps } = nmPlan(ev, layers);
-      const trC = ev.tr.p === 'UDP' ? NM_COLORS.UDP : NM_COLORS.TCP;
-      S.tr.material.color.set(trC); S.tr.material.emissive.set(trC); S.tr.children[0].material.color.set(trC);
-      const ac = ev.app ? NM_COLORS.app[ev.app.name] : NM_COLORS.app.HTTP;
-      S.core.material.color.set(ac); S.core.material.emissive.set(ac); S.core.children[0].material.color.set(ac);
+      const paint = (m, c) => { m.material.color.set(c); m.material.emissive.set(c); m.children[0].material.color.set(c); };
+      paint(S.tr, ev.tr.p === 'UDP' ? NM_COLORS.UDP : NM_COLORS.TCP);
+      paint(S.core, ev.tr.p === 'ICMP' ? NM_COLORS.app.ICMP : ev.app ? NM_COLORS.app[ev.app.name] : NM_COLORS.app.HTTP);
+      paint(S.ip, NM_COLORS.ip); paint(S.eth, NM_COLORS.eth);
+      packet.scale.setScalar(1);
       Object.values(S).forEach((m) => { m.visible = false; });
       packet.visible = true;
       packet.position.set(...steps[0].to);
@@ -18620,7 +19236,7 @@ async function nmThree(canvas, api) {
       if (need > left) { anim.t += left; left = -1; } else {
         left -= Math.max(need, 0); anim.t = d;
         packet.position.copy(anim.to);
-        if (st.end) packet.visible = false;
+        if (st.end) { packet.visible = false; packet.scale.setScalar(1); packet.rotation.z = 0; }
         anim.k++;
         if (anim.k >= anim.steps.length) { const r = anim.resolve; anim = null; r(true); break; }
         startStep(anim);
@@ -18630,6 +19246,7 @@ async function nmThree(canvas, api) {
       const e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
       packet.position.lerpVectors(anim.from, anim.to, e);
       if (st.travel) packet.position.y += Math.sin(u * Math.PI) * 0.35;
+      if (st.drop) { packet.scale.setScalar(1 + u * 1.4); packet.rotation.z += dt * 6; }
     }
     packet.rotation.y += dt * 0.8;
     trailStep(dt, !!(anim && anim.steps[anim.k] && anim.steps[anim.k].travel), anim ? (anim.shown.eth ? NM_COLORS.eth : NM_COLORS.ip) : NM_COLORS.eth);
@@ -18649,7 +19266,7 @@ async function nmThree(canvas, api) {
   }
   function follow(on) {
     cam.follow = on;
-    if (!on) { goal.tx = 0; goal.ty = 1.0; goal.tz = -1.4; fit(); }
+    if (!on) { goal.tx = 0; goal.ty = 1.0; goal.tz = centreZ; fit(); }
     wake();
   }
   function reset() {
@@ -18681,7 +19298,7 @@ function mountNetModel(el, b) {
   el.innerHTML = `<div class="nm-head"><span class="nm-title">🛰️ ${esc(b.title || 'Live model')}</span>
       <div class="pg-tabs nm-views" role="group" aria-label="View"><button type="button" class="pg-tab" data-v="3d">3D</button><button type="button" class="pg-tab" data-v="ladder">Ladder</button></div></div>
     <div class="nm-stage">
-      <canvas class="nm-canvas" tabindex="0" role="img" aria-label="3D model of the network: your laptop, three routers, a DNS resolver and the GitHub Pages server. Drag or use the arrow keys to turn it. The steps are also written in the log below."></canvas>
+      <canvas class="nm-canvas" tabindex="0" role="img" aria-label="3D model of the network in this scenario. Drag or use the arrow keys to turn it. Every step is also written in the log below."></canvas>
       <div class="nm-ladder" hidden></div>
       <p class="nm-msg" hidden></p>
     </div>
@@ -18740,9 +19357,12 @@ function mountNetModel(el, b) {
     for (let i = 0; i <= P.i && i < ev.length; i++) {
       const e = ev[i];
       if (e.local) { h += `<li class="ld-note${i === P.i ? ' cur' : ''}"><span>${esc(who(e.local))}: ${esc(e.label)}</span></li>`; continue; }
-      const a = pos(e.from), z = pos(e.to);
-      const kind = e.app && e.app.name === 'TLS' ? 'tls' : e.tr.p === 'UDP' ? 'udp' : 'tcp';
-      h += `<li class="ld-row ${kind}${i === P.i ? ' cur' : ''}" style="--a:${Math.min(a, z)};--b:${Math.max(a, z)}"><span class="ld-arrow ${z > a ? 'r' : 'l'}"></span><span class="ld-label"><span class="sr-only">${esc(who(e.from))} to ${esc(who(e.to))}: </span>${esc(e.label)}</span></li>`;
+      const a = pos(e.from);
+      const fate = nmFate(e);
+      let z = pos(e.to);
+      if (fate) z = pos(fate.at) >= 0 ? pos(fate.at) : (a + z) / 2;
+      const kind = e.tr.p === 'ICMP' ? 'icmp' : e.app && e.app.name === 'TLS' ? 'tls' : e.app && e.app.name === 'DNS' ? 'dns' : e.tr.p === 'UDP' ? 'udp' : 'tcp';
+      h += `<li class="ld-row ${kind}${fate ? ' lost' : ''}${i === P.i ? ' cur' : ''}" style="--a:${Math.min(a, z)};--b:${Math.max(a, z)}"><span class="ld-arrow ${z > a ? 'r' : 'l'}">${fate ? '<span class="ld-x" aria-hidden="true">✕</span>' : ''}</span><span class="ld-label"><span class="sr-only">${esc(who(e.from))} to ${esc(who(e.to))}${fate ? `, lost at ${esc(who(fate.at))}` : ''}: </span>${esc(e.label)}</span></li>`;
     }
     h += '</ol></div>';
     ladder.innerHTML = h;
@@ -18783,7 +19403,7 @@ function mountNetModel(el, b) {
         if (st.shells) Object.assign(shown, st.shells);
         if (st.act) st.act();
         if (st.log) sub(typeof st.log === 'function' ? st.log() : st.log);
-        if (!st.end) pkBox.innerHTML = nmPacketHTML(pk, shown);
+        if (!st.end || pk.lost) pkBox.innerHTML = nmPacketHTML(pk, shown);
       }
       await wait(P.layers ? 2600 : 1500);
     }
@@ -18838,7 +19458,7 @@ function mountNetModel(el, b) {
   function start3d() {
     if (P.three || starting || P.threeFailed) return;
     msg.hidden = false; msg.textContent = 'Loading the 3D model…';
-    starting = nmThree(canvas, api).then((t) => {
+    starting = nmThree(canvas, api, sc.nodes || NM_BASE).then((t) => {
       starting = null;
       if (!el.isConnected) { if (t) t.dispose(); return; }
       if (!t) throw new Error('no WebGL');
@@ -18864,6 +19484,70 @@ function mountNetModel(el, b) {
   pkBox.innerHTML = nmPacketHTML(null);
 }
 
+/* ---------- The congestion window, round trip by round trip (TCP Reno, RFC 5681, simplified to whole round trips) ---------- */
+function cwndSeries(rounds, lossAt, kind, iw = 10, rwnd = 64) {
+  let cwnd = iw, ssthresh = Infinity;
+  const out = [];
+  for (let r = 1; r <= rounds; r++) {
+    const sent = Math.min(cwnd, rwnd);
+    const ev = r === lossAt ? kind : 'ok';
+    out.push({ r, sent, ssthresh, ev, slow: cwnd < ssthresh });
+    if (ev !== 'ok') { ssthresh = Math.max(Math.floor(sent / 2), 2); cwnd = ev === 'timeout' ? 1 : ssthresh; }
+    else if (cwnd < ssthresh) cwnd = Math.min(cwnd * 2, ssthresh, rwnd * 4);
+    else cwnd += 1;
+  }
+  return out;
+}
+function mountCwnd(el, b) {
+  const R = 20, RW = 64, MAXY = 70;
+  el.innerHTML = `<div class="cw-head"><span class="hd-title">📈 ${esc(b.title || 'The congestion window')}</span></div>
+    <div class="cw-bar">
+      <label class="nm-opt">A packet is lost in round trip <select class="cw-at"><option value="0">none</option><option value="6" selected>6</option><option value="9">9</option><option value="13">13</option></select></label>
+      <label class="nm-opt">The sender notices it by <select class="cw-kind"><option value="dupacks" selected>three duplicate ACKs</option><option value="timeout">a timeout</option></select></label>
+    </div>
+    <div class="cw-chart"></div>
+    <p class="cw-read" aria-live="polite"></p>
+    <details class="cw-tab"><summary>The numbers as a table</summary><div class="table-wrap"></div></details>`;
+  const chart = $('.cw-chart', el), read = $('.cw-read', el), tab = $('.cw-tab .table-wrap', el);
+  function draw() {
+    const at = +$('.cw-at', el).value, kind = $('.cw-kind', el).value;
+    const S = cwndSeries(R, at, kind, 10, RW);
+    const narrow = (chart.clientWidth || 640) < 520;
+    const W = narrow ? 400 : 640, H = narrow ? 300 : 280, L = 44, B = 36, T = 14, Rt = 12;
+    const x = (r) => L + ((r - 0.5) / R) * (W - L - Rt), bw = ((W - L - Rt) / R) * 0.7;
+    const y = (v) => T + (1 - v / MAXY) * (H - T - B);
+    let g = '';
+    for (let v = 0; v <= 60; v += 20) g += `<line x1="${L}" x2="${W - Rt}" y1="${y(v)}" y2="${y(v)}" class="cw-grid"/><text x="${L - 6}" y="${y(v) + 4}" class="cw-ax" text-anchor="end">${v}</text>`;
+    g += `<line x1="${L}" x2="${W - Rt}" y1="${y(RW)}" y2="${y(RW)}" class="cw-rwnd"/><text x="${W - Rt}" y="${y(RW) - 5}" class="cw-ax" text-anchor="end">receiver window: 64</text>`;
+    for (const p of S) {
+      g += `<rect x="${x(p.r) - bw / 2}" y="${y(p.sent)}" width="${bw}" height="${y(0) - y(p.sent)}" rx="2" class="${p.ev !== 'ok' ? 'cw-loss' : p.slow ? 'cw-ss' : 'cw-ca'}"/>`;
+      if (p.ev !== 'ok') g += `<text x="${x(p.r)}" y="${y(p.sent) - 6}" text-anchor="middle" class="cw-x">✕</text>`;
+      if (p.r % 2 === 1 || R <= 12) g += `<text x="${x(p.r)}" y="${H - B + 16}" text-anchor="middle" class="cw-ax">${p.r}</text>`;
+    }
+    const pts = S.filter((p) => Number.isFinite(p.ssthresh)).map((p) => `${x(p.r) - bw / 2},${y(p.ssthresh)} ${x(p.r) + bw / 2},${y(p.ssthresh)}`).join(' ');
+    if (pts) g += `<polyline points="${pts}" class="cw-th"/>`;
+    g += `<text x="${(W + L) / 2}" y="${H - 4}" text-anchor="middle" class="cw-ax">round trip</text><text x="12" y="${(H - B) / 2}" text-anchor="middle" class="cw-ax" transform="rotate(-90 12 ${(H - B) / 2})">segments in flight</text>`;
+    const lossP = S.find((p) => p.ev !== 'ok');
+    chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Congestion window per round trip: ${S.map((p) => p.sent).join(', ')} segments.">${g}</svg>
+      <ul class="cw-key"><li><i class="cw-ss"></i>slow start: doubles each round trip</li><li><i class="cw-ca"></i>congestion avoidance: +1 each round trip</li><li><i class="cw-loss"></i>loss</li><li><i class="cw-thk"></i>ssthresh</li></ul>`;
+    const last = S[S.length - 1];
+    const mbit = (n) => ((n * 1460 * 8) / 0.04 / 1e6).toFixed(1);
+    read.innerHTML = !lossP
+      ? `No loss: slow start from 10 segments (RFC 6928) doubles to 20 and 40, then the <b>receiver window</b> of 64 segments is the limit. 64 × 1,460 bytes every 40 ms round trip is about <b>${mbit(64)} Mbit/s</b>.`
+      : kind === 'dupacks'
+        ? `Loss in round trip ${lossP.r} with ${lossP.sent} segments in flight: <b>ssthresh = ${Math.max(Math.floor(lossP.sent / 2), 2)}</b> and the window is <b>halved</b> to it (fast recovery). Then it grows by one segment per round trip: the famous saw tooth. After 20 round trips: ${last.sent} segments, about ${mbit(last.sent)} Mbit/s at a 40 ms round trip.`
+        : `A timeout is worse: the window falls to <b>1 segment</b> and slow start begins again, up to ssthresh = ${Math.max(Math.floor(lossP.sent / 2), 2)}, then +1 per round trip. Fast retransmit with duplicate ACKs avoids this.`;
+    tab.innerHTML = `<table><thead><tr><th scope="col">Round trip</th>${S.map((p) => `<th scope="col">${p.r}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">Segments</th>${S.map((p) => `<td>${p.sent}${p.ev !== 'ok' ? ' ✕' : ''}</td>`).join('')}</tr><tr><th scope="row">ssthresh</th>${S.map((p) => `<td>${Number.isFinite(p.ssthresh) ? p.ssthresh : '∞'}</td>`).join('')}</tr></tbody></table>`;
+  }
+  el.querySelectorAll('select').forEach((s) => s.addEventListener('change', draw));
+  draw();
+  /* a phone gets a smaller drawing, so the numbers stay readable */
+  let wasNarrow = (chart.clientWidth || 640) < 520;
+  const ro = new ResizeObserver(() => { const n = chart.clientWidth < 520; if (chart.clientWidth && n !== wasNarrow) { wasNarrow = n; draw(); } });
+  ro.observe(chart);
+  CLEANUP.push(() => ro.disconnect());
+}
+
 /* Two phones side by side, to show what the viewport line changes. */
 function renderPhones(b) {
   return `<div class="phones">${b.items.map((p) => {
@@ -18886,6 +19570,7 @@ function mountAll(root) {
     else if (b.type === 'explorer') mountExplorer(el, b);
     else if (b.type === 'header') mountHeader(el, b);
     else if (b.type === 'netmodel') mountNetModel(el, b);
+    else if (b.type === 'cwnd') mountCwnd(el, b);
   });
 }
 
@@ -19323,6 +20008,37 @@ const GLOSSARY = [
   ['router', 'A device that reads the IP header of each packet and sends it one hop closer to its destination.', 'net02'],
   ['TTL (time to live)', 'A number in the IP header that every router lowers by 1. At 0 the packet is dropped, so it cannot circle for ever.', 'net02'],
   ['NAT', 'Network address translation: your home router swaps your private address for its one public address, and back for the answers.', 'net02'],
+  ['IPv4', 'The internet protocol with 32-bit addresses written as four numbers, such as 185.199.108.153. About 4.3 billion addresses.', 'net03'],
+  ['IPv6', 'The internet protocol with 128-bit addresses written as eight hex groups, such as 2606:50c0:8000::153.', 'net03'],
+  ['CIDR', 'Writing a network as an address and a prefix length, such as 192.168.1.0/24: the first 24 bits name the network.', 'net03'],
+  ['subnet mask', 'The prefix as an address: 255.255.255.0 is /24. Address AND mask gives the network.', 'net03'],
+  ['private address', 'An address from 10/8, 172.16/12 or 192.168/16 (RFC 1918), for local networks only, never routed on the internet.', 'net03'],
+  ['loopback', 'The address of this computer itself: 127.0.0.1 (localhost) in IPv4, ::1 in IPv6.', 'net03'],
+  ['default gateway', 'The router a computer sends every packet to when the destination is not in its own network.', 'net03'],
+  ['ephemeral port', 'A temporary port that the operating system picks for the client side of a connection.', 'net03'],
+  ['4-tuple', 'Source address, source port, destination address and destination port: together they name one connection.', 'net03'],
+  ['DNS resolver', 'The server that looks up names for you, from the root down, and caches the answers.', 'net03'],
+  ['authoritative name server', 'The DNS server that holds the real records of a domain and gives the final answer.', 'net03'],
+  ['DNS record', 'One entry in DNS: A (IPv4 address), AAAA (IPv6), CNAME (another name), NS, MX, TXT.', 'net03'],
+  ['DNS over HTTPS (DoH)', 'DNS questions sent inside HTTPS, so nobody on the path can read which names you look up.', 'net03'],
+  ['ICMP', 'Internet Control Message Protocol: small messages about the network itself, such as Echo (ping) and Time Exceeded.', 'net03'],
+  ['traceroute', 'A tool that finds every router on a path by sending probes with TTL 1, 2, 3 and reading the Time Exceeded answers.', 'net03'],
+  ['sequence number', 'The number of the first data byte in a TCP segment. TCP counts every byte it sends.', 'net04'],
+  ['acknowledgment number', 'The next byte a TCP receiver expects; it confirms every byte before it.', 'net04'],
+  ['ISN', 'Initial sequence number: the random number a TCP side starts counting from (RFC 6528).', 'net04'],
+  ['TCP flags', 'The 8 control bits of the TCP header: CWR, ECE, URG, ACK, PSH, RST, SYN, FIN.', 'net04'],
+  ['MSS', 'Maximum segment size: the largest data part a side can take in one TCP segment, usually 1460 bytes.', 'net04'],
+  ['window scale', 'A TCP option that multiplies the 16-bit window by a power of 2, for windows larger than 64 KiB.', 'net04'],
+  ['checksum', 'A short number computed from data so the receiver can spot damage. IP, TCP and UDP use the 16-bit internet checksum.', 'net04'],
+  ['SACK', 'Selective acknowledgment: the receiver lists the blocks it has after a gap, so only the missing ones are sent again.', 'net05'],
+  ['duplicate ACK', 'An ACK with the same number again, sent when data arrives after a gap.', 'net05'],
+  ['fast retransmit', 'Sending a lost segment again after three duplicate ACKs, without waiting for the timer.', 'net05'],
+  ['RTO', 'Retransmission timeout: how long TCP waits for an ACK before it sends again. It doubles after each timeout.', 'net05'],
+  ['flow control', 'The receiver’s window stops a fast sender from overflowing a slow receiver.', 'net05'],
+  ['congestion window', 'The sender’s own limit on data in flight, to avoid overloading the network. It grows until losses show the limit.', 'net05'],
+  ['slow start', 'The start of a TCP connection, when the congestion window doubles every round trip.', 'net05'],
+  ['TIME-WAIT', 'The last state of the side that closed a TCP connection first: it keeps the 4-tuple for a while so late packets cannot confuse a new connection.', 'net05'],
+  ['head-of-line blocking', 'One lost piece holds back everything behind it, because TCP delivers bytes strictly in order.', 'net05'],
   ['path.join', 'Builds a file path from parts, with the right separator: / on macOS and Linux, \\ on Windows.', 'nd03'],
 ].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
 

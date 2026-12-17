@@ -1,7 +1,7 @@
 {
   "name": "web-school-node-exercises",
   "private": true,
-  "description": "Exercises for Level 4 of Web School (Node.js). Each folder is one exercise.",
+  "description": "Exercises for Levels 4 and 5 of Web School (Node.js). Each folder is one exercise.",
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
