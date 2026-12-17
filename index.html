@@ -1065,9 +1065,9 @@ const COURSE = [
       { id: 'nd01', n: 71, title: 'What Node.js is', min: 35, ready: true },
       { id: 'nd02', n: 72, title: 'Modules, npm and package.json', min: 35, ready: true },
       { id: 'nd03', n: 73, title: 'Files and folders', min: 35, ready: true },
-      { id: 'nd04', n: 74, title: 'HTTP and your first server', min: 35, ready: false },
-      { id: 'nd05', n: 75, title: 'A REST API', min: 45, ready: false },
-      { id: 'nd06', n: 76, title: 'Calling your API from the page', min: 40, ready: false },
+      { id: 'nd04', n: 74, title: 'HTTP and your first server', min: 35, ready: true },
+      { id: 'nd05', n: 75, title: 'A REST API', min: 45, ready: true },
+      { id: 'nd06', n: 76, title: 'Calling your API from the page', min: 40, ready: true },
       { id: 'nd07', n: 77, title: 'Testing the API and running it for real', min: 40, ready: false },
       { id: 'p5', n: 'P5', title: 'Project 5 · Ferry booking API', min: 240, project: true, ready: false },
     ]},
@@ -2879,6 +2879,18 @@ window.addEventListener('online', load);
 P4.ts6 = "import { money, hours, routeKey } from './format.js';\n\ntype Route = {\n  from: string;\n  to: string;\n  depart: string;\n  hours: number;\n  price: number;\n  company: string;\n};\ntype Timetable = { updated: string; routes: Route[] };\ntype SortKey = 'depart' | 'price' | 'hours';\ntype State = { query: string; port: string; sort: SortKey; favsOnly: boolean };\n\n// Find an element that the page must have, with its real type\nfunction need<T extends Element>(selector: string): T {\n  const found = document.querySelector<T>(selector);\n  if (!found) throw new Error('Missing element: ' + selector);\n  return found;\n}\n\nconst list = need<HTMLUListElement>('#list');\nconst status = need<HTMLParagraphElement>('#status');\nconst net = need<HTMLParagraphElement>('#net');\nconst state: State = { query: '', port: 'all', sort: 'depart', favsOnly: false };\nconst favourites = new Set<string>(JSON.parse(localStorage.getItem('ferry-favs') || '[]'));\nlet timetable: Timetable = { updated: '', routes: [] };\n\nfunction el(tag: string, className = '', text = ''): HTMLElement {\n  const node = document.createElement(tag);\n  if (className) node.className = className;\n  if (text) node.textContent = text;\n  return node;\n}\n\nfunction ferryCard(route: Route): HTMLElement {\n  const li = el('li', 'ferry');\n  const main = el('div', 'ferry__main');\n  main.append(\n    el('h3', '', route.from + ' → ' + route.to),\n    el('p', '', route.depart + ' · ' + hours(route.hours) + ' · ' + route.company),\n  );\n  const key = routeKey(route);\n  const on = favourites.has(key);\n  const fav = document.createElement('button');\n  fav.className = 'fav';\n  fav.type = 'button';\n  fav.dataset.key = key;\n  fav.setAttribute('aria-pressed', String(on));\n  fav.setAttribute('aria-label', 'Save ' + route.from + ' → ' + route.to + ' ' + route.depart);\n  const star = el('span', '', on ? '★' : '☆');\n  star.setAttribute('aria-hidden', 'true');\n  fav.append(star);\n  li.append(main, el('p', 'ferry__price', money(route.price)), fav);\n  return li;\n}\n\nfunction render(routes: Route[]): void {\n  list.replaceChildren(...routes.map(ferryCard));\n}\n\nfunction visibleRoutes(): Route[] {\n  const q = state.query.trim().toLowerCase();\n  const key = state.sort;\n  const found = timetable.routes\n    .filter((r) => r.to.toLowerCase().includes(q))\n    .filter((r) => state.port === 'all' || r.from === state.port)\n    .filter((r) => !state.favsOnly || favourites.has(routeKey(r)));\n  return [...found].sort((a, b) =>\n    key === 'depart' ? a.depart.localeCompare(b.depart) : a[key] - b[key]);\n}\n\nfunction update(): void {\n  const routes = visibleRoutes();\n  render(routes);\n  if (routes.length === 0) {\n    status.textContent = state.favsOnly && favourites.size === 0\n      ? 'You have no favourites yet.'\n      : 'No departures match. Try another search.';\n  } else {\n    const word = routes.length === 1 ? ' departure' : ' departures';\n    status.textContent = routes.length + word + ' · updated ' + timetable.updated;\n  }\n}\n\nfunction debounce(fn: () => void, ms: number): () => void {\n  let timer: number | undefined;\n  return () => {\n    clearTimeout(timer);\n    timer = setTimeout(fn, ms);\n  };\n}\n\nasync function load(): Promise<void> {\n  status.textContent = 'Loading the timetable…';\n  list.setAttribute('aria-busy', 'true');\n  try {\n    const response = await fetch('data/timetable.json');\n    if (!response.ok) {\n      throw new Error('HTTP ' + response.status);\n    }\n    timetable = await response.json();\n    localStorage.setItem('ferry-cache', JSON.stringify(timetable));\n    net.textContent = '';\n    update();\n  } catch (error) {\n    const saved = localStorage.getItem('ferry-cache');\n    if (saved) {\n      timetable = JSON.parse(saved);\n      net.textContent = 'You are offline. Showing the timetable saved on ' + timetable.updated + '.';\n      update();\n    } else {\n      status.textContent = 'Sorry, the timetable could not be loaded. Connect to the internet and try again.';\n    }\n  } finally {\n    list.setAttribute('aria-busy', 'false');\n  }\n}\n\nconst search = need<HTMLInputElement>('#q');\nconst port = need<HTMLSelectElement>('#port');\nconst sort = need<HTMLSelectElement>('#sort');\nconst favsOnly = need<HTMLInputElement>('#favs-only');\n\nsearch.addEventListener('input', debounce(() => {\n  state.query = search.value;\n  update();\n}, 250));\nport.addEventListener('change', () => {\n  state.port = port.value;\n  update();\n});\nsort.addEventListener('change', () => {\n  const value = sort.value;\n  if (value === 'depart' || value === 'price' || value === 'hours') {\n    state.sort = value;\n    update();\n  }\n});\n\nlist.addEventListener('click', (event) => {\n  if (!(event.target instanceof Element)) return;\n  const button = event.target.closest<HTMLButtonElement>('.fav');\n  const key = button?.dataset.key;\n  if (!button || !key) return;\n  if (favourites.has(key)) {\n    favourites.delete(key);\n  } else {\n    favourites.add(key);\n  }\n  localStorage.setItem('ferry-favs', JSON.stringify([...favourites]));\n  if (state.favsOnly) {\n    // The card may leave the list: put the focus somewhere useful\n    update();\n    need<HTMLHeadingElement>('#results-title').focus();\n  } else {\n    const on = favourites.has(key);\n    button.setAttribute('aria-pressed', String(on));\n    if (button.firstChild) button.firstChild.textContent = on ? '★' : '☆';\n  }\n});\nfavsOnly.addEventListener('change', () => {\n  state.favsOnly = favsOnly.checked;\n  update();\n});\n\nwindow.addEventListener('offline', () => {\n  net.textContent = 'You are offline. Showing the saved timetable.';\n});\nwindow.addEventListener('online', load);\n\nload();\n";
 P4.format6 = "// Small pure helpers for the app\n\nexport function money(n: number): string {\n  return '€' + n.toFixed(2);\n}\n\nexport function hours(h: number): string {\n  const whole = Math.floor(h);\n  const minutes = Math.round((h - whole) * 60);\n  return minutes ? whole + ' h ' + minutes + ' min' : whole + ' h';\n}\n\n// One text that names a departure: \"Piraeus-Naxos-07:25\"\nexport function routeKey(route: { from: string; to: string; depart: string }): string {\n  return route.from + '-' + route.to + '-' + route.depart;\n}\n";
 
+
+/* Level 4, chapter 76: a pretend API inside the page, and the exercise pages */
+const ND6 = {
+  api: "// A pretend API that lives inside this page, so you can practise without Node.js.\n// It answers fetch('/api/…') like the server of chapters 75 and 76, after a short wait.\nconst routes = [\n  { id: 1, to: 'Naxos', depart: '07:25', price: 42 },\n  { id: 2, to: 'Paros', depart: '07:30', price: 38 },\n  { id: 3, to: 'Naxos', depart: '17:30', price: 45 },\n  { id: 4, to: 'Agios Nikolaos', depart: '21:00', price: 64 },\n];\nconst bookings = [];\nconst realFetch = window.fetch.bind(window);\nwindow.__requests = [];\n\nfunction answer(status, data, headers = {}) {\n  const body = status === 204 ? null : JSON.stringify(data);\n  return new Response(body, { status, headers: { 'Content-Type': 'application/json', ...headers } });\n}\n\nfunction check(body) {\n  const errors = {};\n  const text = (field) => String(body[field] ?? '').trim();\n  if (text('name') === '') errors.name = 'Enter your name.';\n  if (text('email') === '') errors.email = 'Enter your email address.';\n  else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(text('email'))) errors.email = 'Enter an email address like name@example.com.';\n  if (!/^\\d+$/.test(text('seats'))) errors.seats = 'Enter the number of seats.';\n  else if (Number(text('seats')) < 1 || Number(text('seats')) > 9) errors.seats = 'You can book 1 to 9 seats.';\n  return errors;\n}\n\nwindow.fetch = async (input, init = {}) => {\n  const address = String(input);\n  if (!address.startsWith('/api/')) return realFetch(input, init);\n  const url = new URL(address, 'http://localhost');\n  const method = (init.method || 'GET').toUpperCase();\n  const headers = Object.fromEntries(new Headers(init.headers));\n  window.__requests.push({ method, url: url.pathname + url.search, headers, body: init.body });\n  await new Promise((resolve) => setTimeout(resolve, 300));\n\n  if (method === 'GET' && url.pathname === '/api/routes') {\n    const to = url.searchParams.get('to');\n    const list = to ? routes.filter((r) => r.to === to) : routes;\n    if (list.length === 0) return answer(404, { error: 'No routes to ' + to + '.' });\n    return answer(200, list);\n  }\n  if (method === 'POST' && url.pathname === '/api/bookings') {\n    if (!/application\\/json/.test(headers['content-type'] || '')) return answer(400, { error: 'Send JSON, with the header Content-Type: application/json.' });\n    let body;\n    try { body = JSON.parse(init.body); } catch { return answer(400, { error: 'The body is not valid JSON.' }); }\n    const errors = check(body);\n    if (Object.keys(errors).length > 0) return answer(400, { error: 'Please check the form.', errors });\n    const booking = { id: bookings.length + 1, name: body.name.trim(), email: body.email.trim(), seats: Number(body.seats) };\n    bookings.push(booking);\n    return answer(201, booking, { Location: '/api/bookings/' + booking.id });\n  }\n  return answer(404, { error: 'Not found' });\n};\n",
+  e1html: "<h2>Book a ferry<\/h2>\n<form id=\"book\" novalidate>\n  <p><label for=\"name\">Name<\/label><br>\n    <input id=\"name\" name=\"name\" autocomplete=\"name\" aria-describedby=\"name-error\"><br>\n    <span id=\"name-error\" class=\"error\"><\/span><\/p>\n  <p><label for=\"email\">Email<\/label><br>\n    <input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" aria-describedby=\"email-error\"><br>\n    <span id=\"email-error\" class=\"error\"><\/span><\/p>\n  <p><label for=\"seats\">Seats<\/label><br>\n    <input id=\"seats\" name=\"seats\" inputmode=\"numeric\" aria-describedby=\"seats-error\"><br>\n    <span id=\"seats-error\" class=\"error\"><\/span><\/p>\n  <button>Book<\/button>\n<\/form>\n<p id=\"status\" role=\"status\"><\/p>\n",
+  e1css: "body { font-family: system-ui, sans-serif; }\ninput { font: inherit; padding: 0.4rem; border: 1px solid #888; border-radius: 6px; }\ninput[aria-invalid=\"true\"] { border-color: #b3261e; }\n.error { color: #b3261e; font-size: 0.9rem; }\nbutton { font: inherit; padding: 0.5rem 1.2rem; }\n",
+  e1start: "import './api.js'; // the pretend API\n\nconst form = document.querySelector('#book');\nconst status = document.querySelector('#status');\n\n// Shows the server's message under each field, or clears it\nfunction showErrors(errors) {\n  for (const field of ['name', 'email', 'seats']) {\n    document.querySelector('#' + field + '-error').textContent = errors[field] || '';\n    form.elements[field].setAttribute('aria-invalid', field in errors);\n  }\n}\n\nform.addEventListener('submit', async (event) => {\n  event.preventDefault();\n  status.textContent = 'Sending…';\n  const data = {\n    name: form.elements.name.value,\n    email: form.elements.email.value,\n    seats: form.elements.seats.value,\n  };\n  // Your code: send data to POST /api/bookings as JSON, then\n  // - if response.ok: showErrors({}) and say 'Booked! Your booking number is 1.'\n  // - otherwise: showErrors(answer.errors || {}) and show answer.error in status\n});\n",
+  e1sol: "import './api.js'; // the pretend API\n\nconst form = document.querySelector('#book');\nconst status = document.querySelector('#status');\n\n// Shows the server's message under each field, or clears it\nfunction showErrors(errors) {\n  for (const field of ['name', 'email', 'seats']) {\n    document.querySelector('#' + field + '-error').textContent = errors[field] || '';\n    form.elements[field].setAttribute('aria-invalid', field in errors);\n  }\n}\n\nform.addEventListener('submit', async (event) => {\n  event.preventDefault();\n  status.textContent = 'Sending…';\n  const data = {\n    name: form.elements.name.value,\n    email: form.elements.email.value,\n    seats: form.elements.seats.value,\n  };\n  const response = await fetch('/api/bookings', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(data),\n  });\n  const answer = await response.json();\n  if (response.ok) {\n    showErrors({});\n    status.textContent = 'Booked! Your booking number is ' + answer.id + '.';\n  } else {\n    showErrors(answer.errors || {});\n    status.textContent = answer.error;\n  }\n});\n",
+  e2html: "<h2>Ferries from Piraeus<\/h2>\n<form id=\"search\">\n  <label for=\"to\">To<\/label>\n  <input id=\"to\" name=\"to\" value=\"Naxos\">\n  <button>Search<\/button>\n<\/form>\n<p id=\"status\" role=\"status\"><\/p>\n<ul id=\"list\"><\/ul>\n",
+  e2start: "import './api.js'; // the pretend API\n\nconst form = document.querySelector('#search');\nconst button = form.querySelector('button');\nconst status = document.querySelector('#status');\nconst list = document.querySelector('#list');\n\nform.addEventListener('submit', async (event) => {\n  event.preventDefault();\n  status.textContent = 'Loading…';\n  button.disabled = true;\n  list.innerHTML = '';\n  try {\n    const to = form.elements.to.value;\n    const response = await fetch('/api/routes?to=' + to);\n    const routes = response.json();\n    for (const route of routes) {\n      const li = document.createElement('li');\n      li.textContent = route.depart + ' to ' + route.to + ' · €' + route.price;\n      list.append(li);\n    }\n    status.textContent = '';\n    button.disabled = false;\n  } catch (err) {\n    status.textContent = 'Could not load the routes. ' + err.message;\n  }\n});\n",
+  e2sol: "import './api.js'; // the pretend API\n\nconst form = document.querySelector('#search');\nconst button = form.querySelector('button');\nconst status = document.querySelector('#status');\nconst list = document.querySelector('#list');\n\nform.addEventListener('submit', async (event) => {\n  event.preventDefault();\n  status.textContent = 'Loading…';\n  button.disabled = true;\n  list.innerHTML = '';\n  try {\n    const query = new URLSearchParams({ to: form.elements.to.value });\n    const response = await fetch('/api/routes?' + query);\n    const answer = await response.json();\n    if (!response.ok) {\n      status.textContent = answer.error;\n      return;\n    }\n    for (const route of answer) {\n      const li = document.createElement('li');\n      li.textContent = route.depart + ' to ' + route.to + ' · €' + route.price;\n      list.append(li);\n    }\n    status.textContent = '';\n  } catch (err) {\n    status.textContent = 'Could not load the routes. ' + err.message;\n  } finally {\n    button.disabled = false;\n  }\n});\n",
+};
 
 const CHAPTERS = {
   ch01: {
@@ -14885,6 +14897,522 @@ $ node cli.js list
       ] },
     ],
   },
+  nd04: {
+    sub: 'How the web talks: requests and responses, and a server of your own in a few lines of Node.js',
+    blocks: [
+      { type: 'lead', html: 'Every time a page loads, the browser asks a server for something and the server answers. The language they use is <b>HTTP</b>. Until now you were on the asking side: links, images, <code>fetch</code>. In this chapter you write the <b>answering</b> side: a server, in Node.js, that runs on your computer and answers your browser.' },
+
+      { type: 'h', text: 'A request and a response' },
+      { type: 'p', html: 'HTTP is a conversation of two messages. The client (the browser, or <code>fetch</code>) sends a <b>request</b>; the server sends back a <b>response</b>. Both are plain text with the same parts:' },
+      { type: 'code', lang: 'sh', code:
+`GET /routes?to=Naxos HTTP/1.1          ← method, path, version
+Host: localhost:3000                    ← headers: extra information
+Accept: application/json
+
+HTTP/1.1 200 OK                         ← status code and its name
+Content-Type: application/json          ← headers
+Content-Length: 61
+
+[{"id":1,"to":"Naxos","depart":"07:25"}]  ← the body` },
+      { type: 'table', head: ['Part', 'In the request', 'In the response'], rows: [
+        ['First line', 'The <b>method</b> (what to do: <code>GET</code> to read, <code>POST</code> to send…) and the <b>path</b> (which thing)', 'The <b>status code</b>: <code>200</code> OK, <code>404</code> Not Found, <code>500</code> Server Error…'],
+        ['Headers', '<code>Accept</code>: what the client understands; <code>Content-Type</code> of its body', '<code>Content-Type</code>: what the body is, such as <code>text/html</code> or <code>application/json</code>'],
+        ['Body', 'Data that is sent, for example a new booking (not with GET)', 'The page, the picture, or the data'],
+      ] },
+      { type: 'p', html: 'You can see real conversations: open the developer tools of your browser, the <b>Network</b> tab, and reload a page. Click any line to see its request and response headers.' },
+
+      { type: 'h', text: 'Addresses, ports and localhost' },
+      { type: 'p', html: 'In <code>http://localhost:3000/routes?to=Naxos</code>, <code>localhost</code> means “this computer”, and <code>3000</code> is the <b>port</b>: one computer can run many servers, each listening on its own number. Ports from 1024 up are free to use while you develop; 3000, 5173 and 8080 are popular. The part after <code>?</code> is the <b>query string</b>, extra values such as <code>to=Naxos</code>.' },
+
+      { type: 'h', text: 'Your first server' },
+      { type: 'code', lang: 'js', code:
+`// server.js
+import { createServer } from 'node:http';
+
+const server = createServer((req, res) => {
+  // runs once for every request
+  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('Καλημέρα from Node.js!');
+});
+
+server.listen(3000, () => {
+  console.log('Listening on http://localhost:3000');
+});` },
+      { type: 'code', lang: 'sh', code:
+`$ node server.js
+Listening on http://localhost:3000` },
+      { type: 'p', html: 'Open <code>http://localhost:3000</code> in your browser: it shows your text. The terminal stays busy, because the server keeps waiting for requests. Stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>. Change the code, and you must start it again; <code>node --watch server.js</code> does that for you on every save.' },
+      { type: 'table', head: ['In the function', 'What it is'], rows: [
+        ['<code>req.method</code>', 'The method: <code>\'GET\'</code>, <code>\'POST\'</code>…'],
+        ['<code>req.url</code>', 'The path and query string: <code>\'/routes?to=Naxos\'</code>'],
+        ['<code>req.headers</code>', 'The request headers, with names in small letters: <code>req.headers[\'content-type\']</code>'],
+        ['<code>res.writeHead(status, headers)</code>', 'Sets the status code and the headers. Call it once, before the body.'],
+        ['<code>res.end(text)</code>', 'Sends the body and finishes the response. Every request needs exactly one.'],
+      ] },
+      { type: 'trap', title: 'Common mistake: a response that never ends', html: 'If one path in your code forgets <code>res.end()</code>, the browser waits, and waits, with a spinning icon. Every <code>if</code> branch must end with <code>res.end(…)</code> and a <code>return</code>, so that the code below does not run as well.' },
+
+      { type: 'h', text: 'Paths: different answers for different addresses' },
+      { type: 'p', html: 'A real server answers different paths in different ways. This is called <b>routing</b>. Take the path out of <code>req.url</code> with <code>new URL()</code>, which also reads the query string for you:' },
+      { type: 'code', lang: 'js', code:
+`const server = createServer((req, res) => {
+  const url = new URL(req.url, 'http://localhost');   // req.url is only the path, so give a base
+  // url.pathname is '/routes', url.searchParams.get('to') is 'Naxos'
+
+  if (req.method === 'GET' && url.pathname === '/') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end('<h1>Kaiki</h1><p>Ferry tickets in your pocket.</p>');
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/routes') {
+    const to = url.searchParams.get('to');               // null if it is not there
+    const list = to ? routes.filter((r) => r.to === to) : routes;
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(list));
+    return;
+  }
+
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('Not found: ' + url.pathname);
+});` },
+      { type: 'trap', title: 'Common mistake: comparing req.url', html: '<code>req.url === \'/routes\'</code> is false for <code>/routes?to=Naxos</code>, because <code>req.url</code> includes the query string. Compare <code>url.pathname</code>.' },
+
+      { type: 'h', text: 'Status codes and content types' },
+      { type: 'table', head: ['Status', 'Means', 'Use it when'], rows: [
+        ['<code>200</code> OK', 'Here is what you asked for', 'A normal answer.'],
+        ['<code>404</code> Not Found', 'There is nothing at this address', 'Unknown path, or a thing that does not exist.'],
+        ['<code>500</code> Internal Server Error', 'The server broke', 'Your code threw an error.'],
+      ] },
+      { type: 'p', html: 'The first number tells the group: <b>2xx</b> success, <b>3xx</b> go somewhere else, <b>4xx</b> the client asked for something wrong, <b>5xx</b> the server failed. Chapter 75 adds the ones an API needs.' },
+      { type: 'table', head: ['Content-Type', 'For'], rows: [
+        ['<code>text/plain; charset=utf-8</code>', 'Plain text. <code>charset=utf-8</code> makes Greek letters and € show correctly.'],
+        ['<code>text/html; charset=utf-8</code>', 'A web page.'],
+        ['<code>application/json</code>', 'Data as JSON. This is what an API sends.'],
+        ['<code>text/css</code>, <code>text/javascript</code>, <code>image/png</code>', 'Files of a site.'],
+      ] },
+      { type: 'tip', title: 'Talk to your server from the terminal', html: '<code>curl</code> (built into Windows 10 and 11, macOS and Linux) sends a request and prints the answer. <code>-i</code> also shows the status and the headers: <code>curl -i http://localhost:3000/routes?to=Naxos</code>. On Windows, type <code>curl.exe</code> in PowerShell.' },
+      { type: 'phone', title: 'Your phone can visit too', html: 'A server on your computer can be opened from your phone on the same Wi-Fi, with the computer’s address, such as <code>http://192.168.1.20:3000</code>, if you start it with <code>listen(3000, \'0.0.0.0\')</code> and the firewall allows it. A good way to test a responsive page on a real phone.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'nd04-e1', kind: 'practice', tab: 'js', title: 'Route the requests', height: 200,
+        task: '<p>The heart of a server is a function that decides the answer for each request. Write <code>respond(method, address)</code>. It returns an object <code>{ status, body }</code>:</p><ul><li><code>GET /</code> → <code>200</code> and <b>Welcome to Kaiki!</b></li><li><code>GET /health</code> → <code>200</code> and <b>OK</b></li><li>anything else → <code>404</code> and <b>Not found: </b> plus the path, such as <b>Not found: /tickets</b>.</li></ul><p>Look at the <b>path</b> only: <code>/health?check=1</code> is <code>/health</code>.</p>',
+        html: '<h3>Requests and answers</h3>\n<ul id="log"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#log { font-family: ui-monospace, monospace; font-size: 0.9rem; }',
+        js: "function respond(method, address) {\n  const url = new URL(address, 'http://localhost');\n  // Your code here: use method and url.pathname\n  return { status: 200, body: 'Hello' };\n}\n\nconst log = document.querySelector('#log');\nfor (const [method, address] of [['GET', '/'], ['GET', '/health?check=1'], ['GET', '/tickets'], ['POST', '/']]) {\n  const answer = respond(method, address);\n  const li = document.createElement('li');\n  li.textContent = method + ' ' + address + ' → ' + answer.status + ' ' + answer.body;\n  log.append(li);\n}\n",
+        hint: "<code>if (method === 'GET' &amp;&amp; url.pathname === '/') return { status: 200, body: 'Welcome to Kaiki!' };</code>, the same for <code>/health</code>, and last <code>return { status: 404, body: 'Not found: ' + url.pathname };</code>",
+        solution: { js: "function respond(method, address) {\n  const url = new URL(address, 'http://localhost');\n  if (method === 'GET' && url.pathname === '/') {\n    return { status: 200, body: 'Welcome to Kaiki!' };\n  }\n  if (method === 'GET' && url.pathname === '/health') {\n    return { status: 200, body: 'OK' };\n  }\n  return { status: 404, body: 'Not found: ' + url.pathname };\n}\n\nconst log = document.querySelector('#log');\nfor (const [method, address] of [['GET', '/'], ['GET', '/health?check=1'], ['GET', '/tickets'], ['POST', '/']]) {\n  const answer = respond(method, address);\n  const li = document.createElement('li');\n  li.textContent = method + ' ' + address + ' → ' + answer.status + ' ' + answer.body;\n  log.append(li);\n}\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#log li')].map(CK.text).join('|') === 'GET / → 200 Welcome to Kaiki!|GET /health?check=1 → 200 OK|GET /tickets → 404 Not found: /tickets|POST / → 404 Not found: /', msg: 'The four answers are right: the welcome, OK for <code>/health?check=1</code>, and 404 for <code>/tickets</code> and for <code>POST /</code>.' },
+          { t: (d) => JSON.stringify(CK.val(d, "respond('GET', '/maps?x=2')")) === '{"status":404,"body":"Not found: /maps"}', msg: 'The 404 message shows the path without the query string.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'nd04-e2', kind: 'practice', title: 'Your first server', folder: '74-server',
+        task: '<p><b>server.js</b> answers “Hello” to everything. Make it answer:</p><ul><li><code>GET /</code>: <b>200</b>, plain text, <b>Welcome to Kaiki!</b></li><li><code>GET /health</code>: <b>200</b>, JSON <code>{"ok":true}</code></li><li>anything else: <b>404</b>, plain text, <b>Not found: /tickets</b> (with the real path).</li></ul><p>Run <code>node start.js</code> to try it in the browser, and <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop it. The tests start the server by themselves.</p>',
+        example: `$ node start.js
+Listening on http://localhost:3000  (stop with Ctrl+C)`,
+        hint: 'Start the function with <code>const { pathname } = new URL(req.url, \'http://localhost\');</code>. Then one <code>if</code> per path, each with <code>writeHead</code>, <code>end</code> and <code>return</code>, and the 404 at the end.',
+        solution: { file: 'server.js', code: "import { createServer } from 'node:http';\n\nexport function createApp() {\n  return createServer((req, res) => {\n    const { pathname } = new URL(req.url, 'http://localhost');\n\n    if (req.method === 'GET' && pathname === '/') {\n      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });\n      res.end('Welcome to Kaiki!');\n      return;\n    }\n    if (req.method === 'GET' && pathname === '/health') {\n      res.writeHead(200, { 'Content-Type': 'application/json' });\n      res.end(JSON.stringify({ ok: true }));\n      return;\n    }\n    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });\n    res.end('Not found: ' + pathname);\n  });\n}\n" },
+        explain: '<code>createApp()</code> makes the server but does not start it, so the tests can start it on a free port and <code>start.js</code> on port 3000. Servers are often split like this.' },
+      { type: 'local', id: 'nd04-e3', kind: 'fix', title: 'Ferry routes as JSON', folder: '74-routes',
+        task: '<p><code>GET /routes</code> should answer with the routes as JSON, and <code>GET /routes?to=Naxos</code> with the routes to Naxos only; any other address gets <b>404</b> and <code>{ "error": "Not found" }</code>. Fix the three bugs:</p><ol><li><code>/routes?to=Naxos</code> gets the “not found” answer;</li><li>the routes are sent as <code>text/html</code>;</li><li>“not found” has the status 200.</li></ol>',
+        example: `$ curl -i http://localhost:3000/routes?to=Naxos
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[{"id":1,"from":"Piraeus","to":"Naxos",…},{"id":3,…}]`,
+        hint: 'Compare <code>url.pathname</code>, not <code>req.url</code>. JSON is <code>application/json</code>. The last <code>writeHead</code> needs <code>404</code>.',
+        solution: { file: 'server.js', code: "import { createServer } from 'node:http';\n\nconst routes = [ /* … the same four routes … */ ];\n\nexport function createApp() {\n  return createServer((req, res) => {\n    const url = new URL(req.url, 'http://localhost');\n\n    if (req.method === 'GET' && url.pathname === '/routes') {\n      const to = url.searchParams.get('to');\n      const list = to ? routes.filter((route) => route.to === to) : routes;\n      res.writeHead(200, { 'Content-Type': 'application/json' });\n      res.end(JSON.stringify(list));\n      return;\n    }\n\n    res.writeHead(404, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ error: 'Not found' }));\n  });\n}\n" },
+        explain: 'The status code and the Content-Type are read by programs, not people. A wrong one makes <code>fetch</code>, browsers and other tools misunderstand a body that looks perfect.' },
+
+      { type: 'quiz', questions: [
+        { q: 'Which part of the request says what the client wants to do?', options: ['The status code', 'The method, such as GET or POST', 'The Content-Type'], a: 1,
+          why: 'The method is the verb: GET reads, POST sends something new. Status codes are in responses.' },
+        { q: 'A request comes for <code>/routes?to=Paros</code>. What is <code>req.url</code>?', options: ['<code>\'/routes\'</code>', '<code>\'/routes?to=Paros\'</code>', '<code>\'http://localhost:3000/routes?to=Paros\'</code>'], a: 1,
+          why: 'The path with the query string, without the host. <code>new URL(req.url, \'http://localhost\').pathname</code> gives <code>\'/routes\'</code>.' },
+        { q: 'The browser spins forever on one address of your server. Most likely?', options: ['The port is wrong', 'That path never calls <code>res.end()</code>', 'The JSON is too big'], a: 1,
+          why: 'Without <code>res.end()</code> the response never finishes, so the browser keeps waiting.' },
+        { q: 'Which Content-Type should an API use for data?', options: ['<code>text/html</code>', '<code>application/json</code>', '<code>text/data</code>'], a: 1,
+          why: '<code>application/json</code> tells the client the body is JSON, so <code>fetch</code> and tools treat it right.' },
+        { q: 'Which status says “the thing you asked for does not exist”?', options: ['200', '404', '500'], a: 1,
+          why: '4xx codes mean the client asked for something wrong; 404 is Not Found. 500 means the server itself failed.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'HTTP is a request (method, path, headers, body) and a response (status, headers, body).',
+        '<code>createServer((req, res) =&gt; { … })</code> from <code>node:http</code> runs the function for every request; <code>listen(3000)</code> starts it on <code>http://localhost:3000</code>.',
+        'Set the status and headers with <code>res.writeHead</code>, then send the body with <code>res.end</code>, exactly once, and <code>return</code>.',
+        'Route on <code>req.method</code> and <code>new URL(req.url, \'http://localhost\').pathname</code>; read the query with <code>searchParams.get()</code>.',
+        'Status codes: 2xx success, 4xx client mistake (404 Not Found), 5xx server failure. Content-Type says what the body is: <code>application/json</code> for data.',
+      ] },
+    ],
+  },
+  nd05: {
+    sub: 'Design an API that any page or app can use: resources, methods, status codes, JSON bodies and clear errors',
+    blocks: [
+      { type: 'lead', html: 'An <b>API</b> (application programming interface) is a server made for programs, not people: it answers with data, not pages. The ferry app of Project 4 read a fixed JSON file. With an API, it can also <b>book</b> a seat, <b>change</b> a booking and <b>cancel</b> it. Most APIs on the web follow one simple style, called <b>REST</b>. This chapter shows its rules, and how to build them in Node.js.' },
+
+      { type: 'h', text: 'Resources and methods' },
+      { type: 'p', html: 'In REST, the paths name <b>things</b> (resources), as nouns in the plural, and the <b>method</b> says what to do with them. Five methods cover almost everything:' },
+      { type: 'table', head: ['Request', 'Means', 'Success answer'], rows: [
+        ['<code>GET /bookings</code>', 'List the bookings', '<code>200</code> and an array'],
+        ['<code>GET /bookings/7</code>', 'Read booking 7', '<code>200</code> and the booking'],
+        ['<code>POST /bookings</code>', 'Create a booking from the body', '<code>201 Created</code>, the new booking, and a <code>Location</code> header'],
+        ['<code>PUT /bookings/7</code>', 'Replace booking 7 with the body (all fields)', '<code>200</code> and the booking'],
+        ['<code>PATCH /bookings/7</code>', 'Change only the fields in the body', '<code>200</code> and the booking'],
+        ['<code>DELETE /bookings/7</code>', 'Delete booking 7', '<code>204 No Content</code>, no body'],
+      ] },
+      { type: 'trap', title: 'Common mistake: verbs in the path', html: '<code>/getBookings</code>, <code>/createBooking</code>, <code>/deleteBooking?id=7</code>: the method already is the verb. Use <code>GET /bookings</code>, <code>POST /bookings</code>, <code>DELETE /bookings/7</code>. And never change data with GET: browsers, search engines and caches send GET requests freely.' },
+      { type: 'table', head: ['In the address', 'For', 'Example'], rows: [
+        ['A <b>path parameter</b>', 'Which one thing', '<code>/bookings/<b>7</b></code>, <code>/routes/<b>3</b>/bookings</code>'],
+        ['The <b>query string</b>', 'Filtering, sorting, pages of a list', '<code>/routes?<b>to=Naxos&amp;sort=price</b></code>'],
+      ] },
+
+      { type: 'h', text: 'Status codes of an API' },
+      { type: 'table', head: ['Code', 'Name', 'When'], rows: [
+        ['<code>200</code>', 'OK', 'A normal answer with a body.'],
+        ['<code>201</code>', 'Created', 'POST made something new. Add <code>Location: /bookings/8</code>.'],
+        ['<code>204</code>', 'No Content', 'Done, nothing to send back (DELETE).'],
+        ['<code>400</code>', 'Bad Request', 'The body is not valid JSON, or a field is wrong.'],
+        ['<code>404</code>', 'Not Found', 'No such path, or no booking with that id.'],
+        ['<code>405</code>', 'Method Not Allowed', 'The path exists, but not with that method.'],
+        ['<code>409</code>', 'Conflict', 'It clashes with what is there: the ferry is full, the name is taken.'],
+        ['<code>500</code>', 'Internal Server Error', 'A bug or a failure on the server. Never the client’s fault.'],
+      ] },
+      { type: 'p', html: 'Errors deserve as much care as successes. Give every error <b>one shape</b>, so the client handles all of them with one piece of code. A simple, common one:' },
+      { type: 'code', lang: 'js', code:
+`{ "error": "There is no booking 7." }
+
+// and when fields are wrong, one message per field, as in chapter 64:
+{ "error": "Please check the form.", "errors": { "seats": "You can book 1 to 9 seats." } }` },
+
+      { type: 'h', text: 'Small helpers' },
+      { type: 'p', html: 'Two helpers make every route short: one sends JSON with a status, one reads the JSON body of a request. A body can arrive in several pieces (chunks), so <code>readJson</code> collects them first with <code>for await</code>:' },
+      { type: 'code', lang: 'js', code:
+`function send(res, status, data, headers = {}) {
+  if (status === 204) {                      // 204: no body at all
+    res.writeHead(204, headers);
+    res.end();
+    return;
+  }
+  res.writeHead(status, { 'Content-Type': 'application/json', ...headers });
+  res.end(JSON.stringify(data));
+}
+
+async function readJson(req) {
+  let text = '';
+  for await (const chunk of req) text += chunk;
+  return JSON.parse(text);                    // bad JSON throws a SyntaxError
+}` },
+
+      { type: 'h', text: 'The bookings API' },
+      { type: 'p', html: 'Here is a complete, small API. The bookings are kept in an array in memory; chapter 77 and Project 5 save them to a JSON file (chapter 73), so they survive a restart.' },
+      { type: 'code', lang: 'js', code:
+`import { createServer } from 'node:http';
+
+const bookings = [{ id: 1, name: 'Eleni', seats: 2 }];
+let nextId = 2;
+
+const isValid = (b) => typeof b.name === 'string' && b.name.trim() !== ''
+  && Number.isInteger(b.seats) && b.seats >= 1 && b.seats <= 9;
+
+const server = createServer(async (req, res) => {
+  try {
+    const { pathname } = new URL(req.url, 'http://localhost');
+    const match = pathname.match(/^\\/bookings\\/(\\d+)$/);    // '/bookings/7' → match[1] is '7'
+
+    if (pathname === '/bookings' && req.method === 'GET') {
+      return send(res, 200, bookings);
+    }
+    if (pathname === '/bookings' && req.method === 'POST') {
+      const body = await readJson(req);
+      if (!isValid(body)) return send(res, 400, { error: 'A booking needs a name and 1 to 9 seats.' });
+      const booking = { id: nextId++, name: body.name.trim(), seats: body.seats };
+      bookings.push(booking);
+      return send(res, 201, booking, { Location: '/bookings/' + booking.id });
+    }
+    if (match) {
+      const id = Number(match[1]);
+      const booking = bookings.find((b) => b.id === id);
+      if (!booking) return send(res, 404, { error: 'There is no booking ' + id + '.' });
+      if (req.method === 'GET') return send(res, 200, booking);
+      if (req.method === 'PATCH') {
+        const updated = { ...booking, ...(await readJson(req)), id };
+        if (!isValid(updated)) return send(res, 400, { error: 'A booking needs a name and 1 to 9 seats.' });
+        Object.assign(booking, updated);
+        return send(res, 200, booking);
+      }
+      if (req.method === 'DELETE') {
+        bookings.splice(bookings.indexOf(booking), 1);
+        return send(res, 204);
+      }
+      return send(res, 405, { error: 'Use GET, PATCH or DELETE here.' });
+    }
+    send(res, 404, { error: 'Not found' });
+  } catch (err) {
+    if (err instanceof SyntaxError) return send(res, 400, { error: 'The body is not valid JSON.' });
+    console.error(err);                                        // for you, in the terminal
+    send(res, 500, { error: 'Something went wrong.' });        // for the client: no details
+  }
+});
+
+server.listen(3000);` },
+      { type: 'p', html: '<code>return send(…)</code> sends the answer and leaves the function in one line, so no other branch runs. The whole handler is inside <code>try</code>: whatever goes wrong, the client gets an answer, and the server keeps running for everyone else.' },
+      { type: 'trap', title: 'Common mistake: trusting the body', html: 'The body comes from outside: it can be missing fields, have <code>"seats": "lots"</code>, or not be JSON at all. Check everything before you save it, answer 400 with a clear message, and take only the fields you expect (<code>name</code> and <code>seats</code>), never the whole body: a client could send <code>"id": 1</code> or <code>"paid": true</code>.' },
+      { type: 'trap', title: 'Common mistake: error details for everyone', html: 'Do not send <code>err.message</code> or the stack of a 500 to the client: it can show paths and secrets of your server. Log it in the terminal, and send a short, general message.' },
+
+      { type: 'h', text: 'Try it with curl' },
+      { type: 'code', lang: 'sh', code:
+`$ curl -i -X POST http://localhost:3000/bookings -H "Content-Type: application/json" -d "{\\"name\\":\\"Nikos\\",\\"seats\\":3}"
+HTTP/1.1 201 Created
+Location: /bookings/2
+Content-Type: application/json
+
+{"id":2,"name":"Nikos","seats":3}
+$ curl -i -X PATCH http://localhost:3000/bookings/2 -H "Content-Type: application/json" -d "{\\"seats\\":4}"
+HTTP/1.1 200 OK
+$ curl -i -X DELETE http://localhost:3000/bookings/2
+HTTP/1.1 204 No Content` },
+      { type: 'p', html: '<code>-X</code> sets the method, <code>-H</code> adds a header, and <code>-d</code> is the body. Inside the double quotes, each <code>"</code> of the JSON is written <code>\\"</code>. VS Code extensions such as <i>REST Client</i> or <i>Thunder Client</i> do the same with a form, if you prefer.' },
+      { type: 'tip', title: 'Frameworks', html: 'Packages such as <b>Express</b>, <b>Fastify</b> and <b>Hono</b> do the routing, the JSON body and the errors for you: <code>app.get(\'/bookings/:id\', …)</code>. They are worth learning next. Building one small API by hand first shows you what they do, and every idea of this chapter stays the same.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'nd05-e1', kind: 'practice', tab: 'js', title: 'Path parameters', height: 200,
+        task: '<p>Frameworks let you write a route as a pattern, like <code>/routes/:id/bookings</code>. Write <code>matchRoute(pattern, path)</code>, which compares them part by part (split at <code>/</code>):</p><ul><li>a pattern part that starts with <code>:</code> matches any value, and goes into the result under its name, without the colon;</li><li>other parts must be the same;</li><li>if the number of parts or any fixed part differs, return <code>null</code>.</li></ul><p>For example, <code>matchRoute(\'/bookings/:id\', \'/bookings/7\')</code> is <code>{ id: \'7\' }</code>.</p>',
+        html: '<h3>Which route?</h3>\n<ul id="log"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#log { font-family: ui-monospace, monospace; font-size: 0.9rem; }',
+        js: "function matchRoute(pattern, path) {\n  const want = pattern.split('/');\n  const have = path.split('/');\n  // Your code here\n  return null;\n}\n\nconst log = document.querySelector('#log');\nfor (const path of ['/bookings/7', '/routes/3/bookings/12', '/bookings', '/tickets/7']) {\n  const params = matchRoute('/bookings/:id', path) || matchRoute('/routes/:route/bookings/:id', path);\n  const li = document.createElement('li');\n  li.textContent = path + ' → ' + JSON.stringify(params);\n  log.append(li);\n}\n",
+        hint: 'First <code>if (want.length !== have.length) return null;</code>. Then a loop over the parts: <code>if (want[i].startsWith(\':\')) params[want[i].slice(1)] = have[i]; else if (want[i] !== have[i]) return null;</code>. At the end, <code>return params;</code>',
+        solution: { js: "function matchRoute(pattern, path) {\n  const want = pattern.split('/');\n  const have = path.split('/');\n  if (want.length !== have.length) return null;\n  const params = {};\n  for (let i = 0; i < want.length; i++) {\n    if (want[i].startsWith(':')) {\n      params[want[i].slice(1)] = have[i];\n    } else if (want[i] !== have[i]) {\n      return null;\n    }\n  }\n  return params;\n}\n\nconst log = document.querySelector('#log');\nfor (const path of ['/bookings/7', '/routes/3/bookings/12', '/bookings', '/tickets/7']) {\n  const params = matchRoute('/bookings/:id', path) || matchRoute('/routes/:route/bookings/:id', path);\n  const li = document.createElement('li');\n  li.textContent = path + ' → ' + JSON.stringify(params);\n  log.append(li);\n}\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#log li')].map(CK.text).join('|') === '/bookings/7 → {"id":"7"}|/routes/3/bookings/12 → {"route":"3","id":"12"}|/bookings → null|/tickets/7 → null', msg: 'The page shows <code>{"id":"7"}</code>, <code>{"route":"3","id":"12"}</code>, and <code>null</code> twice.' },
+          { t: (d) => JSON.stringify(CK.val(d, "[matchRoute('/islands/:name', '/islands/naxos'), matchRoute('/islands', '/islands'), matchRoute('/a/:x', '/b/1')]")) === '[{"name":"naxos"},{},null]', msg: 'It works for other patterns: a pattern with no parameters gives <code>{}</code> when it matches.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'nd05-e2', kind: 'practice', title: 'Create and read bookings', folder: '75-bookings',
+        task: '<p>In <b>server.js</b>, <code>GET /bookings</code> works. Add:</p><ul><li><code>POST /bookings</code>: <b>201</b> with the new booking (next id) and <code>Location: /bookings/2</code>; <b>400</b> with <code>{ "error": "A booking needs a name and 1 to 9 seats." }</code> when <code>isValid</code> says no;</li><li><code>GET /bookings/:id</code>: <b>200</b> with the booking, or <b>404</b> with <code>{ "error": "There is no booking 7." }</code>.</li></ul><p>The helpers <code>send</code> and <code>readJson</code> are ready.</p>',
+        example: `$ curl -i -X POST http://localhost:3000/bookings -H "Content-Type: application/json" -d "{\\"name\\":\\"Nikos\\",\\"seats\\":3}"
+HTTP/1.1 201 Created
+Location: /bookings/2
+
+{"id":2,"name":"Nikos","seats":3}`,
+        hint: 'Follow the bookings API in this chapter: the POST branch reads the body, checks it, pushes the new booking and sends 201 with the <code>Location</code>. The GET branch uses <code>match</code>, <code>Number(match[1])</code> and <code>bookings.find</code>.',
+        solution: { file: 'server.js', code: "      if (pathname === '/bookings' && req.method === 'POST') {\n        const body = await readJson(req);\n        if (!isValid(body)) return send(res, 400, { error: 'A booking needs a name and 1 to 9 seats.' });\n        const booking = { id: nextId++, name: body.name.trim(), seats: body.seats };\n        bookings.push(booking);\n        return send(res, 201, booking, { Location: '/bookings/' + booking.id });\n      }\n\n      if (match) {\n        const id = Number(match[1]);\n        const booking = bookings.find((b) => b.id === id);\n        if (!booking) return send(res, 404, { error: 'There is no booking ' + id + '.' });\n\n        if (req.method === 'GET') return send(res, 200, booking);\n      }\n" } },
+      { type: 'local', id: 'nd05-e3', kind: 'fix', title: 'The right status codes', folder: '75-status',
+        task: '<p>This bookings API works, but three answers mislead the programs that use it. Fix them:</p><ol><li><code>POST /bookings</code> answers 200 without a <code>Location</code>: it should be <b>201</b> with <code>Location: /bookings/2</code>;</li><li><code>DELETE</code> answers 200 with <code>{ "deleted": true }</code>: it should be <b>204</b> with no body;</li><li>a body that is not JSON gets <b>500</b>: it is the client’s mistake, so <b>400</b> with <code>{ "error": "The body is not valid JSON." }</code>.</li></ol>',
+        hint: 'Use <code>send(res, 201, booking, { Location: \'/bookings/\' + booking.id })</code> and <code>send(res, 204)</code>. In the <code>catch</code>, before the 500: <code>if (err instanceof SyntaxError) return send(res, 400, { error: \'The body is not valid JSON.\' });</code>',
+        solution: { file: 'server.js', code: "// POST /bookings\nreturn send(res, 201, booking, { Location: '/bookings/' + booking.id });\n\n// DELETE /bookings/:id\nbookings.splice(bookings.indexOf(booking), 1);\nreturn send(res, 204);\n\n// at the end\n} catch (err) {\n  if (err instanceof SyntaxError) return send(res, 400, { error: 'The body is not valid JSON.' });\n  console.error(err);\n  send(res, 500, { error: 'Something went wrong.' });\n}\n" },
+        explain: 'Clients decide what to do from the status code alone: show the new booking (201), remove it from the list (204), or ask the user to fix the input (400) instead of “try again later” (500).' },
+
+      { type: 'quiz', questions: [
+        { q: 'Which request deletes booking 12, in REST style?', options: ['<code>GET /deleteBooking?id=12</code>', '<code>DELETE /bookings/12</code>', '<code>POST /bookings/12/delete</code>'], a: 1,
+          why: 'The path names the thing, the method says what to do. GET must never change data.' },
+        { q: 'A POST made a new booking. What is the best answer?', options: ['200 and “OK”', '201, the new booking, and a Location header', '204'], a: 1,
+          why: '201 Created says something new exists; the body and Location tell the client its id and address.' },
+        { q: 'What is the difference between PUT and PATCH?', options: ['None', 'PUT replaces the whole thing; PATCH changes only the fields sent', 'PATCH creates, PUT deletes'], a: 1,
+          why: 'With PUT the body is the complete new version. With PATCH it holds only the changes, such as <code>{ "seats": 4 }</code>.' },
+        { q: 'The client sends <code>{ seats: 3 }</code> (not valid JSON). Which status?', options: ['400', '404', '500'], a: 0,
+          why: 'The client sent a bad request. 500 would say the server is broken, and the client could not know how to fix it.' },
+        { q: 'A booking is asked for seats on a ferry that is full. Which status fits best?', options: ['404 Not Found', '409 Conflict', '500 Internal Server Error'], a: 1,
+          why: 'The request is well formed, but it clashes with the current state of the data: 409.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'REST: paths are plural nouns (<code>/bookings</code>, <code>/bookings/7</code>); methods are the verbs: GET, POST, PUT, PATCH, DELETE.',
+        'Path parameters pick one thing; the query string filters and sorts lists.',
+        'Answer with the right status: 200, 201 + Location, 204; 400, 404, 405, 409; 500 only for server failures.',
+        'One error shape, such as <code>{ "error": "…" }</code>, with one message per field for forms.',
+        'Read bodies with <code>for await</code> and <code>JSON.parse</code>, check every field, catch everything, and never send error details to the client.',
+      ] },
+    ],
+  },
+  nd06: {
+    sub: 'Connect the two halves: call your API from the page with fetch, show every state, allow other origins, and check forms on both sides',
+    blocks: [
+      { type: 'lead', html: 'You can build pages (Levels 1 to 3) and an API (chapter 75). Now they meet. The page sends requests with <code>fetch</code>, with every method, and shows what happens: loading, success, “nothing found”, errors from the form, and a network that is down. This chapter also explains <b>CORS</b>, the browser rule that decides which pages may read your API’s answers.' },
+
+      { type: 'h', text: 'fetch with every method' },
+      { type: 'p', html: 'In chapter 58 you used <code>fetch(address)</code> to read. A second argument, the <b>options</b>, sets the method, the headers and the body:' },
+      { type: 'code', lang: 'js', code:
+`// Read
+const response = await fetch('http://localhost:3000/bookings/7');
+
+// Create: the body is JSON text, and a header says so
+await fetch('http://localhost:3000/bookings', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ name: 'Eleni', seats: 2 }),
+});
+
+// Change some fields
+await fetch('http://localhost:3000/bookings/7', {
+  method: 'PATCH',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ seats: 3 }),
+});
+
+// Delete
+await fetch('http://localhost:3000/bookings/7', { method: 'DELETE' });` },
+      { type: 'trap', title: 'Common mistake: fetch is happy with a 404', html: '<code>fetch</code> only rejects when there is <b>no answer at all</b> (no network, server down). A 404 or a 500 is still an answer, so the code goes on as if all was well. Always check <code>response.ok</code> (true for 200 to 299) or <code>response.status</code>.' },
+      { type: 'trap', title: 'Common mistake: forgetting the header or JSON.stringify', html: 'Without <code>JSON.stringify</code>, the body is the text <code>[object Object]</code>. Without <code>\'Content-Type\': \'application/json\'</code>, many servers do not know the body is JSON. You need both.' },
+
+      { type: 'h', text: 'One small function for every call' },
+      { type: 'p', html: 'Every call needs the same steps: the address, the JSON, the check of <code>ok</code>, the error message. Put them in one function, and the rest of the page stays short:' },
+      { type: 'code', lang: 'js', code:
+`// api.js
+const BASE = 'http://localhost:3000';
+
+export async function api(path, { method = 'GET', body } = {}) {
+  const response = await fetch(BASE + path, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (response.status === 204) return null;            // DELETE: nothing to read
+  const data = await response.json();
+  if (!response.ok) {
+    const error = new Error(data.error || 'Something went wrong.');
+    error.status = response.status;
+    error.fields = data.errors || {};                   // one message per field, for forms
+    throw error;
+  }
+  return data;
+}
+
+// main.js
+import { api } from './api.js';
+const naxos = await api('/routes?' + new URLSearchParams({ to: 'Naxos' }));
+const booking = await api('/bookings', { method: 'POST', body: { name: 'Eleni', seats: 2 } });
+await api('/bookings/' + booking.id, { method: 'DELETE' });` },
+      { type: 'tip', title: 'Values in the address', html: '<code>new URLSearchParams({ to: \'Naxos\', sort: \'price\' })</code> builds <code>to=Naxos&amp;sort=price</code>, and encodes spaces and symbols for you. Never paste what a person typed into an address by hand.' },
+
+      { type: 'h', text: 'Every state on the screen' },
+      { type: 'p', html: 'A request takes time and can go wrong. Plan the screen for each state, as in chapter 58: <b>loading</b> (say so, and disable the button so it is not pressed twice), <b>success</b>, <b>empty</b> (“no ferries on this day”), <b>error from the server</b> (show its message), and <b>no network</b>. <code>finally</code> runs in every case, so it is the place to switch the button back on.' },
+      { type: 'code', lang: 'js', code:
+`button.disabled = true;
+status.textContent = 'Loading…';                 // status has role="status"
+try {
+  const routes = await api('/routes?' + new URLSearchParams({ to }));
+  status.textContent = routes.length + ' ferries';
+  showRoutes(routes);
+} catch (err) {
+  status.textContent = err.status
+    ? err.message                                // the server said what was wrong
+    : 'No connection. Check your internet and try again.';
+} finally {
+  button.disabled = false;
+}` },
+
+      { type: 'h', text: 'CORS: when the page and the API live apart' },
+      { type: 'p', html: 'An <b>origin</b> is the protocol, host and port of an address. A page at <code>http://localhost:5500</code> (Live Server) and an API at <code>http://localhost:3000</code> have <b>different</b> origins. For safety, the browser lets a page read answers from another origin only if that server <b>allows</b> it, with <b>CORS</b> headers (cross-origin resource sharing). Without them, the console says:' },
+      { type: 'code', lang: 'sh', code: "Access to fetch at 'http://localhost:3000/bookings' from origin 'http://localhost:5500'\nhas been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present." },
+      { type: 'p', html: 'For a request with JSON, or with PUT, PATCH or DELETE, the browser first sends a short question, an <code>OPTIONS</code> request called the <b>preflight</b>: “may this origin send a POST with a Content-Type header?”. The API answers it, then the real request follows. In Node.js:' },
+      { type: 'code', lang: 'js', code:
+`const CORS = {
+  'Access-Control-Allow-Origin': 'http://localhost:5500',   // or '*' for any origin
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
+createServer(async (req, res) => {
+  for (const [name, value] of Object.entries(CORS)) res.setHeader(name, value);   // on every answer
+  if (req.method === 'OPTIONS') {                                                  // the preflight
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+  // … the routes of chapter 75
+});` },
+      { type: 'trap', title: 'Common mistake: CORS in the page', html: 'CORS is decided by the <b>server’s</b> headers; nothing in the page’s code can switch it off. And it protects people in browsers only: <code>curl</code> and other servers ignore it. So CORS is not a lock on your API; checks on the server are (chapter 75).' },
+      { type: 'tip', title: 'Or serve both from one origin', html: 'If the same Node.js server also sends the page’s files (<code>index.html</code>, CSS, JavaScript), page and API share one origin, and CORS is not needed at all. Project 5 does this.' },
+
+      { type: 'h', text: 'The server checks the form again' },
+      { type: 'p', html: 'Chapter 64 said it: checks in the browser are for comfort, the server’s are the real ones. With Node.js, both sides can share the <b>same</b> <code>validate.js</code> module, so the rules and messages are written once. The server answers <code>400</code> with one message per field, and the page shows each one under its field, exactly like its own messages:' },
+      { type: 'code', lang: 'js', code:
+`// server.js
+import { validate } from './validate.js';     // the same file as in the page
+import { rules } from './rules.js';
+
+const errors = {};
+for (const field of Object.keys(rules)) {
+  const message = validate(String(body[field] ?? ''), rules[field]);
+  if (message) errors[field] = message;
+}
+if (Object.keys(errors).length > 0) {
+  return send(res, 400, { error: 'Please check the form.', errors });
+}
+
+// page
+try {
+  await api('/bookings', { method: 'POST', body: data });
+} catch (err) {
+  showErrors(err.fields);                      // the messages go under the fields
+  status.textContent = err.message;
+}` },
+      { type: 'tip', title: 'Watch the conversation', html: 'In the developer tools, the <b>Network</b> tab lists every request: click one to see its method, status, request headers and body (<i>Payload</i>), and the answer (<i>Response</i>). Filter by <b>Fetch/XHR</b>. A preflight shows as an extra <code>OPTIONS</code> line.' },
+      { type: 'phone', title: 'Slow networks', html: 'On a phone, requests can take seconds. Try your page with the Network tab’s <b>Slow 4G</b> setting: the loading state and the disabled button suddenly matter.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'p', html: 'The exercises in the page use a <b>pretend API</b> (the <b>api.js</b> tab) that answers <code>fetch(\'/api/…\')</code> inside the page, like the server of chapters 75 and 76, so they work without Node.js.' },
+      { type: 'exercise', id: 'nd06-e1', kind: 'practice', tab: 'js', title: 'Send a booking', height: 420,
+        task: '<p>Finish the submit listener. Send <code>data</code> to <code>POST /api/bookings</code> as JSON (method, the <code>Content-Type</code> header, and <code>JSON.stringify</code>). Then read the JSON answer and:</p><ul><li>if <code>response.ok</code>: clear the errors with <code>showErrors({})</code>, and say <b>Booked! Your booking number is 1.</b> (with the id from the answer);</li><li>otherwise: <code>showErrors(answer.errors || {})</code>, and show <code>answer.error</code> in <code>#status</code>.</li></ul><p>Try it with empty fields first: the messages come from the server.</p>',
+        html: ND6.e1html, css: ND6.e1css, js: ND6.e1start, files: { 'api.js': ND6.api },
+        hint: "<code>const response = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });</code> then <code>const answer = await response.json();</code> and an <code>if (response.ok)</code>.",
+        solution: { js: ND6.e1sol },
+        checks: [
+          { t: async (d) => { await CK.type(d.querySelector('#name'), 'Eleni Pappa'); await CK.type(d.querySelector('#email'), 'eleni@example.com'); await CK.type(d.querySelector('#seats'), '2'); await CK.submit(d.querySelector('#book')); const r = d.defaultView.__requests.at(-1); let b = {}; try { b = JSON.parse(r.body); } catch {} return !!r && r.method === 'POST' && r.url === '/api/bookings' && /application\/json/.test(r.headers['content-type'] || '') && b.name === 'Eleni Pappa' && b.email === 'eleni@example.com'; }, msg: 'Book sends <code>POST /api/bookings</code> with the Content-Type header and the form data as JSON.' },
+          { t: async (d) => { await CK.until(() => CK.text(d.querySelector('#status')) !== 'Sending…'); return /^Booked! Your booking number is \d+\.$/.test(CK.text(d.querySelector('#status'))); }, msg: 'When the booking is made, <code>#status</code> says “Booked! Your booking number is 1.”' },
+          { t: async (d) => { await CK.until(() => CK.text(d.querySelector('#status')) !== 'Sending…'); await CK.type(d.querySelector('#name'), ''); await CK.type(d.querySelector('#email'), 'eleni@'); await CK.type(d.querySelector('#seats'), '12'); await CK.submit(d.querySelector('#book')); await CK.until(() => CK.text(d.querySelector('#status')) === 'Please check the form.'); const t = (id) => CK.text(d.querySelector(id)); return t('#status') === 'Please check the form.' && t('#name-error') === 'Enter your name.' && t('#email-error') === 'Enter an email address like name@example.com.' && t('#seats-error') === 'You can book 1 to 9 seats.' && d.querySelector('#email').getAttribute('aria-invalid') === 'true'; }, msg: 'With wrong fields, the server’s message for each field appears under it, and <code>#status</code> says “Please check the form.”' },
+          { t: async (d) => { await CK.until(() => CK.text(d.querySelector('#status')) !== 'Sending…'); await CK.type(d.querySelector('#name'), 'Nikos'); await CK.type(d.querySelector('#email'), 'nikos@example.com'); await CK.type(d.querySelector('#seats'), '3'); await CK.submit(d.querySelector('#book')); await CK.until(() => /^Booked/.test(CK.text(d.querySelector('#status')))); return CK.text(d.querySelector('#email-error')) === '' && d.querySelector('#email').getAttribute('aria-invalid') === 'false'; }, msg: 'After a successful booking, the old messages are gone.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'nd06-e2', kind: 'fix', tab: 'js', title: 'Loading, nothing found, and errors', height: 300,
+        task: '<p>Search for ferries: <b>Naxos</b> should list two departures, and <b>Atlantis</b> should say <b>No routes to Atlantis.</b> (the server’s message, with a 404). While loading, the status says <b>Loading…</b> and the button is disabled. Fix the three bugs:</p><ol><li>nothing ever appears: the answer is not read correctly;</li><li>for Atlantis, the 404 is treated like a list of routes;</li><li>after an error, the button stays disabled for good.</li></ol>',
+        html: ND6.e2html, css: ND6.e1css, js: ND6.e2start, files: { 'api.js': ND6.api },
+        hint: '<code>response.json()</code> gives a Promise: it needs <code>await</code>. Check <code>if (!response.ok) { status.textContent = answer.error; return; }</code> before the loop. Move <code>button.disabled = false;</code> into a <code>finally { }</code> block.',
+        solution: { js: ND6.e2sol },
+        explain: 'Three classic fetch bugs: a Promise used as data, a 404 treated as success, and a clean-up that runs only on the happy path.',
+        checks: [
+          { t: async (d) => { await CK.type(d.querySelector('#to'), 'Naxos'); await CK.submit(d.querySelector('#search')); const loading = CK.text(d.querySelector('#status')) === 'Loading…' && d.querySelector('#search button').disabled; await CK.until(() => CK.text(d.querySelector('#status')) !== 'Loading…'); return loading; }, msg: 'While it loads, the status says “Loading…” and the button is disabled.' },
+          { t: async (d) => { await CK.until(() => CK.text(d.querySelector('#status')) !== 'Loading…'); await CK.type(d.querySelector('#to'), 'Naxos'); await CK.submit(d.querySelector('#search')); await CK.until(() => CK.text(d.querySelector('#status')) !== 'Loading…'); return [...d.querySelectorAll('#list li')].map(CK.text).join('|') === '07:25 to Naxos · €42|17:30 to Naxos · €45' && CK.text(d.querySelector('#status')) === ''; }, msg: 'Naxos lists “07:25 to Naxos · €42” and “17:30 to Naxos · €45”.' },
+          { t: async (d) => { await CK.until(() => CK.text(d.querySelector('#status')) !== 'Loading…'); await CK.type(d.querySelector('#to'), 'Atlantis'); await CK.submit(d.querySelector('#search')); await CK.until(() => CK.text(d.querySelector('#status')) !== 'Loading…'); return CK.text(d.querySelector('#status')) === 'No routes to Atlantis.' && d.querySelectorAll('#list li').length === 0; }, msg: 'Atlantis shows the server’s message “No routes to Atlantis.” and an empty list.' },
+          { t: async (d) => { await CK.until(() => CK.text(d.querySelector('#status')) !== 'Loading…'); await CK.type(d.querySelector('#to'), 'Atlantis'); await CK.submit(d.querySelector('#search')); await CK.until(() => CK.text(d.querySelector('#status')) !== 'Loading…'); return d.querySelector('#search button').disabled === false; }, msg: 'After an error the button works again.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'nd06-e3', kind: 'fix', title: 'Let the page call the API', folder: '76-cors',
+        task: '<p>The ferry page runs at <code>http://localhost:5500</code> and this API at <code>http://localhost:3000</code>. Loading routes works, but booking is <i>blocked by CORS policy</i>. Fix the three bugs:</p><ol><li>only <code>GET /routes</code> sends the CORS headers: every answer needs them;</li><li>the <code>OPTIONS</code> preflight gets a 404: answer <b>204</b>, with no body;</li><li><code>CORS</code> does not allow the <code>Content-Type</code> header.</li></ol>',
+        hint: 'Add <code>\'Access-Control-Allow-Headers\': \'Content-Type\'</code> to <code>CORS</code>. At the top of the handler: <code>for (const [name, value] of Object.entries(CORS)) res.setHeader(name, value);</code> and then <code>if (req.method === \'OPTIONS\') { res.writeHead(204); res.end(); return; }</code>',
+        solution: { file: 'server.js', code: "const CORS = {\n  'Access-Control-Allow-Origin': '*',\n  'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',\n  'Access-Control-Allow-Headers': 'Content-Type',\n};\n\nexport function createApp() {\n  const bookings = [];\n\n  return createServer(async (req, res) => {\n    const { pathname } = new URL(req.url, 'http://localhost');\n    // Every answer gets the CORS headers\n    for (const [name, value] of Object.entries(CORS)) res.setHeader(name, value);\n\n    // The browser's question before the real request (the preflight)\n    if (req.method === 'OPTIONS') {\n      res.writeHead(204);\n      res.end();\n      return;\n    }\n\n    if (req.method === 'GET' && pathname === '/routes') {\n      res.writeHead(200, { 'Content-Type': 'application/json' });\n      res.end(JSON.stringify(routes));\n      return;\n    }\n    // … POST /bookings and the 404 stay the same\n" } },
+      { type: 'local', id: 'nd06-e4', kind: 'practice', title: 'The server checks the form again', folder: '76-validate',
+        task: '<p><b>validate.js</b> is the validator from chapter 64, and <b>check.js</b> has the rules for <code>name</code>, <code>email</code> and <code>seats</code>. Write <code>checkBooking(body)</code> in check.js: for each field in <code>rules</code>, run <code>validate(String(body[field] ?? \'\'), rules[field])</code>, and put each message in the result under its field. Give back <code>{}</code> when all is well. server.js then answers <b>400</b> with <code>{ "error": "Please check the form.", "errors": { … } }</code>.</p>',
+        example: `$ curl -X POST http://localhost:3000/bookings -H "Content-Type: application/json" -d "{\\"name\\":\\"Eleni\\",\\"email\\":\\"eleni@\\",\\"seats\\":2}"
+{"error":"Please check the form.","errors":{"email":"Enter an email address like name@example.com."}}`,
+        hint: '<code>const errors = {}; for (const field of Object.keys(rules)) { const message = validate(…); if (message) errors[field] = message; } return errors;</code>',
+        solution: { file: 'check.js', code: "export function checkBooking(body) {\n  const errors = {};\n  for (const field of Object.keys(rules)) {\n    const message = validate(String(body[field] ?? ''), rules[field]);\n    if (message) errors[field] = message;\n  }\n  return errors;\n}\n" },
+        explain: 'The same <code>validate.js</code> runs in the page and on the server, so a rule or a message is changed in one place.' },
+
+      { type: 'quiz', questions: [
+        { q: 'Your fetch gets a 404. What happens?', options: ['fetch throws an error', 'fetch gives a response with <code>ok</code> false and status 404', 'The page reloads'], a: 1,
+          why: 'fetch only rejects when there is no answer. Check <code>response.ok</code> yourself.' },
+        { q: 'What does a POST with a JSON body need?', options: ['Only <code>body: data</code>', '<code>method: \'POST\'</code>, a <code>Content-Type: application/json</code> header and <code>body: JSON.stringify(data)</code>', '<code>method: \'JSON\'</code>'], a: 1,
+          why: 'The method, a header that says it is JSON, and the object turned into JSON text.' },
+        { q: 'A page at localhost:5500 calls an API at localhost:3000 and the console says “blocked by CORS policy”. Where is the fix?', options: ['In the page: add <code>mode: \'no-cors\'</code>', 'On the API server: send Access-Control-Allow-… headers and answer OPTIONS', 'Use port 80'], a: 1,
+          why: 'Only the server can allow other origins. <code>no-cors</code> just hides the answer from your code.' },
+        { q: 'Why does the server check the form again, when the page already did?', options: ['To be faster', 'Anyone can skip or change the page’s checks, or call the API without the page', 'It does not need to'], a: 1,
+          why: 'Browser checks are for comfort. The server’s checks are the ones that protect the data.' },
+        { q: 'Where is the best place to switch the button back on after a request?', options: ['After the success code', 'In the <code>catch</code>', 'In <code>finally</code>'], a: 2,
+          why: '<code>finally</code> runs after success and after errors, so the button is never left disabled.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        '<code>fetch(url, { method, headers, body })</code> calls any route; for JSON, send <code>Content-Type: application/json</code> and <code>JSON.stringify(data)</code>.',
+        'fetch only rejects without an answer: check <code>response.ok</code>, and read the server’s <code>error</code> message.',
+        'Put the repeated steps in one <code>api()</code> function; build query strings with <code>URLSearchParams</code>.',
+        'Show every state: loading (button disabled), success, empty, server error, no network; switch back in <code>finally</code>.',
+        'CORS is allowed by the server: Access-Control-Allow-Origin, -Methods, -Headers, and a 204 for the OPTIONS preflight. Or serve page and API from one origin.',
+        'Check forms on both sides with the same rules; show the server’s per-field messages like your own.',
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -16430,6 +16958,29 @@ const GLOSSARY = [
   ['node:fs/promises', 'Node’s module for files and folders: readFile, writeFile, appendFile, mkdir, readdir, stat, rm.', 'nd03'],
   ['encoding', 'How bytes become text. Pass <code>\'utf8\'</code> to readFile to get text instead of a Buffer.', 'nd03'],
   ['ENOENT', 'The error code for “no such file or folder”.', 'nd03'],
+  ['HTTP', 'The language of the web: a request (method, path, headers, body) and a response (status code, headers, body).', 'nd04'],
+  ['request', 'What a client sends to a server: a method such as GET, a path, headers and sometimes a body.', 'nd04'],
+  ['response', 'What a server sends back: a status code, headers and a body.', 'nd04'],
+  ['status code', 'The number at the start of a response: 2xx success, 4xx a mistake of the client (404 Not Found), 5xx a failure of the server.', 'nd04'],
+  ['Content-Type', 'The header that says what a body is, such as <code>text/html</code> or <code>application/json</code>.', 'nd04'],
+  ['port', 'The number of a server on a computer, such as 3000 in <code>http://localhost:3000</code>.', 'nd04'],
+  ['localhost', 'The name for “this computer”. A server you start on your computer is at <code>http://localhost:</code> and its port.', 'nd04'],
+  ['routing', 'Choosing the answer from the method and the path of the request.', 'nd04'],
+  ['curl', 'A command that sends HTTP requests from the terminal: <code>curl -i http://localhost:3000/</code>.', 'nd04'],
+  ['API', 'A server made for programs: it answers with data, such as JSON, instead of pages.', 'nd05'],
+  ['REST', 'A style for APIs: paths name resources (<code>/bookings/7</code>) and the methods GET, POST, PUT, PATCH and DELETE say what to do.', 'nd05'],
+  ['resource', 'A thing an API gives access to, named by a path such as <code>/bookings</code> or <code>/bookings/7</code>.', 'nd05'],
+  ['path parameter', 'A value inside the path that picks one thing: the 7 in <code>/bookings/7</code>.', 'nd05'],
+  ['201 Created', 'The answer to a POST that made something new, with a <code>Location</code> header that gives its address.', 'nd05'],
+  ['204 No Content', 'A success answer with no body, for example after DELETE.', 'nd05'],
+  ['400 Bad Request', 'The request is wrong: bad JSON or a wrong field. The client should change it.', 'nd05'],
+  ['409 Conflict', 'The request clashes with the data, such as a full ferry or a name that is taken.', 'nd05'],
+  ['PATCH', 'The method that changes only the fields in the body. PUT replaces the whole thing.', 'nd05'],
+  ['origin', 'The protocol, host and port of an address. <code>http://localhost:5500</code> and <code>http://localhost:3000</code> are different origins.', 'nd06'],
+  ['CORS', 'Cross-origin resource sharing: headers by which a server allows pages from other origins to read its answers.', 'nd06'],
+  ['preflight', 'The <code>OPTIONS</code> request a browser sends first, to ask if a cross-origin request with JSON or PATCH is allowed.', 'nd06'],
+  ['response.ok', 'True when a fetch got a status from 200 to 299. fetch does not throw for 404 or 500, so check it.', 'nd06'],
+  ['URLSearchParams', 'Builds and reads query strings, and encodes the values: <code>new URLSearchParams({ to: \'Naxos\' })</code>.', 'nd06'],
   ['path.join', 'Builds a file path from parts, with the right separator: / on macOS and Linux, \\ on Windows.', 'nd03'],
 ].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
 
