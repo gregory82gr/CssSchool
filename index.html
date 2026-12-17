@@ -1068,8 +1068,8 @@ const COURSE = [
       { id: 'nd04', n: 74, title: 'HTTP and your first server', min: 35, ready: true },
       { id: 'nd05', n: 75, title: 'A REST API', min: 45, ready: true },
       { id: 'nd06', n: 76, title: 'Calling your API from the page', min: 40, ready: true },
-      { id: 'nd07', n: 77, title: 'Testing the API and running it for real', min: 40, ready: false },
-      { id: 'p5', n: 'P5', title: 'Project 5 · Ferry booking API', min: 240, project: true, ready: false },
+      { id: 'nd07', n: 77, title: 'Testing the API and running it for real', min: 45, ready: true },
+      { id: 'p5', n: 'P5', title: 'Project 5 · Ferry booking API', min: 240, project: true, ready: true },
     ]},
   ]},
 ];
@@ -15413,6 +15413,258 @@ try {
       ] },
     ],
   },
+  nd07: {
+    sub: 'Prove that your API works with automatic tests, then run it like a real service: settings, TypeScript, and a clean stop',
+    blocks: [
+      { type: 'lead', html: 'You have run <code>node --test</code> since chapter 71: tests written for you. Now you write them yourself. A test is a small program that uses your code and checks the result, so every change can be checked in a second, not by clicking through the app. Then the last steps from “it works on my computer” to a real service: settings that come from outside, TypeScript without a build step, and a server that stops cleanly.' },
+
+      { type: 'h', text: 'Your first test file' },
+      { type: 'p', html: 'Node.js has its own test runner, <code>node:test</code>, and its own checks, <code>node:assert</code>. Nothing to install. Put tests in a file that ends in <code>.test.js</code>:' },
+      { type: 'code', lang: 'js', code:
+`// price.test.js
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { bookingPrice } from './price.js';
+
+test('2 adults pay the full price', () => {
+  assert.equal(bookingPrice(42, 2), 84);
+});
+
+test('a child pays half', () => {
+  assert.equal(bookingPrice(42, 1, 1), 63);
+});` },
+      { type: 'code', lang: 'sh', code:
+`$ node --test
+✔ 2 adults pay the full price (0.8ms)
+✔ a child pays half (0.2ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0` },
+      { type: 'table', head: ['Check', 'Passes when'], rows: [
+        ['<code>assert.equal(actual, expected)</code>', 'The two are the same value (<code>===</code>).'],
+        ['<code>assert.deepEqual(actual, expected)</code>', 'Two objects or arrays have the same content.'],
+        ['<code>assert.ok(value)</code>', 'The value is truthy.'],
+        ['<code>assert.match(text, /regex/)</code>', 'The text matches the pattern.'],
+        ['<code>assert.throws(() =&gt; …)</code>', 'The function throws an error.'],
+        ['<code>await assert.rejects(promise)</code>', 'The promise is rejected.'],
+      ] },
+      { type: 'p', html: 'Import from <code>node:assert/strict</code>, so <code>equal</code> never treats <code>\'84\'</code> and <code>84</code> as the same. A test that is <code>async</code> can <code>await</code> inside, and the runner waits for it.' },
+
+      { type: 'h', text: 'What to test' },
+      { type: 'p', html: 'A test is only useful if it <b>fails</b> when the code is wrong. For each rule, test the normal case, the edges, and the mistakes:' },
+      { type: 'table', head: ['Rule', 'Good tests'], rows: [
+        ['4 or more people get 10% off', '3 people: no discount. 4 people: 10% off. Both sides of the edge.'],
+        ['1 to 9 seats', '0, 1, 9 and 10 seats; “two”; nothing at all.'],
+        ['A missing booking gives 404', 'An id that does not exist, and one that was just deleted.'],
+      ] },
+      { type: 'tip', title: 'Make it fail once', html: 'When a new test passes at once, break the code on purpose for a moment (change <code>&gt;= 4</code> to <code>&gt;= 3</code>). If the test still passes, it tests nothing. Exercise 77 does this to your tests automatically.' },
+
+      { type: 'h', text: 'Testing the API over HTTP' },
+      { type: 'p', html: 'The best test of an API is the one a real client makes: start the server, send real requests with <code>fetch</code>, and check the status, the headers and the body. Two habits make it easy. The server file only <b>creates</b> the server (<code>createApp()</code>), and a separate <code>start.js</code> starts it, so the tests can start their own copy. And the tests listen on port <b>0</b>: the system picks a free port, so the tests never clash with a server you have running.' },
+      { type: 'code', lang: 'js', code:
+`// server.test.js
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp } from './server.js';
+
+let server, base;
+before(async () => {
+  server = createApp();
+  await new Promise((resolve) => server.listen(0, resolve));    // 0: any free port
+  base = 'http://localhost:' + server.address().port;
+});
+after(() => server.close());
+
+test('POST /bookings answers 201 with a Location', async () => {
+  const res = await fetch(base + '/bookings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Nikos', seats: 3 }),
+  });
+  assert.equal(res.status, 201);
+  assert.equal(res.headers.get('location'), '/bookings/2');
+  assert.deepEqual(await res.json(), { id: 2, name: 'Nikos', seats: 3 });
+});
+
+test('a wrong body answers 400', async () => {
+  const res = await fetch(base + '/bookings', { method: 'POST', body: 'not JSON' });
+  assert.equal(res.status, 400);
+});` },
+      { type: 'trap', title: 'Common mistake: tests that share data', html: 'Tests in one file run one after another and share the server. If a test deletes booking 1, the next one cannot read it. Either plan the order on purpose, or give each test its own data, for example a fresh copy of the data folder in a temporary folder (<code>mkdtemp</code> from chapter 73). Never let tests touch your real data file.' },
+      { type: 'table', head: ['Command', 'What it does'], rows: [
+        ['<code>node --test</code>', 'Runs every <code>*.test.js</code> file in this folder and below.'],
+        ['<code>node --test step1-routes.test.js</code>', 'Runs only one file.'],
+        ['<code>node --test --watch</code>', 'Runs the tests again on every save. Leave it open beside your code.'],
+        ['<code>node --test --test-name-pattern="409"</code>', 'Runs only the tests whose names contain 409.'],
+        ['<code>node --test --experimental-test-coverage</code>', 'Also shows which lines of your code the tests never ran.'],
+      ] },
+
+      { type: 'h', text: 'Settings from outside: environment variables' },
+      { type: 'p', html: 'The port, the folder of the data, a password for a database: these change between your computer and the server, so they do not belong in the code. Programs get them from <b>environment variables</b>, in <code>process.env</code>. They are always strings, or <code>undefined</code>.' },
+      { type: 'code', lang: 'js', code:
+`const port = Number(process.env.PORT) || 3000;
+const dataDir = process.env.DATA_DIR || join(import.meta.dirname, 'data');` },
+      { type: 'p', html: 'For your own computer, write them in a file called <code>.env</code> and give it to Node.js with <code>--env-file</code>:' },
+      { type: 'code', lang: 'sh', code:
+`# .env
+PORT=4000
+DATA_DIR=./data
+
+$ node --env-file=.env start.js
+Kaiki is running on http://localhost:4000` },
+      { type: 'trap', title: 'Common mistake: secrets in Git', html: 'A <code>.env</code> file often holds passwords and keys. Add <code>.env</code> to <code>.gitignore</code>, and commit a <code>.env.example</code> with the names and harmless values instead.' },
+
+      { type: 'h', text: 'TypeScript in Node.js' },
+      { type: 'p', html: 'Since Node.js 22.18, <code>node</code> runs <code>.ts</code> files directly: it removes the types and runs the JavaScript that is left, with no build step. It does <b>not</b> check the types; run <code>tsc --noEmit</code> (chapter 70) or your editor for that.' },
+      { type: 'code', lang: 'sh', code:
+`$ node server.ts
+$ npx tsc --noEmit        # check the types, without making files` },
+      { type: 'p', html: 'Only TypeScript that can be removed without changing the code works this way, so avoid <code>enum</code> and <code>namespace</code>: use a union type such as <code>type Sort = \'depart\' | \'price\' | \'hours\'</code>. Write imports with the real file name, <code>import { send } from \'./http.ts\'</code>, and types with <code>import type</code>.' },
+
+      { type: 'h', text: 'Running it for real' },
+      { type: 'table', head: ['Habit', 'Why'], rows: [
+        ['Listen on <code>process.env.PORT</code>', 'Hosting services choose the port and tell you in <code>PORT</code>.'],
+        ['Log to the terminal', '<code>console.log</code> for what happens, <code>console.error</code> for errors: hosting services keep both.'],
+        ['Stop cleanly on <code>SIGINT</code> and <code>SIGTERM</code>', '<kbd>Ctrl</kbd>+<kbd>C</kbd> sends SIGINT; a host sends SIGTERM before it restarts you. Finish the requests that are running, then exit.'],
+        ['Never crash on one bad request', 'The <code>try</code>/<code>catch</code> of chapter 75 answers 500 and keeps serving everyone else.'],
+        ['Write files safely', 'Save after every change; for many users at once, move to a database.'],
+      ] },
+      { type: 'code', lang: 'js', code:
+`// start.js
+const server = await createApp();
+server.listen(Number(process.env.PORT) || 3000);
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => {
+    console.log('Stopping…');
+    server.close(() => process.exit(0));   // stop taking new requests, finish the others
+  });
+}` },
+      { type: 'tip', title: 'Where to put it online', html: 'Services such as Render, Railway or Fly.io, or a small virtual server, run a Node.js app from a Git repository: they run <code>npm install</code>, then <code>npm start</code>, and give you an address. The habits above are what they expect. GitHub Pages, where Web School lives, serves only files, not Node.js programs.' },
+      { type: 'phone', title: 'Test on a real phone', html: 'Once your API and page run on one server, open it from your phone on the same Wi-Fi (chapter 74). Booking a ferry on a real small screen shows problems no desktop test finds.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'nd07-e1', kind: 'practice', tab: 'js', title: 'Settings from the environment', height: 190,
+        task: '<p>Write <code>readConfig(env)</code>. <code>env</code> is like <code>process.env</code>: every value is a string, or missing. Return <code>{ port, dataDir }</code>:</p><ul><li><code>port</code> is <code>env.PORT</code> as a <b>number</b>, or <b>3000</b> when it is missing or empty;</li><li>if <code>PORT</code> is given but is not a whole number from 1 to 65535, <b>throw</b> an <code>Error</code> with the message <b>PORT must be a number from 1 to 65535.</b>;</li><li><code>dataDir</code> is <code>env.DATA_DIR</code>, or <b>./data</b>.</li></ul>',
+        html: '<h3>Settings</h3>\n<ul id="log"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#log { font-family: ui-monospace, monospace; font-size: 0.9rem; }',
+        js: "function readConfig(env) {\n  // Your code here\n  return { port: env.PORT, dataDir: env.DATA_DIR };\n}\n\nconst log = document.querySelector('#log');\nfor (const env of [{}, { PORT: '4000', DATA_DIR: '/srv/kaiki' }, { PORT: '' }, { PORT: 'abc' }]) {\n  const li = document.createElement('li');\n  try {\n    li.textContent = JSON.stringify(env) + ' → ' + JSON.stringify(readConfig(env));\n  } catch (err) {\n    li.textContent = JSON.stringify(env) + ' → Error: ' + err.message;\n  }\n  log.append(li);\n}\n",
+        hint: "<code>if (!env.PORT) port = 3000; else { port = Number(env.PORT); if (!Number.isInteger(port) || port &lt; 1 || port &gt; 65535) throw new Error('…'); }</code> and <code>dataDir: env.DATA_DIR || './data'</code>.",
+        solution: { js: "function readConfig(env) {\n  let port = 3000;\n  if (env.PORT) {\n    port = Number(env.PORT);\n    if (!Number.isInteger(port) || port < 1 || port > 65535) {\n      throw new Error('PORT must be a number from 1 to 65535.');\n    }\n  }\n  return { port, dataDir: env.DATA_DIR || './data' };\n}\n\nconst log = document.querySelector('#log');\nfor (const env of [{}, { PORT: '4000', DATA_DIR: '/srv/kaiki' }, { PORT: '' }, { PORT: 'abc' }]) {\n  const li = document.createElement('li');\n  try {\n    li.textContent = JSON.stringify(env) + ' → ' + JSON.stringify(readConfig(env));\n  } catch (err) {\n    li.textContent = JSON.stringify(env) + ' → Error: ' + err.message;\n  }\n  log.append(li);\n}\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#log li')].map(CK.text).join('|') === '{} → {"port":3000,"dataDir":"./data"}|{"PORT":"4000","DATA_DIR":"/srv/kaiki"} → {"port":4000,"dataDir":"/srv/kaiki"}|{"PORT":""} → {"port":3000,"dataDir":"./data"}|{"PORT":"abc"} → Error: PORT must be a number from 1 to 65535.', msg: 'The four lines are right: defaults, the number 4000, an empty PORT, and an error for “abc”.' },
+          { t: (d) => { const w = d.defaultView; const bad = ['0', '70000', '3.5'].every((p) => { try { w.readConfig({ PORT: p }); return false; } catch (e) { return true; } }); return bad && w.readConfig({ PORT: '65535' }).port === 65535; }, msg: 'Ports 0, 70000 and 3.5 throw; 65535 is fine.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'nd07-e2', kind: 'practice', title: 'Tests that catch bugs', folder: '77-tests',
+        task: '<p><b>price.js</b> works: adults pay the full price, children half, and 4 or more people get 10% off, rounded to cents. In <b>price.test.js</b>, write at least three more tests, so that a mistake in any rule makes one fail. <b>check-my-tests.test.js</b> runs your tests against three broken copies of price.js; each must make them fail.</p>',
+        example: `$ node --test
+✔ your tests pass with the real price.js
+✔ your tests catch it when children pay the full price
+✔ your tests catch it when the discount starts at 3 people instead of 4
+✔ your tests catch it when there is no discount at all`,
+        hint: 'Test each rule at its edge: one adult and one child; exactly 3 people (no discount); exactly 4 people (10% off). Work out the expected numbers by hand: <code>bookingPrice(10, 2, 2)</code> is (20 + 10) × 0.9 = 27.',
+        solution: { file: 'price.test.js', code: "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { bookingPrice } from './price.js';\n\ntest('2 adults pay the full price', () => {\n  assert.equal(bookingPrice(42, 2), 84);\n});\n\ntest('a child pays half', () => {\n  assert.equal(bookingPrice(42, 1, 1), 63);\n});\n\ntest('3 people get no discount', () => {\n  assert.equal(bookingPrice(10, 3), 30);\n});\n\ntest('4 people get 10% off', () => {\n  assert.equal(bookingPrice(10, 2, 2), 27);\n});\n\ntest('the result is rounded to cents', () => {\n  assert.equal(bookingPrice(33.33, 4), 119.99);\n});\n" },
+        explain: 'Testing tests by breaking the code on purpose is called <b>mutation testing</b>. A test that survives a mutation was not checking that rule.' },
+
+      { type: 'quiz', questions: [
+        { q: 'Which file does <code>node --test</code> run?', options: ['Only <code>test.js</code>', 'Files whose names end in <code>.test.js</code>', 'Every <code>.js</code> file'], a: 1,
+          why: 'It looks for test files by name (<code>*.test.js</code> and a few other patterns) in the folder and below.' },
+        { q: 'Why do the tests listen on port 0?', options: ['Port 0 is faster', 'The system picks a free port, so tests never clash with another server', 'To hide the server'], a: 1,
+          why: 'Port 0 means “any free port”; <code>server.address().port</code> tells you which one.' },
+        { q: 'A new test passes at once. What should you do?', options: ['Nothing, it passes', 'Break the code on purpose for a moment, and check that the test fails', 'Delete it'], a: 1,
+          why: 'A test that cannot fail checks nothing.' },
+        { q: '<code>process.env.PORT</code> is <code>\'4000\'</code>. What type is it?', options: ['A number', 'A string', 'An object'], a: 1,
+          why: 'Environment variables are always strings (or undefined). Use <code>Number()</code>.' },
+        { q: '<code>node app.ts</code> runs, but a type is wrong. What happens?', options: ['Node stops with a type error', 'It runs anyway: Node removes the types without checking them', 'Node fixes the type'], a: 1,
+          why: 'Node only strips types. Check them with <code>tsc --noEmit</code> or in your editor.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Tests use <code>test()</code> from <code>node:test</code> and <code>assert</code> from <code>node:assert/strict</code>, in <code>*.test.js</code> files; <code>node --test --watch</code> runs them on every save.',
+        'Test each rule at its edges, and make every new test fail once on purpose.',
+        'Test an API like a client: <code>createApp()</code> on port 0, real <code>fetch</code> requests, checks on status, headers and body, and data of its own.',
+        'Settings come from <code>process.env</code> (strings), or a <code>.env</code> file with <code>--env-file</code>; keep <code>.env</code> out of Git.',
+        '<code>node file.ts</code> strips types without checking them: avoid enums, and check with <code>tsc --noEmit</code>.',
+        'For real: listen on <code>PORT</code>, log, catch errors per request, and stop cleanly on SIGINT and SIGTERM.',
+      ] },
+    ],
+  },
+  p5: {
+    sub: 'Build the server of the Kaiki ferry app: a REST API for routes and bookings that saves its data, checks every booking, and serves the page that uses it',
+    blocks: [
+      { type: 'lead', html: 'In Project 4 the ferry app read a fixed timetable. In this project you build the other half: a <b>Node.js server</b> with a REST API, so people can see how many seats are left, <b>book</b>, change and cancel, and the bookings are still there tomorrow. The page is ready in the project folder; it talks to your API with <code>fetch</code>, as in chapter 76. Everything in Level 4 comes together here.' },
+
+      { type: 'h', text: 'What you will build' },
+      { type: 'table', head: ['Request', 'Answer'], rows: [
+        ['<code>GET /api/routes?from=&amp;to=&amp;sort=</code>', '200 and the routes, each with <code>seatsLeft</code>; 400 for an unknown sort'],
+        ['<code>GET /api/routes/:id</code>', '200 and the route, or 404'],
+        ['<code>POST /api/bookings</code>', '201 + Location; 400 with a message per field; 409 when there are not enough seats'],
+        ['<code>GET /api/bookings/:id</code>', '200 or 404'],
+        ['<code>PATCH /api/bookings/:id</code>', '200; 400; 409'],
+        ['<code>DELETE /api/bookings/:id</code>', '204, and the seats are free again'],
+        ['<code>GET /</code>, <code>/app.js</code>, <code>/style.css</code>', 'The page, from <code>public/</code>'],
+      ] },
+      { type: 'p', html: 'Open the folder <code>p5-ferry-api</code> of the exercises download (<a href="#node-setup">Set up Node.js</a>) in VS Code and read its <code>README.md</code>. What is ready: the data (<code>data/routes.json</code>, 12 routes with their number of seats), <code>checkBooking</code> from chapter 76, the helpers <code>send</code>, <code>readJson</code>, <code>seatsLeft</code> and <code>withSeats</code>, <code>start.js</code>, and the page. Each step has its own test file: run it with <code>node --test step1-routes.test.js</code>, and <code>npm test</code> for all of them.' },
+      { type: 'flow', items: [
+        '<b>Routes</b>: list, filter, sort, one route.',
+        '<b>Create</b>: check the booking, check the seats, save it.',
+        '<b>Read, change, cancel</b>: one booking by id.',
+        '<b>Save to a file</b>: the data survives a restart.',
+        '<b>Serve the page</b> and allow other origins.',
+      ] },
+      { type: 'tip', title: 'Work like a professional', html: 'Keep <code>npm run dev</code> (the server, restarted on every save) in one terminal and <code>node --test --watch</code> in another. Try each route with curl or the browser before you run its tests, and look at the terminal when a test answers 500: your <code>console.error</code> is there.' },
+
+      { type: 'h', text: 'Step 1 · Routes' },
+      { type: 'p', html: 'Use <code>url.searchParams</code> for <code>from</code>, <code>to</code> and <code>sort</code> (chapter 74). Filter only by what is given, sort a <b>copy</b> (chapter 57), and add <code>seatsLeft</code> to every route with <code>withSeats</code>. For <code>/api/routes/:id</code>, match the path with a regular expression, as in chapter 75.' },
+      { type: 'local', id: 'p5-s1', kind: 'project', title: 'Step 1 · Routes', folder: 'p5-ferry-api',
+        task: '<p>In <b>server.js</b>, at “Step 1”:</p><ul><li><code>GET /api/routes</code>: all routes with <code>seatsLeft</code>, sorted by <code>sort</code> (<code>depart</code> by default, or <code>price</code> or <code>hours</code>), filtered by <code>from</code> and <code>to</code> when they are given; any other sort answers <b>400</b> with <code>{ "error": "Sort by depart, price or hours." }</code>;</li><li><code>GET /api/routes/:id</code>: <b>200</b> with the route and its <code>seatsLeft</code>, or <b>404</b> with <code>{ "error": "There is no route 99." }</code>.</li></ul><p>Run this step’s tests with <code>node --test step1-routes.test.js</code>.</p>',
+        example: `$ curl "http://localhost:3000/api/routes?to=Naxos&sort=price"
+[{"id":1,"from":"Piraeus","to":"Naxos","depart":"07:25",…,"seats":8,"seatsLeft":8},{"id":2,…}]`,
+        hint: "Sort depart times as text: <code>a.depart.localeCompare(b.depart)</code>; prices and hours as numbers: <code>a[sort] - b[sort]</code>. <code>[...routes].filter(…)</code> or <code>routes.filter(…)</code> already makes a new array, so sorting it does not change <code>routes</code>.",
+        solution: { file: 'server.js', code: "      if (pathname === '/api/routes' && req.method === 'GET') {\n        const from = url.searchParams.get('from');\n        const to = url.searchParams.get('to');\n        const sort = url.searchParams.get('sort') || 'depart';\n        if (!['depart', 'price', 'hours'].includes(sort)) return send(res, 400, { error: 'Sort by depart, price or hours.' });\n        const list = routes\n          .filter((r) => !from || r.from === from)\n          .filter((r) => !to || r.to === to)\n          .sort((a, b) => (sort === 'depart' ? a.depart.localeCompare(b.depart) : a[sort] - b[sort]))\n          .map(withSeats);\n        return send(res, 200, list);\n      }\n      const routeMatch = pathname.match(/^\\/api\\/routes\\/(\\d+)$/);\n      if (routeMatch && req.method === 'GET') {\n        const route = routes.find((r) => r.id === Number(routeMatch[1]));\n        if (!route) return send(res, 404, { error: 'There is no route ' + routeMatch[1] + '.' });\n        return send(res, 200, withSeats(route));\n      }\n" } },
+
+      { type: 'h', text: 'Step 2 · Create a booking' },
+      { type: 'p', html: 'A booking is <code>{ routeId, name, email, seats }</code>. Check it in this order, so the person gets the most useful answer: first the fields (<code>checkBooking</code>, plus <code>routeId</code> must be a real route), then the <b>seats left</b>, which is a conflict with the data, not a mistake in the form.' },
+      { type: 'local', id: 'p5-s2', kind: 'project', title: 'Step 2 · Create a booking', folder: 'p5-ferry-api',
+        task: '<p><code>POST /api/bookings</code>:</p><ul><li>wrong fields: <b>400</b> with <code>{ "error": "Please check the form.", "errors": { … } }</code>, where an unknown <code>routeId</code> adds <code>"routeId": "Choose a ferry."</code>;</li><li>more seats than <code>seatsLeft</code>: <b>409</b> with <code>{ "error": "Only 2 seats are left on this ferry." }</code>;</li><li>otherwise: the next id (one more than the highest), <code>{ id, routeId, name, email, seats }</code> with the name and email trimmed and seats as a number, added to <code>bookings</code>; <b>201</b> with a <code>Location</code> of <code>/api/bookings/1</code>.</li></ul><p>Tests: <code>node --test step2-create.test.js</code>.</p>',
+        hint: '<code>const errors = checkBooking(body); const route = routes.find((r) =&gt; r.id === Number(body.routeId)); if (!route) errors.routeId = \'Choose a ferry.\';</code> For the id: <code>bookings.reduce((max, b) =&gt; Math.max(max, b.id), 0) + 1</code>. It stays unique even after deletes.',
+        solution: { file: 'server.js', code: "      if (pathname === '/api/bookings' && req.method === 'POST') {\n        const body = await readJson(req);\n        const errors = checkBooking(body);\n        const route = routes.find((r) => r.id === Number(body.routeId));\n        if (!route) errors.routeId = 'Choose a ferry.';\n        if (Object.keys(errors).length > 0) return send(res, 400, { error: 'Please check the form.', errors });\n        const seats = Number(body.seats);\n        const left = seatsLeft(route);\n        if (seats > left) return send(res, 409, { error: 'Only ' + left + ' seats are left on this ferry.' });\n        const id = bookings.reduce((max, b) => Math.max(max, b.id), 0) + 1;\n        const booking = { id, routeId: route.id, name: body.name.trim(), email: body.email.trim(), seats };\n        bookings.push(booking);\n        return send(res, 201, booking, { Location: '/api/bookings/' + id });\n      }\n" } },
+
+      { type: 'h', text: 'Step 3 · Read, change and cancel' },
+      { type: 'p', html: 'With PATCH, merge the changes into a copy of the booking (<code>{ ...booking, ...changes }</code>), but never let the client change <code>id</code> or <code>routeId</code>. Check the merged copy with <code>checkBooking</code>. For the seats, the booking’s own seats are free for itself: a booking of 2 on a full ferry may change to 1 or stay at 2.' },
+      { type: 'local', id: 'p5-s3', kind: 'project', title: 'Step 3 · Read, change and cancel', folder: 'p5-ferry-api',
+        task: '<p>For <code>/api/bookings/:id</code>: <b>404</b> with <code>{ "error": "There is no booking 9." }</code> when it does not exist; <code>GET</code> answers <b>200</b>; <code>PATCH</code> answers <b>200</b> with the changed booking, <b>400</b> with messages, or <b>409</b> when there are not enough seats; <code>DELETE</code> answers <b>204</b>, and the seats are free again; any other method <b>405</b>.</p><p>Tests: <code>node --test step3-change.test.js</code>.</p>',
+        hint: 'The seats this booking may have: <code>seatsLeft(route) + booking.seats</code>. After the checks: <code>Object.assign(booking, { name: …trim(), email: …trim(), seats: Number(…) })</code>. Remove with <code>bookings.splice(bookings.indexOf(booking), 1)</code>.',
+        solution: { file: 'server.js', code: "      const bookingMatch = pathname.match(/^\\/api\\/bookings\\/(\\d+)$/);\n      if (bookingMatch) {\n        const id = Number(bookingMatch[1]);\n        const booking = bookings.find((b) => b.id === id);\n        if (!booking) return send(res, 404, { error: 'There is no booking ' + id + '.' });\n\n        if (req.method === 'GET') return send(res, 200, booking);\n\n        if (req.method === 'PATCH') {\n          const changes = await readJson(req);\n          const updated = { ...booking, ...changes, id, routeId: booking.routeId };\n          const errors = checkBooking(updated);\n          if (Object.keys(errors).length > 0) return send(res, 400, { error: 'Please check the form.', errors });\n          const seats = Number(updated.seats);\n          const left = seatsLeft(routes.find((r) => r.id === booking.routeId)) + booking.seats;\n          if (seats > left) return send(res, 409, { error: 'Only ' + left + ' seats are left on this ferry.' });\n          Object.assign(booking, { name: updated.name.trim(), email: updated.email.trim(), seats });\n          return send(res, 200, booking);\n        }\n\n        if (req.method === 'DELETE') {\n          bookings.splice(bookings.indexOf(booking), 1);\n          return send(res, 204);\n        }\n        return send(res, 405, { error: 'Use GET, PATCH or DELETE here.' });\n      }\n" } },
+
+      { type: 'h', text: 'Step 4 · Save to a file' },
+      { type: 'p', html: 'Restart the server now, and every booking is gone: they only lived in memory. <code>createApp</code> already loads the bookings with <code>loadBookings</code> when it starts. Write <code>loadBookings</code> and <code>saveBookings</code> in <b>storage.js</b> (the pattern of chapter 73), and call <code>await saveBookings(bookingsFile, bookings)</code> after every change: create, change and delete.' },
+      { type: 'local', id: 'p5-s4', kind: 'project', title: 'Step 4 · Save to a file', folder: 'p5-ferry-api',
+        task: '<p>In <b>storage.js</b>: <code>loadBookings(file)</code> gives the saved array, <code>[]</code> when the file does not exist, and throws for a broken file; <code>saveBookings(file, bookings)</code> writes them with <code>JSON.stringify(bookings, null, 2)</code>. In <b>server.js</b>, save after POST, PATCH and DELETE. Then book something, stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>, start it again, and it is still there.</p><p>Tests: <code>node --test step4-storage.test.js</code>.</p>',
+        hint: 'Exercise 73 · Notes is almost the same code. Do not catch every error in <code>loadBookings</code>: only <code>ENOENT</code> means “no bookings yet”.',
+        solution: { file: 'storage.js', code: "import { readFile, writeFile } from 'node:fs/promises';\n\nexport async function loadBookings(file) {\n  try {\n    return JSON.parse(await readFile(file, 'utf8'));\n  } catch (err) {\n    if (err.code === 'ENOENT') return [];\n    throw err;\n  }\n}\n\nexport async function saveBookings(file, bookings) {\n  await writeFile(file, JSON.stringify(bookings, null, 2));\n}\n\n// and in server.js, after bookings.push(…), Object.assign(…) and bookings.splice(…):\n// await saveBookings(bookingsFile, bookings);\n" } },
+
+      { type: 'h', text: 'Step 5 · Serve the page, and allow other origins' },
+      { type: 'p', html: 'If the same server sends the page, page and API share one origin, and the page can simply <code>fetch(\'/api/routes\')</code>. Write <code>sendFile</code>: <code>/</code> is <code>index.html</code>, other paths are files in <code>public/</code>, sent with the Content-Type from <code>TYPES</code>. A path with <code>..</code> could reach files outside <code>public/</code>, such as your server code: refuse it. Then add the CORS headers and the OPTIONS answer of chapter 76, so a page on another origin (Live Server, or the Project 4 page) can use the API too.' },
+      { type: 'local', id: 'p5-s5', kind: 'project', title: 'Step 5 · Serve the page, and CORS', folder: 'p5-ferry-api',
+        task: '<p>In <b>server.js</b>:</p><ul><li><code>sendFile(res, pathname)</code> sends <code>public/index.html</code> for <code>/</code> and other files of <code>public/</code> with the right Content-Type, and gives back <code>true</code>; for a missing file, a type not in <code>TYPES</code>, or a path with <code>..</code>, it gives back <code>false</code> (the server then answers 404);</li><li>every answer has <code>Access-Control-Allow-Origin: *</code>, <code>-Methods</code> with GET, POST, PATCH and DELETE, and <code>-Headers: Content-Type</code>; <code>OPTIONS</code> answers <b>204</b>.</li></ul><p>Run <code>npm start</code> and open <code>http://localhost:3000</code>: search, book, reload, cancel. Tests: <code>node --test step5-page.test.js</code>, then <code>npm test</code> for the whole project.</p>',
+        hint: "<code>const name = pathname === '/' ? 'index.html' : pathname.slice(1);</code> then <code>if (name.includes('..') || !TYPES[extname(name)]) return false;</code> and <code>readFile(join(PUBLIC, name))</code> in a try/catch for ENOENT.",
+        solution: { file: 'server.js', code: "const CORS = {\n  'Access-Control-Allow-Origin': '*',\n  'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE',\n  'Access-Control-Allow-Headers': 'Content-Type',\n};\n\nasync function sendFile(res, pathname) {\n  const name = pathname === '/' ? 'index.html' : pathname.slice(1);\n  if (name.includes('..') || !TYPES[extname(name)]) return false;\n  try {\n    const body = await readFile(join(PUBLIC, name));\n    res.writeHead(200, { 'Content-Type': TYPES[extname(name)] });\n    res.end(body);\n    return true;\n  } catch (err) {\n    if (err.code === 'ENOENT') return false;\n    throw err;\n  }\n}\n\n// at the top of the request handler:\nfor (const [name, value] of Object.entries(CORS)) res.setHeader(name, value);\nif (req.method === 'OPTIONS') return send(res, 204);\n" },
+        explain: 'You have built a complete web app: a responsive, accessible page (Levels 1 to 3) and the server behind it (Level 4), with checks on both sides and tests for every rule.' },
+
+      { type: 'h', text: 'Going further' },
+      { type: 'p', html: 'Ideas, if you want more: a <code>GET /api/bookings?email=</code> so people can find their bookings; a <code>DELETE</code> that needs the email too, so nobody can cancel other people’s trips; the Project 4 page (search, favourites, offline) reading the routes from <code>/api/routes</code> instead of the JSON file; the server written in TypeScript (chapter 77); or the same API with a framework such as Express or Fastify, to see how much they do for you.' },
+
+      { type: 'takeaways', items: [
+        'An API is a list of promises: every route has a clear answer for success and for each kind of failure.',
+        'Check in layers: the fields (400), then the state of the data (404, 409), then save, then answer.',
+        'Keep data in a file with read, change, write, and load it at start; a database is the next step.',
+        'One server can send the page and the API: one origin, no CORS needed; CORS headers let other origins in.',
+        'Tests for every step let you change the code without fear.',
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -16487,7 +16739,7 @@ function renderNodeSetup() {
     <li>In VS Code: <b>File → Open Folder</b>, and choose <code>web-school-node-exercises</code>.</li>
     <li>Open the terminal in VS Code. It is already in the right folder.</li>
   </ol>
-  <p>There is one folder per exercise, named after its chapter, such as <code>71-hello</code>. In each one: a <code>README.md</code> with the task, a file to change, and a <code>.test.js</code> file that checks it. Do not change the test files. The exercises use only what comes with Node.js: there is nothing to install with npm, and they work without the internet.</p>
+  <p>There is one folder per exercise, named after its chapter, such as <code>71-hello</code>. In each one: a <code>README.md</code> with the task, a file to change, and a <code>.test.js</code> file that checks it. Do not change the test files. Project 5 has one bigger folder, <code>p5-ferry-api</code>, with a test file for each step. The exercises use only what comes with Node.js: there is nothing to install with npm, and they work without the internet.</p>
 
   <h2 id="first">5. Run your first test</h2>
   <pre class="code"><code>${hl('$ cd 71-hello\n$ node --test\n✖ node hello.js Eleni prints "Hello, Eleni!"\n...\nℹ pass 0\nℹ fail 3', 'sh')}</code></pre>
@@ -16981,6 +17233,14 @@ const GLOSSARY = [
   ['preflight', 'The <code>OPTIONS</code> request a browser sends first, to ask if a cross-origin request with JSON or PATCH is allowed.', 'nd06'],
   ['response.ok', 'True when a fetch got a status from 200 to 299. fetch does not throw for 404 or 500, so check it.', 'nd06'],
   ['URLSearchParams', 'Builds and reads query strings, and encodes the values: <code>new URLSearchParams({ to: \'Naxos\' })</code>.', 'nd06'],
+  ['test', 'A small program that uses your code and checks the result. Run with <code>node --test</code>.', 'nd07'],
+  ['assert', 'The checks inside a test, from <code>node:assert/strict</code>: equal, deepEqual, match, throws, rejects.', 'nd07'],
+  ['edge case', 'A value at the border of a rule, such as exactly 4 people for “4 or more”. Bugs like to live there.', 'nd07'],
+  ['mutation testing', 'Breaking the code on purpose to check that the tests notice. A test that still passes checks nothing.', 'nd07'],
+  ['environment variable', 'A setting given to a program from outside, such as PORT. In Node.js: <code>process.env.PORT</code>, always a string.', 'nd07'],
+  ['.env file', 'A file of settings such as <code>PORT=4000</code>, loaded with <code>node --env-file=.env</code>. Keep it out of Git.', 'nd07'],
+  ['type stripping', 'How Node.js runs <code>.ts</code> files: it removes the types and runs the rest, without checking them.', 'nd07'],
+  ['SIGTERM', 'The signal a host sends to stop a program; <kbd>Ctrl</kbd>+<kbd>C</kbd> sends SIGINT. A good server finishes its requests, then exits.', 'nd07'],
   ['path.join', 'Builds a file path from parts, with the right separator: / on macOS and Linux, \\ on Windows.', 'nd03'],
 ].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
 
@@ -17070,6 +17330,7 @@ function renderHelp() {
     <li>Exercises marked <b>💻 On your computer</b> are done in a folder you download, with Node.js installed on your computer. The <a href="#node-setup">Set up Node.js</a> page shows how, for Windows, macOS and Linux.</li>
     <li>Each exercise shows its folder and the commands: <code>cd</code> into the folder, change the file, and run <code>node --test</code>. When every test has a ✔ and it says <code>fail 0</code>, press <b>Mark as done</b>.</li>
     <li>The tests run on your computer, so the page cannot see them: it trusts your <b>Mark as done</b>. Hints and solutions are on the page, as for every exercise.</li>
+    <li><b>Project 5</b> is one folder, <code>p5-ferry-api</code>, with a test file for each step: run one step with <code>node --test step1-routes.test.js</code>, or all of them with <code>npm test</code>. When it is done, <code>npm start</code> serves the finished app at <code>http://localhost:3000</code>.</li>
     <li>On a phone or tablet you can still read Level 4, and do its quizzes and in-page exercises.</li>
   </ul>
 

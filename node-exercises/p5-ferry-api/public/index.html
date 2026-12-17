@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaiki · Book a ferry</title>
+  <meta name="description" content="Find a ferry to the Greek islands and book your seats in a minute.">
+  <meta name="theme-color" content="#0b6e99">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="site">
+    <a class="logo" href="/">⛴ Kaiki</a>
+  </header>
+
+  <main>
+    <h1>Book a ferry</h1>
+
+    <form id="search" class="search" role="search">
+      <p>
+        <label for="to">Where to?</label>
+        <input id="to" name="to" list="islands" placeholder="Any island" autocomplete="off">
+        <datalist id="islands"></datalist>
+      </p>
+      <p>
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort">
+          <option value="depart">Departure time</option>
+          <option value="price">Price</option>
+          <option value="hours">Journey time</option>
+        </select>
+      </p>
+      <button>Search</button>
+    </form>
+
+    <p id="status" role="status"></p>
+    <ul id="routes" class="routes" aria-live="polite"></ul>
+
+    <section id="booking" class="booking" hidden aria-labelledby="booking-title">
+      <h2 id="booking-title" tabindex="-1">Your seats</h2>
+      <p id="chosen"></p>
+      <form id="book" novalidate>
+        <input type="hidden" name="routeId">
+        <p><label for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" aria-describedby="name-error">
+          <span id="name-error" class="error"></span></p>
+        <p><label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error">
+          <span id="email-error" class="error"></span></p>
+        <p><label for="seats">Seats</label>
+          <input id="seats" name="seats" inputmode="numeric" value="1" aria-describedby="seats-error">
+          <span id="seats-error" class="error"></span></p>
+        <button>Book</button>
+        <p id="book-status" role="status"></p>
+      </form>
+    </section>
+
+    <section id="mine" class="mine" hidden aria-labelledby="mine-title">
+      <h2 id="mine-title" tabindex="-1">Your booking</h2>
+      <p id="mine-text"></p>
+      <button type="button" id="cancel" class="ghost">Cancel this booking</button>
+    </section>
+  </main>
+
+  <footer class="site">Kaiki · Project 5 of Web School</footer>
+</body>
+</html>

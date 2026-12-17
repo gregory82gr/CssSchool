@@ -1,0 +1,13 @@
+import { createApp } from './server.js';
+
+const port = Number(process.env.PORT) || 3000;
+const server = await createApp();
+server.listen(port, () => {
+  console.log('Kaiki is running on http://localhost:' + port + '  (stop with Ctrl+C)');
+});
+
+// Ctrl+C: stop taking new requests, then end
+process.on('SIGINT', () => {
+  server.close(() => process.exit(0));
+  server.closeAllConnections();
+});

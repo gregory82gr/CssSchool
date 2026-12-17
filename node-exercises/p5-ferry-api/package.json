@@ -1,0 +1,13 @@
+{
+  "name": "kaiki-ferry-api",
+  "version": "1.0.0",
+  "description": "Project 5 of Web School: a REST API for ferry routes and bookings, and the page that uses it",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node start.js",
+    "dev": "node --watch start.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" }
+}
