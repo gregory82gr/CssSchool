@@ -3,7 +3,7 @@
    - Everything else (icons, images, data, the TypeScript compiler): saved copy first,
      refreshed in the background.
    Change VERSION when files change, so old copies are cleared. */
-const VERSION = 'web-school-v15';
+const VERSION = 'web-school-v16';
 const CORE = [
   './',
   './index.html',
@@ -24,8 +24,8 @@ const CORE = [
   './images/bay-wide.jpg', './images/bay-square.jpg',
   './media/harbour.jpg', './media/harbour.vtt', './media/weather.html',
 ];
-/* Big files, saved too, so TypeScript chapters work offline */
-const EXTRA = ['./vendor/typescript.min.js', './vendor/ts-libs.json'];
+/* Big files, saved too, so TypeScript chapters and the 3D models work offline */
+const EXTRA = ['./vendor/typescript.min.js', './vendor/ts-libs.json', './vendor/three.min.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
