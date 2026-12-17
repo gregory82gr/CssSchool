@@ -2,7 +2,7 @@
 
 A free course in clear, simple English that teaches HTML, CSS, JavaScript, TypeScript and Node.js, with responsive design in every chapter.
 
-- **Four levels**, from first web page to modern, accessible, type-safe apps, then the server side with Node.js and a REST API, and finally shipping it: DevTools, Git, security and going online.
+- **Five levels**, from first web page to modern, accessible, type-safe apps, then the server side with Node.js and a REST API, shipping it (DevTools, Git, security, going online), and finally **under the hood**: how the internet carries it all, with live 3D packet models (three.js) and real headers decoded byte by byte.
 - Most chapters have a build-along, a live playground with phone, tablet and desktop previews, three automatically checked exercises, a quiz and takeaways.
 - Six projects, from a personal profile page to a ferry timetable app that works offline and is written in TypeScript, the Node.js REST API behind it, and finally the whole app in Git, made safe and put online.
 - Extra pages: Responsive Lab, Glossary, Help, About, and Set up your computer (an install guide for Node.js and Git on Windows, macOS and Linux).

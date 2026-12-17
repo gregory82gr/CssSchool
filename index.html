@@ -928,6 +928,114 @@ h2, h3 { font-weight: 600; }
 .creator-name { margin: 0; font-size: 1.25rem; font-weight: 700; }
 .creator-note { margin: 0.1rem 0 0; color: var(--muted); }
 .nav-credit { margin: 1.5rem 0.85rem 0; padding-top: 1rem; border-top: 1px solid var(--m3-outline-variant); font-size: 0.8rem; color: var(--muted); }
+
+/* ============================================================
+   Level 5 · networking: header diagram and live packet model
+   ============================================================ */
+:root { --l-link: #6b4fd1; --l-inet: #23885a; --l-trans: #2f63cc; --l-app: #a86a12; --l-udp: #c2551c; --l-tls: #b8326f; }
+:root[data-theme="dark"] { --l-link: #a58cff; --l-inet: #4fc98a; --l-trans: #7fa6ff; --l-app: #f2b233; --l-udp: #ff9b62; --l-tls: #ff7fb6; }
+.c-link { --lc: var(--l-link); } .c-inet { --lc: var(--l-inet); } .c-trans { --lc: var(--l-trans); } .c-app { --lc: var(--l-app); } .c-udp { --lc: var(--l-udp); } .c-tls { --lc: var(--l-tls); } .c-none { --lc: var(--muted); }
+
+.hd, .nm { margin: 1.4rem 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+.hd-head, .nm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--line); }
+.hd-title, .nm-title { font-weight: 700; }
+.hd-size { font-size: 0.85rem; color: var(--muted); }
+.hd-bar { display: flex; gap: 3px; padding: 0.8rem 1rem 0; }
+.hd-tab { flex: 1 1 0; min-width: 4.2rem; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0.3rem 0.55rem;
+  border: 2px solid var(--lc); border-radius: 8px; background: color-mix(in srgb, var(--lc) 12%, var(--panel)); color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer; text-align: left; }
+.hd-tab small { color: var(--muted); }
+.hd-tab[aria-selected="true"] { background: var(--lc); color: #fff; }
+.hd-tab[aria-selected="true"] small { color: #fff; opacity: 0.9; }
+:root[data-theme="dark"] .hd-tab[aria-selected="true"], :root[data-theme="dark"] .hd-tab[aria-selected="true"] small { color: #10131c; }
+.hd-panel { padding: 0.6rem 1rem 0.4rem; }
+.hd-cap { margin: 0 0 0.5rem; font-size: 0.88rem; color: var(--muted); }
+.hd-grid { display: grid; grid-template-columns: 2.4rem 1fr; gap: 3px 6px; align-items: stretch; }
+.hd-ruler, .hd-row { display: grid; grid-template-columns: repeat(var(--w), minmax(0, 1fr)); gap: 3px; }
+.hd-ruler span { font-size: 0.68rem; color: var(--muted); font-family: var(--mono); }
+.hd-off { font-size: 0.72rem; color: var(--muted); font-family: var(--mono); align-self: center; text-align: right; }
+.hd-f { min-width: 0; min-height: 3.1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0.2rem 0.15rem;
+  border: 1.5px solid var(--lc); border-radius: 6px; background: color-mix(in srgb, var(--lc) 10%, var(--panel)); color: var(--text); font: inherit; cursor: pointer; overflow: hidden; }
+.hd-f .hd-n { font-size: 0.74rem; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.hd-f .hd-v { font-size: 0.8rem; font-family: var(--mono); font-weight: 700; overflow-wrap: anywhere; text-align: center; }
+.hd-f.flag .hd-n { font-weight: 700; font-family: var(--mono); }
+.hd-f.flag.on { background: var(--lc); color: #fff; }
+:root[data-theme="dark"] .hd-f.flag.on { color: #10131c; }
+.hd-f.sel { outline: 3px solid var(--accent); outline-offset: 1px; background: color-mix(in srgb, var(--lc) 28%, var(--panel)); }
+.hd-f:hover { background: color-mix(in srgb, var(--lc) 22%, var(--panel)); }
+.hd-info { padding: 0 1rem; min-height: 1rem; }
+.hd-info h3 { margin: 0.6rem 0 0.2rem; font-size: 1rem; }
+.hd-info h3 span { font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+.hd-info p { margin: 0.25rem 0; }
+.hd-val b { font-family: var(--mono); }
+.hd-why { color: var(--text); background: var(--panel-2); border-radius: 8px; padding: 0.4rem 0.6rem; }
+.hd-hint, .hd-note { color: var(--muted); font-size: 0.92rem; margin: 0.5rem 0; }
+.hd-opts { margin: 0.3rem 0 0.6rem; padding-left: 1.2rem; }
+.hd-opts li { margin: 0.2rem 0; }
+.hd-http { margin: 0; padding: 0.7rem; background: var(--code-bg); border-radius: 8px; font-family: var(--mono); font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hd-http .crlf { color: var(--l-app); font-size: 0.75em; }
+.hd-flags { margin: 0.6rem 1rem; border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.7rem 0.5rem; }
+.hd-flags legend { font-size: 0.88rem; color: var(--muted); padding: 0 0.3rem; }
+.hd-flags label { display: inline-flex; align-items: center; gap: 0.25rem; margin: 0.2rem 0.6rem 0.2rem 0; min-height: 36px; font-family: var(--mono); font-weight: 700; }
+.hd-flags input { width: 1.1rem; height: 1.1rem; accent-color: var(--l-trans); }
+.hd-mean { margin: 0.3rem 0 0; }
+.hd-hexbox { margin: 0.4rem 1rem 0.9rem; }
+.hd-hexbox summary { cursor: pointer; color: var(--accent); min-height: 36px; display: flex; align-items: center; }
+.hd-hex { font-family: var(--mono); font-size: 0.82rem; overflow-x: auto; padding: 0.4rem 0; }
+.hx-row { display: flex; gap: 0.3rem; white-space: nowrap; }
+.hx-off { color: var(--muted); margin-right: 0.4rem; }
+.hx { padding: 0 2px; border-radius: 3px; cursor: pointer; background: color-mix(in srgb, var(--lc) 14%, transparent); }
+.hx.sel { background: var(--lc); color: #fff; }
+:root[data-theme="dark"] .hx.sel { color: #10131c; }
+
+.nm-stage { position: relative; height: clamp(340px, 46vw, 440px); background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--accent) 10%, var(--panel)), var(--panel-2)); }
+.nm:fullscreen { display: flex; flex-direction: column; overflow: auto; border-radius: 0; }
+.nm:fullscreen .nm-stage { height: 70vh; flex: none; }
+.nm-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; outline-offset: -3px; }
+.nm-canvas:active { cursor: grabbing; }
+.nm-canvas[hidden] { display: none; }
+.nm-ladder { position: absolute; inset: 0; overflow: auto; padding: 0.6rem 0.8rem; background: var(--panel); }
+.nm-msg { position: absolute; left: 0.8rem; right: 0.8rem; bottom: 0.6rem; margin: 0; padding: 0.45rem 0.7rem; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); font-size: 0.88rem; color: var(--muted); }
+.nm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.6rem 1rem; border-top: 1px solid var(--line); }
+.nm-opt { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.88rem; min-height: 36px; }
+.nm-opt select { font: inherit; padding: 0.2rem; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+.nm-opt input { width: 1.05rem; height: 1.05rem; }
+.nm-opt[hidden] { display: none; }
+.nm-now { padding: 0.6rem 1rem; background: var(--panel-2); border-top: 1px solid var(--line); min-height: 2.6rem; }
+.nm-cols { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--line); }
+@media (min-width: 900px) { .nm-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } .nm-pkbox { border-right: 1px solid var(--line); } }
+.nm-pkbox, .nm-logbox { padding: 0.5rem 1rem 0.8rem; min-width: 0; }
+.nm-pkbox h3, .nm-logbox h3 { margin: 0.2rem 0 0.4rem; font-size: 0.95rem; }
+.nm-pk dl { margin: 0; display: grid; gap: 0.35rem; }
+.nm-l { border-left: 5px solid var(--lc); padding: 0.25rem 0.6rem; border-radius: 4px; background: color-mix(in srgb, var(--lc) 8%, transparent); }
+.nm-l dt { font-weight: 700; font-size: 0.85rem; color: var(--lc); }
+.nm-l dd { margin: 0; font-family: var(--mono); font-size: 0.82rem; overflow-wrap: anywhere; }
+.nm-l dd small { font-size: 0.95em; color: var(--muted); }
+.nm-empty { color: var(--muted); margin: 0.2rem 0; }
+.nm-log { max-height: 16rem; overflow: auto; font-size: 0.9rem; }
+.nm-log ol { margin: 0; padding-left: 1.5rem; }
+.nm-log > ol > li { margin: 0.3rem 0; }
+.nm-log ul { margin: 0.2rem 0 0.4rem; padding-left: 1rem; color: var(--muted); font-size: 0.88rem; }
+.ld { position: relative; min-width: 300px; }
+.ld-heads { margin-bottom: 0.2rem; }
+.ld-heads { display: grid; grid-template-columns: repeat(var(--n), 1fr); position: sticky; top: -0.6rem; background: var(--panel-2); z-index: 1; padding: 0.3rem 0; border-radius: 8px; }
+.ld-heads span { text-align: center; font-weight: 700; font-size: 0.85rem; }
+.ld-rows { list-style: none; margin: 0; padding: 0.4rem 0 1rem; position: relative; }
+.ld-lane { position: absolute; top: 0; bottom: 0; width: 2px; transform: translateX(-1px); background: color-mix(in srgb, var(--muted) 55%, transparent); }
+.ld-row, .ld-note { position: relative; min-height: 2.4rem; margin: 0.25rem 0; }
+.ld-row { --x1: calc((var(--a) + 0.5) / var(--n) * 100%); --x2: calc((var(--b) + 0.5) / var(--n) * 100%); }
+.ld-arrow { position: absolute; left: var(--x1); width: calc(var(--x2) - var(--x1)); bottom: 0.35rem; height: 3px; background: var(--lc, var(--l-trans)); }
+.ld-arrow::after { content: ""; position: absolute; top: -5px; border: 6.5px solid transparent; }
+.ld-arrow.r::after { right: -2px; border-left: 10px solid var(--lc, var(--l-trans)); border-right: 0; }
+.ld-arrow.l::after { left: -2px; border-right: 10px solid var(--lc, var(--l-trans)); border-left: 0; }
+.ld-row.tcp { --lc: var(--l-trans); } .ld-row.udp { --lc: var(--l-udp); } .ld-row.tls { --lc: var(--l-tls); }
+.ld-label { position: absolute; left: var(--x1); width: calc(var(--x2) - var(--x1)); bottom: 0.75rem; text-align: center; font-size: 0.82rem; font-family: var(--mono); line-height: 1.2; padding: 0 0.3rem; text-shadow: 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 3px var(--panel); }
+.ld-note { display: flex; justify-content: center; }
+.ld-note span { padding: 0.25rem 0.6rem; border-radius: 8px; background: var(--panel); border: 1px dashed var(--muted); font-size: 0.82rem; position: relative; z-index: 1; text-align: center; }
+.ld .cur .ld-label { font-weight: 700; }
+.ld .cur .ld-arrow { height: 4px; }
+.ld .cur.ld-note span { border-style: solid; border-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .ld-row.cur, .ld-note.cur { animation: ld-in 0.35s ease-out; } }
+@keyframes ld-in { from { opacity: 0; transform: translateY(-4px); } }
 </style>
 </head>
 <body>
@@ -1078,6 +1186,19 @@ const COURSE = [
       { id: 'sh03', n: 80, title: 'Security basics', min: 50, ready: true },
       { id: 'sh04', n: 81, title: 'Put it online', min: 45, ready: true },
       { id: 'p6', n: 'P6', title: 'Project 6 · Kaiki goes live', min: 180, project: true, ready: true },
+    ]},
+  ]},
+  { id: 'L5', name: 'Level 5 · Under the hood', goal: 'See how the internet really carries your pages: layers, addresses, TCP packets, encryption and HTTP on the wire, with live 3D models. You can read it at any time.', parts: [
+    { name: 'Part P · How the internet works', items: [
+      { id: 'net01', n: 82, title: 'The journey of one click', min: 45, ready: true },
+      { id: 'net02', n: 83, title: 'Layers: TCP/IP and OSI', min: 50, ready: true },
+      { id: 'net03', n: 84, title: 'Names and addresses', min: 45 },
+      { id: 'net04', n: 85, title: 'Inside a TCP segment', min: 50 },
+      { id: 'net05', n: 86, title: 'TCP in motion', min: 55 },
+      { id: 'net06', n: 87, title: 'UDP, QUIC and HTTP/3', min: 40 },
+      { id: 'net07', n: 88, title: 'TLS and HTTPS', min: 45 },
+      { id: 'net08', n: 89, title: 'HTTP on the wire', min: 45 },
+      { id: 'p7', n: 'P7', title: 'Project 7 · Follow Kaiki’s packets', min: 150, project: true },
     ]},
   ]},
 ];
@@ -16366,8 +16487,9 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
         hint: 'The deploy fails? Open the Logs and read the first error. Common causes: a missing <code>start</code> script, a file that was not committed (check with <code>git status</code> and <code>git ls-files</code>), or <code>data/routes.json</code> left out by a too-wide <code>.gitignore</code>.',
         solution: { file: 'the terminal', lang: 'sh', code: '$ git remote add origin https://github.com/eleni/kaiki.git\n$ git push -u origin main\n  … Render: New → Web Service → kaiki\n    Build: npm install   Start: npm start   Instance: Free\n    Health Check Path: /health\n  … then open https://kaiki-xxxx.onrender.com on your phone' } },
 
-      { type: 'h', text: 'You finished Web School' },
+      { type: 'h', text: 'You built a whole web app' },
       { type: 'p', html: 'Look at what you built: a profile page and a restaurant site that fit every screen, the Kaiki landing page, the Kaiki app with search, favourites and an offline mode in TypeScript, its tested REST API, and now all of it in Git, safer, and online at an address anyone can open. That is the whole journey of a web application, from the first tag to a live server. <b>Congratulations!</b>' },
+      { type: 'p', html: 'One part is left, and it is different: <b>Level 5 · Under the hood</b>. There are no new tools to install. Instead you follow your own pages across the internet, packet by packet, in live 3D models: layers, addresses, TCP, encryption and HTTP as it really travels. You can read it now, or whenever you are curious.' },
       { type: 'p', html: 'Where to go next: put the landing page of Project 3 on GitHub Pages and link it to your live app; keep the bookings in a <b>database</b> (PostgreSQL or SQLite) instead of a file; try a server framework such as Express or Fastify, and a front-end framework such as React, Vue or Svelte. They will feel familiar, because they are built on everything you learnt here. And keep the <b>Responsive Lab</b> open while you build your own pages.' },
       { type: 'takeaways', items: [
         'Ship in steps: Git first, then security, then production readiness, then the deploy.',
@@ -16376,6 +16498,235 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
         'A host needs PORT, a health check, a clean stop and a start script; everything else that differs online is an environment variable.',
         'Free plans are for learning: the server sleeps and forgets its files. Real data needs a database.',
         'Test the live app where your users are: on a phone, on mobile data, with DevTools and Lighthouse.',
+      ] },
+    ],
+  },
+  net01: {
+    sub: 'What really happens between a tap on a link and the page on your screen',
+    blocks: [
+      { type: 'lead', html: 'You have built pages, an app and a server, and put them online. Now we open the box. In this level you follow <b>one visit to Web School</b> all the way down: names, addresses, packets, TCP, encryption, down to single bits. This chapter is the map of the whole trip. The next chapters zoom in, one layer at a time.' },
+
+      { type: 'h', text: 'Client and server' },
+      { type: 'p', html: 'On the web, two programs talk. The <b>client</b> asks and the <b>server</b> answers. Your browser is a client; the computers of GitHub Pages are servers. In chapter 74 you wrote a server yourself, and the browser was its client.' },
+      { type: 'table', head: ['Role', 'Client (your browser)', 'Server (GitHub Pages)'], rows: [
+        ['Who starts', 'The client: it sends the first message', 'Never: it waits for requests'],
+        ['How it finds the other', 'By a name, which DNS turns into an IP address', 'From the address and port the packets come from'],
+        ['Its port', 'A temporary one the system picks, for example 52814', 'A well-known one: 443 for HTTPS, 80 for HTTP'],
+        ['What it runs', 'HTML, CSS and JavaScript; it draws the page', 'A web server program that sends files (static hosting, chapter 81)'],
+      ] },
+
+      { type: 'h', text: 'The parts of a URL' },
+      { type: 'code', code: 'https://gregory82gr.github.io:443/CssSchool/index.html?level=5#net01' },
+      { type: 'table', head: ['Part', 'Here', 'What it is for'], rows: [
+        ['Scheme', '<code>https</code>', 'The protocol: HTTP inside TLS encryption. It also sets the default port.'],
+        ['Host', '<code>gregory82gr.github.io</code>', 'A name. DNS turns it into an IP address (chapter 84).'],
+        ['Port', '<code>443</code>', 'Which program on that computer. You almost never write it: 443 is the default for https, 80 for http.'],
+        ['Path', '<code>/CssSchool/index.html</code>', 'Which resource on that server.'],
+        ['Query', '<code>?level=5</code>', 'Extra values for the server or the page, as in your API of chapter 75.'],
+        ['Fragment', '<code>#net01</code>', 'A place inside the page. It is <b>never sent</b> to the server: the browser keeps it. Web School uses it to pick the chapter.'],
+      ] },
+
+      { type: 'h', text: 'The whole trip in eight steps' },
+      { type: 'flow', items: [
+        '<b>Caches.</b> The browser checks whether it already has the page. Web School’s service worker can answer with no network at all.',
+        '<b>DNS.</b> The name <code>gregory82gr.github.io</code> becomes an IP address, 185.199.108.153.',
+        '<b>TCP.</b> Three short messages open a reliable connection: SYN, SYN-ACK, ACK.',
+        '<b>TLS.</b> Both sides agree on secret keys, and the server proves who it is with its certificate.',
+        '<b>HTTP request.</b> <code>GET /CssSchool/</code>, already encrypted.',
+        '<b>HTTP response.</b> <code>200</code> and the file, cut into segments of up to 1,460 bytes each.',
+        '<b>Every hop.</b> Each packet crosses 10 to 20 routers. Each router reads only the IP header and sends it one step closer.',
+        '<b>Drawing.</b> The browser reads the HTML and draws the page while the last bytes are still on the way.',
+      ] },
+      { type: 'p', html: 'Now watch it happen. The model below is the same trip with every packet. Drag to turn the scene, tap a router to see what it does, and switch on <b>Show the layers</b> to see each packet being wrapped and unwrapped. The <b>Ladder</b> view is the classic drawing from network books: time runs down, every arrow is one packet.' },
+      { type: 'netmodel', scenario: 'journey', title: 'The journey of one visit to Web School' },
+      { type: 'p', html: 'The sequence and acknowledgment numbers are <b>relative</b>, counted from the start of the connection, as the network tool Wireshark shows them. The real ones start at a random number (chapter 85). The sizes are typical of a real visit; your browser and the server may choose slightly different ones.' },
+
+      { type: 'h', text: 'Round trips: why distance matters' },
+      { type: 'p', html: 'A <b>round trip</b> is a message there and the answer back. Its time is the <b>RTT</b> (round trip time). Light in optical fibre travels about 200,000 km per second, two thirds of its speed in vacuum. Athens to Frankfurt is about 1,800 km of cable, so a round trip can never take less than about 18 ms; in practice it is often 40 to 50 ms, because cables do not run straight and every router adds a little delay.' },
+      { type: 'table', head: ['Step', 'Round trips', 'When it costs nothing'], rows: [
+        ['DNS lookup', '1', 'The answer is already in a cache'],
+        ['TCP handshake', '1', 'An open connection is used again'],
+        ['TLS 1.3 handshake', '1', 'A resumed session with “0-RTT” early data'],
+        ['HTTP request until the first byte', '1, plus the server’s own time', 'The service worker answers from its cache'],
+      ] },
+      { type: 'p', html: 'So a first visit waits about <b>four round trips</b> before the first byte of the page arrives. That is why GitHub Pages runs on a <b>CDN</b> (content delivery network): copies of the site on servers in many cities, so the nearest one answers and every round trip is short. It is also why TLS 1.3 was designed to need one round trip, where TLS 1.2 needed two.' },
+      { type: 'trap', title: 'Bandwidth is not latency', html: 'A faster plan, with more megabits per second, carries <b>more</b> data per second, but it does not make a round trip <b>shorter</b>. For a small file, the number of round trips matters more than the bandwidth. To make sites fast, remove round trips: fewer files, fewer domains, caching.' },
+      { type: 'tip', title: 'See it in DevTools', html: 'Open the <b>Network</b> tab (chapter 78), reload, click the first request and open <b>Timing</b>. You will see <i>DNS Lookup</i>, <i>Initial connection</i> (TCP), <i>SSL</i> (TLS), <i>Waiting for server response</i> and <i>Content Download</i>. Right-click a column title and add <b>Protocol</b>: <code>h2</code> is HTTP/2 over TCP; <code>h3</code> is HTTP/3, which runs over QUIC and UDP instead of TCP (chapter 87).' },
+      { type: 'phone', html: 'On a phone the first hop is Wi-Fi or mobile data. A mobile network usually adds tens of milliseconds to every round trip, and more when the signal is weak. Fewer round trips help phones most.' },
+
+      { type: 'h', text: 'The internet and the web' },
+      { type: 'p', html: 'The <b>internet</b> is the network of networks that moves packets between any two computers. The <b>web</b> is one application that runs on it: URLs, HTTP and HTML. Email, video calls, online games and app updates use the same internet without being the web.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'net01-e1', kind: 'practice', tab: 'js', title: 'Read a URL like a browser', height: 230,
+        task: '<p>Write <code>parts(address)</code>. With <code>new URL(address)</code> it returns an object with <code>scheme</code> (without the colon), <code>host</code> (the name only), <code>port</code> (a <b>number</b>, 443 for https and 80 for http when the URL has none), <code>path</code>, <code>query</code> (without the <code>?</code>) and <code>fragment</code> (without the <code>#</code>). Then fill the six <code>dd</code> elements with the parts of <code>link</code>.</p>',
+        html: '<dl id="parts">\n  <dt>Scheme</dt><dd id="scheme"></dd>\n  <dt>Host</dt><dd id="host"></dd>\n  <dt>Port</dt><dd id="port"></dd>\n  <dt>Path</dt><dd id="path"></dd>\n  <dt>Query</dt><dd id="query"></dd>\n  <dt>Fragment</dt><dd id="fragment"></dd>\n</dl>',
+        js: "const link = 'https://gregory82gr.github.io/CssSchool/index.html?level=5#net01';\n\nfunction parts(address) {\n  // const url = new URL(address);\n}\n\n// Fill the list with the parts of link\n",
+        hint: '<code>url.protocol</code> is <code>"https:"</code>, so take off the last character. <code>url.hostname</code> is the name without the port. <code>url.port</code> is <code>""</code> when the URL uses the default port. <code>url.search</code> starts with <code>?</code> and <code>url.hash</code> with <code>#</code>: <code>.slice(1)</code> removes them.',
+        solution: { js: "const link = 'https://gregory82gr.github.io/CssSchool/index.html?level=5#net01';\n\nfunction parts(address) {\n  const url = new URL(address);\n  const scheme = url.protocol.slice(0, -1);\n  const defaults = { https: 443, http: 80 };\n  return {\n    scheme,\n    host: url.hostname,\n    port: url.port ? Number(url.port) : defaults[scheme],\n    path: url.pathname,\n    query: url.search.slice(1),\n    fragment: url.hash.slice(1),\n  };\n}\n\nconst p = parts(link);\nfor (const name of Object.keys(p)) {\n  document.querySelector('#' + name).textContent = p[name];\n}\n" },
+        checks: [
+          { t: (d) => typeof CK.val(d, 'parts') === 'function', msg: 'There is a function called <code>parts</code>.' },
+          { t: (d) => { const p = CK.val(d, 'parts(link)'); return !!p && p.scheme === 'https' && p.host === 'gregory82gr.github.io' && p.path === '/CssSchool/index.html' && p.query === 'level=5' && p.fragment === 'net01'; }, msg: 'For <code>link</code> it gives scheme https, host gregory82gr.github.io, path /CssSchool/index.html, query level=5 and fragment net01.' },
+          { t: (d) => CK.val(d, 'parts(link)').port === 443 && CK.val(d, "parts('http://example.com/')").port === 80, msg: 'With no port in the URL, the port is the number 443 for https and 80 for http.' },
+          { t: (d) => { const p = CK.val(d, "parts('http://localhost:3000/api/routes?to=Naxos')"); return p.port === 3000 && p.host === 'localhost' && p.scheme === 'http' && p.query === 'to=Naxos' && p.fragment === ''; }, msg: 'It works for other URLs too: <code>http://localhost:3000/api/routes?to=Naxos</code> gives port 3000, host localhost and an empty fragment.' },
+          { t: (d) => ['scheme', 'host', 'port', 'path', 'query', 'fragment'].map((k) => CK.text(d.querySelector('#' + k))).join('|') === 'https|gregory82gr.github.io|443|/CssSchool/index.html|level=5|net01', msg: 'The list shows the six parts of <code>link</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net01-e2', kind: 'fix', tab: 'js', title: 'A request the server cannot read', height: 180,
+        task: '<p><code>requestFor(address)</code> should build the text of an HTTP/1.1 request, exactly as the browser sends it. It has three mistakes. Fix them:</p><ul><li>The target after <code>GET</code> is the path <b>and the query</b>. The fragment is never sent.</li><li>Every line ends with <b>CR LF</b>, written <code>\\r\\n</code> in JavaScript, not only <code>\\n</code>.</li><li>An <b>empty line</b> ends the headers, so the text ends with <code>\\r\\n\\r\\n</code>.</li></ul>',
+        html: '<pre id="out"></pre>',
+        js: "// The text of an HTTP/1.1 request, as the browser sends it (chapter 74)\nfunction requestFor(address) {\n  const url = new URL(address);\n  return 'GET ' + url.pathname + ' HTTP/1.1\\n' +\n    'Host: ' + url.host + '\\n';\n}\n\ndocument.querySelector('#out').textContent =\n  requestFor('https://gregory82gr.github.io/CssSchool/?level=5#net01');\n",
+        hint: '<code>url.pathname + url.search</code> gives <code>/CssSchool/?level=5</code>. Replace each <code>\\n</code> with <code>\\r\\n</code>, and add one more <code>\\r\\n</code> at the end. Keep <code>url.host</code>: it includes the port when it is not the default, and the Host header needs it.',
+        solution: { js: "// The text of an HTTP/1.1 request, as the browser sends it (chapter 74)\nfunction requestFor(address) {\n  const url = new URL(address);\n  return 'GET ' + url.pathname + url.search + ' HTTP/1.1\\r\\n' +\n    'Host: ' + url.host + '\\r\\n' +\n    '\\r\\n';\n}\n\ndocument.querySelector('#out').textContent =\n  requestFor('https://gregory82gr.github.io/CssSchool/?level=5#net01');\n" },
+        checks: [
+          { t: (d) => /^GET \/CssSchool\/\?level=5 HTTP\/1\.1\r\n/.test(CK.val(d, "requestFor('https://gregory82gr.github.io/CssSchool/?level=5#net01')")), msg: 'The first line is <code>GET /CssSchool/?level=5 HTTP/1.1</code>, ending with CR LF: the query is sent, the fragment is not.' },
+          { t: (d) => !/\n/.test(CK.val(d, "requestFor('https://gregory82gr.github.io/CssSchool/?level=5#net01')").replace(/\r\n/g, '')), msg: 'Every line ends with <code>\\r\\n</code>, never with <code>\\n</code> alone.' },
+          { t: (d) => CK.val(d, "requestFor('https://gregory82gr.github.io/CssSchool/?level=5#net01')") === 'GET /CssSchool/?level=5 HTTP/1.1\r\nHost: gregory82gr.github.io\r\n\r\n', msg: 'The request ends with an empty line: <code>…github.io\\r\\n\\r\\n</code>.' },
+          { t: (d) => CK.val(d, "requestFor('http://localhost:3000/api/routes')") === 'GET /api/routes HTTP/1.1\r\nHost: localhost:3000\r\n\r\n', msg: 'For <code>http://localhost:3000/api/routes</code> the Host header keeps the port: <code>Host: localhost:3000</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net01-e3', kind: 'target', tab: 'js', title: 'Where did the time go?', height: 300,
+        task: '<p><code>timing</code> holds the times of one request from the DevTools Timing tab. For each phase, in this order, add an <code>li</code> to <code>#bars</code> with the text <b>DNS lookup · 24 ms</b> and, inside it, an empty <code>span</code> with the class <code>bar</code> whose <code>style.width</code> is the phase’s share of the total, in % (24 of 280 ms is about 8.57%). Then write <b>Total: 280 ms</b> in <code>#total</code> and <b>Before the first byte: 140 ms</b> (all phases except the download) in <code>#first</code>.</p>',
+        html: '<ul id="bars"></ul>\n<p id="total"></p>\n<p id="first"></p>',
+        css: '#bars { list-style: none; padding: 0; margin: 0; }\n#bars li { margin: 0.4rem 0; font: 0.95rem system-ui, sans-serif; }\n.bar { display: block; height: 10px; margin-top: 3px; border-radius: 5px; background: #3953c9; }',
+        js: "// Times of one request, in milliseconds, from the DevTools Timing tab\nconst timing = { dns: 24, connect: 31, tls: 33, wait: 52, download: 140 };\nconst labels = { dns: 'DNS lookup', connect: 'TCP connect', tls: 'TLS handshake', wait: 'Waiting for the server', download: 'Download' };\n\n",
+        hint: 'Add the times first: <code>Object.values(timing).reduce((a, b) =&gt; a + b, 0)</code>. Then loop over <code>Object.keys(timing)</code>: <code>li.textContent = labels[k] + \' · \' + timing[k] + \' ms\'</code>, and <code>bar.style.width = (timing[k] / total) * 100 + \'%\'</code>.',
+        solution: { js: "// Times of one request, in milliseconds, from the DevTools Timing tab\nconst timing = { dns: 24, connect: 31, tls: 33, wait: 52, download: 140 };\nconst labels = { dns: 'DNS lookup', connect: 'TCP connect', tls: 'TLS handshake', wait: 'Waiting for the server', download: 'Download' };\n\nconst total = Object.values(timing).reduce((a, b) => a + b, 0);\nconst list = document.querySelector('#bars');\n\nfor (const k of Object.keys(timing)) {\n  const li = document.createElement('li');\n  li.textContent = labels[k] + ' · ' + timing[k] + ' ms';\n  const bar = document.createElement('span');\n  bar.className = 'bar';\n  bar.style.width = (timing[k] / total) * 100 + '%';\n  li.append(bar);\n  list.append(li);\n}\n\ndocument.querySelector('#total').textContent = 'Total: ' + total + ' ms';\ndocument.querySelector('#first').textContent = 'Before the first byte: ' + (total - timing.download) + ' ms';\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#bars li')].map((li) => CK.text(li)).join('|') === 'DNS lookup · 24 ms|TCP connect · 31 ms|TLS handshake · 33 ms|Waiting for the server · 52 ms|Download · 140 ms', msg: 'Five list items, in order, such as “DNS lookup · 24 ms”.' },
+          { t: (d) => { const b = [...d.querySelectorAll('#bars li span.bar')]; const want = [24, 31, 33, 52, 140]; return b.length === 5 && b.every((s, i) => Math.abs(parseFloat(s.style.width) - (want[i] / 280) * 100) < 0.1 && /%$/.test(s.style.width)); }, msg: 'Each item has a <code>span.bar</code> whose width is its share of the total in %.' },
+          { t: (d) => CK.text(d.querySelector('#total')) === 'Total: 280 ms' && CK.text(d.querySelector('#first')) === 'Before the first byte: 140 ms', msg: 'The total is 280 ms, and 140 ms pass before the first byte.' },
+          { t: (d) => /timing/.test(CK.js(d).split('const labels')[1] || ''), msg: 'The numbers come from <code>timing</code>, not typed by hand.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which part of <code>https://example.com/shop?id=4#reviews</code> is never sent to the server?', options: ['/shop', '?id=4', '#reviews'], a: 2,
+          why: 'The fragment stays in the browser. It only says where to scroll, or, in Web School, which chapter to show.' },
+        { q: 'What does DNS give the browser?', options: ['The page itself', 'The IP address for a name', 'An encrypted connection'], a: 1,
+          why: 'Packets travel to IP addresses, not names. DNS turns gregory82gr.github.io into 185.199.108.153.' },
+        { q: 'The TCP handshake has three messages. How long does the client wait before it can send its request?', options: ['No time at all', 'One round trip', 'Three round trips'], a: 1,
+          why: 'SYN goes out, SYN-ACK comes back: one round trip. The client’s ACK can go together with its first data.' },
+        { q: 'You move to an internet plan with twice the megabits per second. What happens to the handshakes?', options: ['They take half the time', 'They take about the same time: it depends on distance, not bandwidth', 'They are no longer needed'], a: 1,
+          why: 'A round trip is limited by distance and by the routers on the way. Bandwidth only says how much data fits in each second.' },
+        { q: 'On your second visit, Web School can load with no network at all. Why?', options: ['The browser remembers the IP address', 'Its service worker answers from the cache', 'GitHub Pages sends it faster'], a: 1,
+          why: 'Web School is a PWA: its service worker keeps a copy of the files and answers from it. The fastest packet is the one that is never sent.' },
+      ] },
+      { type: 'takeaways', items: [
+        'The client starts, the server answers. A URL holds the scheme, host, port, path, query and fragment; the fragment never leaves the browser.',
+        'One visit: caches, DNS, TCP handshake, TLS, HTTP request and response, many routers, then drawing.',
+        'A round trip cannot be faster than light in fibre. A first visit costs about four of them before the first byte.',
+        'Bandwidth is how much per second; latency is how long one trip takes. CDNs and caches cut latency.',
+        'Watch the Timing tab in DevTools to see these phases for any request.',
+      ] },
+    ],
+  },
+  net02: {
+    sub: 'Why networks are built in layers, what each layer adds, and the OSI map that books use',
+    blocks: [
+      { type: 'lead', html: 'A packet on the internet is like a letter inside an envelope, inside a bigger envelope, inside a box. Each <b>layer</b> of the network solves one problem, writes its own label, and trusts the layer below it with everything else. In this chapter you watch one request go down the layers of your laptop, across the routers, and up the layers of the server, and then you read the same request as real bytes.' },
+
+      { type: 'h', text: 'One problem per layer' },
+      { type: 'table', head: ['Layer (TCP/IP)', 'Its question', 'Protocols', 'Unit', 'Address'], rows: [
+        ['Application', 'What do the two programs say to each other?', 'HTTP, DNS, SSH; TLS sits on top of TCP for them', 'message', 'URL, name'],
+        ['Transport', 'Which program gets it, and did everything arrive in order?', 'TCP, UDP, QUIC', 'segment (TCP), datagram (UDP)', 'port'],
+        ['Internet', 'How does it cross many networks to the right computer?', 'IPv4, IPv6, ICMP', 'packet', 'IP address'],
+        ['Link', 'How does it reach the next device on this cable or radio?', 'Ethernet, Wi-Fi, 4G/5G', 'frame', 'MAC address'],
+      ] },
+      { type: 'p', html: 'These four layers are the <b>TCP/IP model</b>, the one the internet is really built on. The standard that describes what every internet host must do, RFC 1122 (1989), names exactly these four: link, internet, transport and application.' },
+
+      { type: 'h', text: 'Encapsulation: envelopes inside envelopes' },
+      { type: 'p', html: 'Going <b>down</b>, each layer puts its own header in front of what it got from above. The link layer also adds a trailer, a 4-byte checksum (FCS) at the end. This is <b>encapsulation</b>. Going <b>up</b> at the other end, each layer reads its own header, removes it, and passes the rest up. Each layer reads <b>only its own header</b>: TCP never looks at MAC addresses, and routers never look inside TCP.' },
+      { type: 'netmodel', scenario: 'layers', title: 'One request through every layer' },
+      { type: 'p', html: 'Notice what changes on the way and what does not. The <b>MAC addresses</b> change on every link, because each frame only goes to the next device. The <b>TTL</b> goes down by one at every router. The <b>IP addresses</b> stay the same from end to end, with one exception: your home router’s <b>NAT</b> swaps your private address for its public one, and swaps it back for the answer. The <b>ports</b> and the <b>data</b> are never touched by routers.' },
+
+      { type: 'h', text: 'The same request, byte by byte' },
+      { type: 'p', html: 'Here is the GET request of the model as it really travels: 167 bytes, of which 101 are the request itself. Tap a layer, then any field, to see its size, its value and what it means. Open the bytes at the end to see the frame the way the network tool Wireshark shows it: every tap there finds its field too.' },
+      { type: 'header', sample: 'get', show: 'tcp', title: 'GET /CssSchool/ as a real Ethernet frame' },
+      { type: 'p', html: 'Count the cost of the envelopes: 14 bytes of Ethernet, 20 of IP and 32 of TCP (20 fixed and 12 of options) for 101 bytes of request. For a full segment of 1,460 data bytes the headers are under 5%, so big transfers are efficient; tiny messages pay a lot for their envelopes.' },
+      { type: 'trap', title: 'A router does not read your HTTP', html: 'A router reads the IP header, chooses the next hop and moves on. It does not need the TCP header or the request. With plain HTTP, though, anyone on the way <b>could</b> read the request, as you just did. With HTTPS the application data is encrypted: the routers, your Wi-Fi’s owner and your provider see only the IP and TCP headers. That is why the web moved to HTTPS everywhere.' },
+
+      { type: 'h', text: 'The OSI model: the 7-layer map' },
+      { type: 'p', html: 'In 1984 the ISO published the <b>OSI reference model</b> with seven layers. The internet does not run the OSI protocols, but the OSI <b>names</b> are used everywhere: a “layer 2 switch” moves frames, a “layer 7 load balancer” reads HTTP. Here is the same trip on the OSI map.' },
+      { type: 'table', head: ['OSI layer', 'In the trip to Web School', 'TCP/IP layer'], rows: [
+        ['7 · Application', 'The HTTP request for /CssSchool/, the DNS query', 'Application'],
+        ['6 · Presentation', 'How data is written: UTF-8 text, gzip compression, and often TLS encryption', 'Application'],
+        ['5 · Session', 'Keeping a conversation going: TLS sessions, HTTP/2 streams', 'Application'],
+        ['4 · Transport', 'TCP and port 443; UDP for DNS', 'Transport'],
+        ['3 · Network', 'IP addresses and routers', 'Internet'],
+        ['2 · Data link', 'Ethernet and Wi-Fi frames, MAC addresses, switches', 'Link'],
+        ['1 · Physical', 'Radio waves, light in fibre, voltage on copper', 'Link'],
+      ] },
+      { type: 'trap', title: 'Layers 5 and 6 do not fit neatly', html: 'Books disagree on where TLS goes: some say 6, some 5, some “between 4 and 7”. TLS does jobs of several OSI layers at once, and QUIC even mixes transport and encryption in one protocol. Use the OSI model as a <b>map for talking</b> about networks, and the TCP/IP model to understand how the internet is really built.' },
+      { type: 'tip', title: 'Remember the seven', html: 'From layer 1 up: <b>P</b>lease <b>D</b>o <b>N</b>ot <b>T</b>hrow <b>S</b>ausage <b>P</b>izza <b>A</b>way: Physical, Data link, Network, Transport, Session, Presentation, Application.' },
+
+      { type: 'h', text: 'Why layers are a good idea' },
+      { type: 'p', html: 'Each layer can change without the others. The same HTTP works over Wi-Fi, 5G and fibre. IPv6 is replacing IPv4 under the same TCP. HTTP/3 replaced TCP with QUIC under the same meaning of GET and 200. It is the same idea as modules in your own code (chapter 57): every part has one job and a small, clear interface to the next part.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'net02-e1', kind: 'practice', tab: 'js', title: 'Envelopes inside envelopes', height: 150,
+        task: '<p>Write <code>encapsulate(data, c)</code> that wraps the data the way the layers do: first TCP, then IP, then Ethernet. Each layer writes its name, its two addresses with <code> &gt; </code> between them in brackets, then what it carries in square brackets. For <code>\'GET /\'</code> and <code>conn</code> the result is:</p><pre class="code"><code>ETH(02:aa:bb:cc:dd:01 &gt; 02:1a:2b:3c:4d:5e)[IP(192.168.1.20 &gt; 185.199.108.153)[TCP(52816 &gt; 80)[GET /]]]</code></pre><p>Show it in <code>#out</code>.</p>',
+        html: '<p id="out"></p>',
+        css: '#out { font: 0.9rem ui-monospace, monospace; overflow-wrap: anywhere; }',
+        js: "const conn = {\n  srcMac: '02:aa:bb:cc:dd:01', nextMac: '02:1a:2b:3c:4d:5e',\n  srcIp: '192.168.1.20', dstIp: '185.199.108.153',\n  srcPort: 52816, dstPort: 80,\n};\n\n// Wrap data in TCP, then IP, then Ethernet, like the layers do\nfunction encapsulate(data, c) {\n}\n\n",
+        hint: 'Build it from the inside out: <code>const tcp = \'TCP(\' + c.srcPort + \' &gt; \' + c.dstPort + \')[\' + data + \']\';</code>, then <code>ip</code> around <code>tcp</code>, then the Ethernet part around <code>ip</code>. Return the last one.',
+        solution: { js: "const conn = {\n  srcMac: '02:aa:bb:cc:dd:01', nextMac: '02:1a:2b:3c:4d:5e',\n  srcIp: '192.168.1.20', dstIp: '185.199.108.153',\n  srcPort: 52816, dstPort: 80,\n};\n\n// Wrap data in TCP, then IP, then Ethernet, like the layers do\nfunction encapsulate(data, c) {\n  const tcp = 'TCP(' + c.srcPort + ' > ' + c.dstPort + ')[' + data + ']';\n  const ip = 'IP(' + c.srcIp + ' > ' + c.dstIp + ')[' + tcp + ']';\n  return 'ETH(' + c.srcMac + ' > ' + c.nextMac + ')[' + ip + ']';\n}\n\ndocument.querySelector('#out').textContent = encapsulate('GET /', conn);\n" },
+        checks: [
+          { t: (d) => typeof CK.val(d, 'encapsulate') === 'function', msg: 'There is a function called <code>encapsulate</code>.' },
+          { t: (d) => /^ETH\(.*\)\[IP\(.*\)\[TCP\(.*\)\[x\]\]\]$/.test(String(CK.val(d, "encapsulate('x', conn)"))), msg: 'The order is right: Ethernet outside, then IP, then TCP, then the data.' },
+          { t: (d) => CK.val(d, "encapsulate('x', conn)") === 'ETH(02:aa:bb:cc:dd:01 > 02:1a:2b:3c:4d:5e)[IP(192.168.1.20 > 185.199.108.153)[TCP(52816 > 80)[x]]]', msg: 'Each layer shows its own two addresses: MACs for Ethernet, IPs for IP, ports for TCP.' },
+          { t: (d) => CK.val(d, "encapsulate('hi', { srcMac: 'a', nextMac: 'b', srcIp: '1.1.1.1', dstIp: '2.2.2.2', srcPort: 1, dstPort: 2 })") === 'ETH(a > b)[IP(1.1.1.1 > 2.2.2.2)[TCP(1 > 2)[hi]]]', msg: 'It uses the object it gets, so it works for any connection.' },
+          { t: (d) => CK.text(d.querySelector('#out')) === 'ETH(02:aa:bb:cc:dd:01 > 02:1a:2b:3c:4d:5e)[IP(192.168.1.20 > 185.199.108.153)[TCP(52816 > 80)[GET /]]]', msg: 'The page shows the wrapped <code>GET /</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net02-e2', kind: 'fix', tab: 'js', title: 'The router that did too much', height: 300,
+        task: '<p><code>forward(packet, router)</code> should do what a real router does, and it gets three things wrong. A router:</p><ul><li>builds a <b>new frame</b>: the source MAC is the router’s own (<code>router.mac</code>), the destination MAC is the next hop’s;</li><li>never changes the <b>destination IP</b>: it is the final destination, not the next hop;</li><li>takes <b>1 from the TTL</b>, and if the TTL becomes 0 it drops the packet: then <code>forward</code> returns <code>null</code>.</li></ul><p>The ports and the data stay as they are.</p>',
+        html: '<pre id="out"></pre>',
+        css: '#out { font: 0.85rem ui-monospace, monospace; }',
+        js: "// A router gets a packet and sends it on to the next hop\nfunction forward(packet, router) {\n  return {\n    eth: { src: packet.eth.src, dst: router.nextMac },\n    ip: { src: packet.ip.src, dst: router.nextIp, ttl: packet.ip.ttl },\n    tcp: packet.tcp,\n    data: packet.data,\n  };\n}\n\nconst packet = {\n  eth: { src: '02:1a:2b:3c:4d:5f', dst: '02:5c:10:00:00:01' },\n  ip: { src: '203.0.113.7', dst: '185.199.108.153', ttl: 63 },\n  tcp: { srcPort: 52816, dstPort: 80 },\n  data: 'GET /',\n};\nconst router = { mac: '02:5c:10:00:00:02', nextMac: '02:7e:20:00:00:01', nextIp: '198.51.100.1' };\n\ndocument.querySelector('#out').textContent = JSON.stringify(forward(packet, router), null, 2);\n",
+        hint: 'Start with <code>const ttl = packet.ip.ttl - 1;</code> and <code>if (ttl === 0) return null;</code> (or <code>ttl &lt;= 0</code>). In the new object use <code>router.mac</code> as the Ethernet source, <code>packet.ip.dst</code> as the IP destination and <code>ttl</code>. <code>router.nextIp</code> is not needed at all.',
+        solution: { js: "// A router gets a packet and sends it on to the next hop\nfunction forward(packet, router) {\n  const ttl = packet.ip.ttl - 1;\n  if (ttl <= 0) return null;\n  return {\n    eth: { src: router.mac, dst: router.nextMac },\n    ip: { src: packet.ip.src, dst: packet.ip.dst, ttl },\n    tcp: packet.tcp,\n    data: packet.data,\n  };\n}\n\nconst packet = {\n  eth: { src: '02:1a:2b:3c:4d:5f', dst: '02:5c:10:00:00:01' },\n  ip: { src: '203.0.113.7', dst: '185.199.108.153', ttl: 63 },\n  tcp: { srcPort: 52816, dstPort: 80 },\n  data: 'GET /',\n};\nconst router = { mac: '02:5c:10:00:00:02', nextMac: '02:7e:20:00:00:01', nextIp: '198.51.100.1' };\n\ndocument.querySelector('#out').textContent = JSON.stringify(forward(packet, router), null, 2);\n" },
+        checks: [
+          { t: (d) => { const o = CK.val(d, 'forward(packet, router)'); return !!o && o.eth.src === '02:5c:10:00:00:02' && o.eth.dst === '02:7e:20:00:00:01'; }, msg: 'The new frame goes from the router’s MAC to the next hop’s MAC.' },
+          { t: (d) => { const o = CK.val(d, 'forward(packet, router)'); return !!o && o.ip.dst === '185.199.108.153' && o.ip.src === '203.0.113.7'; }, msg: 'The IP addresses stay the same: the destination is still 185.199.108.153.' },
+          { t: (d) => { const o = CK.val(d, 'forward(packet, router)'); return !!o && o.ip.ttl === 62 && CK.val(d, 'packet.ip.ttl') === 63; }, msg: 'The TTL goes from 63 to 62 (and the original packet is not changed).' },
+          { t: (d) => CK.val(d, 'forward({ ...packet, ip: { ...packet.ip, ttl: 1 } }, router)') === null && CK.val(d, 'forward({ ...packet, ip: { ...packet.ip, ttl: 2 } }, router)').ip.ttl === 1, msg: 'A packet that arrives with TTL 1 is dropped: <code>forward</code> returns <code>null</code>. With TTL 2 it goes on with TTL 1.' },
+          { t: (d) => { const o = CK.val(d, 'forward(packet, router)'); return !!o && o.tcp.dstPort === 80 && o.data === 'GET /'; }, msg: 'The TCP ports and the data are not touched.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net02-e3', kind: 'target', tab: 'js', title: 'Which layer?', height: 330,
+        task: '<p>Write <code>layerOf(name)</code> that returns the TCP/IP layer of a protocol, as in the table of this chapter: <code>\'Application\'</code> for HTTP, DNS and SSH, <code>\'Transport\'</code> for TCP, UDP and QUIC, <code>\'Internet\'</code> for IP and ICMP, <code>\'Link\'</code> for Ethernet and Wi-Fi, and <code>null</code> for any other name. Then add one row to <code>#rows</code> for each name in <code>protocols</code>, in order: the name, then its layer.</p>',
+        html: '<table>\n  <thead><tr><th>Protocol</th><th>Layer</th></tr></thead>\n  <tbody id="rows"></tbody>\n</table>',
+        css: 'table { border-collapse: collapse; font: 0.95rem system-ui, sans-serif; }\nth, td { border: 1px solid #c6c5d0; padding: 0.3rem 0.7rem; text-align: left; }',
+        js: "const protocols = ['HTTP', 'Wi-Fi', 'TCP', 'IP', 'DNS', 'UDP', 'Ethernet', 'ICMP'];\n\n// 'Application', 'Transport', 'Internet' or 'Link', or null if unknown\nfunction layerOf(name) {\n}\n\n// Then one row per protocol: its name and its layer\n",
+        hint: 'An object of arrays is easy to read: <code>const LAYERS = { Application: [\'HTTP\', \'DNS\', \'SSH\'], Transport: [...], ... };</code>. Loop over <code>Object.keys(LAYERS)</code> and return the key whose array <code>includes(name)</code>; after the loop, <code>return null</code>.',
+        solution: { js: "const protocols = ['HTTP', 'Wi-Fi', 'TCP', 'IP', 'DNS', 'UDP', 'Ethernet', 'ICMP'];\n\nconst LAYERS = {\n  Application: ['HTTP', 'DNS', 'SSH'],\n  Transport: ['TCP', 'UDP', 'QUIC'],\n  Internet: ['IP', 'ICMP'],\n  Link: ['Ethernet', 'Wi-Fi'],\n};\n\n// 'Application', 'Transport', 'Internet' or 'Link', or null if unknown\nfunction layerOf(name) {\n  for (const layer of Object.keys(LAYERS)) {\n    if (LAYERS[layer].includes(name)) return layer;\n  }\n  return null;\n}\n\n// Then one row per protocol: its name and its layer\nconst rows = document.querySelector('#rows');\nfor (const p of protocols) {\n  const tr = document.createElement('tr');\n  const a = document.createElement('td');\n  a.textContent = p;\n  const b = document.createElement('td');\n  b.textContent = layerOf(p);\n  tr.append(a, b);\n  rows.append(tr);\n}\n" },
+        checks: [
+          { t: (d) => ['HTTP', 'DNS', 'SSH'].every((p) => CK.val(d, `layerOf('${p}')`) === 'Application') && ['TCP', 'UDP', 'QUIC'].every((p) => CK.val(d, `layerOf('${p}')`) === 'Transport'), msg: 'HTTP, DNS and SSH are Application; TCP, UDP and QUIC are Transport.' },
+          { t: (d) => ['IP', 'ICMP'].every((p) => CK.val(d, `layerOf('${p}')`) === 'Internet') && ['Ethernet', 'Wi-Fi'].every((p) => CK.val(d, `layerOf('${p}')`) === 'Link'), msg: 'IP and ICMP are Internet; Ethernet and Wi-Fi are Link.' },
+          { t: (d) => CK.val(d, "layerOf('Pizza')") === null, msg: 'An unknown name gives <code>null</code>.' },
+          { t: (d) => [...d.querySelectorAll('#rows tr')].map((tr) => [...tr.cells].map((c) => CK.text(c)).join(':')).join('|') === 'HTTP:Application|Wi-Fi:Link|TCP:Transport|IP:Internet|DNS:Application|UDP:Transport|Ethernet:Link|ICMP:Internet', msg: 'The table has eight rows, in the order of <code>protocols</code>, each with the name and its layer.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which header does a router read to choose the next hop?', options: ['The Ethernet header', 'The IP header', 'The TCP header'], a: 1,
+          why: 'Routers work at the internet layer. They look up the destination IP address in their routing table.' },
+        { q: 'What changes at every router on the way?', options: ['The destination IP address', 'The MAC addresses and the TTL', 'The TCP ports'], a: 1,
+          why: 'Every link gets a new frame, so new MAC addresses, and every router takes 1 from the TTL. The destination IP stays the same.' },
+        { q: 'A frame leaves your laptop over Wi-Fi on its way to GitHub Pages. Whose MAC address is its destination?', options: ['The GitHub Pages server’s', 'Your home router’s', 'The DNS resolver’s'], a: 1,
+          why: 'A frame only travels on one link. The next device is your home router, which builds a new frame for the next link.' },
+        { q: 'In which TCP/IP layer is the port number?', options: ['Link', 'Internet', 'Transport'], a: 2,
+          why: 'TCP and UDP carry the ports, which say which program on the computer gets the data.' },
+        { q: 'Why do books disagree about the OSI layer of TLS?', options: ['Because OSI is wrong', 'Because TLS does jobs of several OSI layers, and OSI is a map, not how the internet is built', 'Because TLS is a link-layer protocol'], a: 1,
+          why: 'The internet is built on the four TCP/IP layers. OSI is a vocabulary; real protocols do not always fit its boxes.' },
+      ] },
+      { type: 'takeaways', items: [
+        'TCP/IP has four layers: link, internet, transport, application. Each solves one problem and reads only its own header.',
+        'Going down, each layer adds a header (encapsulation); going up, each removes its own.',
+        'MAC addresses change on every link and the TTL drops at every router; the IP addresses stay, except where NAT rewrites them.',
+        'Headers cost bytes: 14 + 20 + 20 or more for Ethernet, IP and TCP.',
+        'OSI has seven layers and is the shared vocabulary (“layer 2”, “layer 7”); TCP/IP is how the internet is built.',
       ] },
     ],
   },
@@ -16649,8 +17000,8 @@ function renderOverview() {
     </div>
   </section>
 
-  <h2>Four levels</h2>
-  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Levels 1 to 3 begin with HTML, move on to CSS, then add JavaScript, and end with a project; Level 3 also teaches TypeScript. Level 4 leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>).</p>
+  <h2>Five levels</h2>
+  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Levels 1 to 3 begin with HTML, move on to CSS, then add JavaScript, and end with a project; Level 3 also teaches TypeScript. Level 4 leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>). Level 5 goes under the hood: how the internet really carries your pages, from layers and IP addresses to TCP packets and encryption, with live 3D models you can turn and step through.</p>
   <div class="levels">${levels}</div>
 
   <h2>Start here: how a chapter works</h2>
@@ -16715,6 +17066,8 @@ function renderBlock(b) {
     case 'buildalong': return `<div class="ba" data-rt="${rt(b)}"></div>`;
     case 'exercise': return `<div class="ex" data-rt="${rt(b)}"></div>`;
     case 'local': return `<div class="lx" data-rt="${rt(b)}"></div>`;
+    case 'header': return `<figure class="hd" data-rt="${rt(b)}"></figure>`;
+    case 'netmodel': return `<section class="nm" data-rt="${rt(b)}" aria-label="${esc(b.title || 'Live model')}"></section>`;
     case 'quiz': return `<section class="quiz" data-rt="${rt(b)}"></section>`;
     case 'phones': return renderPhones(b);
     case 'boxmodel': return `<figure class="bm-fig"><div class="bm" role="img" aria-label="The box model: margin outside, then border, then padding, then the content in the middle.">
@@ -17566,6 +17919,951 @@ function mountQuiz(el, b) {
   });
 }
 
+/* Things to undo when the page changes (3D scenes, observers) */
+const CLEANUP = [];
+
+/* ============================================================
+   Level 5 · How the internet works
+   1. Real frames, byte by byte (with correct checksums), and the header diagram block.
+   2. The live 3D packet model (three.js, loaded only on these pages) and its ladder view.
+   ============================================================ */
+const NET = (() => {
+  const ip4 = (s) => s.split('.').map(Number);
+  const macB = (s) => s.split(':').map((h) => parseInt(h, 16));
+  const u16 = (n) => [(n >> 8) & 255, n & 255];
+  const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+  const hexB = (s) => (s.replace(/[^0-9a-f]/gi, '').match(/../g) || []).map((h) => parseInt(h, 16));
+  /* The internet checksum (RFC 1071): 16-bit ones' complement of the ones' complement sum */
+  const checksum = (bytes) => {
+    let s = 0;
+    for (let i = 0; i < bytes.length; i += 2) s += (bytes[i] << 8) + (bytes[i + 1] || 0);
+    while (s >> 16) s = (s & 0xffff) + (s >> 16);
+    return (~s) & 0xffff;
+  };
+  /* TCP checksum: over a pseudo-header (addresses, protocol, length), the header and the data */
+  const tcpChecksum = (seg, src, dst) => {
+    const copy = [...seg]; copy[16] = 0; copy[17] = 0;
+    return checksum([...src, ...dst, 0, 6, ...u16(copy.length), ...copy]);
+  };
+  function build(s) {
+    const opts = hexB(s.tcp.options || '');
+    const data = [...(s.data || '')].map((c) => c.charCodeAt(0));
+    const off = 5 + opts.length / 4;
+    const t = s.tcp;
+    const seg = [...u16(t.sport), ...u16(t.dport), ...u32(t.seq), ...u32(t.ack), off << 4, t.flags, ...u16(t.win), 0, 0, 0, 0, ...opts, ...data];
+    const src = ip4(s.ip.src), dst = ip4(s.ip.dst);
+    const c = tcpChecksum(seg, src, dst); seg[16] = c >> 8; seg[17] = c & 255;
+    const ip = [0x45, 0, ...u16(20 + seg.length), ...u16(s.ip.id), ...u16(s.ip.df ? 0x4000 : 0), s.ip.ttl, 6, 0, 0, ...src, ...dst];
+    const ic = checksum(ip); ip[10] = ic >> 8; ip[11] = ic & 255;
+    const eth = [...macB(s.eth.dst), ...macB(s.eth.src), ...u16(0x0800)];
+    const bytes = [...eth, ...ip, ...seg];
+    const layers = [
+      { key: 'eth', start: 0, len: 14 },
+      { key: 'ipv4', start: 14, len: 20 },
+      { key: 'tcp', start: 34, len: off * 4 },
+    ];
+    if (data.length) layers.push({ key: 'http', start: 34 + off * 4, len: data.length });
+    return { bytes, layers, meta: s.meta || {} };
+  }
+  const SAMPLES = {
+    /* A real-looking SYN from a laptop (Linux) to GitHub Pages: options MSS, SACK permitted, timestamps, NOP, window scale */
+    syn: () => build({
+      eth: { dst: '02:1a:2b:3c:4d:5e', src: '02:aa:bb:cc:dd:01' },
+      ip: { src: '192.168.1.20', dst: '185.199.108.153', ttl: 64, id: 0x5c1e, df: true },
+      tcp: { sport: 52814, dport: 443, seq: 0x8a3f91c2, ack: 0, flags: 0x02, win: 64240, options: '020405b4 0402 080a 3a6f1c45 00000000 01 030307' },
+      meta: { syn: true },
+    }),
+    /* A plain-HTTP request in an open connection: PSH+ACK, NOP NOP timestamps, a scaled window */
+    get: () => build({
+      eth: { dst: '02:1a:2b:3c:4d:5e', src: '02:aa:bb:cc:dd:01' },
+      ip: { src: '192.168.1.20', dst: '185.199.108.153', ttl: 64, id: 0x5c1f, df: true },
+      tcp: { sport: 52816, dport: 80, seq: 0x1b0c4e22, ack: 0x6e2d5a11, flags: 0x18, win: 502, options: '0101 080a 3a6f1d02 9c41b7e0' },
+      data: 'GET /CssSchool/ HTTP/1.1\r\nHost: gregory82gr.github.io\r\nUser-Agent: Mozilla/5.0\r\nAccept: text/html\r\n\r\n',
+      meta: { scale: 7 },
+    }),
+  };
+  return { SAMPLES, checksum, tcpChecksum, u16 };
+})();
+
+/* What each field means. bits = size; fmt = how to show the value; why(v, x) = one more sentence for this value. */
+const PORT_NAMES = { 53: 'DNS', 80: 'HTTP', 443: 'HTTPS (TLS)', 22: 'SSH', 25: 'SMTP' };
+const portText = (v) => (PORT_NAMES[v] ? `the well-known port of ${PORT_NAMES[v]}` : v >= 32768 ? 'a temporary (ephemeral) port that the operating system picked for this connection' : 'a registered port');
+const HD_FIELDS = {
+  eth: { name: 'Ethernet II frame header', short: 'Ethernet', fields: [
+    { k: 'dmac', s: 'Destination MAC', n: 'Destination MAC address', bits: 48, fmt: 'mac', d: 'The network card that must take this frame on <b>this link</b>. It is the next device, here your home router, <b>not</b> the server. Each router on the way builds a new frame with new MAC addresses.' },
+    { k: 'smac', s: 'Source MAC', n: 'Source MAC address', bits: 48, fmt: 'mac', d: 'The card that sent the frame, here your laptop. The first 3 bytes usually name the maker (the OUI); in this example the address is a locally administered one (second-lowest bit of the first byte is 1), as phones and laptops use for privacy.' },
+    { k: 'type', s: 'EtherType', n: 'EtherType', bits: 16, fmt: 'hex', d: 'What is inside the frame: <code>0x0800</code> IPv4, <code>0x86DD</code> IPv6, <code>0x0806</code> ARP.', why: (v) => (v === 0x0800 ? '0x0800: the payload is an IPv4 packet.' : '') },
+  ] },
+  ipv4: { name: 'IPv4 header (RFC 791)', short: 'IPv4', fields: [
+    { k: 'ver', s: 'Ver', n: 'Version', bits: 4, d: 'The IP version: 4. (An IPv6 header starts with 6 here.)' },
+    { k: 'ihl', s: 'IHL', n: 'Internet Header Length', bits: 4, d: 'The header length in 32-bit words.', why: (v) => `${v} × 4 = ${v * 4} bytes, so this header has no options.` },
+    { k: 'dscp', s: 'DSCP', n: 'Differentiated Services Code Point', bits: 6, d: 'A priority class that networks may use, for example for voice calls. 0 means normal “best effort”.' },
+    { k: 'ecn', s: 'ECN', n: 'Explicit Congestion Notification', bits: 2, d: 'Lets a busy router mark the packet instead of dropping it (RFC 3168). 00 means the sender does not use ECN.' },
+    { k: 'tlen', s: 'Total length', n: 'Total length', bits: 16, d: 'The size of the whole packet in bytes: IP header plus everything inside it.', why: (v, x) => `${v} bytes = 20 (IP) + ${v - 20} (TCP header and data).` },
+    { k: 'id', s: 'Identification', n: 'Identification', bits: 16, fmt: 'hex', d: 'A number shared by all the fragments of one packet, so they can be put back together.' },
+    { k: 'rf', s: '0', n: 'Reserved flag', bits: 1, d: 'Always 0.' },
+    { k: 'df', s: 'DF', n: 'Don’t Fragment', bits: 1, d: 'If 1, routers must not cut this packet into fragments. Too big? They drop it and send back an ICMP message, and the sender learns the path MTU (path MTU discovery). Modern TCP sets DF.' },
+    { k: 'mf', s: 'MF', n: 'More Fragments', bits: 1, d: '1 on every fragment except the last one.' },
+    { k: 'frag', s: 'Fragment offset', n: 'Fragment offset', bits: 13, d: 'Where this fragment belongs in the original packet, in units of 8 bytes. 0 for a packet that was not cut.' },
+    { k: 'ttl', s: 'TTL', n: 'Time To Live', bits: 8, d: 'A hop limit. Every router subtracts 1; when it reaches 0 the packet is dropped and an ICMP “Time Exceeded” message goes back. That stops packets from circling for ever, and <code>traceroute</code> uses it to find every router on the way.', why: (v) => (v === 64 ? '64 is where Linux, macOS, Android and iOS start; Windows starts at 128.' : '') },
+    { k: 'proto', s: 'Protocol', n: 'Protocol', bits: 8, d: 'What is inside: 6 = TCP, 17 = UDP, 1 = ICMP.', why: (v) => (v === 6 ? '6: the payload is a TCP segment.' : '') },
+    { k: 'hcs', s: 'Header checksum', n: 'Header checksum', bits: 16, fmt: 'hex', d: 'Checks the <b>header only</b>. Every router recomputes it, because it changes the TTL.', why: (v, x) => (NET.checksum(x.bytes.slice(x.l.start, x.l.start + 20)) === 0 ? '✓ Correct: the sum over the whole header gives 0xFFFF, as it must.' : '✗ Wrong: a router would drop this packet.') },
+    { k: 'src', s: 'Source address', n: 'Source IP address', bits: 32, fmt: 'ip', d: 'Who sent the packet.', why: (v) => (/^192\.168\./.test(v) ? 'A private address (192.168.0.0/16), used only inside your home network. Your home router replaces it with its public address on the way out (NAT).' : '') },
+    { k: 'dst', s: 'Destination address', n: 'Destination IP address', bits: 32, fmt: 'ip', d: 'Where the packet must go. Routers look only at this address to choose the next hop. It stays the same for the whole trip.', why: (v) => (v === '185.199.108.153' ? 'One of the four addresses of GitHub Pages (185.199.108–111.153). DNS gave it.' : '') },
+  ] },
+  tcp: { name: 'TCP header (RFC 9293)', short: 'TCP', fields: [
+    { k: 'sport', s: 'Source port', n: 'Source port', bits: 16, d: 'The port of the program that sent the segment.', why: (v) => `${v} is ${portText(v)}.` },
+    { k: 'dport', s: 'Destination port', n: 'Destination port', bits: 16, d: 'The port of the program that must receive it. Together, the two addresses and the two ports name exactly one connection.', why: (v) => `${v} is ${portText(v)}.` },
+    { k: 'seq', s: 'Sequence number', n: 'Sequence number', bits: 32, d: 'The number of the first data byte in this segment. TCP counts every byte it sends, so the receiver can put segments in order and find gaps.', why: (v, x) => (x.flag('SYN') ? 'In a SYN this is the <b>initial sequence number</b> (ISN). It is picked at random (RFC 6528), so attackers cannot guess it. The SYN itself counts as one byte.' : 'Wireshark shows it as a small relative number counted from the ISN.') },
+    { k: 'ack', s: 'Acknowledgment number', n: 'Acknowledgment number', bits: 32, d: 'When ACK is on: the next byte the sender expects to receive. It confirms every byte before it.', why: (v, x) => (x.flag('ACK') ? '' : 'ACK is off, so this field means nothing here and is 0.') },
+    { k: 'off', s: 'Offset', n: 'Data offset', bits: 4, d: 'The length of the TCP header in 32-bit words, so the receiver knows where the data starts. From 5 (20 bytes) to 15 (60 bytes).', why: (v) => `${v} × 4 = ${v * 4} bytes: 20 fixed + ${v * 4 - 20} of options.` },
+    { k: 'rsv', s: 'Rsv', n: 'Reserved', bits: 4, d: 'Kept for the future; must be 0.' },
+    { k: 'CWR', s: 'C', n: 'CWR flag · Congestion Window Reduced', bits: 1, flag: 1, d: 'The sender has slowed down after an ECN warning (RFC 3168).' },
+    { k: 'ECE', s: 'E', n: 'ECE flag · ECN-Echo', bits: 1, flag: 1, d: 'Tells the other side that a router marked congestion. In a SYN, ECE and CWR together ask to use ECN.' },
+    { k: 'URG', s: 'U', n: 'URG flag · Urgent', bits: 1, flag: 1, d: 'The urgent pointer is in use. Almost never used today.' },
+    { k: 'ACK', s: 'A', n: 'ACK flag · Acknowledgment', bits: 1, flag: 1, d: 'The acknowledgment number is valid. On in every segment except the very first SYN.' },
+    { k: 'PSH', s: 'P', n: 'PSH flag · Push', bits: 1, flag: 1, d: 'Pass the data to the application now, do not wait for more.' },
+    { k: 'RST', s: 'R', n: 'RST flag · Reset', bits: 1, flag: 1, d: 'Abort the connection at once. A computer also answers RST when nothing listens on the port.' },
+    { k: 'SYN', s: 'S', n: 'SYN flag · Synchronize', bits: 1, flag: 1, d: 'Start a connection and set the first sequence number. Only in the first segment from each side.' },
+    { k: 'FIN', s: 'F', n: 'FIN flag · Finish', bits: 1, flag: 1, d: 'The sender has no more data. This starts a polite close.' },
+    { k: 'win', s: 'Window', n: 'Window', bits: 16, d: 'How many more bytes the sender of this segment can receive right now (flow control). A slow receiver makes it smaller.', why: (v, x) => (x.flag('SYN') ? 'Never scaled in a SYN: 64,240 bytes = 44 × 1,460.' : x.meta.scale ? `Multiplied by 2^${x.meta.scale} = ${2 ** x.meta.scale}, as agreed in the handshake: ${(v * 2 ** x.meta.scale).toLocaleString('en-US')} bytes.` : '') },
+    { k: 'sum', s: 'Checksum', n: 'Checksum', bits: 16, fmt: 'hex', d: 'Finds damaged segments. Computed over a pseudo-header (both IP addresses, the protocol and the TCP length), the TCP header and the data.', why: (v, x) => (x.tcpOk() ? '✓ Correct for this segment and these IP addresses.' : '✗ Wrong: the receiver would drop this segment.') },
+    { k: 'urg', s: 'Urgent pointer', n: 'Urgent pointer', bits: 16, d: 'Only used with URG. Here 0.' },
+    { k: 'opt', s: 'Options', n: 'Options', bits: 0, d: 'Extra settings, most of them only in the SYN and SYN-ACK.' },
+  ] },
+};
+
+/* Read n bits (up to 32) from a bit position */
+function hdBits(bytes, start, n) {
+  let v = 0;
+  for (let i = 0; i < n; i++) { const b = start + i; v = v * 2 + ((bytes[b >> 3] >> (7 - (b & 7))) & 1); }
+  return v;
+}
+function hdOptions(o) {
+  const out = [];
+  for (let i = 0; i < o.length;) {
+    const kind = o[i];
+    if (kind === 0) { out.push('End of options'); break; }
+    if (kind === 1) { out.push('<b>NOP</b> (1 byte): padding, so the next option starts on a 4-byte line'); i++; continue; }
+    const len = o[i + 1], v = o.slice(i + 2, i + len);
+    const num = v.reduce((a, b) => a * 256 + b, 0);
+    if (kind === 2) out.push(`<b>MSS ${num}</b> (4 bytes): the largest data part I can take in one segment. 1460 = 1500 (Ethernet MTU) − 20 (IP) − 20 (TCP).`);
+    else if (kind === 3) out.push(`<b>Window scale ${num}</b> (3 bytes): multiply my window by 2^${num} = ${2 ** num}, so it can go above 65,535 bytes (RFC 7323).`);
+    else if (kind === 4) out.push('<b>SACK permitted</b> (2 bytes): I can tell you exactly which pieces arrived, so only the missing ones are sent again (RFC 2018).');
+    else if (kind === 8) out.push(`<b>Timestamps</b> (10 bytes): my clock ${v.slice(0, 4).reduce((a, b) => a * 256 + b, 0)} and the echo of yours ${v.slice(4).reduce((a, b) => a * 256 + b, 0)}, to measure the round trip time (RFC 7323).`);
+    else out.push(`Option ${kind} (${len} bytes)`);
+    i += len || 1;
+  }
+  return out;
+}
+const HD_MEANING = (f) => {
+  const on = (n) => (f & { CWR: 128, ECE: 64, URG: 32, ACK: 16, PSH: 8, RST: 4, SYN: 2, FIN: 1 }[n]) !== 0;
+  if (on('SYN') && (on('FIN') || on('RST'))) return 'Not valid: no real TCP sends SYN together with FIN or RST. Firewalls drop such segments, because port scanners use them.';
+  if (on('SYN') && on('ACK')) return 'SYN + ACK: the server accepts the new connection. Step 2 of the three-way handshake.';
+  if (on('SYN')) return `SYN: a client asks to open a connection. Step 1 of the three-way handshake.${on('ECE') && on('CWR') ? ' With ECE and CWR it also asks to use ECN.' : ''}`;
+  if (on('RST')) return 'RST: the connection is aborted at once. It is also the answer from a port where nothing listens.';
+  if (on('FIN')) return `FIN${on('ACK') ? ' + ACK' : ''}: the sender has no more data. One direction of the connection closes.${on('ACK') ? '' : ' Without ACK it is not valid in an open connection.'}`;
+  if (!on('ACK')) return 'No ACK: after the handshake every segment must carry ACK, so this is not valid. Scanners send such odd segments to probe ports.';
+  if (on('PSH')) return 'PSH + ACK: a segment with data that the receiver should pass to the application at once.';
+  return 'ACK: a plain acknowledgment, or data without the push hint.';
+};
+
+/* The header diagram block: { type: 'header', sample: 'syn' | 'get', show: 'tcp', toggles: true, title } */
+function mountHeader(el, b) {
+  const x = NET.SAMPLES[b.sample]();
+  x.flag = (n) => (x.bytes[x.layerOf('tcp').start + 13] & { CWR: 128, ECE: 64, URG: 32, ACK: 16, PSH: 8, RST: 4, SYN: 2, FIN: 1 }[n]) !== 0;
+  x.layerOf = (k) => x.layers.find((l) => l.key === k);
+  const ip = () => x.layerOf('ipv4').start;
+  x.tcpOk = () => { const t = x.layerOf('tcp'); const seg = x.bytes.slice(t.start); const src = x.bytes.slice(ip() + 12, ip() + 16), dst = x.bytes.slice(ip() + 16, ip() + 20); return NET.tcpChecksum(seg, src, dst) === hdBits(x.bytes, (t.start + 16) * 8, 16); };
+  let cur = x.layerOf(b.show || 'tcp') ? (b.show || 'tcp') : x.layers[0].key;
+  let sel = null;
+  let W = 32;
+  const uid = 'hd' + Math.random().toString(36).slice(2, 8);
+  const COL = { eth: 'link', ipv4: 'inet', tcp: 'trans', http: 'app' };
+  el.innerHTML = `<div class="hd-head"><span class="hd-title">🔬 ${esc(b.title || 'Inside a real frame')}</span><span class="hd-size">${x.bytes.length} bytes on the wire</span></div>
+    <div class="hd-bar" role="tablist" aria-label="Layers of this frame, outside first">${x.layers.map((l) => `<button role="tab" type="button" class="hd-tab c-${COL[l.key]}" id="${uid}-t-${l.key}" data-k="${l.key}" aria-controls="${uid}-p" style="flex-grow:${l.len}"><b>${l.key === 'http' ? 'HTTP data' : HD_FIELDS[l.key].short}</b><small>${l.len} B</small></button>`).join('')}</div>
+    <div class="hd-panel" id="${uid}-p" role="tabpanel"></div>
+    <div class="hd-info" aria-live="polite"></div>
+    ${b.toggles ? `<fieldset class="hd-flags"><legend>Try the flags: switch them and watch the bytes and the checksum change</legend>${['CWR', 'ECE', 'URG', 'ACK', 'PSH', 'RST', 'SYN', 'FIN'].map((f) => `<label><input type="checkbox" data-f="${f}"> ${f}</label>`).join('')}<p class="hd-mean" aria-live="polite"></p></fieldset>` : ''}
+    <details class="hd-hexbox"><summary>The same frame as bytes (hexadecimal), as Wireshark shows it</summary><div class="hd-hex" role="img" aria-label="${x.bytes.length} bytes in hexadecimal, coloured by layer"></div></details>`;
+  const panel = $('.hd-panel', el), info = $('.hd-info', el), hex = $('.hd-hex', el);
+
+  const fieldsOf = (k) => {
+    const l = x.layerOf(k);
+    let pos = 0;
+    return HD_FIELDS[k].fields.map((f) => {
+      let bits = f.bits;
+      if (f.k === 'opt') bits = (l.len - 20) * 8;
+      const o = { ...f, bits, bit: l.start * 8 + pos };
+      pos += bits;
+      return o;
+    }).filter((f) => f.bits > 0);
+  };
+  const valueOf = (f) => {
+    const B = x.bytes;
+    if (f.fmt === 'mac') return B.slice(f.bit / 8, f.bit / 8 + 6).map((v) => v.toString(16).padStart(2, '0')).join(':');
+    if (f.fmt === 'ip') return B.slice(f.bit / 8, f.bit / 8 + 4).join('.');
+    if (f.k === 'opt') return null;
+    return hdBits(B, f.bit, f.bits);
+  };
+  const show = (f, v) => {
+    if (v === null) return '';
+    if (typeof v === 'string') return v;
+    if (f.fmt === 'hex') return '0x' + v.toString(16).toUpperCase().padStart(Math.ceil(f.bits / 4), '0');
+    if (f.flag) return v ? '1 (on)' : '0 (off)';
+    if (f.bits < 8) return `${v} (binary ${v.toString(2).padStart(f.bits, '0')})`;
+    return v.toLocaleString('en-US');
+  };
+
+  function drawPanel() {
+    el.querySelectorAll('.hd-tab').forEach((t) => { const on = t.dataset.k === cur; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+    panel.setAttribute('aria-labelledby', `${uid}-t-${cur}`);
+    if (cur === 'http') {
+      const l = x.layerOf('http');
+      const text = String.fromCharCode(...x.bytes.slice(l.start, l.start + l.len));
+      panel.innerHTML = `<pre class="hd-http" tabindex="0">${esc(text).replace(/\r\n/g, '<span class="crlf" aria-label="CR LF">␍␊</span>\n')}</pre>
+        <p class="hd-note">The application data: plain text. Each line ends with the two bytes CR LF (␍␊, 0x0D 0x0A). The empty line at the end tells the server that the headers are over. With HTTPS this part would be encrypted, and nobody on the way could read it.</p>`;
+      sel = null; drawInfo(); drawHex();
+      return;
+    }
+    const fs = fieldsOf(cur);
+    const l = x.layerOf(cur);
+    let col = 0, html = '';
+    const rows = [];
+    for (const f of fs) {
+      let left = f.bits, first = true;
+      while (left > 0) {
+        if (col === 0) rows.push([]);
+        const take = Math.min(left, W - col);
+        rows[rows.length - 1].push({ f, take, first, cont: left !== f.bits });
+        col = (col + take) % W; left -= take; first = false;
+      }
+    }
+    const ruler = Array.from({ length: W }, (_, i) => `<span>${i % 8 === 0 ? i : ''}</span>`).join('');
+    html += `<div class="hd-grid" style="--w:${W}"><div class="hd-off" aria-hidden="true">byte</div><div class="hd-ruler" aria-hidden="true">${ruler}</div>`;
+    rows.forEach((r, ri) => {
+      html += `<div class="hd-off" aria-hidden="true">${(ri * W) / 8}</div><div class="hd-row">`;
+      for (const p of r) {
+        const v = valueOf(p.f);
+        const label = p.f.flag ? p.f.s : p.f.s + (p.cont ? ' (cont.)' : '');
+        const val = p.f.k === 'opt' ? `${(p.f.bits / 8)} bytes` : p.f.flag || (p.f.bits < 8 && p.f.fmt !== 'hex') ? String(v) : p.take < 6 ? '' : show(p.f, v);
+        const cls = `hd-f c-${COL[cur]}${p.f.flag ? ' flag' : ''}${p.f.flag && v ? ' on' : ''}${sel === p.f.k ? ' sel' : ''}`;
+        html += p.first
+          ? `<button type="button" class="${cls}" style="grid-column:span ${p.take}" data-f="${p.f.k}" aria-pressed="${sel === p.f.k}">${p.f.flag ? `<span class="hd-n" aria-hidden="true">${esc(label)}</span><span class="sr-only">${esc(p.f.k)} flag </span>` : `<span class="hd-n">${esc(label)}</span>`}${val !== '' ? `<span class="hd-v">${esc(val)}</span>` : ''}<span class="sr-only">, ${p.f.bits} bit${p.f.bits > 1 ? 's' : ''}</span></button>`
+          : `<div class="${cls}" style="grid-column:span ${p.take}" data-f="${p.f.k}" aria-hidden="true"><span class="hd-n">${esc(label)}</span></div>`;
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+    panel.innerHTML = `<p class="hd-cap">${HD_FIELDS[cur].name}: ${l.len} bytes, drawn ${W} bits per row, as in the RFC. Tap a field.</p>` + html;
+    panel.querySelectorAll('[data-f]').forEach((n) => n.addEventListener('click', () => { sel = n.dataset.f; drawPanel(); const btn = panel.querySelector(`button[data-f="${sel}"]`); if (btn && n !== btn) btn.focus(); }));
+    drawInfo(); drawHex();
+  }
+  function drawInfo() {
+    if (!sel || cur === 'http') {
+      info.innerHTML = cur === 'http' ? '' : `<p class="hd-hint">${cur === 'eth' ? 'On the wire the network card also sends a preamble before the frame and a 4-byte checksum (FCS, a CRC-32) after it. Captures usually do not show them. On Wi-Fi the frame is an 802.11 frame; the card turns it into this form for you.' : cur === 'ipv4' ? 'Routers read this header, and only this header, to move the packet one hop closer.' : 'Only the two computers at the ends read this header. Routers on the way do not look inside it.'}</p>`;
+      return;
+    }
+    const f = fieldsOf(cur).find((q) => q.k === sel);
+    const v = valueOf(f);
+    const byteA = Math.floor(f.bit / 8) - x.layerOf(cur).start, byteB = Math.floor((f.bit + f.bits - 1) / 8) - x.layerOf(cur).start;
+    const extra = f.why ? f.why(v, { ...x, l: x.layerOf(cur) }) : '';
+    const opts = f.k === 'opt' ? `<ul class="hd-opts">${hdOptions(x.bytes.slice(f.bit / 8, f.bit / 8 + f.bits / 8)).map((o) => `<li>${o}</li>`).join('')}</ul>` : '';
+    info.innerHTML = `<h3>${esc(f.n)} <span>${f.bits} bit${f.bits > 1 ? 's' : ''} · byte${byteA === byteB ? ` ${byteA}` : `s ${byteA}–${byteB}`} of the ${HD_FIELDS[cur].short} header</span></h3>
+      ${v !== null ? `<p class="hd-val">Value: <b>${esc(show(f, v))}</b></p>` : ''}<p>${f.d}</p>${extra ? `<p class="hd-why">${extra}</p>` : ''}${opts}`;
+  }
+  function drawHex() {
+    const per = W === 32 ? 16 : 8;
+    let fb = [-1, -1];
+    if (sel && cur !== 'http') { const f = fieldsOf(cur).find((q) => q.k === sel); fb = [Math.floor(f.bit / 8), Math.floor((f.bit + f.bits - 1) / 8)]; }
+    const lay = (i) => x.layers.find((l) => i >= l.start && i < l.start + l.len);
+    let h = '';
+    for (let r = 0; r < x.bytes.length; r += per) {
+      h += `<div class="hx-row"><span class="hx-off">${r.toString(16).padStart(4, '0')}</span>`;
+      for (let i = r; i < Math.min(r + per, x.bytes.length); i++) {
+        const l = lay(i);
+        h += `<span class="hx c-${COL[l.key]}${i >= fb[0] && i <= fb[1] ? ' sel' : ''}" data-i="${i}">${x.bytes[i].toString(16).padStart(2, '0')}</span>`;
+      }
+      h += '</div>';
+    }
+    hex.innerHTML = h;
+  }
+  hex.addEventListener('click', (e) => {
+    const s = e.target.closest('.hx'); if (!s) return;
+    const i = +s.dataset.i; const l = x.layers.find((q) => i >= q.start && i < q.start + q.len);
+    cur = l.key;
+    if (cur !== 'http') { const f = fieldsOf(cur).find((q) => i * 8 + 7 >= q.bit && i * 8 < q.bit + q.bits); sel = f ? f.k : null; }
+    drawPanel();
+  });
+  const tabs = [...el.querySelectorAll('.hd-tab')];
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => { if (cur !== t.dataset.k) { cur = t.dataset.k; sel = null; drawPanel(); } });
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click();
+    });
+  });
+  if (b.toggles) {
+    const t = x.layerOf('tcp');
+    const boxes = [...el.querySelectorAll('.hd-flags input')];
+    const sync = () => {
+      const f = x.bytes[t.start + 13];
+      boxes.forEach((c) => { c.checked = (f & { CWR: 128, ECE: 64, URG: 32, ACK: 16, PSH: 8, RST: 4, SYN: 2, FIN: 1 }[c.dataset.f]) !== 0; });
+      $('.hd-mean', el).textContent = HD_MEANING(f);
+    };
+    boxes.forEach((c) => c.addEventListener('change', () => {
+      const m = { CWR: 128, ECE: 64, URG: 32, ACK: 16, PSH: 8, RST: 4, SYN: 2, FIN: 1 }[c.dataset.f];
+      x.bytes[t.start + 13] = c.checked ? x.bytes[t.start + 13] | m : x.bytes[t.start + 13] & ~m;
+      /* the sender would compute a new checksum, so we do too */
+      const seg = x.bytes.slice(t.start);
+      const cs = NET.tcpChecksum(seg, x.bytes.slice(ip() + 12, ip() + 16), x.bytes.slice(ip() + 16, ip() + 20));
+      x.bytes[t.start + 16] = cs >> 8; x.bytes[t.start + 17] = cs & 255;
+      sync();
+      if (cur === 'tcp') drawPanel(); else drawHex();
+    }));
+    sync();
+  }
+  const ro = new ResizeObserver(() => { const w = el.clientWidth < 600 ? 16 : 32; if (w !== W) { W = w; drawPanel(); } });
+  W = el.clientWidth && el.clientWidth < 600 ? 16 : 32;
+  ro.observe(el);
+  CLEANUP.push(() => ro.disconnect());
+  drawPanel();
+}
+
+/* ---------- The live packet model: the network, the scenarios, the player ---------- */
+const NM_NODES = {
+  c: { name: 'Your laptop', sub: '192.168.1.20 · Wi-Fi', kind: 'host', x: -7, z: 0 },
+  r1: { name: 'Home router', sub: 'NAT · public 203.0.113.7', kind: 'router', x: -3.5, z: 0 },
+  r2: { name: 'ISP router', sub: 'your internet provider', kind: 'router', x: 0, z: 0 },
+  r3: { name: 'Backbone router', sub: 'between networks', kind: 'router', x: 3.5, z: 0 },
+  s: { name: 'GitHub Pages', sub: '185.199.108.153 · CDN edge', kind: 'host', x: 7, z: 0 },
+  d: { name: 'DNS resolver', sub: '198.51.100.53', kind: 'host', x: 0, z: -4.6 },
+};
+const NM_INFO = {
+  c: 'Your laptop runs all four layers. The browser is the application; the operating system does TCP and IP; the Wi-Fi card does the link layer.',
+  r1: 'Your home router is a router, a Wi-Fi access point and a NAT box in one. NAT (network address translation) swaps your private address 192.168.1.20 for the one public address your provider gave you, and remembers the port, so answers find their way back.',
+  r2: 'Your provider’s router. Like every router it reads only the IP header, looks up the destination in its routing table, takes 1 from the TTL and sends the packet on. It never opens the TCP segment inside.',
+  r3: 'A router in the core of the internet, where networks meet. A real trip crosses 10 to 20 routers like this one; the model shows three.',
+  s: 'GitHub Pages runs on a CDN (content delivery network): many servers around the world share the same addresses (anycast), and the one nearest to you answers. It runs all four layers, like your laptop.',
+  d: 'The DNS resolver of your provider. It turns names into IP addresses, asks other DNS servers when it does not know, and keeps answers for a while (chapter 84).',
+};
+const NM_LINKS = [['c', 'r1', 'wifi'], ['r1', 'r2'], ['r2', 'r3'], ['r3', 's'], ['r2', 'd']];
+const NM_MACS = { 'c>r1': '02:aa:bb:cc:dd:01', 'r1>c': '02:1a:2b:3c:4d:5e', 'r1>r2': '02:1a:2b:3c:4d:5f', 'r2>r1': '02:5c:10:00:00:01', 'r2>r3': '02:5c:10:00:00:02', 'r2>d': '02:5c:10:00:00:03', 'r3>r2': '02:7e:20:00:00:01', 'r3>s': '02:7e:20:00:00:02', 's>r3': '02:9d:30:00:00:01', 'd>r2': '02:3b:40:00:00:01' };
+const NM_ROUTES = { 'c>s': ['c', 'r1', 'r2', 'r3', 's'], 'c>d': ['c', 'r1', 'r2', 'd'] };
+const nmRoute = (a, b) => NM_ROUTES[a + '>' + b] || [...NM_ROUTES[b + '>' + a]].reverse();
+const NM_COLORS = { app: { HTTP: '#f2b233', DNS: '#20b2a2', TLS: '#e0529c' }, TCP: '#3d7bf0', UDP: '#f07b3d', ip: '#2fa86b', eth: '#8e6cef' };
+const NM_LAYER_Y = { link: 0.35, internet: 1.05, transport: 1.75, application: 2.45 };
+const NM_FRONT = 1.0; /* packets travel just in front of the towers, so they are always visible */
+
+/* Scenarios. Sequence and acknowledgment numbers are relative, as Wireshark shows them. Sizes are typical. */
+const NM_SCENES = {
+  journey: () => {
+    const toS = (o) => ({ from: 'c', to: 's', ttl: 64, ...o });
+    const toC = (o) => ({ from: 's', to: 'c', ttl: 64, ...o });
+    const tcpC = (seq, ack, flags, len, extra = {}) => ({ p: 'TCP', sport: 52814, dport: 443, seq, ack, flags, len, ...extra });
+    const tcpS = (seq, ack, flags, len, extra = {}) => ({ p: 'TCP', sport: 443, dport: 52814, seq, ack, flags, len, ...extra });
+    return { lanes: ['c', 'd', 's'], events: [
+      { local: 'c', label: 'Check the caches', text: 'Before any packet, the browser looks in its caches. On a second visit, Web School’s service worker answers from the cache and the network is not used at all. Here we follow a <b>first visit</b> to <code>https://gregory82gr.github.io/CssSchool/</code>.' },
+      { from: 'c', to: 'd', ttl: 64, label: 'DNS query', text: 'The browser needs an IP address, not a name. It asks the DNS resolver over <b>UDP</b>, port 53: one small packet, no connection first.', tr: { p: 'UDP', sport: 53124, dport: 53, len: 39 }, app: { name: 'DNS', text: 'Query: the A record (IPv4 address) of gregory82gr.github.io' } },
+      { from: 'd', to: 'c', ttl: 64, label: 'DNS answer', text: 'The answer: <b>185.199.108.153</b> (GitHub Pages has four such addresses), with a time to live that says how long it may be kept.', tr: { p: 'UDP', sport: 53, dport: 53124, len: 103 }, app: { name: 'DNS', text: 'Answer: gregory82gr.github.io is 185.199.108.153' } },
+      toS({ label: 'SYN · seq 0', text: 'TCP opens a connection with the <b>three-way handshake</b>. The SYN carries the client’s starting sequence number and options such as MSS 1460. It carries no data.', tr: tcpC(0, null, ['SYN'], 0, { win: 64240 }) }),
+      toC({ label: 'SYN-ACK · seq 0 ack 1', text: 'The server agrees: its own starting number, and <b>ack 1</b>, because the SYN counts as one byte.', tr: tcpS(0, 1, ['SYN', 'ACK'], 0, { win: 65535 }) }),
+      toS({ label: 'ACK · seq 1 ack 1', text: 'The client confirms. One round trip has passed and the connection is open in both directions.', tr: tcpC(1, 1, ['ACK'], 0) }),
+      toS({ label: 'TLS ClientHello · 517 B', text: 'Now <b>TLS</b> sets up encryption (chapter 88). The ClientHello lists TLS versions and ciphers and sends a key share. The site name (SNI) is still readable here.', tr: tcpC(1, 1, ['PSH', 'ACK'], 517), app: { name: 'TLS', text: 'ClientHello: TLS 1.3, key share, server name gregory82gr.github.io' } }),
+      toC({ label: 'ServerHello… · 1460 B', text: 'The server answers with its key share, then its certificate and Finished, already encrypted. About 4 KB: more than one segment can carry, so three segments follow each other.', tr: tcpS(1, 518, ['ACK'], 1460), app: { name: 'TLS', text: 'ServerHello, then encrypted: certificate (part 1)' } }),
+      toC({ label: 'TLS, part 2 · 1460 B', text: 'Segment 2 of the server’s flight. Its sequence number is 1 + 1460 = 1461: each segment says where its bytes belong.', tr: tcpS(1461, 518, ['ACK'], 1460), app: { name: 'TLS', text: 'Certificate (part 2), encrypted' } }),
+      toC({ label: 'TLS, part 3 · 1158 B', text: 'The last part, with PSH: “hand this to the application now”.', tr: tcpS(2921, 518, ['PSH', 'ACK'], 1158), app: { name: 'TLS', text: 'Certificate verify and Finished, encrypted' } }),
+      toS({ label: 'Finished + GET · 480 B', text: 'The client checks the certificate, finishes TLS and, in the same flight, sends the HTTP request. Its <b>ack 4079</b> confirms all 4,078 bytes of the server. From now on everything is encrypted: routers see only the IP and TCP headers.', tr: tcpC(518, 4079, ['PSH', 'ACK'], 480), app: { name: 'TLS', text: 'Finished, then GET /CssSchool/ (HTTP/2, encrypted)' } }),
+      toC({ label: '200 OK · part 1 · 1460 B', text: 'The answer starts: status <b>200</b>, headers, and the first bytes of index.html, encrypted.', tr: tcpS(4079, 998, ['ACK'], 1460), app: { name: 'TLS', text: 'HTTP/2 200, index.html (part 1), encrypted' } }),
+      toC({ label: 'index.html · part 2', text: 'The next 1,460 bytes: seq 4079 + 1460 = 5539.', tr: tcpS(5539, 998, ['ACK'], 1460), app: { name: 'TLS', text: 'index.html (part 2), encrypted' } }),
+      toS({ label: 'ACK 6999', text: 'TCP does not confirm every segment: usually one ACK for every second full segment (delayed ACK). <b>ack 6999</b> means “I have everything up to byte 6998, send 6999 next”.', tr: tcpC(998, 6999, ['ACK'], 0) }),
+      toC({ label: 'index.html · part 3', text: 'The server does not wait for each ACK: it may have many bytes “in flight”, up to the window (chapter 86).', tr: tcpS(6999, 998, ['ACK'], 1460), app: { name: 'TLS', text: 'index.html (part 3), encrypted' } }),
+      toC({ label: 'index.html · part 4', text: 'And the next part.', tr: tcpS(8459, 998, ['ACK'], 1460), app: { name: 'TLS', text: 'index.html (part 4), encrypted' } }),
+      toS({ label: 'ACK 9919', text: 'Everything up to byte 9918 arrived.', tr: tcpC(998, 9919, ['ACK'], 0) }),
+      { local: 'c', label: 'The page appears', text: 'index.html is about 2 MB, but it travels compressed, about 500 KB: some 340 segments of up to 1,460 bytes. The model showed the first few. The browser starts to draw before the last one arrives, and the connection stays open for the next requests (it closes later with FIN, chapter 86).' },
+    ] };
+  },
+  layers: () => ({ lanes: ['c', 's'], layers: true, events: [
+    { local: 'c', label: 'An open connection', text: 'The browser already has a TCP connection to port <b>80</b> (plain HTTP, no encryption), so we can read everything. Turn on <b>Show the layers</b> to watch every layer at work, and press Step or Play.' },
+    { from: 'c', to: 's', ttl: 64, label: 'GET /CssSchool/', text: 'One HTTP request goes down the layers of the laptop, across three routers, and up the layers of the server.', tr: { p: 'TCP', sport: 52816, dport: 80, seq: 1, ack: 1, flags: ['PSH', 'ACK'], len: 101 }, app: { name: 'HTTP', text: 'GET /CssSchool/ HTTP/1.1, Host: gregory82gr.github.io (101 bytes)' } },
+    { from: 's', to: 'c', ttl: 64, label: '301 Moved Permanently', text: 'GitHub Pages only serves HTTPS, so it answers with a redirect to the https:// address. The answer makes the same trip the other way.', tr: { p: 'TCP', sport: 80, dport: 52816, seq: 1, ack: 102, flags: ['PSH', 'ACK'], len: 162 }, app: { name: 'HTTP', text: 'HTTP/1.1 301 Moved Permanently, Location: https://gregory82gr.github.io/CssSchool/' } },
+    { local: 'c', label: 'Try again with HTTPS', text: 'The browser opens a new connection to port 443 and sets up TLS, as in the journey of chapter 82. Every packet makes the same trip through the same four layers.' },
+  ] }),
+};
+
+/* The packet as it is on one link: headers of every layer. Changes at routers (TTL, MACs, NAT). */
+function nmPacket(e) {
+  const src = e.from === 'c' ? '192.168.1.20' : e.from === 's' ? '185.199.108.153' : '198.51.100.53';
+  const dst = e.to === 'c' ? '203.0.113.7' : e.to === 's' ? '185.199.108.153' : '198.51.100.53';
+  return { app: e.app || null, tr: { ...e.tr }, ip: { src, dst, ttl: e.ttl, proto: e.tr.p === 'UDP' ? 17 : 6 }, eth: null };
+}
+const nmName = (k) => NM_NODES[k].name;
+const nmFlags = (f) => f.join(', ');
+const nmTrText = (t) => (t.p === 'UDP'
+  ? `UDP adds an 8-byte header: port ${t.sport} → ${t.dport}, length and checksum. No connection, no sequence numbers.`
+  : `TCP adds its header: port ${t.sport} → ${t.dport}, seq ${t.seq}${t.ack !== null ? `, ack ${t.ack}` : ''}, flags ${nmFlags(t.flags)}${t.win ? `, window ${t.win.toLocaleString('en-US')}` : ''}.`);
+
+/* The steps of one trip, with what each layer and each router does. Each step: where the packet goes and what changes. */
+function nmPlan(e, layers) {
+  const pk = nmPacket(e);
+  const path = nmRoute(e.from, e.to);
+  const P = (k, y) => [NM_NODES[k].x, y, NM_NODES[k].z + NM_FRONT];
+  const steps = [];
+  const L = NM_LAYER_Y;
+  const linkName = (a, b) => (a + b === 'cr1' || a + b === 'r1c' ? 'Wi-Fi' : 'Ethernet');
+  const frame = (a, b) => { pk.eth = { src: NM_MACS[a + '>' + b], dst: NM_MACS[b + '>' + a], link: linkName(a, b), from: a, to: b }; };
+  const isUDP = pk.tr.p === 'UDP';
+  const appWord = pk.app ? pk.app.name : null;
+  if (layers) {
+    steps.push({ to: P(e.from, L.application), dur: 0, shells: { core: !!pk.app }, log: pk.app ? `Application · ${appWord}: ${pk.app.text}.` : `Application · nothing to send: this ${e.tr.flags ? nmFlags(e.tr.flags) : ''} segment is made by TCP itself.` });
+    steps.push({ to: P(e.from, L.application), dur: 0.5 });
+    steps.push({ to: P(e.from, L.transport), dur: 0.55, shells: { tr: true }, log: `Transport · ${nmTrText(pk.tr)}` });
+    steps.push({ to: P(e.from, L.internet), dur: 0.55, shells: { ip: true }, log: `Internet · IP adds 20 bytes: ${pk.ip.src} → ${pk.ip.dst}, TTL ${pk.ip.ttl}, protocol ${pk.ip.proto} (${isUDP ? 'UDP' : 'TCP'}).` });
+    steps.push({ to: P(e.from, L.link), dur: 0.55, shells: { eth: true }, act: () => frame(path[0], path[1]), log: () => `Link · a ${pk.eth.link} frame to ${nmName(path[1])} (MAC ${pk.eth.dst}). The frame goes only to the next device, not to the server.` });
+  } else {
+    steps.push({ to: P(e.from, L.link), dur: 0, shells: { core: !!pk.app, tr: true, ip: true, eth: true }, act: () => frame(path[0], path[1]) });
+  }
+  for (let h = 1; h < path.length; h++) {
+    const k = path[h], prev = path[h - 1], next = path[h + 1];
+    steps.push({ to: P(k, L.link), dur: 0.95, travel: true });
+    if (NM_NODES[k].kind === 'router') {
+      const nat = k === 'r1';
+      const act = () => {
+        pk.ip.ttl -= 1;
+        if (nat && pk.ip.src === '192.168.1.20') pk.ip.src = '203.0.113.7';
+        else if (nat && pk.ip.dst === '203.0.113.7') pk.ip.dst = '192.168.1.20';
+      };
+      const natText = () => (!nat ? '' : pk.ip.src === '203.0.113.7' ? ' NAT: the source 192.168.1.20 becomes the public 203.0.113.7.' : ' NAT: the destination 203.0.113.7 becomes 192.168.1.20 again, from its table.');
+      if (layers) {
+        steps.push({ to: P(k, L.internet), dur: 0.45, shells: { eth: false }, router: k, act: () => { pk.eth = null; }, log: () => `${nmName(k)} · removes the frame and reads only the IP header: to ${pk.ip.dst}.` });
+        steps.push({ to: P(k, L.internet), dur: 0.5, act, log: () => `${nmName(k)} · TTL ${pk.ip.ttl + 1} → ${pk.ip.ttl}, new header checksum.${natText()}` });
+        steps.push({ to: P(k, L.link), dur: 0.45, shells: { eth: true }, act: () => frame(k, next), log: () => `${nmName(k)} · a new ${pk.eth.link} frame to ${nmName(next)}.` });
+      } else {
+        steps.push({ to: P(k, L.link), dur: 0.3, router: k, act: () => { act(); frame(k, next); } });
+      }
+    } else if (layers) {
+      steps.push({ to: P(k, L.internet), dur: 0.5, shells: { eth: false }, act: () => { pk.eth = null; }, log: () => `${nmName(k)} · Link: the frame is for my MAC address, so I remove it.` });
+      steps.push({ to: P(k, L.transport), dur: 0.5, shells: { ip: false }, log: () => `${nmName(k)} · Internet: ${pk.ip.dst} is my address, so I remove the IP header.` });
+      steps.push({ to: P(k, L.application), dur: 0.5, shells: { tr: false }, log: `${nmName(k)} · Transport: port ${pk.tr.dport} belongs to ${k === 'd' ? 'the DNS server' : k === 's' ? 'the web server' : 'the browser'}.${isUDP ? '' : pk.tr.flags.includes('SYN') ? ' A SYN: someone asks to open a connection.' : pk.tr.len === 0 ? ` An acknowledgment of everything before byte ${pk.tr.ack}.` : ` Bytes from seq ${pk.tr.seq} are the next ones I expected, so they are in order.`}` });
+      steps.push({ to: P(k, L.application), dur: 0.6, log: pk.app ? `${nmName(k)} · Application: ${appWord} reads the data.` : `${nmName(k)} · Application: nothing to read, TCP used this segment itself.` });
+      steps.push({ to: P(k, L.application), dur: 0, shells: { core: false }, end: true });
+    } else {
+      steps.push({ to: P(k, L.link), dur: 0.15, shells: { core: false, tr: false, ip: false, eth: false }, end: true });
+    }
+  }
+  return { pk, steps };
+}
+
+/* The headers of the packet, as text, for the panel beside the model */
+function nmPacketHTML(pk, shells) {
+  if (!pk) return '<p class="nm-empty">No packet on the way right now.</p>';
+  const row = (cls, name, val) => `<div class="nm-l ${cls}"><dt>${name}</dt><dd>${val}</dd></div>`;
+  const t = pk.tr;
+  let h = '<dl>';
+  if (shells.eth && pk.eth) h += row('c-link', `Link · ${pk.eth.link}`, `${pk.eth.src} → ${pk.eth.dst}<br><small>${nmName(pk.eth.from)} → ${nmName(pk.eth.to)}</small>`);
+  if (shells.ip) h += row('c-inet', 'Internet · IPv4', `${pk.ip.src} → ${pk.ip.dst}<br><small>TTL ${pk.ip.ttl} · protocol ${pk.ip.proto} (${t.p})</small>`);
+  if (shells.tr) h += row(t.p === 'UDP' ? 'c-udp' : 'c-trans', `Transport · ${t.p}`, `port ${t.sport} → ${t.dport}${t.p === 'TCP' ? `<br><small>seq ${t.seq}${t.ack !== null ? ` · ack ${t.ack}` : ''} · ${nmFlags(t.flags)}${t.win ? ` · window ${t.win.toLocaleString('en-US')}` : ''} · ${t.len} data bytes</small>` : `<br><small>${t.len} bytes of data</small>`}`);
+  if (shells.core && pk.app) h += row(pk.app.name === 'TLS' ? 'c-tls' : 'c-app', `Application · ${pk.app.name}`, esc(pk.app.text) + (pk.app.name === 'TLS' && /encrypted/.test(pk.app.text) ? '<br><small>Only the two ends can read this.</small>' : ''));
+  if (shells.tr && !pk.app) h += row('c-none', 'Application', '<small>No data: TCP itself made this segment.</small>');
+  return h + '</dl>';
+}
+
+/* ---------- The 3D scene (three.js, loaded on first use and kept by the service worker) ---------- */
+let threeLoading = null;
+const loadThree = () => (threeLoading ||= import('./vendor/three.min.js').catch((e) => { threeLoading = null; throw e; }));
+
+async function nmThree(canvas, api) {
+  const THREE = await loadThree();
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+  } catch (e) { return null; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a8, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(6, 12, 8); scene.add(sun);
+  const disposables = [];
+  const keep = (x) => { disposables.push(x); return x; };
+
+  /* text on a canvas, as a texture */
+  function textCanvas(lines, { size = 44, color = '#ffffff', bg = null, pad = 16, weight = 600 } = {}) {
+    const c = document.createElement('canvas');
+    const g = c.getContext('2d');
+    const fonts = lines.map((l, i) => `${i === 0 ? weight : 400} ${i === 0 ? size : Math.round(size * 0.72)}px system-ui, sans-serif`);
+    let w = 0;
+    lines.forEach((l, i) => { g.font = fonts[i]; w = Math.max(w, g.measureText(l).width); });
+    const lh = lines.map((_, i) => (i === 0 ? size : size * 0.72) * 1.25);
+    c.width = Math.ceil(w + pad * 2); c.height = Math.ceil(lh.reduce((a, b) => a + b, 0) + pad * 1.4);
+    if (bg) { g.fillStyle = bg; const r = Math.min(24, c.height / 2); g.beginPath(); g.roundRect(0, 0, c.width, c.height, r); g.fill(); }
+    let y = pad * 0.7;
+    lines.forEach((l, i) => { g.font = fonts[i]; g.fillStyle = i === 0 ? color : color; g.globalAlpha = i === 0 ? 1 : 0.85; g.textBaseline = 'top'; g.fillText(l, pad, y + (lh[i] - (i === 0 ? size : size * 0.72)) / 2); y += lh[i]; });
+    g.globalAlpha = 1;
+    return c;
+  }
+  function sprite(lines, opts = {}, height = 0.42) {
+    const tex = keep(new THREE.CanvasTexture(textCanvas(lines, opts)));
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const m = keep(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+    const s = new THREE.Sprite(m);
+    const ratio = tex.image.width / tex.image.height;
+    s.scale.set(height * ratio, height, 1);
+    s.renderOrder = 10;
+    return s;
+  }
+  function setSprite(s, lines, opts, height = 0.42) {
+    s.material.map.dispose();
+    const tex = new THREE.CanvasTexture(textCanvas(lines, opts));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    s.material.map = tex; s.material.needsUpdate = true;
+    const ratio = tex.image.width / tex.image.height;
+    s.scale.set(height * ratio, height, 1);
+  }
+
+  /* ground */
+  const ground = new THREE.Mesh(keep(new THREE.CircleGeometry(13, 64)), keep(new THREE.MeshStandardMaterial({ color: 0x8a93b8, transparent: true, opacity: 0.14, roughness: 1 })));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; scene.add(ground);
+  const grid = new THREE.GridHelper(26, 26, 0x8a93b8, 0x8a93b8); grid.material.transparent = true; grid.material.opacity = 0.18; scene.add(grid); keep(grid.geometry); keep(grid.material);
+
+  /* nodes: a tower of layers for computers, two layers for routers */
+  const LAYER = { application: ['Application', '#b7791f'], transport: ['Transport', '#2f63cc'], internet: ['Internet', '#23885a'], link: ['Link', '#6b4fd1'] };
+  const nodeMeshes = [];
+  const slabs = {};
+  for (const [k, n] of Object.entries(NM_NODES)) {
+    const g = new THREE.Group(); g.position.set(n.x, 0, n.z); g.userData.node = k;
+    const names = n.kind === 'host' ? ['link', 'internet', 'transport', 'application'] : ['link', 'internet'];
+    const w = n.kind === 'host' ? 2.0 : 1.5, dpt = 1.3;
+    slabs[k] = {};
+    names.forEach((ln) => {
+      const [label, col] = LAYER[ln];
+      const mat = keep(new THREE.MeshStandardMaterial({ color: col, roughness: 0.55, metalness: 0.05, transparent: true, opacity: 0.88, emissive: col, emissiveIntensity: 0 }));
+      const m = new THREE.Mesh(keep(new THREE.BoxGeometry(w, 0.5, dpt)), mat);
+      m.position.y = NM_LAYER_Y[ln]; m.userData.node = k;
+      g.add(m); nodeMeshes.push(m); slabs[k][ln] = m;
+      const tex = keep(new THREE.CanvasTexture(textCanvas([label], { size: 40, color: '#ffffff', pad: 10 })));
+      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const ratio = tex.image.width / tex.image.height;
+      const h = 0.34;
+      const plane = new THREE.Mesh(keep(new THREE.PlaneGeometry(h * ratio, h)), keep(new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })));
+      plane.position.set(0, NM_LAYER_Y[ln], dpt / 2 + 0.01); g.add(plane);
+    });
+    const top = n.kind === 'host' ? 3.15 : 2.3;
+    const title = sprite([n.name, n.sub], { size: 44, color: '#ffffff', bg: 'rgba(20,24,40,0.8)' }, 0.78);
+    title.position.set(0, top + 0.45, 0); g.add(title);
+    if (k === 'c') { /* a laptop shape on top of the tower */
+      const base = new THREE.Mesh(keep(new THREE.BoxGeometry(1.1, 0.05, 0.75)), keep(new THREE.MeshStandardMaterial({ color: 0x9aa3b8, metalness: 0.4, roughness: 0.4 })));
+      base.position.set(0, 2.75, 0); g.add(base);
+      const scr = new THREE.Mesh(keep(new THREE.BoxGeometry(1.1, 0.7, 0.04)), keep(new THREE.MeshStandardMaterial({ color: 0x2a3350, emissive: 0x3953c9, emissiveIntensity: 0.35 })));
+      scr.position.set(0, 3.08, -0.36); scr.rotation.x = -0.18; g.add(scr);
+    }
+    if (n.kind === 'router') { /* antennas or ports: small details */
+      for (const dx of [-0.45, 0.45]) {
+        const a = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.035, 0.035, 0.45, 8)), keep(new THREE.MeshStandardMaterial({ color: 0x9aa3b8 })));
+        a.position.set(dx, 1.5, -0.4); g.add(a);
+      }
+    }
+    scene.add(g);
+  }
+
+  /* links: Wi-Fi as a dashed line, cables as thin tubes */
+  for (const [a, b, kind] of NM_LINKS) {
+    const A = new THREE.Vector3(NM_NODES[a].x, 0.06, NM_NODES[a].z + NM_FRONT), B = new THREE.Vector3(NM_NODES[b].x, 0.06, NM_NODES[b].z + NM_FRONT);
+    if (kind === 'wifi') {
+      const geo = keep(new THREE.BufferGeometry().setFromPoints([A.clone().setY(0.06), B.clone().setY(0.06)]));
+      const line = new THREE.Line(geo, keep(new THREE.LineDashedMaterial({ color: 0x8e6cef, dashSize: 0.22, gapSize: 0.16 })));
+      line.computeLineDistances(); scene.add(line);
+    } else {
+      const len = A.distanceTo(B);
+      const tube = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.05, 0.05, len, 10)), keep(new THREE.MeshStandardMaterial({ color: 0x8e6cef, roughness: 0.4, emissive: 0x8e6cef, emissiveIntensity: 0.25 })));
+      tube.position.copy(A).add(B).multiplyScalar(0.5);
+      tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+      scene.add(tube);
+    }
+  }
+
+  /* the packet: one shell per layer, inside each other */
+  const packet = new THREE.Group(); packet.visible = false; scene.add(packet);
+  const shell = (size, color, opacity) => {
+    const mat = keep(new THREE.MeshStandardMaterial({ color, transparent: true, opacity, roughness: 0.3, metalness: 0.1, emissive: color, emissiveIntensity: 0.25, depthWrite: opacity > 0.9 }));
+    const m = new THREE.Mesh(keep(new THREE.BoxGeometry(size, size, size)), mat);
+    const edges = new THREE.LineSegments(keep(new THREE.EdgesGeometry(m.geometry)), keep(new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 })));
+    m.add(edges);
+    packet.add(m);
+    return m;
+  };
+  const S = { core: shell(0.3, NM_COLORS.app.HTTP, 0.97), tr: shell(0.48, NM_COLORS.TCP, 0.34), ip: shell(0.66, NM_COLORS.ip, 0.26), eth: shell(0.84, NM_COLORS.eth, 0.2) };
+  const tag = sprite([' '], { size: 44, bg: 'rgba(20,24,40,0.88)' }); tag.position.y = 0.85; tag.renderOrder = 20; packet.add(tag);
+  /* a fading trail behind a travelling packet */
+  const trailGeo = keep(new THREE.SphereGeometry(0.07, 10, 8));
+  const trail = [];
+  let trailT = 0;
+  function trailStep(dt, on, color) {
+    trailT += dt;
+    if (on && trailT > 0.045) {
+      trailT = 0;
+      const m = new THREE.Mesh(trailGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8 }));
+      m.position.copy(packet.position); scene.add(m); trail.push({ m, life: 0.7 });
+    }
+    for (let i = trail.length - 1; i >= 0; i--) {
+      const t = trail[i]; t.life -= dt;
+      t.m.material.opacity = Math.max(0, t.life / 0.7) * 0.8; t.m.scale.setScalar(0.4 + t.life);
+      if (t.life <= 0) { scene.remove(t.m); t.m.material.dispose(); trail.splice(i, 1); }
+    }
+    return trail.length > 0;
+  }
+
+  /* camera: drag to turn, keys too */
+  const cam = { yaw: 0, pitch: 0.6, r: 20, tx: 0, ty: 1.0, tz: -1.4, follow: false };
+  const home = { yaw: 0, pitch: 0.6, r: 20 };
+  let fitted = false;
+  const goal = { ...cam };
+  function fit() {
+    const w = canvas.clientWidth || 600, h = canvas.clientHeight || 400;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    const hf = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
+    /* wide screens see the network from the front; narrow ones from the side, so it runs into the depth */
+    const narrow = camera.aspect < 1.25;
+    home.yaw = narrow ? 0.72 : 0; home.pitch = narrow ? 0.52 : 0.6;
+    const half = narrow ? 6.4 : 9.4;
+    home.r = Math.min(40, Math.max(9, half / Math.tan(hf) + 1.5));
+    if (!cam.follow) { goal.r = home.r; if (!fitted) { goal.yaw = cam.yaw = home.yaw; goal.pitch = cam.pitch = home.pitch; cam.r = goal.r; } }
+    fitted = true;
+    wake();
+  }
+  function place() {
+    const k = 0.12;
+    for (const p of ['yaw', 'pitch', 'r', 'tx', 'ty', 'tz']) cam[p] += (goal[p] - cam[p]) * k;
+    camera.position.set(cam.tx + cam.r * Math.sin(cam.yaw) * Math.cos(cam.pitch), cam.ty + cam.r * Math.sin(cam.pitch), cam.tz + cam.r * Math.cos(cam.yaw) * Math.cos(cam.pitch));
+    camera.lookAt(cam.tx, cam.ty, cam.tz);
+    return ['yaw', 'pitch', 'r', 'tx', 'ty', 'tz'].some((p) => Math.abs(goal[p] - cam[p]) > 0.002);
+  }
+  let drag = null;
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0, type: e.pointerType }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY;
+    goal.yaw -= dx * 0.008; cam.yaw = goal.yaw;
+    if (drag.type === 'mouse') { goal.pitch = Math.min(1.35, Math.max(0.06, goal.pitch + dy * 0.006)); cam.pitch = goal.pitch; }
+    wake();
+  });
+  const up = (e) => {
+    if (!drag) return;
+    if (drag.moved < 6) {
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const hitP = packet.visible && ray.intersectObjects(packet.children, true).length;
+      const hit = ray.intersectObjects(nodeMeshes, false)[0];
+      if (hitP) api.pick('packet'); else if (hit) api.pick(hit.object.userData.node);
+    }
+    drag = null;
+  };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', () => { drag = null; });
+  canvas.addEventListener('keydown', (e) => {
+    const m = { ArrowLeft: [0.15, 0], ArrowRight: [-0.15, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key];
+    if (!m) return;
+    e.preventDefault();
+    goal.yaw += m[0]; goal.pitch = Math.min(1.35, Math.max(0.06, goal.pitch + m[1])); wake();
+  });
+  canvas.addEventListener('dblclick', () => { goal.yaw = home.yaw; goal.pitch = home.pitch; wake(); });
+
+  /* playing one trip */
+  let anim = null;
+  let flash = null;
+  const tmp = new THREE.Vector3();
+  function applyShells(sh, st) {
+    for (const k of Object.keys(sh)) { st[k] = sh[k]; S[k].visible = sh[k]; }
+  }
+  function startStep(a) {
+    const st = a.steps[a.k];
+    a.from.copy(packet.position); a.to.set(...st.to); a.t = 0;
+    if (st.shells) applyShells(st.shells, a.shown);
+    if (st.act) st.act();
+    if (st.router) { flash = { m: slabs[st.router].internet, t: 0 }; }
+    if (st.log) api.sub(typeof st.log === 'function' ? st.log() : st.log);
+    const pk = a.pk;
+    const lines = [a.ev.label];
+    if (a.shown.ip) lines.push(`TTL ${pk.ip.ttl}${pk.eth ? ' · ' + pk.eth.link : ''}`);
+    setSprite(tag, lines, { size: 44, bg: 'rgba(20,24,40,0.88)' }, lines.length > 1 ? 0.72 : 0.5);
+    api.packet(pk, a.shown);
+  }
+  function play(ev, layers) {
+    return new Promise((resolve) => {
+      if (anim) anim.resolve(false);
+      const { pk, steps } = nmPlan(ev, layers);
+      const trC = ev.tr.p === 'UDP' ? NM_COLORS.UDP : NM_COLORS.TCP;
+      S.tr.material.color.set(trC); S.tr.material.emissive.set(trC); S.tr.children[0].material.color.set(trC);
+      const ac = ev.app ? NM_COLORS.app[ev.app.name] : NM_COLORS.app.HTTP;
+      S.core.material.color.set(ac); S.core.material.emissive.set(ac); S.core.children[0].material.color.set(ac);
+      Object.values(S).forEach((m) => { m.visible = false; });
+      packet.visible = true;
+      packet.position.set(...steps[0].to);
+      anim = { ev, pk, steps, k: 0, t: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), shown: { core: false, tr: false, ip: false, eth: false }, resolve };
+      startStep(anim);
+      wake();
+    });
+  }
+  function tick(dt) {
+    if (flash) { flash.t += dt; const v = Math.max(0, 1 - flash.t / 0.6); flash.m.material.emissiveIntensity = v * 0.9; if (v === 0) flash = null; }
+    if (!anim || !api.playing()) return trailStep(dt, false, 0) || !!flash;
+    let left = dt * api.speed();
+    while (anim && left >= 0) {
+      const st = anim.steps[anim.k];
+      const d = api.instant() ? 0 : st.dur;
+      const need = d - anim.t;
+      if (need > left) { anim.t += left; left = -1; } else {
+        left -= Math.max(need, 0); anim.t = d;
+        packet.position.copy(anim.to);
+        if (st.end) packet.visible = false;
+        anim.k++;
+        if (anim.k >= anim.steps.length) { const r = anim.resolve; anim = null; r(true); break; }
+        startStep(anim);
+        continue;
+      }
+      const u = d ? anim.t / d : 1;
+      const e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      packet.position.lerpVectors(anim.from, anim.to, e);
+      if (st.travel) packet.position.y += Math.sin(u * Math.PI) * 0.35;
+    }
+    packet.rotation.y += dt * 0.8;
+    trailStep(dt, !!(anim && anim.steps[anim.k] && anim.steps[anim.k].travel), anim ? (anim.shown.eth ? NM_COLORS.eth : NM_COLORS.ip) : NM_COLORS.eth);
+    return true;
+  }
+  let raf = 0, last = 0, alive = true;
+  function wake() { if (!raf && alive) raf = requestAnimationFrame(frame); }
+  function frame(t) {
+    raf = 0;
+    const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016;
+    last = t;
+    const busy = tick(dt);
+    if (cam.follow && packet.visible) { packet.getWorldPosition(tmp); goal.tx = tmp.x; goal.ty = tmp.y; goal.tz = tmp.z; goal.r = 8; }
+    const moving = place();
+    renderer.render(scene, camera);
+    if (busy || moving || drag) wake(); else last = 0;
+  }
+  function follow(on) {
+    cam.follow = on;
+    if (!on) { goal.tx = 0; goal.ty = 1.0; goal.tz = -1.4; fit(); }
+    wake();
+  }
+  function reset() {
+    if (anim) { const r = anim.resolve; anim = null; r(false); }
+    packet.visible = false; wake();
+  }
+  const ro = new ResizeObserver(fit); ro.observe(canvas);
+  fit(); place();
+  wake();
+  return {
+    play, reset, follow, wake, narrow: () => camera.aspect < 1.25,
+    dispose() {
+      alive = false; cancelAnimationFrame(raf); ro.disconnect();
+      if (anim) anim.resolve(false);
+      scene.traverse((o) => { if (o.material && o.material.map) o.material.map.dispose(); });
+      disposables.forEach((d) => d.dispose && d.dispose());
+      renderer.dispose(); renderer.forceContextLoss();
+    },
+  };
+}
+
+/* The block: { type: 'netmodel', scenario: 'journey' | 'layers', title, layers: true|false } */
+function mountNetModel(el, b) {
+  const sc = NM_SCENES[b.scenario]();
+  const ev = sc.events;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const P = { i: -1, playing: false, running: false, once: false, speed: 1, layers: b.layers ?? !!sc.layers, view: reduce ? 'ladder' : '3d', gen: 0, three: null, threeFailed: false };
+  const lanes = sc.lanes;
+  el.innerHTML = `<div class="nm-head"><span class="nm-title">🛰️ ${esc(b.title || 'Live model')}</span>
+      <div class="pg-tabs nm-views" role="group" aria-label="View"><button type="button" class="pg-tab" data-v="3d">3D</button><button type="button" class="pg-tab" data-v="ladder">Ladder</button></div></div>
+    <div class="nm-stage">
+      <canvas class="nm-canvas" tabindex="0" role="img" aria-label="3D model of the network: your laptop, three routers, a DNS resolver and the GitHub Pages server. Drag or use the arrow keys to turn it. The steps are also written in the log below."></canvas>
+      <div class="nm-ladder" hidden></div>
+      <p class="nm-msg" hidden></p>
+    </div>
+    <div class="nm-bar">
+      <button type="button" class="small-btn nm-play">▶ Play</button>
+      <button type="button" class="small-btn nm-step">⏭ Step</button>
+      <button type="button" class="small-btn nm-reset">↺ Restart</button>
+      <label class="nm-opt">Speed <select class="nm-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+      <label class="nm-opt"><input type="checkbox" class="nm-layers"${P.layers ? ' checked' : ''}> Show the layers</label>
+      <label class="nm-opt nm-3donly"><input type="checkbox" class="nm-follow"> Follow the packet</label>
+      <button type="button" class="small-btn nm-full" aria-label="Full screen">⛶</button>
+    </div>
+    <div class="nm-now" aria-live="polite"></div>
+    <div class="nm-cols">
+      <section class="nm-pkbox"><h3>Inside the packet now</h3><div class="nm-pk"></div></section>
+      <section class="nm-logbox"><h3>What happened</h3><div class="nm-log" role="log" aria-label="What happened, step by step"><ol></ol></div></section>
+    </div>`;
+  const stage = $('.nm-stage', el), canvas = $('.nm-canvas', el), ladder = $('.nm-ladder', el), msg = $('.nm-msg', el);
+  const now = $('.nm-now', el), logOl = $('.nm-log ol', el), logBox = $('.nm-log', el), pkBox = $('.nm-pk', el);
+  const playBtn = $('.nm-play', el);
+  let curLi = null;
+  el.__nm = P;
+
+  const who = (k) => nmName(k);
+  const say = (html) => { now.innerHTML = html; };
+  function idle() {
+    say(P.i < 0 ? `<b>${ev.length} steps.</b> Press <b>Play</b> to watch them all, or <b>Step</b> to go one at a time. Tap a computer or a router in the 3D view to learn what it does.` : P.i >= ev.length - 1 ? '<b>The end.</b> Press Restart to watch again, perhaps with the layers on.' : '');
+  }
+  function buttons() {
+    playBtn.textContent = P.playing ? '⏸ Pause' : P.i >= ev.length - 1 ? '▶ Play again' : '▶ Play';
+    playBtn.setAttribute('aria-label', P.playing ? 'Pause' : 'Play');
+    el.querySelectorAll('.nm-views .pg-tab').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.v === P.view)));
+    el.querySelector('.nm-views [data-v="3d"]').disabled = P.threeFailed;
+    canvas.hidden = P.view !== '3d'; ladder.hidden = P.view !== 'ladder';
+    el.querySelector('.nm-3donly').hidden = P.view !== '3d';
+  }
+  function logEvent(e, n) {
+    const li = document.createElement('li');
+    li.innerHTML = `<b>${e.local ? who(e.local) : `${who(e.from)} → ${who(e.to)}`} · ${esc(e.label)}</b> <span>${e.text}</span>`;
+    logOl.append(li);
+    curLi = li;
+    logBox.scrollTop = logBox.scrollHeight;
+    say(`<b>Step ${n + 1} of ${ev.length} · ${esc(e.label)}</b> ${e.text}`);
+  }
+  function sub(text) {
+    if (!curLi) return;
+    let ul = curLi.querySelector('ul');
+    if (!ul) { ul = document.createElement('ul'); curLi.append(ul); }
+    const li = document.createElement('li'); li.textContent = text; ul.append(li);
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+  function drawLadder() {
+    const N = lanes.length;
+    const pos = (k) => lanes.indexOf(k);
+    let h = `<div class="ld" style="--n:${N}">${lanes.map((_, i) => `<span class="ld-lane" style="left:${((i + 0.5) / N) * 100}%"></span>`).join('')}<div class="ld-heads">${lanes.map((k) => `<span>${esc(who(k))}</span>`).join('')}</div><ol class="ld-rows">`;
+    for (let i = 0; i <= P.i && i < ev.length; i++) {
+      const e = ev[i];
+      if (e.local) { h += `<li class="ld-note${i === P.i ? ' cur' : ''}"><span>${esc(who(e.local))}: ${esc(e.label)}</span></li>`; continue; }
+      const a = pos(e.from), z = pos(e.to);
+      const kind = e.app && e.app.name === 'TLS' ? 'tls' : e.tr.p === 'UDP' ? 'udp' : 'tcp';
+      h += `<li class="ld-row ${kind}${i === P.i ? ' cur' : ''}" style="--a:${Math.min(a, z)};--b:${Math.max(a, z)}"><span class="ld-arrow ${z > a ? 'r' : 'l'}"></span><span class="ld-label"><span class="sr-only">${esc(who(e.from))} to ${esc(who(e.to))}: </span>${esc(e.label)}</span></li>`;
+    }
+    h += '</ol></div>';
+    ladder.innerHTML = h;
+    const cur = ladder.querySelector('.cur');
+    if (cur) ladder.scrollTop = cur.offsetTop - ladder.clientHeight / 2;
+  }
+  function wait(ms) {
+    const g = P.gen;
+    return new Promise((res) => {
+      let left = ms;
+      const t0 = { v: performance.now() };
+      const loop = () => {
+        if (g !== P.gen) return res(false);
+        const n = performance.now();
+        if (P.playing) left -= (n - t0.v) * P.speed;
+        t0.v = n;
+        if (left <= 0) return res(true);
+        setTimeout(loop, 50);
+      };
+      loop();
+    });
+  }
+  async function next() {
+    const g = P.gen;
+    P.i++;
+    const e = ev[P.i];
+    logEvent(e, P.i);
+    drawLadder();
+    if (e.local) {
+      pkBox.innerHTML = nmPacketHTML(null);
+      await wait(P.view === '3d' && !reduce ? 2600 : 1800);
+    } else if (P.view === '3d' && P.three) {
+      await P.three.play(e, P.layers);
+    } else {
+      const { pk, steps } = nmPlan(e, P.layers);
+      const shown = { core: false, tr: false, ip: false, eth: false };
+      for (const st of steps) {
+        if (st.shells) Object.assign(shown, st.shells);
+        if (st.act) st.act();
+        if (st.log) sub(typeof st.log === 'function' ? st.log() : st.log);
+        if (!st.end) pkBox.innerHTML = nmPacketHTML(pk, shown);
+      }
+      await wait(P.layers ? 2600 : 1500);
+    }
+    return g === P.gen;
+  }
+  async function run() {
+    if (P.running) { P.playing = true; buttons(); if (P.three) P.three.wake(); return; }
+    if (P.i >= ev.length - 1) restart();
+    P.running = true; P.playing = true; buttons();
+    while (P.playing && P.i < ev.length - 1) {
+      const ok = await next();
+      if (!ok) return;
+      if (P.once) { P.once = false; P.playing = false; }
+    }
+    P.running = false; P.playing = false; buttons();
+    if (P.i >= ev.length - 1) idle();
+  }
+  function restart() {
+    P.gen++; P.i = -1; P.playing = false; P.running = false; P.once = false;
+    if (P.three) P.three.reset();
+    logOl.replaceChildren(); curLi = null; ladder.innerHTML = ''; drawLadder();
+    pkBox.innerHTML = nmPacketHTML(null);
+    buttons(); idle();
+  }
+  playBtn.addEventListener('click', () => { if (P.playing) { P.playing = false; buttons(); } else { P.once = false; run(); } });
+  $('.nm-step', el).addEventListener('click', () => {
+    if (P.playing) { P.playing = false; buttons(); return; }
+    P.once = true; run();
+  });
+  $('.nm-reset', el).addEventListener('click', restart);
+  $('.nm-speed', el).addEventListener('change', (e) => { P.speed = +e.target.value; });
+  $('.nm-layers', el).addEventListener('change', (e) => { P.layers = e.target.checked; });
+  $('.nm-follow', el).addEventListener('change', (e) => { if (P.three) P.three.follow(e.target.checked); });
+  $('.nm-full', el).addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  });
+  el.querySelectorAll('.nm-views .pg-tab').forEach((t) => t.addEventListener('click', () => {
+    if (P.view === t.dataset.v) return;
+    const wasPlaying = P.playing;
+    restart();
+    P.view = t.dataset.v; buttons();
+    if (P.view === '3d') start3d();
+    if (wasPlaying) run();
+  }));
+  const api = {
+    sub, playing: () => P.playing, speed: () => P.speed, instant: () => reduce,
+    packet: (pk, shown) => { pkBox.innerHTML = nmPacketHTML(pk, shown); },
+    pick: (k) => { if (k === 'packet') { $('.nm-pkbox', el).scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); return; } say(`<b>${esc(who(k))}</b> · ${NM_INFO[k]}`); },
+  };
+  let starting = null;
+  function start3d() {
+    if (P.three || starting || P.threeFailed) return;
+    msg.hidden = false; msg.textContent = 'Loading the 3D model…';
+    starting = nmThree(canvas, api).then((t) => {
+      starting = null;
+      if (!el.isConnected) { if (t) t.dispose(); return; }
+      if (!t) throw new Error('no WebGL');
+      P.three = t; msg.hidden = true;
+      if (t.narrow()) { $('.nm-follow', el).checked = true; t.follow(true); }
+    }).catch(() => {
+      starting = null;
+      P.threeFailed = true; P.view = 'ladder'; buttons();
+      msg.hidden = false; msg.textContent = 'This browser cannot show the 3D view (it needs WebGL, or the file could not load). The ladder view shows the same steps.';
+    });
+  }
+  /* load three.js only when the model comes near the screen; pause when it leaves */
+  const io = new IntersectionObserver((list) => {
+    for (const en of list) {
+      if (en.isIntersecting && P.view === '3d') start3d();
+      if (!en.isIntersecting && P.playing) { P.playing = false; buttons(); }
+    }
+  }, { rootMargin: '200px' });
+  io.observe(el);
+  CLEANUP.push(() => { io.disconnect(); P.gen++; if (P.three) P.three.dispose(); });
+  if (reduce) { msg.hidden = false; msg.textContent = 'Reduced motion is on, so the ladder view is shown. The 3D view is there too: it moves in steps, without animation.'; }
+  buttons(); drawLadder(); idle();
+  pkBox.innerHTML = nmPacketHTML(null);
+}
+
 /* Two phones side by side, to show what the viewport line changes. */
 function renderPhones(b) {
   return `<div class="phones">${b.items.map((p) => {
@@ -17586,6 +18884,8 @@ function mountAll(root) {
     else if (b.type === 'quiz') mountQuiz(el, b);
     else if (b.type === 'specificity') mountSpecificity(el, b);
     else if (b.type === 'explorer') mountExplorer(el, b);
+    else if (b.type === 'header') mountHeader(el, b);
+    else if (b.type === 'netmodel') mountNetModel(el, b);
   });
 }
 
@@ -17922,55 +19222,55 @@ const GLOSSARY = [
   ['Vite', 'A fast development server and build tool, with a ready template for TypeScript projects.', 'ts06'],
   ['Node.js', 'A program that runs JavaScript outside the browser: on your computer or on a server. It has files and the network instead of a page.', 'nd01'],
   ['runtime', 'The place where JavaScript runs and the ready objects it gets there. The browser and Node.js are two runtimes for the same language.', 'nd01'],
-  ['terminal', 'A window where you type commands, such as <code>cd</code> and <code>node</code>. Terminal on macOS and Linux, PowerShell or Terminal on Windows.', 'nd01'],
-  ['working directory', 'The folder the terminal is in. Commands such as <code>node --test</code> work on the files there, and relative paths start there. Change it with <code>cd</code>; in code it is <code>process.cwd()</code>.', 'nd01'],
-  ['REPL', 'Read, evaluate, print, loop: type <code>node</code> alone to try JavaScript one line at a time.', 'nd01'],
-  ['process.argv', 'In Node.js, the words typed after the file name, as strings. Yours start at index 2: <code>process.argv.slice(2)</code>.', 'nd01'],
-  ['exit code', 'The number a program gives back when it ends: 0 means success, any other number means a problem. Set it with <code>process.exitCode</code>.', 'nd01'],
+  ['terminal', 'A window where you type commands, such as cd and node. Terminal on macOS and Linux, PowerShell or Terminal on Windows.', 'nd01'],
+  ['working directory', 'The folder the terminal is in. Commands such as node --test work on the files there, and relative paths start there. Change it with cd; in code it is process.cwd().', 'nd01'],
+  ['REPL', 'Read, evaluate, print, loop: type node alone to try JavaScript one line at a time.', 'nd01'],
+  ['process.argv', 'In Node.js, the words typed after the file name, as strings. Yours start at index 2: process.argv.slice(2).', 'nd01'],
+  ['exit code', 'The number a program gives back when it ends: 0 means success, any other number means a problem. Set it with process.exitCode.', 'nd01'],
   ['LTS', 'Long Term Support: the Node.js version that gets fixes for years. Install that one.', 'nd01'],
-  ['node --test', 'Node.js’s own test runner. It runs the <code>.test.js</code> files and shows ✔ or ✖ for each test.', 'nd01'],
+  ['node --test', 'Node.js’s own test runner. It runs the .test.js files and shows ✔ or ✖ for each test.', 'nd01'],
   ['npm', 'The package manager that comes with Node.js. It installs packages from the npm registry and runs the scripts in package.json.', 'nd02'],
   ['package', 'Shared code that you install with npm, such as dayjs, and import by its name.', 'nd02'],
-  ['package.json', 'The file that describes a Node.js project: its name, version, <code>"type"</code>, scripts and dependencies.', 'nd02'],
+  ['package.json', 'The file that describes a Node.js project: its name, version, "type", scripts and dependencies.', 'nd02'],
   ['node_modules', 'The folder where npm puts the installed packages. Never edit it, and keep it out of Git.', 'nd02'],
   ['package-lock.json', 'The exact versions npm installed, so everyone gets the same. Keep it in Git.', 'nd02'],
-  ['dependency', 'A package your project needs. <code>devDependencies</code> are only needed while building, such as a code formatter.', 'nd02'],
-  ['semantic versioning', 'Versions as major.minor.patch: a new major may break code, a minor adds features, a patch fixes bugs. <code>^1.4.0</code> allows 1.4.0 up to, not including, 2.0.0.', 'nd02'],
-  ['CommonJS', 'Node’s old module system, with <code>require()</code> and <code>module.exports</code>. New code uses ES modules.', 'nd02'],
+  ['dependency', 'A package your project needs. devDependencies are only needed while building, such as a code formatter.', 'nd02'],
+  ['semantic versioning', 'Versions as major.minor.patch: a new major may break code, a minor adds features, a patch fixes bugs. ^1.4.0 allows 1.4.0 up to, not including, 2.0.0.', 'nd02'],
+  ['CommonJS', 'Node’s old module system, with require() and module.exports. New code uses ES modules.', 'nd02'],
   ['import.meta.dirname', 'In a Node.js module, the folder of the current file. Use it to find files that belong to your code.', 'nd02'],
   ['node:fs/promises', 'Node’s module for files and folders: readFile, writeFile, appendFile, mkdir, readdir, stat, rm.', 'nd03'],
-  ['encoding', 'How bytes become text. Pass <code>\'utf8\'</code> to readFile to get text instead of a Buffer.', 'nd03'],
+  ['encoding', 'How bytes become text. Pass \'utf8\' to readFile to get text instead of a Buffer.', 'nd03'],
   ['ENOENT', 'The error code for “no such file or folder”.', 'nd03'],
   ['HTTP', 'The language of the web: a request (method, path, headers, body) and a response (status code, headers, body).', 'nd04'],
   ['request', 'What a client sends to a server: a method such as GET, a path, headers and sometimes a body.', 'nd04'],
   ['response', 'What a server sends back: a status code, headers and a body.', 'nd04'],
   ['status code', 'The number at the start of a response: 2xx success, 4xx a mistake of the client (404 Not Found), 5xx a failure of the server.', 'nd04'],
-  ['Content-Type', 'The header that says what a body is, such as <code>text/html</code> or <code>application/json</code>.', 'nd04'],
-  ['port', 'The number of a server on a computer, such as 3000 in <code>http://localhost:3000</code>.', 'nd04'],
-  ['localhost', 'The name for “this computer”. A server you start on your computer is at <code>http://localhost:</code> and its port.', 'nd04'],
+  ['Content-Type', 'The header that says what a body is, such as text/html or application/json.', 'nd04'],
+  ['port', 'The number of a server on a computer, such as 3000 in http://localhost:3000.', 'nd04'],
+  ['localhost', 'The name for “this computer”. A server you start on your computer is at http://localhost: and its port.', 'nd04'],
   ['routing', 'Choosing the answer from the method and the path of the request.', 'nd04'],
-  ['curl', 'A command that sends HTTP requests from the terminal: <code>curl -i http://localhost:3000/</code>.', 'nd04'],
+  ['curl', 'A command that sends HTTP requests from the terminal: curl -i http://localhost:3000/.', 'nd04'],
   ['API', 'A server made for programs: it answers with data, such as JSON, instead of pages.', 'nd05'],
-  ['REST', 'A style for APIs: paths name resources (<code>/bookings/7</code>) and the methods GET, POST, PUT, PATCH and DELETE say what to do.', 'nd05'],
-  ['resource', 'A thing an API gives access to, named by a path such as <code>/bookings</code> or <code>/bookings/7</code>.', 'nd05'],
-  ['path parameter', 'A value inside the path that picks one thing: the 7 in <code>/bookings/7</code>.', 'nd05'],
-  ['201 Created', 'The answer to a POST that made something new, with a <code>Location</code> header that gives its address.', 'nd05'],
+  ['REST', 'A style for APIs: paths name resources (/bookings/7) and the methods GET, POST, PUT, PATCH and DELETE say what to do.', 'nd05'],
+  ['resource', 'A thing an API gives access to, named by a path such as /bookings or /bookings/7.', 'nd05'],
+  ['path parameter', 'A value inside the path that picks one thing: the 7 in /bookings/7.', 'nd05'],
+  ['201 Created', 'The answer to a POST that made something new, with a Location header that gives its address.', 'nd05'],
   ['204 No Content', 'A success answer with no body, for example after DELETE.', 'nd05'],
   ['400 Bad Request', 'The request is wrong: bad JSON or a wrong field. The client should change it.', 'nd05'],
   ['409 Conflict', 'The request clashes with the data, such as a full ferry or a name that is taken.', 'nd05'],
   ['PATCH', 'The method that changes only the fields in the body. PUT replaces the whole thing.', 'nd05'],
-  ['origin', 'The protocol, host and port of an address. <code>http://localhost:5500</code> and <code>http://localhost:3000</code> are different origins.', 'nd06'],
+  ['origin', 'The protocol, host and port of an address. http://localhost:5500 and http://localhost:3000 are different origins.', 'nd06'],
   ['CORS', 'Cross-origin resource sharing: headers by which a server allows pages from other origins to read its answers.', 'nd06'],
-  ['preflight', 'The <code>OPTIONS</code> request a browser sends first, to ask if a cross-origin request with JSON or PATCH is allowed.', 'nd06'],
+  ['preflight', 'The OPTIONS request a browser sends first, to ask if a cross-origin request with JSON or PATCH is allowed.', 'nd06'],
   ['response.ok', 'True when a fetch got a status from 200 to 299. fetch does not throw for 404 or 500, so check it.', 'nd06'],
-  ['URLSearchParams', 'Builds and reads query strings, and encodes the values: <code>new URLSearchParams({ to: \'Naxos\' })</code>.', 'nd06'],
-  ['test file (Node.js)', 'A small program that uses your code and checks the result. Run with <code>node --test</code>.', 'nd07'],
-  ['assert', 'The checks inside a test, from <code>node:assert/strict</code>: equal, deepEqual, match, throws, rejects.', 'nd07'],
+  ['URLSearchParams', 'Builds and reads query strings, and encodes the values: new URLSearchParams({ to: \'Naxos\' }).', 'nd06'],
+  ['test file (Node.js)', 'A small program that uses your code and checks the result. Run with node --test.', 'nd07'],
+  ['assert', 'The checks inside a test, from node:assert/strict: equal, deepEqual, match, throws, rejects.', 'nd07'],
   ['edge case', 'A value at the border of a rule, such as exactly 4 people for “4 or more”. Bugs like to live there.', 'nd07'],
   ['mutation testing', 'Breaking the code on purpose to check that the tests notice. A test that still passes checks nothing.', 'nd07'],
-  ['environment variable', 'A setting given to a program from outside, such as PORT. In Node.js: <code>process.env.PORT</code>, always a string.', 'nd07'],
-  ['.env file', 'A file of settings such as <code>PORT=4000</code>, loaded with <code>node --env-file=.env</code>. Keep it out of Git.', 'nd07'],
-  ['type stripping', 'How Node.js runs <code>.ts</code> files: it removes the types and runs the rest, without checking them.', 'nd07'],
+  ['environment variable', 'A setting given to a program from outside, such as PORT. In Node.js: process.env.PORT, always a string.', 'nd07'],
+  ['.env file', 'A file of settings such as PORT=4000, loaded with node --env-file=.env. Keep it out of Git.', 'nd07'],
+  ['type stripping', 'How Node.js runs .ts files: it removes the types and runs the rest, without checking them.', 'nd07'],
   ['SIGTERM', 'The signal a host sends to stop a program; <kbd>Ctrl</kbd>+<kbd>C</kbd> sends SIGINT. A good server finishes its requests, then exits.', 'nd07'],
   ['DevTools', 'The developer tools built into every browser: Elements, Console, Sources, Network, Application. Open them with F12.', 'sh01'],
   ['Styles pane', 'The part of the Elements tab that lists every CSS rule matching an element; rules that lost are crossed out.', 'sh01'],
@@ -17981,26 +19281,48 @@ const GLOSSARY = [
   ['Git', 'A program that keeps every version of a project, with who changed what and why.', 'sh02'],
   ['repository', 'A project folder that Git looks after; the history is in its hidden .git folder. Short: repo.', 'sh02'],
   ['commit', 'One saved version of the whole project, with a message that says what changed.', 'sh02'],
-  ['staging area', 'The changes that will go into the next commit, chosen with <code>git add</code>.', 'sh02'],
-  ['branch (Git)', 'A named line of commits, so you can work on something without touching <code>main</code>.', 'sh02'],
+  ['staging area', 'The changes that will go into the next commit, chosen with git add.', 'sh02'],
+  ['branch (Git)', 'A named line of commits, so you can work on something without touching main.', 'sh02'],
   ['merge', 'Bring the commits of one branch into another. Both changed the same lines? That is a merge conflict.', 'sh02'],
-  ['.gitignore', 'A file that lists what Git must leave out, such as <code>node_modules/</code> and <code>.env</code>.', 'sh02'],
-  ['remote', 'A copy of a repository somewhere else, usually on GitHub, named <code>origin</code>.', 'sh02'],
+  ['.gitignore', 'A file that lists what Git must leave out, such as node_modules/ and .env.', 'sh02'],
+  ['remote', 'A copy of a repository somewhere else, usually on GitHub, named origin.', 'sh02'],
   ['push / pull', 'Send your commits to the remote / get the commits others sent.', 'sh02'],
   ['pull request', 'A page on GitHub that proposes the changes of a branch, for review before they are merged.', 'sh02'],
   ['XSS', 'Cross-site scripting: text from a person is put into a page as HTML, so code in it runs for every visitor.', 'sh03'],
-  ['escape', 'Turn the special characters of HTML (&amp; &lt; &gt; " \') into entities, so they are shown and not read as code.', 'sh03'],
-  ['path traversal', 'Reading files outside a public folder with <code>..</code> in the address. Check the final path.', 'sh03'],
+  ['escape', 'Turn the special characters of HTML (& < > " \') into entities, so they are shown and not read as code.', 'sh03'],
+  ['path traversal', 'Reading files outside a public folder with .. in the address. Check the final path.', 'sh03'],
   ['413 Payload Too Large', 'The status for a request body bigger than the server accepts.', 'sh03'],
   ['Content Security Policy', 'A header that tells the browser which scripts may run, a safety net against XSS.', 'sh03'],
   ['hash (password)', 'A one-way scramble of a password, made with a slow function such as scrypt. Store this, never the password.', 'sh03'],
   ['HttpOnly cookie', 'A cookie that JavaScript cannot read, so XSS cannot steal it.', 'sh03'],
   ['npm audit', 'A command that lists known security problems in the packages of a project.', 'sh03'],
   ['static hosting', 'A host that sends your files as they are, such as GitHub Pages. Enough for pages without a server.', 'sh04'],
-  ['GitHub Pages', 'GitHub’s free static hosting: Settings → Pages publishes a branch at <code>&lt;name&gt;.github.io/&lt;repo&gt;/</code>.', 'sh04'],
+  ['GitHub Pages', 'GitHub’s free static hosting: Settings → Pages publishes a branch at <name>.github.io/<repo>/.', 'sh04'],
   ['deploy', 'Put a new version of your code on the host, so people get it. Often automatic on every push.', 'sh04'],
-  ['health check', 'An address such as <code>/health</code> that a host calls to know that your server is up.', 'sh04'],
-  ['relative path', 'A path read from the folder of the page, such as <code>images/logo.svg</code>; it works in any folder.', 'sh04'],
+  ['health check', 'An address such as /health that a host calls to know that your server is up.', 'sh04'],
+  ['relative path', 'A path read from the folder of the page, such as images/logo.svg; it works in any folder.', 'sh04'],
+  ['client', 'The program that starts a conversation and asks, such as your browser. The server answers.', 'net01'],
+  ['URL', 'A web address: scheme, host, port, path, query and fragment, as in https://example.com/shop?id=4#reviews.', 'net01'],
+  ['fragment (URL)', 'The part of a URL after #. It points to a place in the page and is never sent to the server.', 'net01'],
+  ['DNS', 'Domain Name System: turns a name such as gregory82gr.github.io into an IP address.', 'net01'],
+  ['IP address', 'The address of a computer on the internet, such as 185.199.108.153 (IPv4) or 2606:50c0:8000::153 (IPv6).', 'net01'],
+  ['round trip time (RTT)', 'The time for a message to go and its answer to come back. It depends on distance and routers, not on bandwidth.', 'net01'],
+  ['latency', 'How long data takes to arrive. Not the same as bandwidth, which is how much data fits in each second.', 'net01'],
+  ['bandwidth', 'How much data a connection can carry per second, in megabits per second (Mbit/s).', 'net01'],
+  ['CDN', 'Content delivery network: copies of a site on servers in many places, so the nearest one answers. GitHub Pages uses one.', 'net01'],
+  ['TCP', 'Transmission Control Protocol: a reliable, ordered stream of bytes between two programs, with handshake, sequence numbers and acknowledgments.', 'net01'],
+  ['three-way handshake', 'How TCP opens a connection: SYN, SYN-ACK, ACK. It costs one round trip.', 'net01'],
+  ['protocol', 'Agreed rules for how two programs or devices talk: what each message looks like and what happens next.', 'net02'],
+  ['TCP/IP model', 'The four layers the internet is built on: link, internet, transport, application (RFC 1122).', 'net02'],
+  ['OSI model', 'A 7-layer map of networking from ISO (1984): physical, data link, network, transport, session, presentation, application.', 'net02'],
+  ['encapsulation', 'Each layer puts its own header around the data it gets from the layer above, like envelopes inside envelopes.', 'net02'],
+  ['packet', 'The unit of the internet layer: an IP header and what it carries. Often used for any piece of data on a network.', 'net02'],
+  ['segment', 'The unit of TCP: a TCP header and a piece of the byte stream.', 'net02'],
+  ['frame', 'The unit of the link layer, such as Ethernet or Wi-Fi: it only travels to the next device.', 'net02'],
+  ['MAC address', 'The hardware address of a network card, such as 02:aa:bb:cc:dd:01. Used only on one link.', 'net02'],
+  ['router', 'A device that reads the IP header of each packet and sends it one hop closer to its destination.', 'net02'],
+  ['TTL (time to live)', 'A number in the IP header that every router lowers by 1. At 0 the packet is dropped, so it cannot circle for ever.', 'net02'],
+  ['NAT', 'Network address translation: your home router swaps your private address for its one public address, and back for the answers.', 'net02'],
   ['path.join', 'Builds a file path from parts, with the right separator: / on macOS and Linux, \\ on Windows.', 'nd03'],
 ].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
 
@@ -18051,7 +19373,7 @@ function renderHelp() {
 
   <h2>Finding your way</h2>
   <ul>
-    <li>The menu lists every chapter, grouped in <b>four levels</b> and fifteen parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
+    <li>The menu lists every chapter, grouped in <b>five levels</b> and sixteen parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
     <li>The bar at the side (on a wide screen) or at the bottom (on a phone) takes you to <b>Home</b>, <b>Learn</b> (the chapter you are on, or the next one to do), the <b>Lab</b>, the <b>Glossary</b> and <b>Help</b>. On a phone it hides while you read down and comes back when you scroll up.</li>
     <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
     <li>The moon and sun button at the top switches between dark and light.</li>
@@ -18156,11 +19478,12 @@ function renderAbout() {
     <li><b>Learning by doing.</b> Playgrounds, build alongs and three kinds of exercises, checked automatically at real screen widths, and, for JavaScript, by using the page as a person would.</li>
     <li><b>HTML first, then CSS, then JavaScript</b> (and TypeScript at the end of Level 3) in each level, so you always style something that is well built, and add behaviour to a page that already works without it.</li>
     <li><b>Then the other side.</b> Level 4 uses Node.js to build the server and the REST API that the pages of Levels 1 to 3 talk to, with real tests run on your computer, and ends by shipping it: developer tools, Git, security and going online.</li>
+    <li><b>Then under the hood.</b> Level 5 explains how the internet carries all of it, with live 3D models of real packets and real headers, byte by byte, true to the standards (the RFCs).</li>
     <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
   </ul>
 
   <h2>How it is built</h2>
-  <p>The whole course is one HTML file with plain CSS and JavaScript: no frameworks, no tracking, no account. TypeScript pages use the official TypeScript compiler (Apache 2.0 licence), stored with the course and loaded only when needed. The Node.js exercises are a small download of plain JavaScript files, tested with Node’s own test runner, with nothing else to install. Your progress stays in your browser. The pictures are simple drawings made for the course.</p>
+  <p>The whole course is one HTML file with plain CSS and JavaScript: no frameworks, no tracking, no account. TypeScript pages use the official TypeScript compiler (Apache 2.0 licence), and the 3D models of Level 5 use three.js (MIT licence); both are stored with the course and loaded only when needed. The Node.js exercises are a small download of plain JavaScript files, tested with Node’s own test runner, with nothing else to install. Your progress stays in your browser. The pictures are simple drawings made for the course.</p>
 
   <h2>Licence</h2>
   <p>The code is published under the MIT licence. You may use and share it; please keep the copyright line.</p>
@@ -18186,6 +19509,7 @@ function route() {
   const it = findItem(id);
   let title = 'Overview';
   RT = [];
+  while (CLEANUP.length) { try { CLEANUP.pop()(); } catch (e) { /* already gone */ } }
   if (it && it.ready && CHAPTERS[id]) {
     page.innerHTML = renderChapter(it);
     mountAll(page);
@@ -18214,6 +19538,8 @@ function route() {
   }
   // Code boxes can scroll sideways: let keyboard users reach them
   page.querySelectorAll('pre').forEach((pre) => { if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0; });
+  // Wide tables that scroll sideways on a phone: let keyboard users reach them too
+  page.querySelectorAll('.table-wrap').forEach((t) => { if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Table, scrolls sideways'); } });
   renderSidebar(it || EXTRA.find((x) => x.id === id) ? id : 'overview');
   document.title = `${title} · Web School`;
   window.scrollTo(0, 0);
