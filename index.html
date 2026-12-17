@@ -1061,7 +1061,7 @@ const COURSE = [
       { id: 'p4', n: 'P4', title: 'Project 4 · Ferry timetable app', min: 210, project: true, ready: true },
     ]},
   ]},
-  { id: 'L4', name: 'Level 4 · Server side', goal: 'Build the server side: run JavaScript on your computer and write a REST API for your pages.', parts: [
+  { id: 'L4', name: 'Level 4 · Server side', goal: 'Build the server side and ship it: write a REST API for your pages, then find bugs, keep your work in Git, make it safe and put it online.', parts: [
     { name: 'Part N · Node.js and APIs', items: [
       { id: 'nd01', n: 71, title: 'What Node.js is', min: 35, ready: true },
       { id: 'nd02', n: 72, title: 'Modules, npm and package.json', min: 35, ready: true },
@@ -1072,6 +1072,13 @@ const COURSE = [
       { id: 'nd07', n: 77, title: 'Testing the API and running it for real', min: 45, ready: true },
       { id: 'p5', n: 'P5', title: 'Project 5 · Ferry booking API', min: 240, project: true, ready: true },
     ]},
+    { name: 'Part O · Ship it', items: [
+      { id: 'sh01', n: 78, title: 'Finding bugs with DevTools', min: 40, ready: true },
+      { id: 'sh02', n: 79, title: 'Git and GitHub', min: 45, ready: false },
+      { id: 'sh03', n: 80, title: 'Security basics', min: 45, ready: false },
+      { id: 'sh04', n: 81, title: 'Put it online', min: 40, ready: false },
+      { id: 'p6', n: 'P6', title: 'Project 6 · Kaiki goes live', min: 180, project: true, ready: false },
+    ]},
   ]},
 ];
 const EXTRA = [
@@ -1079,7 +1086,7 @@ const EXTRA = [
   { id: 'glossary', title: 'Glossary', icon: '📖', short: 'Glossary' },
   { id: 'help', title: 'Help', icon: '❓', short: 'Help' },
   { id: 'about', title: 'About', icon: 'ℹ️', short: 'About' },
-  { id: 'node-setup', title: 'Set up Node.js', icon: '💻', short: 'Node', rail: false },
+  { id: 'node-setup', title: 'Set up your computer', icon: '💻', short: 'Node', rail: false },
 ];
 
 /* Material-style icons (24×24 paths), drawn inline so they work offline */
@@ -2891,6 +2898,118 @@ const ND6 = {
   e2html: "<h2>Ferries from Piraeus<\/h2>\n<form id=\"search\">\n  <label for=\"to\">To<\/label>\n  <input id=\"to\" name=\"to\" value=\"Naxos\">\n  <button>Search<\/button>\n<\/form>\n<p id=\"status\" role=\"status\"><\/p>\n<ul id=\"list\"><\/ul>\n",
   e2start: "import './api.js'; // the pretend API\n\nconst form = document.querySelector('#search');\nconst button = form.querySelector('button');\nconst status = document.querySelector('#status');\nconst list = document.querySelector('#list');\n\nform.addEventListener('submit', async (event) => {\n  event.preventDefault();\n  status.textContent = 'Loading…';\n  button.disabled = true;\n  list.innerHTML = '';\n  try {\n    const to = form.elements.to.value;\n    const response = await fetch('/api/routes?to=' + to);\n    const routes = response.json();\n    for (const route of routes) {\n      const li = document.createElement('li');\n      li.textContent = route.depart + ' to ' + route.to + ' · €' + route.price;\n      list.append(li);\n    }\n    status.textContent = '';\n    button.disabled = false;\n  } catch (err) {\n    status.textContent = 'Could not load the routes. ' + err.message;\n  }\n});\n",
   e2sol: "import './api.js'; // the pretend API\n\nconst form = document.querySelector('#search');\nconst button = form.querySelector('button');\nconst status = document.querySelector('#status');\nconst list = document.querySelector('#list');\n\nform.addEventListener('submit', async (event) => {\n  event.preventDefault();\n  status.textContent = 'Loading…';\n  button.disabled = true;\n  list.innerHTML = '';\n  try {\n    const query = new URLSearchParams({ to: form.elements.to.value });\n    const response = await fetch('/api/routes?' + query);\n    const answer = await response.json();\n    if (!response.ok) {\n      status.textContent = answer.error;\n      return;\n    }\n    for (const route of answer) {\n      const li = document.createElement('li');\n      li.textContent = route.depart + ' to ' + route.to + ' · €' + route.price;\n      list.append(li);\n    }\n    status.textContent = '';\n  } catch (err) {\n    status.textContent = 'Could not load the routes. ' + err.message;\n  } finally {\n    button.disabled = false;\n  }\n});\n",
+};
+
+/* Chapter 78 (DevTools): the pages of the exercises */
+const SH1 = {
+  e1html: '<h1>Today’s ferries</h1>\n<p id="status" role="status">3 ferries today.</p>\n<button type="button" id="refresh">Refresh</button>',
+  e1start: `const routes = [
+  { to: 'Naxos', depart: '07:25', price: 39 },
+  { to: 'Paros', depart: '09:00', price: 34.5 },
+  { to: 'Milos', depart: '13:30', price: 48 },
+];
+const status = document.querySelector('#status');
+const button = document.querySelector('#refresh');
+
+// 1. Show the routes as a table in the console
+
+// 2. Check that there is at least one route, with console.assert
+
+button.addEventListener('click', () => {
+  // 3. Count the clicks with console.count, with the label 'refresh'
+
+  const cheapest = Math.min(...routes.map((r) => r.price));
+  status.textContent = routes.length + ' ferries today, from €' + cheapest + '.';
+});
+`,
+  e1sol: `const routes = [
+  { to: 'Naxos', depart: '07:25', price: 39 },
+  { to: 'Paros', depart: '09:00', price: 34.5 },
+  { to: 'Milos', depart: '13:30', price: 48 },
+];
+const status = document.querySelector('#status');
+const button = document.querySelector('#refresh');
+
+// 1. Show the routes as a table in the console
+console.table(routes);
+
+// 2. Check that there is at least one route, with console.assert
+console.assert(routes.length > 0, 'There are no routes');
+
+button.addEventListener('click', () => {
+  // 3. Count the clicks with console.count, with the label 'refresh'
+  console.count('refresh');
+  const cheapest = Math.min(...routes.map((r) => r.price));
+  status.textContent = routes.length + ' ferries today, from €' + cheapest + '.';
+});
+`,
+  e2html: '<p class="banner">Summer sale: 20% off all ferries to the Cyclades</p>\n<form class="card" id="booking">\n  <label for="to">Where to?</label>\n  <input id="to" value="Naxos">\n  <button class="btn">Book now</button>\n</form>',
+  e2start: `body { font-family: system-ui, sans-serif; margin: 1rem; }
+.banner { margin: 0 0 1rem; padding: 0.75rem 1rem; background: #fff3c4; border-radius: 8px; }
+.card { display: grid; gap: 0.5rem; max-width: 24rem; }
+input { font: inherit; padding: 0.5rem; }
+.btn { background: #1d4ed8; color: white; border: 0; border-radius: 8px; padding: 0.75rem 1rem; font: inherit; }
+
+/* ===== Old rules from last summer: nobody remembers why ===== */
+#booking button { background: #9ca3af; }
+.card label { font-weight: 700; }
+.banner { display: none; }
+`,
+  e2sol: `body { font-family: system-ui, sans-serif; margin: 1rem; }
+.banner { margin: 0 0 1rem; padding: 0.75rem 1rem; background: #fff3c4; border-radius: 8px; }
+.card { display: grid; gap: 0.5rem; max-width: 24rem; }
+input { font: inherit; padding: 0.5rem; }
+.btn { background: #1d4ed8; color: white; border: 0; border-radius: 8px; padding: 0.75rem 1rem; font: inherit; }
+
+/* ===== Old rules from last summer: nobody remembers why ===== */
+.card label { font-weight: 700; }
+`,
+  e3html: '<h1>Today’s ferries</h1>\n<p id="status" role="status">Loading…</p>\n<ul id="list"></ul>',
+  e3start: `const status = document.querySelector('#status');
+const list = document.querySelector('#list');
+
+async function load() {
+  try {
+    const response = await fetch('data/timetabel.json');
+    const data = await response.json();
+    for (const route of data.routes) {
+      const li = document.createElement('li');
+      li.textContent = route.from + ' → ' + route.destination + ' at ' + route.depart;
+      list.append(li);
+    }
+    status.textContent = data.routes.length + ' ferries';
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'Sorry, the timetable could not be loaded.';
+  }
+}
+
+load();
+`,
+  e3sol: `const status = document.querySelector('#status');
+const list = document.querySelector('#list');
+
+async function load() {
+  try {
+    const response = await fetch('data/timetable.json');
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+    const data = await response.json();
+    for (const route of data.routes) {
+      const li = document.createElement('li');
+      li.textContent = route.from + ' → ' + route.to + ' at ' + route.depart;
+      list.append(li);
+    }
+    status.textContent = data.routes.length + ' ferries';
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'Sorry, the timetable could not be loaded.';
+  }
+}
+
+load();
+`,
 };
 
 const CHAPTERS = {
@@ -14457,7 +14576,7 @@ import { line } from './format.ts';` },
         '<b>The server</b> (JavaScript in Node.js) reads the data, checks it and answers with JSON.',
         'The page shows the answer. You will build both halves in Project 5.',
       ] },
-      { type: 'tip', title: 'Install Node.js first', html: 'Node.js is not part of the browser: you install it once. The <a href="#node-setup">Set up Node.js</a> page has the steps for Windows, macOS and Linux, and the download with every exercise of this level. Use the <b>LTS</b> version (Long Term Support), which gets fixes for years.' },
+      { type: 'tip', title: 'Install Node.js first', html: 'Node.js is not part of the browser: you install it once. The <a href="#node-setup">Set up your computer</a> page has the steps for Windows, macOS and Linux, and the download with every exercise of this level. Use the <b>LTS</b> version (Long Term Support), which gets fixes for years.' },
 
       { type: 'h', text: 'The terminal' },
       { type: 'p', html: 'The <b>terminal</b> is a window where you type commands instead of clicking: <b>Terminal</b> on macOS and Linux, <b>PowerShell</b> or <b>Terminal</b> on Windows. VS Code has one built in (<b>View → Terminal</b>), already open in your project folder. The terminal is always “in” one folder, the <b>working directory</b>, and commands work on the files there.' },
@@ -14543,7 +14662,7 @@ if (words.length === 0) {
 }` },
 
       { type: 'h', text: 'How the exercises of this level work' },
-      { type: 'p', html: 'Some exercises run here in the page, as before: code that does not need Node, such as pure functions. Exercises marked <b>💻 On your computer</b> use the folder you download from <a href="#node-setup">Set up Node.js</a>. Each has its own sub-folder with a <code>README.md</code> (the task), a starting file, and a test file. You edit the starting file in VS Code, then run the tests in the terminal:' },
+      { type: 'p', html: 'Some exercises run here in the page, as before: code that does not need Node, such as pure functions. Exercises marked <b>💻 On your computer</b> use the folder you download from <a href="#node-setup">Set up your computer</a>. Each has its own sub-folder with a <code>README.md</code> (the task), a starting file, and a test file. You edit the starting file in VS Code, then run the tests in the terminal:' },
       { type: 'code', lang: 'sh', code:
 `$ cd 71-hello
 $ node --test
@@ -15613,7 +15732,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
         ['<code>DELETE /api/bookings/:id</code>', '204, and the seats are free again'],
         ['<code>GET /</code>, <code>/app.js</code>, <code>/style.css</code>', 'The page, from <code>public/</code>'],
       ] },
-      { type: 'p', html: 'Open the folder <code>p5-ferry-api</code> of the exercises download (<a href="#node-setup">Set up Node.js</a>) in VS Code and read its <code>README.md</code>. What is ready: the data (<code>data/routes.json</code>, 12 routes with their number of seats), <code>checkBooking</code> from chapter 76, the helpers <code>send</code>, <code>readJson</code>, <code>seatsLeft</code> and <code>withSeats</code>, <code>start.js</code>, and the page. Each step has its own test file: run it with <code>node --test step1-routes.test.js</code>, and <code>npm test</code> for all of them.' },
+      { type: 'p', html: 'Open the folder <code>p5-ferry-api</code> of the exercises download (<a href="#node-setup">Set up your computer</a>) in VS Code and read its <code>README.md</code>. What is ready: the data (<code>data/routes.json</code>, 12 routes with their number of seats), <code>checkBooking</code> from chapter 76, the helpers <code>send</code>, <code>readJson</code>, <code>seatsLeft</code> and <code>withSeats</code>, <code>start.js</code>, and the page. Each step has its own test file: run it with <code>node --test step1-routes.test.js</code>, and <code>npm test</code> for all of them.' },
       { type: 'flow', items: [
         '<b>Routes</b>: list, filter, sort, one route.',
         '<b>Create</b>: check the booking, check the seats, save it.',
@@ -15664,15 +15783,149 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
       { type: 'h', text: 'Going further' },
       { type: 'p', html: 'Ideas, if you want more: a <code>GET /api/bookings?email=</code> so people can find their bookings; a <code>DELETE</code> that needs the email too, so nobody can cancel other people’s trips; the Project 4 page (search, favourites, offline) reading the routes from <code>/api/routes</code> instead of the JSON file; the server written in TypeScript (chapter 77); or the same API with a framework such as Express or Fastify, to see how much they do for you.' },
 
-      { type: 'h', text: 'You finished Web School' },
+      { type: 'h', text: 'You built a whole web application' },
       { type: 'p', html: 'Look at what you built along the way: a profile page and a restaurant site that fit every screen, the Kaiki landing page, the Kaiki app with search, favourites and an offline mode, written in TypeScript, and now the server behind it, with a tested REST API that keeps its data. That is a whole web application, front end and back end. <b>Congratulations!</b>' },
-      { type: 'p', html: 'Where to go next: put your pages online (GitHub Pages is free for the front end; a Node.js host such as Render or Railway for the server), learn <b>Git</b> to keep the history of your work, and keep the <b>Responsive Lab</b> open while you build your own pages. Then try a database such as SQLite instead of the JSON file, a framework such as Express or Fastify on the server, and React, Vue or Svelte on the page: they will feel familiar, because they are built on everything you learnt here.' },
+      { type: 'p', html: 'One thing is missing: so far it only runs on your computer. <b>Part O, Ship it</b>, gets it ready for other people: finding bugs with the developer tools, keeping your work in Git, making it safe, and putting it online.' },
       { type: 'takeaways', items: [
         'An API is a list of promises: every route has a clear answer for success and for each kind of failure.',
         'Check in layers: the fields (400), then the state of the data (404, 409), then save, then answer.',
         'Keep data in a file with read, change, write, and load it at start; a database is the next step.',
         'One server can send the page and the API: one origin, no CORS needed; CORS headers let other origins in.',
         'Tests for every step let you change the code without fear.',
+      ] },
+    ],
+  },
+  sh01: {
+    sub: 'Open the developer tools of your browser and use them to see why a rule loses, why a value is wrong and why a request fails',
+    blocks: [
+      { type: 'lead', html: 'Every browser has a second window built in: the <b>developer tools</b>, or <b>DevTools</b>. You have met parts of it already: the device mode for phone widths, and in chapter 62 the Console and breakpoints for JavaScript. This chapter covers the whole toolset, for HTML, CSS, requests and saved data too, and shows which tool answers which question. Instead of guessing and changing code until it works, you <b>look</b>: which rule won, what the variable holds, what the server answered. Part O, <b>Ship it</b>, starts here: before your work goes online, you need to be able to find what is wrong with it.' },
+
+      { type: 'h', text: 'Open the tools' },
+      { type: 'table', head: ['To open', 'Windows and Linux', 'macOS'], rows: [
+        ['The tools', '<kbd>F12</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>', '<kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>I</kbd>'],
+        ['The Console', '<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>', '<kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>J</kbd>'],
+        ['Inspect one element', 'Right-click it → <b>Inspect</b>', 'Right-click it → <b>Inspect</b>'],
+        ['Device mode (phone sizes)', '<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>', '<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>'],
+      ] },
+      { type: 'p', html: 'The names below are the ones in Chrome and Edge. Firefox and Safari have the same tools with almost the same names (in Safari, first switch on <b>Settings → Advanced → Show features for web developers</b>). The tools have many tabs; five of them find nearly every bug:' },
+      { type: 'table', head: ['Tab', 'Answers the question'], rows: [
+        ['<b>Elements</b> (Firefox: Inspector)', 'What HTML is on the page <i>now</i>, and which CSS rules apply to it?'],
+        ['<b>Console</b>', 'Which errors happened, and what do my values hold?'],
+        ['<b>Sources</b> (Firefox: Debugger)', 'What does my JavaScript do, one line at a time?'],
+        ['<b>Network</b>', 'Which files and requests went out, and what came back?'],
+        ['<b>Application</b> (Firefox: Storage)', 'What is saved: localStorage, cookies, the service worker?'],
+      ] },
+
+      { type: 'h', text: 'Elements and Styles: why does this rule lose?' },
+      { type: 'p', html: 'Right-click an element and choose <b>Inspect</b>. The Elements tab shows the live HTML, after your JavaScript changed it, which can be very different from the file. Beside it, the <b>Styles</b> pane lists every rule that matches the element, the strongest at the top. A rule that lost is <s>crossed out</s>, so you can see at once which rule won and why (chapter 21): a more specific selector, a later rule, a layer. A rule with a ⚠ warning sign is one the browser did not understand, usually a typo.' },
+      { type: 'p', html: 'Two more panes help with layout. <b>Computed</b> shows the final value of every property and, when you open one, which rule it came from. The <b>box model</b> diagram shows the content, padding, border and margin with their sizes (chapter 10). For Flexbox and Grid, the small <b>flex</b> and <b>grid</b> badges next to an element draw its lines on the page.' },
+      { type: 'tip', title: 'Try it live', html: 'You can change any value in the Styles pane and see the result at once: click a value and use <kbd>↑</kbd> and <kbd>↓</kbd>. Nothing is saved: reload, and it is gone. When it looks right, copy the change into your CSS file.' },
+
+      { type: 'h', text: 'Console: a place to ask questions' },
+      { type: 'p', html: 'The Console shows every error with the file and the line: click the link on the right to jump to it. Chapter 62 showed <code>console.table</code>, <code>console.count</code> and <code>console.assert</code>. The Console also <b>runs code</b> on the live page, which is often the fastest way to check an idea:' },
+      { type: 'code', lang: 'js', code:
+`document.querySelectorAll('li').length      // how many items are on the page now?
+$0                                          // the element you selected in Elements
+getComputedStyle($0).display                // its final display value
+localStorage.getItem('ferry-favs')          // what is saved?
+console.log({ seats, price })               // in your code: names and values together` },
+      { type: 'trap', title: 'Common mistake: reading only the last error', html: 'One mistake often causes a chain of errors. Read the <b>first</b> red line: it is usually the cause, and the others follow from it. And read it all: <code>Cannot read properties of undefined (reading \'to\')</code> says exactly which name was undefined.' },
+
+      { type: 'h', text: 'Sources: stop the code and look' },
+      { type: 'p', html: 'You met <b>breakpoints</b> in chapter 62: in the <b>Sources</b> tab, open your file and click a line number; do what runs that line, and the code stops there, with every variable visible in the <b>Scope</b> pane. The buttons and keys:' },
+      { type: 'table', head: ['Button', 'Does', 'Key'], rows: [
+        ['▶ Resume', 'Runs on, to the next breakpoint', '<kbd>F8</kbd>'],
+        ['⤼ Step over', 'Runs this line, stops at the next', '<kbd>F10</kbd>'],
+        ['↓ Step into', 'Goes inside the function called on this line', '<kbd>F11</kbd>'],
+      ] },
+      { type: 'p', html: 'Two more kinds of breakpoint save a lot of time. Right-click an element in Elements → <b>Break on → subtree modifications</b> stops the code that changes it, when you do not know which code that is. And in Sources, <b>Event Listener Breakpoints → Mouse → click</b> stops at the next click handler. Try <code>debugger;</code> in the playground: open the tools first, then change something in the code so it runs again.' },
+      { type: 'playground', title: 'a price that comes out as NaN', tab: 'js', height: 200,
+        html: '<p>3 seats to Naxos: <output id="out"></output></p>',
+        css: 'body { font-family: system-ui, sans-serif; font-size: 1.25rem; }',
+        js: "function price(seats, perSeat, discount) {\n  debugger; // with the tools open, the code stops here\n  const total = seats * perSeat;\n  return total - total * discount;\n}\n\n// Why NaN? Step through and look at discount.\ndocument.querySelector('#out').textContent = '€' + price(3, 39, '10%');\n" },
+      { type: 'tip', title: 'What you will see', html: 'Step over two lines: <code>total</code> is <code>117</code>, but <code>discount</code> is the text <code>\'10%\'</code>, and a number times a text that is not a number is <code>NaN</code>. The fix is <code>0.1</code>. Remove the <code>debugger</code> line when you are done, or the code stops every time.' },
+
+      { type: 'h', text: 'Network: what went out, what came back' },
+      { type: 'p', html: 'The <b>Network</b> tab lists every request of the page, while the tools are open: reload to see them from the start. Each line shows the address, the <b>status</b> (200, 404, 500), the type and the size. A red line failed. Click a line to see its <b>Headers</b>, the <b>Payload</b> you sent, and the <b>Response</b>. Filter by <b>Fetch/XHR</b> to see only your <code>fetch</code> calls (chapter 76).' },
+      { type: 'p', html: 'At the top there are two useful switches. <b>Disable cache</b> makes the browser load every file fresh, so you never test an old copy of your CSS. The <b>throttling</b> menu (“No throttling”) can pretend to be a slow phone network, or <b>Offline</b>, to test your loading and error states (chapter 58).' },
+      { type: 'trap', title: 'Common mistake: the friendly message hides the error', html: 'Your <code>catch</code> shows “Sorry, the timetable could not be loaded.”: good for people, useless for you. The Network tab tells you why: a <b>404</b> means a wrong address, a <b>500</b> a problem on the server, a <b>CORS</b> error a missing header (chapter 76). Also log the error with <code>console.error(error)</code> in the <code>catch</code>.' },
+
+      { type: 'h', text: 'Application, Lighthouse and the phone in your hand' },
+      { type: 'p', html: 'The <b>Application</b> tab shows what the page has saved: <b>Local storage</b> (chapter 47), cookies, and the <b>service worker</b> and its cache, for pages that work offline. You can edit or delete any saved value there, which is the quickest way to test “first visit” again.' },
+      { type: 'p', html: '<b>Lighthouse</b> (in Chrome and Edge) checks a whole page and gives scores for performance, accessibility, best practices and SEO, each with a list of what to fix. Run it in a private window, so your extensions do not change the results.' },
+      { type: 'phone', title: 'Debug the real phone', html: 'Device mode is a good start, but a real phone is the final test. Connect an Android phone by USB, switch on <i>USB debugging</i>, and open <code>chrome://inspect</code> on the computer: you get the full tools for the page on the phone. For an iPhone, switch on <b>Web Inspector</b> in Safari’s settings on the phone, connect it to a Mac, and use Safari’s <b>Develop</b> menu.' },
+
+      { type: 'h', text: 'Which tool for which question' },
+      { type: 'p', html: 'Chapter 62 gave the method: reproduce, read, look, fix, check. Here is where to look, step by step, for any bug in a web page:' },
+      { type: 'table', head: ['Step', 'Ask', 'Tool'], rows: [
+        ['1', 'What exactly do I see, and what did I expect?', 'The page, at the width where it happens'],
+        ['2', 'Is there an error?', 'Console: read the first red line'],
+        ['3', 'Did the data arrive?', 'Network: status and Response'],
+        ['4', 'Does the code do what I think?', 'Sources: a breakpoint, then step'],
+        ['5', 'Does the CSS apply?', 'Elements: Styles and Computed'],
+        ['6', 'Fix one thing, then check again', 'Reload, with Disable cache on'],
+      ] },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'p', html: 'Use the real tools of your browser alongside the Console of each exercise: the code of an exercise runs inside the page, so you find it in Elements (an <code>iframe</code>), in Sources, and in Network.' },
+      { type: 'exercise', id: 'sh01-e1', kind: 'practice', tab: 'js', title: 'Leave clues in the console', height: 260,
+        task: '<p>Good code leaves clues for the person who debugs it. Follow the three comments in the code:</p><ol><li>show <code>routes</code> as a table with <code>console.table</code>;</li><li>check that there is at least one route with <code>console.assert</code> (it must stay silent);</li><li>in the click listener, count the clicks with <code>console.count(\'refresh\')</code>.</li></ol><p>Press <b>Refresh</b> a few times and watch the Console.</p>',
+        html: SH1.e1html, css: 'body { font-family: system-ui, sans-serif; }\nbutton { font: inherit; min-height: 44px; padding: 0 1rem; }', js: SH1.e1start,
+        hint: '<code>console.table(routes);</code>, then <code>console.assert(routes.length &gt; 0, \'There are no routes\');</code>, and in the listener <code>console.count(\'refresh\');</code>.',
+        solution: { js: SH1.e1sol },
+        checks: [
+          { t: (d) => /console\.table\s*\(\s*routes\s*\)/.test(CK.js(d)) && CK.logs(d).some((t) => /Naxos/.test(t) && /Milos/.test(t)), msg: 'The routes are shown with <code>console.table(routes)</code>.' },
+          { t: (d) => /console\.assert\s*\(/.test(CK.js(d)) && CK.errors(d).length === 0, msg: 'A <code>console.assert</code> checks the routes, and stays silent.' },
+          { t: async (d) => { const n = () => CK.logs(d).filter((t) => /^refresh: \d+$/.test(t)).length; const before = n(); await CK.click(d.querySelector('#refresh')); await CK.click(d.querySelector('#refresh')); return n() - before === 2 && CK.logs(d).includes('refresh: ' + n()); }, msg: 'Every click logs <code>refresh: 1</code>, <code>refresh: 2</code>, …' },
+          { t: async (d) => { await CK.click(d.querySelector('#refresh')); return CK.text(d.querySelector('#status')) === '3 ferries today, from €34.5.'; }, msg: 'The button still updates the status.' },
+        ] },
+      { type: 'exercise', id: 'sh01-e2', kind: 'target', tab: 'css', title: 'Which rule wins?', height: 300,
+        task: '<p>The sale banner should be visible and the button blue, as in the target. Something in the CSS stops both. Inspect the button and the place of the banner, find the rules that win in the <b>Styles</b> pane, and <b>delete</b> the two old rules that cause the problem. Keep the other old rule. Do not use <code>!important</code>.</p>',
+        html: SH1.e2html, css: SH1.e2start,
+        hint: 'In Styles, the button’s <code>.btn</code> background is crossed out by <code>#booking button</code>: an id is stronger than a class. The banner has a second <code>.banner</code> rule, later in the file, with <code>display: none</code>.',
+        solution: { css: SH1.e2sol },
+        explain: 'An id selector beats a class, and a later rule beats an earlier one of the same strength. DevTools shows both at a glance: the losing declarations are crossed out.',
+        checks: [
+          { w: 360, t: (d) => CK.isColor(d.querySelector('.btn'), 'background-color', '#1d4ed8'), msg: 'The button is blue (<code>#1d4ed8</code>).' },
+          { w: 360, t: (d) => CK.cs(d.querySelector('.banner'), 'display') !== 'none' && d.querySelector('.banner').offsetHeight > 0, msg: 'The sale banner is visible.' },
+          { w: 1280, t: (d) => CK.isColor(d.querySelector('.btn'), 'background-color', '#1d4ed8') && d.querySelector('.banner').offsetHeight > 0, msg: 'On a desktop too.' },
+          { t: (d) => CK.cs(d.querySelector('label'), 'font-weight') === '700', msg: 'The label is still bold: the third old rule stays.' },
+          { t: (d) => !/!\s*important/.test(CK.css(d)), msg: 'There is no <code>!important</code>.' },
+        ] },
+      { type: 'exercise', id: 'sh01-e3', kind: 'fix', tab: 'js', title: 'Sorry, the timetable could not be loaded', height: 380,
+        task: '<p>The page should list the 12 ferries of <code>data/timetable.json</code>, each as <b>Piraeus → Naxos at 07:25</b>, and the status should say <b>12 ferries</b>. It only says sorry. Use the <b>Network</b> tab and the Console to find the three bugs:</p><ol><li>the request fails: look at its status;</li><li>a failed request is not noticed before the JSON is read: throw an error when <code>response.ok</code> is false;</li><li>once the list appears, every line says <code>undefined</code>: look at the real names of the fields in the Response.</li></ol>',
+        html: SH1.e3html, css: 'body { font-family: system-ui, sans-serif; }', js: SH1.e3start,
+        hint: 'The file is <code>data/timetable.json</code>. After the fetch: <code>if (!response.ok) { throw new Error(\'HTTP \' + response.status); }</code>. In the data, the destination is called <code>to</code>.',
+        solution: { js: SH1.e3sol },
+        explain: 'A 404 is an answer, so fetch does not throw (chapter 76); reading a missing field gives undefined without any error. Network and a look at the Response find both in seconds.',
+        checks: [
+          { t: async (d) => { await CK.until(() => d.querySelectorAll('#list li').length === 12); return d.querySelectorAll('#list li').length === 12 && CK.text(d.querySelector('#status')) === '12 ferries'; }, msg: 'The 12 ferries are listed, and the status says “12 ferries”.' },
+          { t: async (d) => { await CK.until(() => d.querySelectorAll('#list li').length === 12); const li = [...d.querySelectorAll('#list li')].map(CK.text); return li.length === 12 && li[0] === 'Piraeus → Naxos at 07:25' && li.every((t) => /^\S.* → \S.* at \d\d:\d\d$/.test(t) && !/undefined/.test(t)); }, msg: 'Each line reads like “Piraeus → Naxos at 07:25”, with no <code>undefined</code>.' },
+          { t: (d) => /!\s*response\.ok/.test(CK.js(d)) && /throw\s/.test(CK.js(d)), msg: 'A response that is not <code>ok</code> throws an error.' },
+          { t: async (d) => { await CK.until(() => d.querySelectorAll('#list li').length === 12); return CK.errors(d).length === 0; }, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'In the Styles pane, a <code>color</code> is crossed out. What does that mean?', options: ['The value is wrong', 'Another, stronger rule sets the same property, and wins', 'The browser does not support color'], a: 1,
+          why: 'Crossed out means overridden. The winning rule is higher in the list. A value the browser does not understand gets a ⚠ sign instead.' },
+        { q: 'The page says “Sorry, the timetable could not be loaded”. Where do you look first?', options: ['The CSS', 'The Network tab: the status of the request', 'Lighthouse'], a: 1,
+          why: 'Network shows whether the request went out and what came back: 404, 500, a CORS error or no answer at all.' },
+        { q: 'What does a breakpoint do?', options: ['It deletes a line', 'It stops the code at that line so you can see every variable', 'It makes the code faster'], a: 1,
+          why: 'The code waits at the line. You look at the values, then step on line by line or resume.' },
+        { q: 'The console shows five red errors. Which one do you read first?', options: ['The last one', 'The first one', 'The longest one'], a: 1,
+          why: 'The first error is usually the cause; the others often follow from it.' },
+        { q: 'You changed a colour in the Styles pane and it looks right. What next?', options: ['Nothing: it is saved', 'Copy the change into your CSS file: the tools do not save it', 'Press Ctrl+S in the tools'], a: 1,
+          why: 'Changes in the tools are only for this view of the page. Reload, and they are gone.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Open the tools with F12 (Cmd+Option+I on a Mac), or right-click → Inspect on one element.',
+        'Elements + Styles: the live HTML and every matching rule; crossed out means another rule won. Computed and the box model show the final values.',
+        'Console: read the first error; use console.table, console.count, console.assert and logging objects like <code>{ seats, price }</code>.',
+        'Sources: a breakpoint (or <code>debugger;</code>) stops the code so you can see every value, then step over or into.',
+        'Network: status, payload and response of every request; Disable cache, and throttling or Offline to test slow and broken networks.',
+        'Application shows what is saved; Lighthouse checks a whole page; a real phone can be inspected from the computer.',
+        'Find bugs by looking, step by step, not by changing code at random.',
       ] },
     ],
   },
@@ -15947,7 +16200,7 @@ function renderOverview() {
   </section>
 
   <h2>Four levels</h2>
-  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Levels 1 to 3 begin with HTML, move on to CSS, then add JavaScript, and end with a project; Level 3 also teaches TypeScript. Level 4 leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>).</p>
+  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Levels 1 to 3 begin with HTML, move on to CSS, then add JavaScript, and end with a project; Level 3 also teaches TypeScript. Level 4 leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>).</p>
   <div class="levels">${levels}</div>
 
   <h2>Start here: how a chapter works</h2>
@@ -16703,8 +16956,8 @@ const NODE_ZIP = 'downloads/web-school-node-exercises.zip';
 function renderNodeSetup() {
   return `
   <div class="eyebrow">Level 4 · Server side</div>
-  <h1>Set up Node.js</h1>
-  <p class="sub">Install Node.js, get the exercises of Level 4 and run your first test. It takes about 15 minutes, once.</p>
+  <h1>Set up your computer</h1>
+  <p class="sub">Install Node.js and Git, get the exercises of Level 4 and run your first test. It takes about 20 minutes, once.</p>
 
   <div class="callout tip" role="note"><span class="callout-title">💡 What you need</span><p>A computer with <b>Windows 10 or 11</b>, <b>macOS</b> or <b>Linux</b>, and the internet for the downloads. After that, everything works offline. On a phone or tablet you can read Level 4 and do its quizzes and in-page exercises, but not the 💻 exercises.</p></div>
 
@@ -16745,7 +16998,21 @@ function renderNodeSetup() {
   <h2 id="editor">3. Get a code editor</h2>
   <p>Install <a href="https://code.visualstudio.com" target="_blank" rel="noopener">Visual Studio Code</a> (free, for Windows, macOS and Linux). It has a terminal built in: <b>View → Terminal</b>, or <kbd>Ctrl</kbd>+<kbd>\`</kbd>. That terminal opens in the folder you are working on, which saves a lot of <code>cd</code>.</p>
 
-  <h2 id="kit">4. Download the exercises</h2>
+  <h2 id="git">4. Install Git</h2>
+  <p><b>Git</b> keeps the history of your work, and puts it on GitHub (<a href="#sh02">chapter 79</a>). You need it from chapter 79 on, so you can also come back here later.</p>
+  <h3>Windows</h3>
+  <p>Download <b>Git for Windows</b> from <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener">git-scm.com/downloads/win</a> and press <b>Next</b> on every screen: the default settings are good. Or, in a terminal:</p>
+  <pre class="code"><code>${hl('$ winget install --id Git.Git -e', 'sh')}</code></pre>
+  <h3>macOS</h3>
+  <p>Type <code>git --version</code> in Terminal. If Git is missing, macOS offers to install the <b>Command Line Tools</b>, which include it: press <b>Install</b>. Or, with Homebrew:</p>
+  <pre class="code"><code>${hl('$ brew install git', 'sh')}</code></pre>
+  <h3>Linux</h3>
+  <pre class="code"><code>${hl('$ sudo apt install git      # Ubuntu, Debian\n$ sudo dnf install git      # Fedora', 'sh')}</code></pre>
+  <h3>Tell Git who you are</h3>
+  <p>Open a <b>new</b> terminal, check the version, and set your name and email once (your own, not Eleni’s). Git writes them into every commit you make. Use the email of your GitHub account, if you have one. Your version number may be higher; any recent one works.</p>
+  <pre class="code"><code>${hl('$ git --version\ngit version 2.52.0\n$ git config --global user.name "Eleni Pappa"\n$ git config --global user.email "eleni@example.com"\n$ git config --global init.defaultBranch main', 'sh')}</code></pre>
+
+  <h2 id="kit">5. Download the exercises</h2>
   <p><a class="btn" href="${NODE_ZIP}" download>⬇ Download the exercises (.zip)</a></p>
   <ol>
     <li>Unzip the file. Windows: right-click → <b>Extract All</b>. macOS: double-click it. Linux: <code>unzip web-school-node-exercises.zip</code>.</li>
@@ -16754,7 +17021,7 @@ function renderNodeSetup() {
   </ol>
   <p>There is one folder per exercise, named after its chapter, such as <code>71-hello</code>. In each one: a <code>README.md</code> with the task, a file to change, and a <code>.test.js</code> file that checks it. Do not change the test files. Project 5 has one bigger folder, <code>p5-ferry-api</code>, with a test file for each step. The exercises use only what comes with Node.js: there is nothing to install with npm, and they work without the internet.</p>
 
-  <h2 id="first">5. Run your first test</h2>
+  <h2 id="first">6. Run your first test</h2>
   <pre class="code"><code>${hl('$ cd 71-hello\n$ node --test\n✖ node hello.js Eleni prints "Hello, Eleni!"\n...\nℹ pass 0\nℹ fail 3', 'sh')}</code></pre>
   <p>Red ✖ lines are good news here: everything works, and the tests show what is still to do. That is the exercise of <a href="#nd01">chapter 71</a>. Change <code>hello.js</code>, save, run <code>node --test</code> again (press <kbd>↑</kbd> then Enter), and repeat until you see <code>fail 0</code>. Then go to the next folder with <code>cd ../71-stats</code>.</p>
   <p>Each exercise in the course shows its folder, the commands and a <b>Show the solution</b> button. The download has no solutions, so you try first.</p>
@@ -16768,6 +17035,7 @@ function renderNodeSetup() {
       <tr><td>The terminal does nothing and shows no prompt</td><td>A program is still running, such as a server or <code>--watch</code>. Stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</td></tr>
       <tr><td><code>EADDRINUSE: address already in use</code></td><td>Another server is already using that port, often your own one in another terminal. Stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd> there, or use another port.</td></tr>
       <tr><td><code>running scripts is disabled on this system</code> (PowerShell, with npm)</td><td>Run once: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, then open a new terminal. Or use <b>Command Prompt</b> instead.</td></tr>
+      <tr><td><code>'git' is not recognized…</code> or <code>git: command not found</code></td><td>Git is not installed yet, or the terminal was open during the install: open a new terminal. On Windows, keep the installer’s default to use Git “from the command line and also from 3rd-party software”.</td></tr>
       <tr><td><code>EACCES: permission denied</code> (macOS, Linux)</td><td>Do not use <code>sudo</code>. Install Node.js with nvm, as above, so everything lives in your home folder.</td></tr>
     </tbody>
   </table></div>
@@ -16784,7 +17052,7 @@ function mountLocal(el, b) {
     <div class="lx-run">
       <div class="pg-label">In the terminal, in the folder <code>web-school-node-exercises</code></div>
       <pre class="code"><code>${hl(`$ cd ${b.folder}\n$ node --test`, 'sh')}</code></pre>
-      <p class="lx-note">Done when every test has a ✔ and it says <code>fail 0</code>. No folder yet? <a href="#node-setup">Set up Node.js</a>.</p>
+      <p class="lx-note">Done when every test has a ✔ and it says <code>fail 0</code>. No folder yet? <a href="#node-setup">Set up your computer</a>.</p>
     </div>
     <div class="ex-actions">
       <button type="button" class="btn lx-done" aria-pressed="false"></button>
@@ -17254,6 +17522,12 @@ const GLOSSARY = [
   ['.env file', 'A file of settings such as <code>PORT=4000</code>, loaded with <code>node --env-file=.env</code>. Keep it out of Git.', 'nd07'],
   ['type stripping', 'How Node.js runs <code>.ts</code> files: it removes the types and runs the rest, without checking them.', 'nd07'],
   ['SIGTERM', 'The signal a host sends to stop a program; <kbd>Ctrl</kbd>+<kbd>C</kbd> sends SIGINT. A good server finishes its requests, then exits.', 'nd07'],
+  ['DevTools', 'The developer tools built into every browser: Elements, Console, Sources, Network, Application. Open them with F12.', 'sh01'],
+  ['Styles pane', 'The part of the Elements tab that lists every CSS rule matching an element; rules that lost are crossed out.', 'sh01'],
+  ['Network tab', 'The DevTools tab that lists every request with its status, payload and response.', 'sh01'],
+  ['step over', 'In the debugger, run the current line and stop at the next one (F10).', 'sh01'],
+  ['throttling', 'A DevTools setting that makes the network slow, or offline, to test how a page behaves on a bad connection.', 'sh01'],
+  ['Lighthouse', 'A tool in Chrome and Edge that checks a page and scores its performance, accessibility, best practices and SEO.', 'sh01'],
   ['path.join', 'Builds a file path from parts, with the right separator: / on macOS and Linux, \\ on Windows.', 'nd03'],
 ].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
 
@@ -17304,7 +17578,7 @@ function renderHelp() {
 
   <h2>Finding your way</h2>
   <ul>
-    <li>The menu lists every chapter, grouped in <b>four levels</b> and fourteen parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
+    <li>The menu lists every chapter, grouped in <b>four levels</b> and fifteen parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
     <li>The bar at the side (on a wide screen) or at the bottom (on a phone) takes you to <b>Home</b>, <b>Learn</b> (the chapter you are on, or the next one to do), the <b>Lab</b>, the <b>Glossary</b> and <b>Help</b>. On a phone it hides while you read down and comes back when you scroll up.</li>
     <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
     <li>The moon and sun button at the top switches between dark and light.</li>
@@ -17340,10 +17614,11 @@ function renderHelp() {
 
   <h2>Node.js exercises (Level 4)</h2>
   <ul>
-    <li>Exercises marked <b>💻 On your computer</b> are done in a folder you download, with Node.js installed on your computer. The <a href="#node-setup">Set up Node.js</a> page shows how, for Windows, macOS and Linux.</li>
+    <li>Exercises marked <b>💻 On your computer</b> are done in a folder you download, with Node.js installed on your computer. The <a href="#node-setup">Set up your computer</a> page shows how, for Windows, macOS and Linux.</li>
     <li>Each exercise shows its folder and the commands: <code>cd</code> into the folder, change the file, and run <code>node --test</code>. When every test has a ✔ and it says <code>fail 0</code>, press <b>Mark as done</b>.</li>
     <li>The tests run on your computer, so the page cannot see them: it trusts your <b>Mark as done</b>. Hints and solutions are on the page, as for every exercise.</li>
     <li><b>Project 5</b> is one folder, <code>p5-ferry-api</code>, with a test file for each step: run one step with <code>node --test step1-routes.test.js</code>, or all of them with <code>npm test</code>. When it is done, <code>npm start</code> serves the finished app at <code>http://localhost:3000</code>.</li>
+    <li>From chapter 79 on, you also need <b>Git</b>; the same setup page shows how to install it.</li>
     <li>On a phone or tablet you can still read Level 4, and do its quizzes and in-page exercises.</li>
   </ul>
 
@@ -17359,7 +17634,7 @@ function renderHelp() {
     <li>Use an up-to-date browser: Chrome, Edge, Firefox or Safari. A few modern features (popover, container queries, :has()) need a recent version.</li>
     <li>If a preview looks empty, check your code for a missing <code>&gt;</code>, <code>}</code> or closing quote. A small mistake can hide everything after it.</li>
     <li>If your JavaScript does nothing, look at the <b>Console</b> panel first: the first error is the one to fix. Chapter <a href="#js18">62</a> shows a method for any bug.</li>
-    <li>Node.js problems, such as “node is not recognized”, have their own list at the end of <a href="#node-setup">Set up Node.js</a>.</li>
+    <li>Node.js problems, such as “node is not recognized”, have their own list at the end of <a href="#node-setup">Set up your computer</a>.</li>
   </ul>
   <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
 }
@@ -17406,7 +17681,7 @@ function renderAbout() {
     <li><b>Responsive from the first day.</b> Every preview can show a phone, a tablet and a desktop, and every example is written mobile first.</li>
     <li><b>Learning by doing.</b> Playgrounds, build alongs and three kinds of exercises, checked automatically at real screen widths, and, for JavaScript, by using the page as a person would.</li>
     <li><b>HTML first, then CSS, then JavaScript</b> (and TypeScript at the end of Level 3) in each level, so you always style something that is well built, and add behaviour to a page that already works without it.</li>
-    <li><b>Then the other side.</b> Level 4 uses Node.js to build the server and the REST API that the pages of Levels 1 to 3 talk to, with real tests run on your computer.</li>
+    <li><b>Then the other side.</b> Level 4 uses Node.js to build the server and the REST API that the pages of Levels 1 to 3 talk to, with real tests run on your computer, and ends by shipping it: developer tools, Git, security and going online.</li>
     <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
   </ul>
 
