@@ -44,9 +44,9 @@
   --line: #dde1ea;
   --accent: #3a5bd9;
   --accent-soft: #e6ebfc;
-  --good: #1f8a4c;
+  --good: #16733e;
   --good-soft: #e3f5ea;
-  --warn: #b25d00;
+  --warn: #9a4f00;
   --warn-soft: #fff2e0;
   --code-bg: #f3f4f8;
   --tag: #a3367a;
@@ -353,7 +353,7 @@ pre.code {
 .lab-frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
 .lab-checks { list-style: none; margin: 0; padding: 0.5rem 0.75rem; font-size: 0.85rem; border-top: 1px solid var(--line); }
 .lab-checks li.ok { color: var(--good); }
-.lab-checks li.warn { color: #b26a00; }
+.lab-checks li.warn { color: #8f5000; }
 .lab-checks li.bad { color: #c1121f; }
 :root[data-theme="dark"] .lab-checks li.warn { color: #ffbf47; }
 :root[data-theme="dark"] .lab-checks li.bad { color: #ff8a8a; }
@@ -759,6 +759,7 @@ h2, h3 { font-weight: 600; }
   transition: box-shadow 0.2s;
 }
 :root[data-theme="dark"] .btn { color: var(--m3-on-primary); }
+:root[data-theme="dark"] .btn.ghost { color: var(--m3-primary); }
 .btn:hover { box-shadow: var(--elev-1); }
 .btn.ghost { background-color: transparent; border-color: var(--m3-outline); color: var(--m3-primary); }
 .btn.ghost:hover { box-shadow: none; }
@@ -2971,7 +2972,7 @@ const CHAPTERS = {
       { type: 'tip', title: 'Why the preview is sometimes small', html: 'A desktop page is 1280 pixels wide. If your screen is narrower, the preview draws the page at its real width and then shrinks it to fit, so you see the whole layout. The label in the corner says how much it is shrunk.' },
 
       { type: 'h', text: 'Exercises' },
-      { type: 'p', html: 'Every chapter has three exercises. <b>Practice</b> repeats what you just saw. <b>Match the target</b> asks you to build something from a picture. <b>Fix it</b> gives you broken code to repair. Press <b>Check my answer</b> and the page tells you what is right and what is not.' },
+      { type: 'p', html: 'Most chapters have three exercises. <b>Practice</b> repeats what you just saw. <b>Match the target</b> asks you to build something from a picture. <b>Fix it</b> gives you broken code to repair. Press <b>Check my answer</b> and the page tells you what is right and what is not.' },
       { type: 'exercise', id: 'ch01-e1', kind: 'practice', title: 'Add an item to the list',
         task: '<p>Add a fourth item, <b>Cheese</b>, to the end of the list.</p>',
         html:
@@ -6293,6 +6294,13 @@ copyButton.addEventListener('click', () => {
 
       { type: 'h', text: 'When you are done' },
       { type: 'p', html: 'Copy your HTML into a file called <code>index.html</code> (inside a full skeleton from chapter 2, with the viewport line), your CSS into <code>style.css</code> and your JavaScript into <code>app.js</code>, link them (the script with <code>&lt;script src="app.js" defer&gt;&lt;/script&gt;</code> in the head), and open the page on your own phone. Seeing your page on a real device is the best reward of Level 1.' },
+      { type: 'takeaways', items: [
+        'Start with the HTML structure, then add CSS, then JavaScript: each layer makes the page better, and the page still works without the next one.',
+        'Mobile first: one column that uses the whole width, then a readable, centred card on wider screens.',
+        'The viewport line, relative units and images with <code>max-width: 100%</code> are what make a page fit any phone.',
+        'Check every step at three widths: a phone, a tablet and a desktop.',
+        'Keep HTML, CSS and JavaScript in their own files, linked from the page.',
+      ] },
       { type: 'tip', title: 'Next: Level 2', html: 'Level 2 adds forms, tables and media, explains exactly which CSS rule wins when two disagree, and then spends ten chapters on layout and responsive design: Flexbox, Grid, media queries, fluid sizes and more.' },
     ],
   },
@@ -12979,7 +12987,7 @@ import { line } from './format.ts';` },
       { type: 'tip', title: 'Work like a professional', html: 'After every small change, press <b>Phone</b>, <b>Tablet</b> and <b>Desktop</b>, or drag the slider. Fix problems as soon as they appear: a bug found at once takes a minute, a bug found at the end can take an hour.' },
 
       { type: 'h', text: 'Step 1 · Structure' },
-      { type: 'p', html: 'HTML only, no CSS yet. The text you need is in a comment at the top of the HTML tab. Use <b>landmarks</b> (chapter 20): a <code>&lt;header class="site"&gt;</code> with the logo link and a <code>&lt;nav class="menu"&gt;</code>, a <code>&lt;main&gt;</code>, and a <code>&lt;footer class="site-footer"&gt;</code>. Inside main, five sections: the hero (<code>class="hero"</code>, with the only <code>h1</code>), then sections with the ids <code>food</code>, <code>gallery</code>, <code>prices</code> and <code>contact</code>, each with an <code>h2</code>.' },
+      { type: 'p', html: 'HTML only, no CSS yet. The text you need is in a comment at the top of the HTML tab. Use <b>landmarks</b> (chapter 5): a <code>&lt;header class="site"&gt;</code> with the logo link and a <code>&lt;nav class="menu"&gt;</code>, a <code>&lt;main&gt;</code>, and a <code>&lt;footer class="site-footer"&gt;</code>. Inside main, five sections: the hero (<code>class="hero"</code>, with the only <code>h1</code>), then sections with the ids <code>food</code>, <code>gallery</code>, <code>prices</code> and <code>contact</code>, each with an <code>h2</code>.' },
       { type: 'exercise', id: 'p2-s1', kind: 'project', title: 'Step 1 · The structure', tab: 'html', height: 460,
         task: '<p>Write the HTML for the whole page, as described above. The three food cards are <code>&lt;article class="card"&gt;</code> elements, each with an <code>h3</code> and a paragraph, inside a <code>&lt;div class="cards"&gt;</code>. The hero button is a link with <code>class="button"</code> to <code>#contact</code>.</p>',
         html: P2.start, css: '/* No CSS in this step */\n',
@@ -13510,7 +13518,7 @@ import { line } from './format.ts';` },
       { type: 'lead', html: 'In the last few years CSS gained three features that change how people write it. <code>:has()</code> lets you style an element by what is <i>inside</i> it, something that needed JavaScript before. <b>Nesting</b> lets you keep the rules of one component together in one block. And <b>cascade layers</b> let you decide which group of rules wins, without fighting over specificity.' },
 
       { type: 'h', text: ':is() and :where(): the same list, different weight' },
-      { type: 'p', html: 'You met <code>:is()</code> in chapter 22: it matches any selector in its list. <code>:where()</code> does exactly the same, with one difference: its specificity is always <b>zero</b>. That makes it perfect for base styles that anything else should be able to override.' },
+      { type: 'p', html: 'You met <code>:is()</code> in chapter 24: it matches any selector in its list. <code>:where()</code> does exactly the same, with one difference: its specificity is always <b>zero</b>. That makes it perfect for base styles that anything else should be able to override.' },
       { type: 'code', lang: 'css', code: '/* (0,0,1): only the ul counts, so it is easy to override */\n:where(.nav, .footer) ul {\n  list-style: none;\n  padding: 0;\n}\n/* (0,1,1): stronger, because of the class inside :is() */\n:is(.card, .panel) h2 {\n  margin-top: 0;\n}' },
       { type: 'specificity', a: ':where(.nav, .menu) a', b: ':is(.nav, .menu) a', examples: [[':where(#main) p', ':is(#main) p'], [':where(ul, ol)[class]', 'ul'], [':is(.card, #top) h2', '.card h2']] },
 
@@ -13534,7 +13542,7 @@ import { line } from './format.ts';` },
       { type: 'code', lang: 'css', code: '.card {\n  padding: 1rem;\n\n  h3 {                     /* = .card h3 */\n    margin-top: 0;\n  }\n  &:hover {                /* = .card:hover */\n    background: #f4f6fb;\n  }\n  &.is-featured {          /* = .card.is-featured */\n    border: 2px solid gold;\n  }\n  @media (min-width: 768px) {   /* media queries can nest too */\n    padding: 2rem;\n  }\n}' },
       { type: 'trap', title: 'Common mistake: forgetting the &', html: 'Inside <code>.card { … }</code>, <code>&amp;:hover</code> means the card itself when hovered. Without the <code>&amp;</code>, <code>:hover { … }</code> means “any hovered element <i>inside</i> the card”. Write the <code>&amp;</code> whenever the selector is about the outer element.' },
       { type: 'phone', title: 'Keep breakpoints next to the rule', html: 'Nested media queries keep a component’s phone and desktop styles in one place. You read <code>.card</code> once and see how it behaves at every width, instead of searching for its overrides in a media query at the bottom of the file.' },
-      { type: 'p', html: 'Keep nesting <b>shallow</b>: one or two levels. Deep nesting creates long, strong selectors that are hard to override, the same problem as in chapter 22.' },
+      { type: 'p', html: 'Keep nesting <b>shallow</b>: one or two levels. Deep nesting creates long, strong selectors that are hard to override, the same problem as in chapter 21.' },
 
       { type: 'h', text: 'Cascade layers' },
       { type: 'p', html: 'In chapter 21 you learnt the order: origin, specificity, then source order. <b>Layers</b> add a step before specificity. You name your layers in the order you want, and a rule in a <b>later</b> layer beats a rule in an earlier layer, <i>whatever the specificity</i>.' },
@@ -14271,7 +14279,7 @@ import { line } from './format.ts';` },
         ['3', 'The header, a button component with variants, and a hero that becomes two columns', '24, 28, 36'],
         ['4', 'Feature cards, a quote and the plans, with a featured plan', '25, 32, 38'],
         ['5', 'Questions that open and close, the final call to action, the footer, and motion', '22, 37, 40'],
-        ['6', 'JavaScript: a light and dark switch that is saved for the next visit', 'chapters 14, 45, 47'],
+        ['6', 'JavaScript: a light and dark switch that is saved for the next visit', 'chapters 16, 45, 47'],
         ['7', 'JavaScript: a ferry search that loads real data and announces its results', 'chapters 58–61'],
       ] },
       { type: 'tip', title: 'A professional workflow', html: 'Check each step with the keyboard too: press <kbd>Tab</kbd> from the top of the preview. The skip link should appear first, then every link and button with a visible focus ring. If your device can switch to dark mode, try that as well.' },
@@ -14379,7 +14387,7 @@ import { line } from './format.ts';` },
         ] },
 
       { type: 'h', text: 'Step 6 · Light and dark mode, saved' },
-      { type: 'p', html: 'Your page already follows the system setting with <code>prefers-color-scheme</code>. Now people can choose for themselves with a button in the header, and the page remembers the choice. The CSS is ready in the CSS tab: rules for <code>:root[data-theme="dark"]</code> and <code>:root[data-theme="light"]</code> set the same tokens. Their selectors are more specific than plain <code>:root</code>, so a choice made with the button wins over the system setting. Your JavaScript only has to set <code>data-theme</code> on the <code>&lt;html&gt;</code> element (chapters 14, 45 and 47).' },
+      { type: 'p', html: 'Your page already follows the system setting with <code>prefers-color-scheme</code>. Now people can choose for themselves with a button in the header, and the page remembers the choice. The CSS is ready in the CSS tab: rules for <code>:root[data-theme="dark"]</code> and <code>:root[data-theme="light"]</code> set the same tokens. Their selectors are more specific than plain <code>:root</code>, so a choice made with the button wins over the system setting. Your JavaScript only has to set <code>data-theme</code> on the <code>&lt;html&gt;</code> element (chapters 16, 45 and 47).' },
       { type: 'code', lang: 'js', code: "document.documentElement.dataset.theme = 'dark';   // <html data-theme=\"dark\">\nlocalStorage.setItem('kaiki-theme', 'dark');" },
       { type: 'exercise', id: 'p3-s6', kind: 'project', full: true, title: 'Step 6 · Light and dark mode, saved', tab: 'js', height: 460,
         task: '<p>In the JS tab, make the round button <code>.theme-btn</code> in the header switch the theme:</p><ul><li>a function <code>isDark()</code>: if <code>data-theme</code> is set on <code>&lt;html&gt;</code>, it decides; otherwise <code>matchMedia(\'(prefers-color-scheme: dark)\').matches</code> does;</li><li>the button’s <code>aria-pressed</code> is always <code>isDark()</code> (it is a toggle named “Dark mode”);</li><li>a click sets <code>data-theme</code> to the other theme and saves it in <code>localStorage</code> under <code>kaiki-theme</code>;</li><li>on load, a saved theme is put back first.</li></ul>',
@@ -15105,7 +15113,7 @@ async function readJson(req) {
 }` },
 
       { type: 'h', text: 'The bookings API' },
-      { type: 'p', html: 'Here is a complete, small API. The bookings are kept in an array in memory; chapter 77 and Project 5 save them to a JSON file (chapter 73), so they survive a restart.' },
+      { type: 'p', html: 'Here is a complete, small API. The bookings are kept in an array in memory; Project 5 saves them to a JSON file (chapter 73), so they survive a restart.' },
       { type: 'code', lang: 'js', code:
 `import { createServer } from 'node:http';
 
@@ -15939,13 +15947,14 @@ function renderOverview() {
   <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Levels 1 to 3 begin with HTML, move on to CSS, then add JavaScript, and end with a project; Level 3 also teaches TypeScript. Level 4 leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>).</p>
   <div class="levels">${levels}</div>
 
-  <h2>Start here: how every chapter works</h2>
+  <h2>Start here: how a chapter works</h2>
+  <p>Most chapters are built from the parts below. Not every chapter has all of them: some need no build along, and in Level 4 the code runs on your own computer instead of in a playground.</p>
   <ul class="tour">
     <li><span class="ico">💡</span><div><h3>The idea</h3><p>A short opening that says what the chapter is about, in a few sentences.</p></div></li>
-    <li><span class="ico">🧱</span><div><h3>Build along</h3><p>A real piece of a page, built step by step, with the result on a phone, a tablet and a desktop.</p></div></li>
+    <li><span class="ico">🧱</span><div><h3>Build along</h3><p>In many chapters: a real piece of a page, built step by step, with the result on a phone, a tablet and a desktop.</p></div></li>
     <li><span class="ico">🧪</span><div><h3>Playground</h3><p>Change the code and see the result at once. Switch the preview between Phone, Tablet and Desktop. With JavaScript, a Console shows messages and errors.</p></div></li>
     <li><span class="ico">⚠️</span><div><h3>Common mistakes</h3><p>The traps most beginners fall into, and how to avoid them.</p></div></li>
-    <li><span class="ico">🎯</span><div><h3>Three exercises</h3><p>Practice, Match the target, and Fix it. The page checks your answer for you. In Level 4, some exercises run on your computer, checked by tests with <code>node --test</code>.</p></div></li>
+    <li><span class="ico">🎯</span><div><h3>Exercises</h3><p>Usually three: Practice, Match the target, and Fix it. The page checks your answer for you. In Level 4, the 💻 exercises run on your computer, checked by tests with <code>node --test</code>.</p></div></li>
     <li><span class="ico">✅</span><div><h3>Takeaways and quiz</h3><p>What to remember, and a short quiz that explains every answer.</p></div></li>
   </ul>
 
@@ -15990,9 +15999,9 @@ function renderBlock(b) {
         <iframe title="Result: ${esc(b.title)}" style="height:${b.height || 220}px" sandbox="" srcdoc="${esc(buildDoc(b.code, b.css))}"></iframe>
       </figure>`;
     case 'table': return `<div class="table-wrap"><table><thead><tr>${b.head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    case 'trap': return `<aside class="callout trap"><span class="callout-title">⚠️ ${esc(b.title || 'Common mistake')}</span>${b.html.startsWith('<p') ? b.html : `<p>${b.html}</p>`}</aside>`;
-    case 'tip': return `<aside class="callout tip"><span class="callout-title">💡 ${esc(b.title || 'Tip')}</span><p>${b.html}</p></aside>`;
-    case 'phone': return `<aside class="callout phone"><span class="callout-title">📱 ${esc(b.title || 'On a phone')}</span><p>${b.html}</p></aside>`;
+    case 'trap': return `<div class="callout trap" role="note"><span class="callout-title">⚠️ ${esc(b.title || 'Common mistake')}</span>${b.html.startsWith('<p') ? b.html : `<p>${b.html}</p>`}</div>`;
+    case 'tip': return `<div class="callout tip" role="note"><span class="callout-title">💡 ${esc(b.title || 'Tip')}</span><p>${b.html}</p></div>`;
+    case 'phone': return `<div class="callout phone" role="note"><span class="callout-title">📱 ${esc(b.title || 'On a phone')}</span><p>${b.html}</p></div>`;
     case 'takeaways': return `<section class="takeaways"><h2>Takeaways</h2><ul>${b.items.map((x) => `<li>${x}</li>`).join('')}</ul></section>`;
     case 'playground': return `<div class="pg" data-rt="${rt(b)}"></div>`;
     case 'specificity': return `<div class="spec" data-rt="${rt(b)}"></div>`;
@@ -16329,6 +16338,7 @@ function explainError(text) {
 
 /* A preview that draws the page at a real width (360, 768, 1280 px...)
    and scales it down to fit when the screen is narrower. */
+let consoleN = 0;
 function devicePreview(box, opts = {}) {
   const H = opts.height || 300;
   box.innerHTML = `<div class="stage"><iframe sandbox="allow-same-origin" title="${esc(opts.title || 'Preview')}"></iframe><span class="scale-note" hidden></span></div>
@@ -16379,7 +16389,7 @@ function devicePreview(box, opts = {}) {
       const js = hasJS(doc);
       frame.setAttribute('sandbox', js ? 'allow-same-origin allow-scripts allow-modals allow-forms' : 'allow-same-origin');
       if (js && !cons) {
-        box.insertAdjacentHTML('beforeend', '<div class="console-head">Console</div><ul class="console" role="log" aria-label="Console messages"></ul>');
+        box.insertAdjacentHTML('beforeend', '<div class="console-head" id="cs-h' + (++consoleN) + '">Console</div><div role="log" aria-labelledby="cs-h' + consoleN + '"><ul class="console" tabindex="0" aria-labelledby="cs-h' + consoleN + '"></ul></div>');
         cons = box.querySelector('.console');
       }
       if (cons) cons.innerHTML = '<li class="cs-empty">Nothing yet. console.log() messages and errors appear here.</li>';
@@ -16668,18 +16678,18 @@ function mountExercise(el, b) {
     hb.addEventListener('click', () => {
       const open = hintBox.hidden;
       hintBox.hidden = !open; hb.setAttribute('aria-expanded', String(open));
-      hintBox.innerHTML = open ? `<aside class="callout tip ex-hint"><span class="callout-title">💡 Hint</span><p>${b.hint}</p></aside>` : '';
+      hintBox.innerHTML = open ? `<div class="callout tip ex-hint" role="note"><span class="callout-title">💡 Hint</span><p>${b.hint}</p></div>` : '';
     });
   }
   $('.sol-btn', el).addEventListener('click', () => {
-    report.innerHTML = `<aside class="callout tip ex-hint"><span class="callout-title">One possible solution</span>
+    report.innerHTML = `<div class="callout tip ex-hint" role="note"><span class="callout-title">One possible solution</span>
       ${b.solution.html !== b.html ? `<pre class="code"><code>${highlightHTML(b.solution.html)}</code></pre>` : ''}
       ${b.solution.css && b.solution.css !== b.css ? `<pre class="code"><code>${highlightCSS(b.solution.css)}</code></pre>` : ''}
       ${b.solution.js ? `<pre class="code"><code>${highlightJS(b.solution.js)}</code></pre>` : ''}
       ${b.solution.ts ? `<pre class="code"><code>${highlightJS(b.solution.ts)}</code></pre>` : ''}
       ${Object.entries(b.solution.files || {}).filter(([n, src]) => src !== (b.files || {})[n]).map(([n, src]) => `<div class="pg-label">${esc(n)}</div><pre class="code"><code>${highlightJS(src)}</code></pre>`).join('')}
       ${b.explain ? `<p>${b.explain}</p>` : ''}
-      <p><button type="button" class="small-btn use-sol">Put it in the editor</button></p></aside>`;
+      <p><button type="button" class="small-btn use-sol">Put it in the editor</button></p></div>`;
     $('.use-sol', report).addEventListener('click', () => ed.set(b.solution));
   });
   $('.reset', el).addEventListener('click', () => { ed.set(start); report.innerHTML = ''; });
@@ -16693,7 +16703,7 @@ function renderNodeSetup() {
   <h1>Set up Node.js</h1>
   <p class="sub">Install Node.js, get the exercises of Level 4 and run your first test. It takes about 15 minutes, once.</p>
 
-  <aside class="callout tip"><span class="callout-title">💡 What you need</span><p>A computer with <b>Windows 10 or 11</b>, <b>macOS</b> or <b>Linux</b>, and the internet for the downloads. After that, everything works offline. On a phone or tablet you can read Level 4 and do its quizzes and in-page exercises, but not the 💻 exercises.</p></aside>
+  <div class="callout tip" role="note"><span class="callout-title">💡 What you need</span><p>A computer with <b>Windows 10 or 11</b>, <b>macOS</b> or <b>Linux</b>, and the internet for the downloads. After that, everything works offline. On a phone or tablet you can read Level 4 and do its quizzes and in-page exercises, but not the 💻 exercises.</p></div>
 
   <h2 id="install">1. Install Node.js</h2>
   <p>Install the <b>LTS</b> version (Long Term Support): in this course that is <b>Node.js 26</b>. Any version from 22 up also works for the exercises.</p>
@@ -16800,15 +16810,15 @@ function mountLocal(el, b) {
     hb.addEventListener('click', () => {
       const open = hintBox.hidden;
       hintBox.hidden = !open; hb.setAttribute('aria-expanded', String(open));
-      hintBox.innerHTML = open ? `<aside class="callout tip ex-hint"><span class="callout-title">💡 Hint</span><p>${b.hint}</p></aside>` : '';
+      hintBox.innerHTML = open ? `<div class="callout tip ex-hint" role="note"><span class="callout-title">💡 Hint</span><p>${b.hint}</p></div>` : '';
     });
   }
   const report = $('.report', el), sb = $('.sol-btn', el);
   sb.addEventListener('click', () => {
     const open = !report.innerHTML;
     sb.setAttribute('aria-expanded', String(open));
-    report.innerHTML = open ? `<aside class="callout tip ex-hint"><span class="callout-title">One possible solution · ${esc(b.solution.file)}</span>
-      <pre class="code"><code>${highlightJS(b.solution.code)}</code></pre>${b.explain ? `<p>${b.explain}</p>` : ''}</aside>` : '';
+    report.innerHTML = open ? `<div class="callout tip ex-hint" role="note"><span class="callout-title">One possible solution · ${esc(b.solution.file)}</span>
+      <pre class="code"><code>${highlightJS(b.solution.code)}</code></pre>${b.explain ? `<p>${b.explain}</p>` : ''}</div>` : '';
   });
 }
 
@@ -17391,7 +17401,7 @@ function renderAbout() {
   <h2>How it teaches</h2>
   <ul>
     <li><b>Responsive from the first day.</b> Every preview can show a phone, a tablet and a desktop, and every example is written mobile first.</li>
-    <li><b>Learning by doing.</b> Playgrounds, build alongs and three kinds of exercises in every chapter, checked automatically at real screen widths, and, for JavaScript, by using the page as a person would.</li>
+    <li><b>Learning by doing.</b> Playgrounds, build alongs and three kinds of exercises, checked automatically at real screen widths, and, for JavaScript, by using the page as a person would.</li>
     <li><b>HTML first, then CSS, then JavaScript</b> (and TypeScript at the end of Level 3) in each level, so you always style something that is well built, and add behaviour to a page that already works without it.</li>
     <li><b>Then the other side.</b> Level 4 uses Node.js to build the server and the REST API that the pages of Levels 1 to 3 talk to, with real tests run on your computer.</li>
     <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
@@ -17450,6 +17460,8 @@ function route() {
   } else {
     page.innerHTML = renderOverview();
   }
+  // Code boxes can scroll sideways: let keyboard users reach them
+  page.querySelectorAll('pre').forEach((pre) => { if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0; });
   renderSidebar(it || EXTRA.find((x) => x.id === id) ? id : 'overview');
   document.title = `${title} · Web School`;
   window.scrollTo(0, 0);
