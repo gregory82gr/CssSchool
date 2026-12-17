@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaiki · Ferries</title>
+  <script type="module">
+    import { API } from './config.js';
+    const list = document.querySelector('#list');
+    const response = await fetch(API + '/routes');
+    for (const route of await response.json()) {
+      const li = document.createElement('li');
+      li.textContent = route.from + ' → ' + route.to + ' at ' + route.depart;
+      list.append(li);
+    }
+  </script>
+</head>
+<body>
+  <h1>Kaiki ferries</h1>
+  <ul id="list"></ul>
+</body>
+</html>

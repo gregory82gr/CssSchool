@@ -1,0 +1,30 @@
+:root { --brand: #0b6e99; --on-brand: #fff; --bg: #f7fafc; --text: #102a43; --muted: #52606d; --line: #d9e2ec; --bad: #b3261e; --radius: 12px; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root { --brand: #5cc8f5; --on-brand: #002233; --bg: #0f1b24; --text: #e6eef5; --muted: #9fb3c8; --line: #2c3e50; --bad: #ffb4ab; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.5; background: var(--bg); color: var(--text); }
+header.site, main, footer.site { max-width: 48rem; margin: 0 auto; padding: 1rem; }
+.logo { font-weight: 700; color: var(--text); text-decoration: none; font-size: 1.2rem; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); margin: 0.5rem 0 1rem; }
+label { display: block; font-weight: 600; }
+input, select, button { font: inherit; min-height: 44px; }
+input, select { width: 100%; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; }
+input[aria-invalid="true"] { border-color: var(--bad); }
+button { padding: 0 1.4rem; border: 2px solid var(--brand); border-radius: 999px; background: var(--brand); color: var(--on-brand); font-weight: 700; cursor: pointer; }
+button.ghost { background: transparent; color: var(--brand); }
+button:disabled { opacity: 0.6; cursor: progress; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.search { display: grid; gap: 0.5rem 1rem; align-items: end; }
+.search p { margin: 0; }
+@media (min-width: 640px) { .search { grid-template-columns: 2fr 1fr auto; } }
+.routes { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.route { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; align-items: center; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.route h3 { margin: 0; font-size: 1.05rem; }
+.route p { margin: 0; color: var(--muted); }
+.route .price { font-weight: 700; color: var(--text); font-size: 1.1rem; }
+.route button { grid-column: 1 / -1; justify-self: start; }
+@media (min-width: 640px) { .route { grid-template-columns: 1fr auto auto; } .route button { grid-column: auto; } }
+.booking, .mine { margin: 2rem 0; padding: 1rem; border: 2px solid var(--brand); border-radius: var(--radius); }
+.error { color: var(--bad); font-size: 0.9rem; }
+footer.site { color: var(--muted); font-size: 0.9rem; }

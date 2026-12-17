@@ -1,0 +1,4 @@
+[
+  { "id": 1, "from": "Piraeus", "to": "Naxos", "depart": "07:25" },
+  { "id": 2, "from": "Piraeus", "to": "Paros", "depart": "09:00" }
+]
