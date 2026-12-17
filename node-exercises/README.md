@@ -4,7 +4,8 @@ These are the exercises for **Level 4 · Server side (Node.js)** of Web School. 
 
 ## What you need
 
-- **Node.js 22 or newer** (Web School uses Node.js 26 LTS). See *Set up Node.js* in Web School.
+- **Node.js 22 or newer** (Web School uses Node.js 26 LTS). See *Set up your computer* in Web School.
+- **Git**, for the exercises of chapter 79 (`79-…`). The same page shows how to install it.
 - A code editor, for example Visual Studio Code.
 - No internet: nothing needs to be installed with npm.
 

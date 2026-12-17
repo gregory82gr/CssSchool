@@ -1074,8 +1074,8 @@ const COURSE = [
     ]},
     { name: 'Part O · Ship it', items: [
       { id: 'sh01', n: 78, title: 'Finding bugs with DevTools', min: 40, ready: true },
-      { id: 'sh02', n: 79, title: 'Git and GitHub', min: 45, ready: false },
-      { id: 'sh03', n: 80, title: 'Security basics', min: 45, ready: false },
+      { id: 'sh02', n: 79, title: 'Git and GitHub', min: 45, ready: true },
+      { id: 'sh03', n: 80, title: 'Security basics', min: 50, ready: true },
       { id: 'sh04', n: 81, title: 'Put it online', min: 40, ready: false },
       { id: 'p6', n: 'P6', title: 'Project 6 · Kaiki goes live', min: 180, project: true, ready: false },
     ]},
@@ -3010,6 +3010,17 @@ async function load() {
 
 load();
 `,
+};
+
+/* Chapter 80 (security): the pages of the exercises */
+const SH3 = {
+  e1html: "<label for=\"message\">A message for the crew</label>\n<input id=\"message\" value=\"Tom &amp; Jerry’s &lt;img src=x onerror=&quot;document.title='hacked'&quot;&gt; trip\">\n<div id=\"out\"></div>",
+  e1start: "// Turns any text into text that is safe inside HTML:\n// & < > \" ' become &amp; &lt; &gt; &quot; &#39;\nfunction escapeHTML(text) {\n  // Your code here\n  return text;\n}\n\nconst out = document.querySelector('#out');\nconst message = document.querySelector('#message');\nmessage.addEventListener('input', () => {\n  out.innerHTML = '<p>' + escapeHTML(message.value) + '</p>';\n});\nout.innerHTML = '<p>' + escapeHTML(message.value) + '</p>';\n",
+  e1sol: "// Turns any text into text that is safe inside HTML:\n// & < > \" ' become &amp; &lt; &gt; &quot; &#39;\nfunction escapeHTML(text) {\n  return String(text)\n    .replaceAll('&', '&amp;') // first, or it would change the & of the others\n    .replaceAll('<', '&lt;')\n    .replaceAll('>', '&gt;')\n    .replaceAll('\"', '&quot;')\n    .replaceAll(\"'\", '&#39;');\n}\n\nconst out = document.querySelector('#out');\nconst message = document.querySelector('#message');\nmessage.addEventListener('input', () => {\n  out.innerHTML = '<p>' + escapeHTML(message.value) + '</p>';\n});\nout.innerHTML = '<p>' + escapeHTML(message.value) + '</p>';\n",
+  e2html: "<form id=\"review\">\n  <label for=\"name\">Your name</label>\n  <input id=\"name\" required>\n  <label for=\"text\">Your review</label>\n  <textarea id=\"text\" rows=\"2\" required></textarea>\n  <button>Post review</button>\n</form>\n<ul id=\"reviews\"></ul>",
+  e2start: "const form = document.querySelector('#review');\nconst list = document.querySelector('#reviews');\n\nfunction addReview(name, text) {\n  list.innerHTML += `<li><b>${name}</b>: ${text}</li>`;\n}\n\naddReview('Eleni', 'Clean boat, friendly crew.');\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  addReview(document.querySelector('#name').value, document.querySelector('#text').value);\n  form.reset();\n});\n",
+  e2sol: "const form = document.querySelector('#review');\nconst list = document.querySelector('#reviews');\n\nfunction addReview(name, text) {\n  const li = document.createElement('li');\n  const who = document.createElement('b');\n  who.textContent = name;\n  li.append(who, ': ' + text); // append() adds text as text, never as HTML\n  list.append(li);\n}\n\naddReview('Eleni', 'Clean boat, friendly crew.');\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  addReview(document.querySelector('#name').value, document.querySelector('#text').value);\n  form.reset();\n});\n",
+  css: "body { font-family: system-ui, sans-serif; }\nlabel { display: block; font-weight: 600; margin-top: 0.5rem; }\ninput, textarea, button { font: inherit; }\ninput, textarea { width: 100%; max-width: 24rem; box-sizing: border-box; padding: 0.4rem; }\nbutton { min-height: 44px; padding: 0 1rem; margin-top: 0.5rem; }",
 };
 
 const CHAPTERS = {
@@ -15929,6 +15940,245 @@ console.log({ seats, price })               // in your code: names and values to
       ] },
     ],
   },
+  sh02: {
+    sub: 'Keep the history of your work with Git: commits, .gitignore, branches and merges, and share it on GitHub',
+    blocks: [
+      { type: 'lead', html: 'You change a file, it breaks, and you cannot remember what it looked like when it worked. Or two people change the same page and one overwrites the other. <b>Git</b> solves both. It keeps every saved version of your project, with who changed what and why, and lets you go back, compare, and work on new ideas without risk. <b>GitHub</b> keeps a copy online, so you can share it, work together, and, in chapter 81, publish it. Almost every software team in the world uses Git.' },
+
+      { type: 'h', text: 'Words you need' },
+      { type: 'table', head: ['Word', 'Means'], rows: [
+        ['<b>repository</b> (repo)', 'A project folder that Git looks after. Its history lives in a hidden <code>.git</code> folder inside it.'],
+        ['<b>commit</b>', 'One saved version of the whole project, with a message that says what changed. A commit is like a photo you can always go back to.'],
+        ['<b>staging area</b>', 'The list of changes that will go into the next commit. You choose them with <code>git add</code>.'],
+        ['<b>branch</b>', 'A line of commits with a name. <code>main</code> is the usual main line; a new branch lets you try something without touching it.'],
+        ['<b>merge</b>', 'Bring the commits of one branch into another.'],
+        ['<b>remote</b>', 'A copy of the repository somewhere else, usually on GitHub, called <code>origin</code>.'],
+      ] },
+
+      { type: 'h', text: 'Three places: your folder, the staging area, the history' },
+      { type: 'p', html: 'You change files in your folder as always. When a piece of work is done, you <b>add</b> the changes you want to the staging area, then <b>commit</b> them to the history. Two steps, so you can commit only what belongs together: the fix of the menu, without the half-finished footer.' },
+      { type: 'code', lang: 'sh', code: '$ git init                      # once: make this folder a repository\n$ git status                    # what changed? (use it all the time)\n$ git add index.html style.css  # put these changes in the staging area\n$ git add .                     # or: every change in this folder\n$ git commit -m "Add the opening hours"\n[main 3f2a9c1] Add the opening hours\n 1 file changed, 4 insertions(+)\n$ git log --oneline             # the history, newest first\n3f2a9c1 Add the opening hours\n8b41e07 Add the ferry page' },
+      { type: 'tip', title: 'A good commit message', html: 'Say <b>what</b> the commit does, as a short command: “Add the opening hours”, “Fix the menu on small phones”, “Remove the old banner”. One commit, one idea. “update” and “fix” say nothing to the person reading the history next year, which is often you.' },
+      { type: 'p', html: 'Before your first commit, Git needs your name and email (it writes them into every commit). The <a href="#node-setup">Set up your computer</a> page shows how to install Git and set them, once.' },
+
+      { type: 'h', text: 'Keep some files out: .gitignore' },
+      { type: 'p', html: 'Some files must never go into the repository: <code>node_modules/</code> (huge, and <code>npm install</code> makes it again), <code>.env</code> (passwords and keys, chapter 77), and files your computer makes, such as <code>.DS_Store</code>. List them in a file called <code>.gitignore</code>, and <code>git add .</code> skips them:' },
+      { type: 'code', lang: 'sh', code: '# .gitignore\nnode_modules/\n.env\n.DS_Store\n*.log' },
+      { type: 'trap', title: 'Common mistake: committing a secret', html: 'Once a password is in a commit, it stays in the history, even if a later commit deletes the file. If it was pushed to GitHub, treat it as public: make a new key and stop using the old one (chapter 80). Write <code>.gitignore</code> <b>before</b> the first <code>git add .</code>, and commit a <code>.env.example</code> with the names of the settings and no values.' },
+
+      { type: 'h', text: 'Look back, and undo' },
+      { type: 'table', head: ['Command', 'Does'], rows: [
+        ['<code>git diff</code>', 'Shows what changed in your files since the last commit, line by line.'],
+        ['<code>git log --oneline</code>', 'The list of commits. Add <code>-- style.css</code> to see only the commits that changed one file.'],
+        ['<code>git show 3f2a9c1</code>', 'Everything one commit changed.'],
+        ['<code>git restore style.css</code>', 'Throws away your changes to the file: it goes back to the last commit. Careful, this cannot be undone.'],
+        ['<code>git restore --staged style.css</code>', 'Takes the file out of the staging area; your changes stay in the file.'],
+        ['<code>git revert 3f2a9c1</code>', 'Makes a new commit that undoes an old one. Safe, even after you pushed.'],
+      ] },
+      { type: 'tip', title: 'Git in your editor', html: 'VS Code has Git built in: the <b>Source Control</b> panel (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>) shows the changed files, the <b>+</b> button adds them, and a box takes the commit message. Learn the commands first, so you know what the buttons do.' },
+
+      { type: 'h', text: 'Branches: try something without risk' },
+      { type: 'p', html: 'A branch is a separate line of work. On a new branch you can commit as much as you like, and <code>main</code> stays exactly as it was. When the work is good, you merge it. If it is not, you just switch back and delete the branch.' },
+      { type: 'code', lang: 'sh', code: '$ git switch -c dark-mode        # make a branch and switch to it\n  … change style.css …\n$ git commit -am "Add a dark mode"  # -a: add every changed file that Git already knows\n$ git switch main                 # back to main: your files change back too!\n$ git merge dark-mode             # bring the dark mode into main\n$ git branch -d dark-mode         # the branch is merged: delete it\n$ git log --oneline --graph --all # see the branches as a picture' },
+      { type: 'trap', title: 'A merge conflict is not a disaster', html: 'If both branches changed the <b>same lines</b>, Git cannot choose and stops with a <i>merge conflict</i>. The file then holds both versions:<br><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> … your line … <code>=======</code> … their line … <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; dark-mode</code>.<br>Edit the file so it is right (keep one, the other, or both), delete the three marker lines, then <code>git add</code> the file and <code>git commit</code>. VS Code shows buttons for each choice.' },
+
+      { type: 'h', text: 'GitHub: your repository online' },
+      { type: 'p', html: 'Make a free account on <a href="https://github.com" target="_blank" rel="noopener">github.com</a> and create a <b>new repository</b> (the <b>+</b> at the top), with no README, so it is empty. GitHub then shows its address. Connect your folder to it and <b>push</b> your commits:' },
+      { type: 'code', lang: 'sh', code: '$ git remote add origin https://github.com/eleni/kaiki.git\n$ git push -u origin main    # the first time: -u remembers where main goes\n$ git push                   # every time after that\n\n$ git pull                   # get the commits others pushed\n$ git clone https://github.com/eleni/kaiki.git   # a copy of a repository on another computer' },
+      { type: 'p', html: 'The first push asks you to sign in. On Windows and macOS, a browser window opens for it; or install the <a href="https://cli.github.com" target="_blank" rel="noopener">GitHub CLI</a> and run <code>gh auth login</code> once. GitHub no longer accepts your account password in the terminal.' },
+      { type: 'p', html: 'In a team, nobody pushes straight to <code>main</code>. You push a branch, and on GitHub open a <b>pull request</b>: a page that shows your changes, where others comment and approve, and where tests can run automatically. When it is approved, the branch is merged. This course itself is built that way.' },
+      { type: 'phone', title: 'GitHub on a phone', html: 'The GitHub app lets you read code, review pull requests and answer comments from a phone. Writing and committing code is for the computer.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'p', html: 'These exercises are in the download of <a href="#node-setup">Set up your computer</a>, and need Git installed. The tests read your repository with Git commands, so they can check your commits and branches.' },
+      { type: 'local', id: 'sh02-e1', kind: 'practice', title: 'Your first repository', folder: '79-first-repo',
+        task: '<p>The folder has a small page, a <code>.env</code> with a pretend secret, and a <code>node_modules/</code> folder. Make it a repository, write a <code>.gitignore</code> that keeps <code>.env</code> and <code>node_modules/</code> out, commit everything else, then change <code>index.html</code> and commit again. Every message says what changed, in at least three words, and at the end <code>git status</code> is clean.</p>',
+        example: '$ git status\nOn branch main\nnothing to commit, working tree clean\n$ git log --oneline\n5d0e2b4 Add the opening hours\n9a7c113 Add the ferry page',
+        hint: '<code>git init</code>, then write <code>.gitignore</code> with the two lines <code>node_modules/</code> and <code>.env</code>. Check with <code>git status</code> before <code>git add .</code>: the two must not be listed.',
+        solution: { file: 'the terminal', lang: 'sh', code: '$ git init\n$ printf "node_modules/\\n.env\\n" > .gitignore   # or write it in your editor\n$ git status          # .env and node_modules/ are not listed\n$ git add .\n$ git commit -m "Add the ferry page"\n  … add a paragraph to index.html …\n$ git commit -am "Add the opening hours"' },
+        explain: 'Write <code>.gitignore</code> first, then add. <code>git commit -am</code> adds every changed file Git already knows, so it is quick for the second commit.' },
+      { type: 'local', id: 'sh02-e2', kind: 'practice', title: 'A branch for dark mode', folder: '79-branch',
+        task: '<p>Run <code>node setup.js</code> to make the repository. Then make a branch <code>dark-mode</code>, add a <code>@media (prefers-color-scheme: dark)</code> block to <code>style.css</code> that gives <code>body</code> a dark background and a light colour, commit it on the branch, switch back to <code>main</code> and merge it.</p>',
+        example: '$ git log --oneline --graph --all\n* 2c81f0a (HEAD -> main, dark-mode) Add a dark mode\n* 61b9e3d Start the Kaiki page',
+        hint: '<code>git switch -c dark-mode</code>, edit, <code>git commit -am "Add a dark mode"</code>, <code>git switch main</code>, <code>git merge dark-mode</code>.',
+        solution: { file: 'the terminal', lang: 'sh', code: '$ node setup.js\n$ git switch -c dark-mode\n  … add to style.css:\n    @media (prefers-color-scheme: dark) {\n      body { background: #121820; color: #e8edf3; }\n    }\n$ git commit -am "Add a dark mode"\n$ git switch main\n$ git merge dark-mode' },
+        explain: 'Main had no new commits, so Git could simply move <code>main</code> forward to the branch (a <i>fast-forward</i>). With commits on both sides, it makes a merge commit instead.' },
+      { type: 'local', id: 'sh02-e3', kind: 'fix', title: 'A secret in the repository', folder: '79-secret',
+        task: '<p>Run <code>node setup.js</code>: it makes a repository in which <code>.env</code>, with an API key, was committed by mistake. Take <code>.env</code> out of the repository but keep it on your disk, add it to <code>.gitignore</code>, commit a <code>.env.example</code> with <code>API_KEY=</code> and <code>PORT=</code> and no values, and commit the fix.</p>',
+        hint: '<code>git rm --cached .env</code> takes it out of Git and leaves the file. Then write <code>.gitignore</code> and <code>.env.example</code>, <code>git add</code> them and commit.',
+        solution: { file: 'the terminal', lang: 'sh', code: '$ node setup.js\n$ git ls-files          # .env is listed: the mistake\n$ git rm --cached .env\n  … write .gitignore with the line .env\n  … write .env.example with API_KEY= and PORT=\n$ git add .gitignore .env.example\n$ git commit -m "Stop tracking the .env file"' },
+        explain: 'The key is still in the first commit. In a real project, ask for a new key now: removing a secret from the history is hard, and copies may already exist.' },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>git add</code> do?', options: ['Saves a version in the history', 'Puts changes in the staging area, ready for the next commit', 'Sends the changes to GitHub'], a: 1,
+          why: '<code>add</code> chooses what goes into the next commit; <code>commit</code> saves it; <code>push</code> sends commits to GitHub.' },
+        { q: 'Which files belong in <code>.gitignore</code>?', options: ['index.html and style.css', 'node_modules/ and .env', 'README.md'], a: 1,
+          why: 'Files that can be made again (node_modules) or that hold secrets (.env) stay out of the repository.' },
+        { q: 'You want to try a new menu without any risk to the working site. What do you do?', options: ['Copy the folder to menu-test', 'Make a branch with <code>git switch -c new-menu</code>', 'Commit on main and hope'], a: 1,
+          why: 'A branch is made for this: main stays as it was, and you merge only when the menu is good.' },
+        { q: 'A merge stops with a conflict. What does that mean?', options: ['The repository is broken', 'Both branches changed the same lines, and you must choose', 'You must start again'], a: 1,
+          why: 'Edit the file to the right result, remove the markers, then add and commit.' },
+        { q: 'You pushed a commit with a password in it, then deleted the file in a new commit. Is it safe now?', options: ['Yes, the file is gone', 'No: the old commit still has it. Make a new password', 'Only if the repository is private'], a: 1,
+          why: 'The history keeps every version. Treat a pushed secret as public and replace it.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Git keeps every version of your project: <code>git init</code> once, then <code>git status</code>, <code>git add</code>, <code>git commit -m "…"</code>, again and again.',
+        'One commit, one idea, with a message that says what it does.',
+        'Write <code>.gitignore</code> before the first add: <code>node_modules/</code>, <code>.env</code>. A committed secret stays in the history: replace it.',
+        '<code>git diff</code>, <code>git log</code> and <code>git show</code> look back; <code>git restore</code> and <code>git revert</code> undo.',
+        'Branches let you work without risk: <code>git switch -c</code>, then <code>git merge</code>. A conflict means: choose the right lines, then commit.',
+        'GitHub keeps your repository online: <code>git remote add origin …</code>, <code>git push</code>, <code>git pull</code>, <code>git clone</code>; teams use pull requests.',
+      ] },
+    ],
+  },
+  sh03: {
+    sub: 'Protect the people who use your site and the data on your server: XSS, untrusted input, quiet errors, secrets, HTTPS and your packages',
+    blocks: [
+      { type: 'lead', html: 'Once a site is online, anyone can use it, including people who try to break it. Most attacks on small sites are not clever: they try the same few tricks everywhere, automatically. This chapter covers those tricks and the habits that stop them. Three rules sum it up: <b>never trust input</b>, <b>give away as little as possible</b>, and <b>keep secrets secret</b>.' },
+
+      { type: 'h', text: 'XSS: when text becomes code' },
+      { type: 'p', html: '<b>Cross-site scripting</b> (XSS) is the most common bug of web pages. It happens when text from a person (a name, a review, a search) is put into the page <b>as HTML</b>. If that text contains a tag, the browser runs it:' },
+      { type: 'code', lang: 'js', code:
+`const name = '<img src=x onerror="steal(document.cookie)">';   // typed into a form
+
+list.innerHTML += '<li>' + name + '</li>';   // ✗ the browser makes an <img>, and runs onerror
+
+const li = document.createElement('li');
+li.textContent = name;                       // ✓ shown as text, exactly as typed
+list.append(li);` },
+      { type: 'p', html: 'The attacker’s code runs on <b>your</b> page, for <b>every</b> visitor who sees the review: it can read what they type, change the page, or send requests in their name. The fix is simple: put text in the page as text.' },
+      { type: 'table', head: ['Safe for any text', 'Dangerous with text from people'], rows: [
+        ['<code>el.textContent = text</code>', '<code>el.innerHTML = text</code>, <code>+=</code> too'],
+        ['<code>el.append(text)</code>, <code>document.createElement()</code>', '<code>insertAdjacentHTML()</code>, <code>document.write()</code>'],
+        ['<code>input.value = text</code>, <code>el.setAttribute(\'alt\', text)</code>', '<code>eval(text)</code>, <code>new Function(text)</code>, <code>setTimeout(text)</code>'],
+        ['<code>a.href = url</code> after checking it starts with <code>https://</code>', '<code>a.href = url</code> unchecked: <code>javascript:…</code> runs code'],
+      ] },
+      { type: 'p', html: 'If you must build HTML from a string, for example in a template, <b>escape</b> the text first: turn the five special characters into entities, so the browser shows them instead of reading them:' },
+      { type: 'code', lang: 'js', code:
+`function escapeHTML(text) {
+  return String(text)
+    .replaceAll('&', '&amp;')   // first!
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+card.innerHTML = '<h3>' + escapeHTML(route.to) + '</h3>';` },
+      { type: 'trap', title: 'Common mistake: “it is only my own data”', html: 'Data from your own API was typed by someone, somewhere: a name in a booking, a note from an admin. Treat every value that came from a person as text, wherever it was stored. Frameworks such as React and Vue escape for you, until you use their “raw HTML” escape hatch.' },
+      { type: 'tip', title: 'A safety net: Content Security Policy', html: 'A server can send the header <code>Content-Security-Policy: default-src \'self\'</code>. The browser then refuses inline scripts and <code>onerror="…"</code> attributes, and any script from another site. If an XSS bug slips through, it cannot run. It needs your scripts in files, not inline, which is good practice anyway.' },
+
+      { type: 'h', text: 'On the server: never trust the client' },
+      { type: 'p', html: 'Anything can arrive at your API: not only from your page, but from <code>curl</code>, scripts and bots, with any method, any body, any address. Your server must be safe on its own:' },
+      { type: 'table', head: ['Danger', 'Defence'], rows: [
+        ['Wrong or missing fields', 'Validate every field on the server (chapter 76): type, length, range. Answer 400.'],
+        ['A huge body that fills the memory', 'Limit its size while you read it. Answer <b>413</b> Payload Too Large.'],
+        ['Error details that show how your code works', 'Log the error on the server, answer <b>500</b> with only “Something went wrong.”'],
+        ['<code>/../private/notes.txt</code>: files outside your public folder (<b>path traversal</b>)', 'After joining the path, check that the file is still inside the public folder; else 404.'],
+        ['Too many requests from one place', 'A rate limit (often done by the host or a proxy): answer <b>429</b> Too Many Requests.'],
+        ['The browser guessing the type of a file', '<code>X-Content-Type-Options: nosniff</code> on every answer, and a correct <code>Content-Type</code>.'],
+      ] },
+      { type: 'code', lang: 'js', code:
+`async function readJson(req, limit = 10_000) {
+  let text = '';
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) {
+      const error = new Error('The body is too large.');
+      error.status = 413;
+      throw error;
+    }
+    text += chunk;
+  }
+  return JSON.parse(text || '{}');
+}
+
+// in the catch of the server
+console.error(err);                                   // the details: for you, in the log
+send(res, 500, { error: 'Something went wrong.' });   // for the client: nothing more` },
+
+      { type: 'h', text: 'Secrets' },
+      { type: 'p', html: 'A <b>secret</b> is anything that gives access: a password, an API key, the key that signs sessions. Three rules:' },
+      { type: 'table', head: ['Rule', 'How'], rows: [
+        ['Never in the page', 'Everything sent to the browser is public: anyone can read your JavaScript in DevTools. A key that must stay secret belongs on the server, which calls the other service for the page.'],
+        ['Never in Git', 'Keep secrets in <code>.env</code> (chapter 77), list it in <code>.gitignore</code>, and commit a <code>.env.example</code> without values (chapter 79). On a host, you type them into its settings (chapter 81).'],
+        ['Replace a leaked secret', 'If a secret was pushed, shown or sent by mistake, make a new one and switch the old one off. Deleting the file is not enough.'],
+      ] },
+      { type: 'p', html: 'Passwords of your users are a special kind of secret: never store them as they are. Store a <b>hash</b> made with a slow function made for passwords, such as <code>scrypt</code> from <code>node:crypto</code>, or let a sign-in service do it for you. Then even a stolen database does not give away the passwords.' },
+
+      { type: 'h', text: 'HTTPS and cookies' },
+      { type: 'p', html: '<b>HTTPS</b> encrypts everything between the browser and the server, so nobody on the same Wi-Fi can read or change it. Every host in chapter 81 gives you HTTPS for free; use it for every page, not only for forms. Browsers mark plain <code>http://</code> pages as “Not secure”, and many features (service workers, the camera, location) only work over HTTPS.' },
+      { type: 'p', html: 'If your server sets a <b>cookie</b> for a sign-in, give it three flags: <code>HttpOnly</code> (JavaScript cannot read it, so XSS cannot steal it), <code>Secure</code> (only sent over HTTPS) and <code>SameSite=Lax</code> (not sent with requests that other sites start).' },
+      { type: 'code', lang: 'js', code: "res.setHeader('Set-Cookie', 'session=' + id + '; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=86400');" },
+      { type: 'phone', title: 'Public Wi-Fi', html: 'Phones join café, hotel and ferry Wi-Fi all the time, where anyone nearby can watch plain HTTP traffic. With HTTPS, they only see which site is visited, not what is on it.' },
+
+      { type: 'h', text: 'Your packages' },
+      { type: 'p', html: 'Every npm package you install is code by other people that runs with all the rights of your program. Use few, well-known packages, and check them now and then:' },
+      { type: 'code', lang: 'sh', code: '$ npm audit          # known security problems in your packages\n$ npm audit fix      # update them, where it is safe\n$ npm outdated       # which packages have newer versions' },
+      { type: 'tip', title: 'Commit package-lock.json', html: 'The lock file records the exact version of every package, so your computer, your host and your team all install the same code. GitHub can watch it and tell you when a package needs an update.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'sh03-e1', kind: 'practice', tab: 'js', title: 'Escape it', height: 220,
+        task: '<p>Write <code>escapeHTML(text)</code>: it gives back the text with <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>"</code> and <code>\'</code> turned into <code>&amp;amp;</code>, <code>&amp;lt;</code>, <code>&amp;gt;</code>, <code>&amp;quot;</code> and <code>&amp;#39;</code>. The page puts the message into <code>#out</code> with <code>innerHTML</code>: once your function works, the tag in the message is shown as text, and never runs.</p>',
+        html: SH3.e1html, css: SH3.css, js: SH3.e1start,
+        hint: '<code>return String(text).replaceAll(\'&amp;\', \'&amp;amp;\').replaceAll(\'&lt;\', \'&amp;lt;\')</code> … and so on for the other three. The <code>&amp;</code> must be first.',
+        solution: { js: SH3.e1sol },
+        checks: [
+          { t: (d) => CK.val(d, 'escapeHTML("a < b > c")') === 'a &lt; b &gt; c', msg: '<code>&lt;</code> and <code>&gt;</code> are escaped.' },
+          { t: (d) => CK.val(d, 'escapeHTML(`"Hi" it\'s`)') === '&quot;Hi&quot; it&#39;s', msg: 'Both quotes are escaped: <code>&amp;quot;</code> and <code>&amp;#39;</code>.' },
+          { t: (d) => CK.val(d, 'escapeHTML("Tom & Jerry &lt;")') === 'Tom &amp; Jerry &amp;lt;', msg: '<code>&amp;</code> is escaped first, so <code>&amp;lt;</code> becomes <code>&amp;amp;lt;</code>.' },
+          { t: async (d) => { await CK.wait(150); const p = d.querySelector('#out p'); return !!p && !d.querySelector('#out img') && CK.text(p) === d.querySelector('#message').value.replace(/\s+/g, ' ').trim() && d.title !== 'hacked'; }, msg: 'The message is shown as text: no <code>&lt;img&gt;</code> is made, and nothing runs.' },
+        ] },
+      { type: 'exercise', id: 'sh03-e2', kind: 'fix', tab: 'js', title: 'A review that runs code', height: 380,
+        task: '<p>People can post a review of their trip. Try this as the name: <code>&lt;img src=x onerror="document.body.style.background=\'red\'"&gt;</code>. The page turns red: anyone could run any code on this page, for every visitor. Rewrite <code>addReview</code> without <code>innerHTML</code>: make the <code>&lt;li&gt;</code> and the <code>&lt;b&gt;</code> with <code>document.createElement</code>, set the name with <code>textContent</code>, and add the text with <code>append</code>. The reviews must look the same as before: the name in bold, then a colon and the text.</p>',
+        html: SH3.e2html, css: SH3.css, js: SH3.e2start,
+        hint: '<code>const li = document.createElement(\'li\'); const who = document.createElement(\'b\'); who.textContent = name; li.append(who, \': \' + text); list.append(li);</code>',
+        solution: { js: SH3.e2sol },
+        explain: '<code>append</code> and <code>textContent</code> always treat strings as text. A tag in a name is then just a few odd characters on the screen.',
+        checks: [
+          { t: (d) => { const li = d.querySelector('#reviews li'); return !!li && CK.text(li) === 'Eleni: Clean boat, friendly crew.' && CK.text(li.querySelector('b')) === 'Eleni'; }, msg: 'The first review still reads “<b>Eleni</b>: Clean boat, friendly crew.”, with the name in bold.' },
+          { t: async (d) => { const evil = '<img src=x onerror="window.__xss = 1">'; await CK.type(d.querySelector('#name'), evil); await CK.type(d.querySelector('#text'), 'Nice <b>trip</b>'); await CK.submit(d.querySelector('#review')); await CK.wait(300); const li = [...d.querySelectorAll('#reviews li')].pop(); return !d.defaultView.__xss && !d.querySelector('#reviews img') && !!li && CK.text(li.querySelector('b')) === evil && CK.text(li) === evil + ': Nice <b>trip</b>'; }, msg: 'A name with a tag is shown as text, in bold, and nothing runs.' },
+          { t: (d) => !/innerHTML|insertAdjacentHTML/.test(CK.js(d)), msg: 'There is no <code>innerHTML</code> left.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'sh03-e3', kind: 'practice', title: 'Limits and quiet errors', folder: '80-limits',
+        task: '<p>A reviews API trusts every client too much. In <b>server.js</b>: stop reading a body over 10 000 bytes and answer <b>413</b> <code>{ "error": "The body is too large." }</code>; when something breaks, log the error and answer <b>500</b> with only <code>{ "error": "Something went wrong." }</code>, never the stack; and send <code>X-Content-Type-Options: nosniff</code> with every answer.</p>',
+        example: '$ curl http://localhost:3000/broken\n{"error":"Something went wrong."}',
+        hint: 'In <code>readJson</code>, add <code>size += chunk.length</code> in the loop and throw when it is over <code>LIMIT</code>. In the <code>catch</code>: <code>if (err.status === 413) return send(res, 413, { error: err.message });</code>, then <code>console.error(err)</code> and the 500. The header goes in <code>send</code>.',
+        solution: { file: 'server.js', code: "function send(res, status, data) {\n  res.writeHead(status, { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff' });\n  res.end(JSON.stringify(data));\n}\n\nasync function readJson(req) {\n  let text = '';\n  let size = 0;\n  for await (const chunk of req) {\n    size += chunk.length;\n    if (size > LIMIT) {\n      const error = new Error('The body is too large.');\n      error.status = 413;\n      throw error;\n    }\n    text += chunk;\n  }\n  return JSON.parse(text || '{}');\n}\n\n// … and in the catch of createApp:\n} catch (err) {\n  if (err instanceof SyntaxError) return send(res, 400, { error: 'The body is not valid JSON.' });\n  if (err.status === 413) return send(res, 413, { error: err.message });\n  console.error(err);\n  send(res, 500, { error: 'Something went wrong.' });\n}" },
+        explain: 'The check is inside the loop, so the server stops at 10 000 bytes instead of reading a gigabyte first.' },
+      { type: 'local', id: 'sh03-e4', kind: 'fix', title: 'Files from outside the public folder', folder: '80-static',
+        task: '<p>A small server sends the Kaiki page from <code>public/</code>. Two bugs: the stylesheet and the script are refused by the browser (look at their <code>Content-Type</code> in the Network tab), and <code>curl "http://localhost:3000/..%2fprivate%2fnotes.txt"</code> shows a private file. Add the missing types, and answer 404 for any path that ends up outside <code>public/</code>.</p>',
+        example: '$ curl "http://localhost:3000/..%2fprivate%2fnotes.txt"\nNot found',
+        hint: 'Add <code>\'.css\': \'text/css; charset=utf-8\'</code> and <code>\'.js\': \'text/javascript; charset=utf-8\'</code> to <code>TYPES</code>. After <code>const file = join(PUBLIC, name);</code> add <code>if (!file.startsWith(PUBLIC + sep)) throw new Error(\'Outside public/\');</code>, and import <code>sep</code>.',
+        solution: { file: 'server.js', code: "import { join, extname, sep } from 'node:path';\n\nconst TYPES = {\n  '.html': 'text/html; charset=utf-8',\n  '.css': 'text/css; charset=utf-8',\n  '.js': 'text/javascript; charset=utf-8',\n  '.png': 'image/png',\n  '.svg': 'image/svg+xml',\n};\n\n// … in createApp:\nconst name = decodeURIComponent(pathname === '/' ? '/index.html' : pathname);\nconst file = join(PUBLIC, name);\n// join() works out every \"..\": the result must still be inside public/\nif (!file.startsWith(PUBLIC + sep)) throw new Error('Outside public/');" },
+        explain: 'Check the <b>final</b> path, after <code>join</code> has worked out every <code>..</code>: checking the address for “..” misses tricks like <code>%2e%2e</code>.' },
+
+      { type: 'quiz', questions: [
+        { q: 'A review is shown with <code>list.innerHTML += \'&lt;li&gt;\' + review + \'&lt;/li&gt;\'</code>. What is the risk?', options: ['None: it is only text', 'XSS: a review with a tag runs code on the page of every visitor', 'The page gets slower'], a: 1,
+          why: 'innerHTML reads the string as HTML, so tags in it become real elements, and their event attributes run.' },
+        { q: 'Which line is safe for any text a person typed?', options: ['<code>el.innerHTML = text</code>', '<code>el.textContent = text</code>', '<code>el.insertAdjacentHTML(\'beforeend\', text)</code>'], a: 1,
+          why: 'textContent never reads HTML: tags are shown as characters.' },
+        { q: 'Your server crashes on a request. What should the client get?', options: ['The error message and the stack, to help', 'A 500 with a short, general message; the details go to the server log', 'Nothing: close the connection'], a: 1,
+          why: 'Details tell an attacker how your code works. Keep them in your log.' },
+        { q: 'Where can a secret API key be kept safely?', options: ['In app.js, if the file is minified', 'In .env on the server, listed in .gitignore', 'In a hidden input of the form'], a: 1,
+          why: 'Anything sent to the browser is public. Secrets stay on the server and out of Git.' },
+        { q: 'What do <code>HttpOnly</code> and <code>Secure</code> do on a cookie?', options: ['Make it last longer', 'JavaScript cannot read it, and it is only sent over HTTPS', 'Encrypt it on the server'], a: 1,
+          why: 'HttpOnly keeps it away from XSS; Secure keeps it off plain HTTP.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'XSS: text from people must go into the page as text. Use <code>textContent</code>, <code>append</code> and <code>createElement</code>; escape it if you must build HTML.',
+        'Never trust the client: validate every field on the server, limit the body size (413), and check paths stay inside the public folder.',
+        'When something breaks, log the details and answer 500 with a short message.',
+        'Secrets live on the server, in <code>.env</code>, out of Git. A leaked secret must be replaced.',
+        'Store password hashes, never passwords. Use HTTPS everywhere; cookies get HttpOnly, Secure and SameSite.',
+        'Use few packages, run <code>npm audit</code>, and commit <code>package-lock.json</code>.',
+        'Extra safety nets: <code>Content-Security-Policy</code> and <code>X-Content-Type-Options: nosniff</code>.',
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -17089,7 +17339,7 @@ function mountLocal(el, b) {
     const open = !report.innerHTML;
     sb.setAttribute('aria-expanded', String(open));
     report.innerHTML = open ? `<div class="callout tip ex-hint" role="note"><span class="callout-title">One possible solution · ${esc(b.solution.file)}</span>
-      <pre class="code"><code>${highlightJS(b.solution.code)}</code></pre>${b.explain ? `<p>${b.explain}</p>` : ''}</div>` : '';
+      <pre class="code"><code>${b.solution.lang === 'sh' ? hl(b.solution.code, 'sh') : highlightJS(b.solution.code)}</code></pre>${b.explain ? `<p>${b.explain}</p>` : ''}</div>` : '';
   });
 }
 
@@ -17514,7 +17764,7 @@ const GLOSSARY = [
   ['preflight', 'The <code>OPTIONS</code> request a browser sends first, to ask if a cross-origin request with JSON or PATCH is allowed.', 'nd06'],
   ['response.ok', 'True when a fetch got a status from 200 to 299. fetch does not throw for 404 or 500, so check it.', 'nd06'],
   ['URLSearchParams', 'Builds and reads query strings, and encodes the values: <code>new URLSearchParams({ to: \'Naxos\' })</code>.', 'nd06'],
-  ['test', 'A small program that uses your code and checks the result. Run with <code>node --test</code>.', 'nd07'],
+  ['test file (Node.js)', 'A small program that uses your code and checks the result. Run with <code>node --test</code>.', 'nd07'],
   ['assert', 'The checks inside a test, from <code>node:assert/strict</code>: equal, deepEqual, match, throws, rejects.', 'nd07'],
   ['edge case', 'A value at the border of a rule, such as exactly 4 people for “4 or more”. Bugs like to live there.', 'nd07'],
   ['mutation testing', 'Breaking the code on purpose to check that the tests notice. A test that still passes checks nothing.', 'nd07'],
@@ -17528,6 +17778,24 @@ const GLOSSARY = [
   ['step over', 'In the debugger, run the current line and stop at the next one (F10).', 'sh01'],
   ['throttling', 'A DevTools setting that makes the network slow, or offline, to test how a page behaves on a bad connection.', 'sh01'],
   ['Lighthouse', 'A tool in Chrome and Edge that checks a page and scores its performance, accessibility, best practices and SEO.', 'sh01'],
+  ['Git', 'A program that keeps every version of a project, with who changed what and why.', 'sh02'],
+  ['repository', 'A project folder that Git looks after; the history is in its hidden .git folder. Short: repo.', 'sh02'],
+  ['commit', 'One saved version of the whole project, with a message that says what changed.', 'sh02'],
+  ['staging area', 'The changes that will go into the next commit, chosen with <code>git add</code>.', 'sh02'],
+  ['branch (Git)', 'A named line of commits, so you can work on something without touching <code>main</code>.', 'sh02'],
+  ['merge', 'Bring the commits of one branch into another. Both changed the same lines? That is a merge conflict.', 'sh02'],
+  ['.gitignore', 'A file that lists what Git must leave out, such as <code>node_modules/</code> and <code>.env</code>.', 'sh02'],
+  ['remote', 'A copy of a repository somewhere else, usually on GitHub, named <code>origin</code>.', 'sh02'],
+  ['push / pull', 'Send your commits to the remote / get the commits others sent.', 'sh02'],
+  ['pull request', 'A page on GitHub that proposes the changes of a branch, for review before they are merged.', 'sh02'],
+  ['XSS', 'Cross-site scripting: text from a person is put into a page as HTML, so code in it runs for every visitor.', 'sh03'],
+  ['escape', 'Turn the special characters of HTML (&amp; &lt; &gt; " \') into entities, so they are shown and not read as code.', 'sh03'],
+  ['path traversal', 'Reading files outside a public folder with <code>..</code> in the address. Check the final path.', 'sh03'],
+  ['413 Payload Too Large', 'The status for a request body bigger than the server accepts.', 'sh03'],
+  ['Content Security Policy', 'A header that tells the browser which scripts may run, a safety net against XSS.', 'sh03'],
+  ['hash (password)', 'A one-way scramble of a password, made with a slow function such as scrypt. Store this, never the password.', 'sh03'],
+  ['HttpOnly cookie', 'A cookie that JavaScript cannot read, so XSS cannot steal it.', 'sh03'],
+  ['npm audit', 'A command that lists known security problems in the packages of a project.', 'sh03'],
   ['path.join', 'Builds a file path from parts, with the right separator: / on macOS and Linux, \\ on Windows.', 'nd03'],
 ].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
 
