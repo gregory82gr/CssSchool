@@ -1,0 +1,13 @@
+{
+  "name": "kaiki-live",
+  "version": "1.0.0",
+  "description": "Project 6 of Web School: the Kaiki ferry app, ready to go online",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node start.js",
+    "dev": "node --watch start.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" }
+}

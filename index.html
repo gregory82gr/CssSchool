@@ -1076,8 +1076,8 @@ const COURSE = [
       { id: 'sh01', n: 78, title: 'Finding bugs with DevTools', min: 40, ready: true },
       { id: 'sh02', n: 79, title: 'Git and GitHub', min: 45, ready: true },
       { id: 'sh03', n: 80, title: 'Security basics', min: 50, ready: true },
-      { id: 'sh04', n: 81, title: 'Put it online', min: 40, ready: false },
-      { id: 'p6', n: 'P6', title: 'Project 6 · Kaiki goes live', min: 180, project: true, ready: false },
+      { id: 'sh04', n: 81, title: 'Put it online', min: 45, ready: true },
+      { id: 'p6', n: 'P6', title: 'Project 6 · Kaiki goes live', min: 180, project: true, ready: true },
     ]},
   ]},
 ];
@@ -16179,6 +16179,206 @@ send(res, 500, { error: 'Something went wrong.' });   // for the client: nothing
       ] },
     ],
   },
+  sh04: {
+    sub: 'Publish a static site on GitHub Pages and a Node.js server on a host, with settings, health checks and HTTPS',
+    blocks: [
+      { type: 'lead', html: 'Your pages and your API run on your computer, at <code>localhost</code>. Nobody else can open them. In this chapter they get a real address that works on any phone in the world. You will see the two kinds of hosting, put a static site on <b>GitHub Pages</b>, get a Node.js server ready for a host, and run it on <b>Render</b>. Both have a free plan that is enough for learning.' },
+
+      { type: 'h', text: 'Two kinds of hosting' },
+      { type: 'table', head: ['Kind', 'Static hosting', 'Server hosting'], rows: [
+        ['Runs', 'Nothing: it sends your files as they are', 'Your Node.js program, all the time'],
+        ['Good for', 'HTML, CSS, JavaScript, images: Projects 1 to 4', 'APIs and apps with data: Project 5'],
+        ['Examples', 'GitHub Pages, Netlify, Cloudflare Pages', 'Render, Railway, Fly.io'],
+        ['Free plan', 'Generous, fast, never sleeps', 'Limited: the server may sleep when nobody uses it'],
+      ] },
+      { type: 'p', html: 'Choose the simplest one that works. A page that only reads a JSON file needs no server at all; an app where people book seats does.' },
+
+      { type: 'h', text: 'A static site on GitHub Pages' },
+      { type: 'p', html: 'You need your site in a GitHub repository (chapter 79), with <code>index.html</code> at the top of it. Then:' },
+      { type: 'flow', items: [
+        'On GitHub, open the repository and go to <b>Settings → Pages</b>.',
+        'Under <b>Build and deployment</b>, choose <b>Source: Deploy from a branch</b>, then the branch <code>main</code> and the folder <code>/ (root)</code>. Press <b>Save</b>.',
+        'Wait a minute or two. The page shows the address: <code>https://&lt;your-name&gt;.github.io/&lt;repository&gt;/</code>.',
+        'From now on, every <code>git push</code> to <code>main</code> updates the site by itself.',
+      ] },
+      { type: 'trap', title: 'Common mistake: paths that start with /', html: 'On GitHub Pages your site lives in a <b>folder</b>: <code>https://eleni.github.io/kaiki/</code>. A path that starts with <code>/</code>, like <code>/style.css</code>, means the top of the <b>domain</b>, <code>https://eleni.github.io/style.css</code>, which is not your site. It worked at <code>localhost</code> and breaks online. Use relative paths: <code>style.css</code>, <code>images/logo.svg</code>, <code>about.html</code>.' },
+      { type: 'tip', title: 'Your own domain', html: 'If you buy a domain such as <code>kaiki.gr</code>, type it under <b>Custom domain</b> in the same settings, and add the DNS records GitHub shows at the company that sold you the domain. Then tick <b>Enforce HTTPS</b>. GitHub gives you the HTTPS certificate for free.' },
+
+      { type: 'h', text: 'Get the server ready for a host' },
+      { type: 'p', html: 'A host starts your server for you, checks it, and stops it when you deploy a new version. It expects four things:' },
+      { type: 'table', head: ['The host…', 'Your server…'], rows: [
+        ['chooses the port and puts it in <code>PORT</code>', 'listens on <code>Number(process.env.PORT) || 3000</code> (chapter 77)'],
+        ['asks “are you up?”', 'answers <code>GET /health</code> with 200 <code>{ "status": "ok" }</code>'],
+        ['stops it with the signal <code>SIGTERM</code>', 'closes cleanly and exits with code 0'],
+        ['runs <code>npm install</code> and <code>npm start</code>', 'has a <code>start</code> script and <code>engines</code> in package.json'],
+      ] },
+      { type: 'code', lang: 'js', code:
+`// start.js
+const port = Number(process.env.PORT) || 3000;
+const server = await createApp();
+server.listen(port, () => console.log('Listening on port ' + port));
+
+function stop() {
+  server.close(() => process.exit(0));   // finish, then end
+  server.closeAllConnections();
+}
+process.on('SIGTERM', stop);   // the host
+process.on('SIGINT', stop);    // Ctrl+C` },
+      { type: 'code', lang: 'js', code:
+`// package.json
+{
+  "scripts": { "start": "node start.js" },
+  "engines": { "node": ">=22" }
+}` },
+      { type: 'p', html: 'Everything that is different online goes into <b>environment variables</b>, never into the code: the port, the allowed origin for CORS, the data folder, keys. On your computer they come from <code>.env</code>; on the host you type them into its settings. A <code>.env.example</code> in the repository lists their names (chapter 79).' },
+
+      { type: 'h', text: 'A Node.js server on Render' },
+      { type: 'p', html: 'Render can run a Node.js server straight from a GitHub repository. Make a free account on <a href="https://render.com" target="_blank" rel="noopener">render.com</a> (you can sign up with GitHub), then:' },
+      { type: 'flow', items: [
+        '<b>New → Web Service</b>, and choose your repository. Render asks for access to it once.',
+        '<b>Language:</b> Node. <b>Build Command:</b> <code>npm install</code>. <b>Start Command:</b> <code>npm start</code>. <b>Instance type:</b> Free.',
+        'Under <b>Environment Variables</b>, add your settings, for example <code>ALLOWED_ORIGIN</code> = <code>https://eleni.github.io</code>. Render sets <code>PORT</code> itself.',
+        'Under <b>Health Check Path</b> (in the advanced settings), type <code>/health</code>.',
+        'Press <b>Deploy</b>. The <b>Logs</b> show <code>npm install</code>, then your <code>console.log</code>. After a few minutes your API is at <code>https://&lt;name&gt;.onrender.com</code>, with HTTPS.',
+      ] },
+      { type: 'p', html: 'Every push to <code>main</code> deploys again. If something goes wrong, the <b>Logs</b> tab shows the same errors your terminal would: read the first one (chapter 78).' },
+      { type: 'trap', title: 'Free servers sleep and forget', html: 'Two things to know about free server plans (Render’s, at the time of writing; the details change, so read the host’s own page). A free server <b>sleeps</b> after about 15 minutes with no visitors, and the next visitor waits about a minute while it wakes. And its <b>disk is not kept</b>: every restart, deploy or sleep starts again from your repository, so a <code>data/bookings.json</code> written by the server is lost. For learning that is fine. A real app keeps its data in a <b>database</b> (such as PostgreSQL, which hosts offer as a separate service), which is the next thing to learn after this course.' },
+
+      { type: 'h', text: 'Page and API in two places' },
+      { type: 'p', html: 'If the page is on GitHub Pages and the API on Render, they have different origins, so two settings must match. The page must call the <b>online</b> API, not <code>localhost</code>; and the API must allow the page’s origin with CORS (chapter 76):' },
+      { type: 'code', lang: 'js', code:
+`// config.js, in the page
+export function apiBase(hostname) {
+  if (hostname === 'localhost' || hostname === '127.0.0.1') return 'http://localhost:3000';
+  return 'https://kaiki-api.onrender.com';
+}
+export const API = apiBase(location.hostname);
+
+// server.js, read when the app starts
+const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
+      { type: 'tip', title: 'Or keep them together', html: 'A Node.js server can also send the page itself, as in Project 5: page and API then share one origin, and neither setting is needed. One service, one address. Project 6 does it that way.' },
+
+      { type: 'h', text: 'When it is live' },
+      { type: 'table', head: ['Check', 'How'], rows: [
+        ['It works on a real phone', 'Open the address on your phone, on mobile data, not only on Wi-Fi.'],
+        ['HTTPS everywhere', 'The padlock in the address bar; <code>http://</code> should send you to <code>https://</code>.'],
+        ['No errors', 'DevTools Console and Network on the live address (chapter 78).'],
+        ['Quality', 'Run Lighthouse on the live address, not on localhost.'],
+        ['The server is healthy', 'Open <code>/health</code>; read the host’s Logs after the first visits.'],
+      ] },
+      { type: 'phone', title: 'Share it', html: 'A live address can be shared in a message or a QR code. Before you share it, open it yourself on a small phone and on a slow connection: that is how most people will see it first.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'sh04-e1', kind: 'fix', tab: 'html', title: 'It works at localhost, not online', height: 260,
+        task: '<p>This header worked on the computer, but on GitHub Pages, where the site is in the folder <code>/kaiki/</code>, the logo is missing and every link gives a 404. Change every path that starts with <code>/</code> into a relative one, so the logo is <code>images/fish.svg</code> and the links go to <code>index.html</code>, <code>routes.html</code> and <code>about.html</code>.</p>',
+        html: '<header class="top">\n  <a href="/index.html"><img src="/images/fish.svg" alt="Kaiki, home" width="40" height="40"></a>\n  <nav>\n    <a href="/routes.html">Routes</a>\n    <a href="/about.html">About</a>\n  </nav>\n</header>\n<h1>Ferry tickets in your pocket</h1>',
+        css: 'body { font-family: system-ui, sans-serif; margin: 0; }\n.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 1rem; background: #0b5d7a; }\n.top nav { display: flex; gap: 1rem; }\n.top a { color: white; }\nh1 { padding: 0 1rem; }',
+        hint: 'Remove the first <code>/</code> of every <code>href</code> and <code>src</code>: <code>href="routes.html"</code>, <code>src="images/fish.svg"</code>.',
+        solution: { html: '<header class="top">\n  <a href="index.html"><img src="images/fish.svg" alt="Kaiki, home" width="40" height="40"></a>\n  <nav>\n    <a href="routes.html">Routes</a>\n    <a href="about.html">About</a>\n  </nav>\n</header>\n<h1>Ferry tickets in your pocket</h1>' },
+        explain: 'A relative path is read from the folder of the page, so the same files work at <code>localhost</code>, in <code>/kaiki/</code> and on your own domain.',
+        checks: [
+          { t: (d) => [...d.body.querySelectorAll('[href], [src]')].every((el) => !/^\/(?!\/)/.test(el.getAttribute('href') ?? el.getAttribute('src'))), msg: 'No <code>href</code> or <code>src</code> starts with <code>/</code>.' },
+          { t: (d) => [...d.querySelectorAll('nav a')].map((a) => a.getAttribute('href')).join(' ') === 'routes.html about.html' && d.querySelector('.top > a').getAttribute('href') === 'index.html', msg: 'The links go to <code>index.html</code>, <code>routes.html</code> and <code>about.html</code>.' },
+          { t: async (d) => { const img = d.querySelector('img'); await CK.until(() => img.complete); return img.getAttribute('src') === 'images/fish.svg' && img.naturalWidth > 0; }, msg: 'The logo <code>images/fish.svg</code> loads.' },
+        ] },
+      { type: 'local', id: 'sh04-e2', kind: 'practice', title: 'Ready for a host', folder: '81-ready',
+        task: '<p>Make a small server ready for a host: the port from <code>PORT</code>, <code>GET /health</code> with <code>{ "status": "ok" }</code>, a clean stop on <code>SIGTERM</code> and <code>SIGINT</code> (exit code 0), and a package.json with a <code>start</code> script and <code>engines</code>.</p>',
+        example: '$ PORT=4000 npm start\nListening on http://localhost:4000\n$ curl http://localhost:4000/health\n{"status":"ok"}',
+        hint: 'In start.js: <code>const port = Number(process.env.PORT) || 3000;</code> and a <code>stop()</code> function that calls <code>server.close(() =&gt; process.exit(0))</code> and <code>server.closeAllConnections()</code>, for both signals.',
+        solution: { file: 'start.js', code: "import { createApp } from './server.js';\n\nconst port = Number(process.env.PORT) || 3000;\nconst server = createApp();\nserver.listen(port, () => {\n  console.log('Listening on http://localhost:' + port);\n});\n\nfunction stop() {\n  server.close(() => process.exit(0));\n  server.closeAllConnections();\n}\nprocess.on('SIGTERM', stop);\nprocess.on('SIGINT', stop);\n\n// server.js: if (req.method === 'GET' && pathname === '/health') return send(res, 200, { status: 'ok' });\n// package.json: \"start\": \"node start.js\" and \"engines\": { \"node\": \">=22\" }" },
+        explain: 'On Windows, typing <code>PORT=4000 npm start</code> does not work in PowerShell: use <code>$env:PORT=4000; npm start</code>, or a <code>.env</code> file with <code>node --env-file=.env start.js</code>.' },
+      { type: 'local', id: 'sh04-e3', kind: 'fix', title: 'Settings for online', folder: '81-config',
+        task: '<p>A page and its API work at <code>localhost</code>, and break online. Fix the three bugs: the server must read its data from <code>DATA_DIR</code> when it is set; allow only <code>ALLOWED_ORIGIN</code> with CORS (<code>http://localhost:5500</code> when it is not set) instead of <code>*</code>; and <code>apiBase(hostname)</code> in <code>public/config.js</code> must give the online API everywhere but <code>localhost</code> and <code>127.0.0.1</code>.</p>',
+        hint: '<code>process.env.DATA_DIR || join(import.meta.dirname, \'data\')</code>; <code>process.env.ALLOWED_ORIGIN || \'http://localhost:5500\'</code>; and in <code>apiBase</code>, an <code>if</code> for the two local hostnames.',
+        solution: { file: 'server.js and public/config.js', code: "// server.js, in createApp\nconst dataDir = process.env.DATA_DIR || join(import.meta.dirname, 'data');\nconst cors = {\n  'Access-Control-Allow-Origin': process.env.ALLOWED_ORIGIN || 'http://localhost:5500',\n  'Access-Control-Allow-Methods': 'GET, POST',\n  'Access-Control-Allow-Headers': 'Content-Type',\n};\n\n// public/config.js\nexport function apiBase(hostname) {\n  if (hostname === 'localhost' || hostname === '127.0.0.1') return 'http://localhost:3000';\n  return ONLINE_API;\n}" },
+        explain: 'The code is the same everywhere; only the environment changes. That is what makes one repository work on your computer, on a host, and on a teammate’s computer.' },
+
+      { type: 'quiz', questions: [
+        { q: 'Which host do you need for the Kaiki landing page of Project 3 (HTML, CSS and a little JavaScript)?', options: ['A server host such as Render', 'A static host such as GitHub Pages', 'Both'], a: 1,
+          why: 'It is only files. A static host sends them as they are, fast and for free.' },
+        { q: 'Your site is at <code>https://eleni.github.io/kaiki/</code>. Where does <code>&lt;link href="/style.css"&gt;</code> look?', options: ['https://eleni.github.io/kaiki/style.css', 'https://eleni.github.io/style.css', 'On your computer'], a: 1,
+          why: 'A path that starts with / starts at the top of the domain. Use style.css instead.' },
+        { q: 'Why does the server read <code>process.env.PORT</code>?', options: ['Because 3000 is not allowed', 'Because the host chooses the port and tells the program in PORT', 'For security'], a: 1,
+          why: 'The host decides where your server listens. 3000 is only the default for your computer.' },
+        { q: 'On a free server plan, the server wrote <code>data/bookings.json</code>. After the next deploy it is gone. Why?', options: ['A bug in Node.js', 'The disk of a free server is not kept: each start begins from the repository', 'GitHub deleted it'], a: 1,
+          why: 'Lasting data belongs in a database, which is kept apart from the server.' },
+        { q: 'Where do you put <code>ALLOWED_ORIGIN</code> for the server on Render?', options: ['In server.js', 'In the Environment Variables of the service on Render', 'In .env, committed to GitHub'], a: 1,
+          why: 'Settings for online go into the host’s settings; .env stays on your computer, out of Git.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Static files go to a static host (GitHub Pages: Settings → Pages → Deploy from a branch); a Node.js server goes to a server host such as Render.',
+        'On GitHub Pages the site is in a folder: use relative paths, never ones that start with /.',
+        'Ready for a host: <code>process.env.PORT</code>, <code>GET /health</code>, a clean stop on SIGTERM, and a package.json with <code>start</code> and <code>engines</code>.',
+        'Settings that differ online are environment variables, typed into the host’s settings; <code>.env.example</code> lists them.',
+        'Free servers may sleep and do not keep files: real data needs a database.',
+        'Page and API apart: the page calls the online API, and the API allows the page’s origin. Or serve both from one server.',
+        'When it is live, test it on a real phone, with HTTPS, DevTools and Lighthouse.',
+      ] },
+    ],
+  },
+  p6: {
+    sub: 'The last project: get the Kaiki app ready for real people, keep it in Git, make it safe, and put it online',
+    blocks: [
+      { type: 'lead', html: 'Kaiki began as a landing page in Project 3, became an app in Project 4 and got its server in Project 5. In this last project it goes <b>live</b>. You take the finished app of Project 5, put it in Git, fix the security holes a teammate left in it, make it ready for a host, and deploy it to an address you can open on your phone. Plan about three hours.' },
+      { type: 'h', text: 'The plan' },
+      { type: 'table', head: ['Step', 'You do', 'Chapters'], rows: [
+        ['1', 'Git: a repository, <code>.gitignore</code>, <code>.env.example</code>, commits', '79'],
+        ['2', 'Security: a body limit, <code>nosniff</code>, and an XSS bug in the page', '80'],
+        ['3', 'Production: <code>/health</code>, SIGTERM, <code>DATA_DIR</code> and <code>ALLOWED_ORIGIN</code>', '77, 81'],
+        ['4', 'Online: push to GitHub, deploy on Render, check it on a phone', '78, 79, 81'],
+      ] },
+      { type: 'p', html: 'Open the folder <code>p6-kaiki-live</code> of the exercises download (<a href="#node-setup">Set up your computer</a>) and read its <code>README.md</code>. It is the Project 5 app, complete. Run it with <code>npm start</code> and open <code>http://localhost:3000</code>. The comments in <code>server.js</code> and <code>start.js</code> mark where steps 2 and 3 go. <b>Commit after every step</b>: the test of step 1 checks that nothing is left uncommitted.' },
+
+      { type: 'h', text: 'Step 1 · Git' },
+      { type: 'p', html: 'Write <code>.gitignore</code> before your first <code>git add</code>. The bookings file is data that the server writes, not code: it stays out too.' },
+      { type: 'local', id: 'p6-s1', kind: 'project', title: 'Step 1 · Git', folder: 'p6-kaiki-live',
+        task: '<p>Make the folder a repository. <code>.gitignore</code> keeps out <code>node_modules/</code>, <code>.env</code> and <code>data/bookings.json</code>. Add a <code>.env.example</code> with the lines <code>PORT=</code>, <code>ALLOWED_ORIGIN=</code> and <code>DATA_DIR=</code>. Commit everything, with messages that say what changed. Check with <code>node --test step1-git.test.js</code>.</p>',
+        hint: '<code>git init -b main</code>, write the two files, <code>git status</code> to check, <code>git add .</code> and <code>git commit -m "Add the Kaiki app"</code>.',
+        solution: { file: 'the terminal', lang: 'sh', code: '$ git init -b main\n  … .gitignore:    node_modules/\n                   .env\n                   data/bookings.json\n  … .env.example:  PORT=\n                   ALLOWED_ORIGIN=\n                   DATA_DIR=\n$ git add .\n$ git commit -m "Add the Kaiki app"' } },
+
+      { type: 'h', text: 'Step 2 · Security' },
+      { type: 'p', html: 'A teammate wanted the name in the booking confirmation in bold, and used <code>innerHTML</code>. Book a seat with the name <code>&lt;img src=x onerror="alert(1)"&gt;</code> to see the problem. Then close the two gaps on the server from chapter 80.' },
+      { type: 'local', id: 'p6-s2', kind: 'project', title: 'Step 2 · Security', folder: 'p6-kaiki-live',
+        task: '<ul><li><code>readJson</code> stops at <b>10 000 bytes</b> with an error of status 413, and the server answers <b>413</b> <code>{ "error": "The body is too large." }</code>;</li><li>every answer, files included, has <code>X-Content-Type-Options: nosniff</code>;</li><li><code>public/app.js</code> has no <code>innerHTML</code>: show the name in a <code>&lt;b&gt;</code> made with <code>createElement</code> and <code>textContent</code>.</li></ul><p>Check with <code>node --test step2-security.test.js</code>, and commit.</p>',
+        hint: 'One <code>res.setHeader(\'X-Content-Type-Options\', \'nosniff\')</code> at the top of the request handler covers every answer. In app.js: <code>const who = document.createElement(\'b\'); who.textContent = booking.name; $(\'#mine-text\').replaceChildren(\'Booking \' + …, who, \'.\');</code>',
+        solution: { file: 'server.js and public/app.js', code: "// server.js\nasync function readJson(req) {\n  let text = '';\n  let size = 0;\n  for await (const chunk of req) {\n    size += chunk.length;\n    if (size > 10_000) {\n      const error = new Error('The body is too large.');\n      error.status = 413;\n      throw error;\n    }\n    text += chunk;\n  }\n  return JSON.parse(text || '{}');\n}\n// at the top of the handler:\nres.setHeader('X-Content-Type-Options', 'nosniff');\n// in the catch:\nif (err.status === 413) return send(res, 413, { error: err.message });\n\n// public/app.js, in showMine\nconst who = document.createElement('b');\nwho.textContent = booking.name;\n$('#mine-text').replaceChildren('Booking ' + booking.id + ': ' + booking.seats + ' seat(s) for ', who, '.');" } },
+
+      { type: 'h', text: 'Step 3 · Production' },
+      { type: 'p', html: 'Now the app must be ready for a host (chapter 81). Read <code>ALLOWED_ORIGIN</code> and <code>DATA_DIR</code> <b>inside</b> <code>createApp</code>, so they are read when the app starts, not when the file is first imported.' },
+      { type: 'local', id: 'p6-s3', kind: 'project', title: 'Step 3 · Production', folder: 'p6-kaiki-live',
+        task: '<ul><li><code>GET /health</code> answers 200 <code>{ "status": "ok" }</code>;</li><li>without a <code>dataDir</code>, <code>createApp</code> uses <code>process.env.DATA_DIR</code>, and the <code>data</code> folder when it is not set;</li><li>CORS allows <code>process.env.ALLOWED_ORIGIN</code>, or <code>http://localhost:5500</code> when it is not set;</li><li><code>start.js</code> also stops cleanly on <code>SIGTERM</code>.</li></ul><p>Check with <code>node --test step3-production.test.js</code>, then run all the tests with <code>node --test</code>, and commit.</p>',
+        hint: 'Default parameter: <code>{ dataDir = process.env.DATA_DIR || join(import.meta.dirname, \'data\') } = {}</code>. In createApp: <code>const allowedOrigin = process.env.ALLOWED_ORIGIN || \'http://localhost:5500\';</code> and in the handler <code>res.setHeader(\'Access-Control-Allow-Origin\', allowedOrigin);</code>. In start.js, one <code>stop()</code> for both signals.',
+        solution: { file: 'server.js and start.js', code: "// server.js\nexport async function createApp({ dataDir = process.env.DATA_DIR || join(import.meta.dirname, 'data') } = {}) {\n  const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';\n  // …\n  return createServer(async (req, res) => {\n    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);\n    // … the other CORS headers, nosniff\n    try {\n      if (req.method === 'OPTIONS') return send(res, 204);\n      const url = new URL(req.url, 'http://localhost');\n      if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { status: 'ok' });\n      // …\n\n// start.js\nfunction stop() {\n  server.close(() => process.exit(0));\n  server.closeAllConnections();\n}\nprocess.on('SIGTERM', stop);\nprocess.on('SIGINT', stop);" } },
+
+      { type: 'h', text: 'Step 4 · Online' },
+      { type: 'p', html: 'This step has no tests: it happens on GitHub and Render, with your own free accounts. If you do not want accounts, you can stop here: your app is ready, and the steps below are what you would do.' },
+      { type: 'flow', items: [
+        'On GitHub, make a new, empty repository <code>kaiki</code>. Connect your folder and push: <code>git remote add origin https://github.com/&lt;you&gt;/kaiki.git</code>, then <code>git push -u origin main</code> (chapter 79).',
+        'On Render: <b>New → Web Service</b>, your <code>kaiki</code> repository, Build <code>npm install</code>, Start <code>npm start</code>, Free, Health Check Path <code>/health</code> (chapter 81).',
+        'Leave <code>DATA_DIR</code> and <code>ALLOWED_ORIGIN</code> unset: the server sends the page itself, so page and API share one origin.',
+        'Deploy, and watch the Logs until you see “Kaiki is running”.',
+        'Open <code>https://&lt;name&gt;.onrender.com</code> on your <b>phone</b>: search, book, cancel. Then <code>/health</code>.',
+        'On the computer, run Lighthouse on the live address, and look at the Console and Network tabs (chapter 78).',
+      ] },
+      { type: 'local', id: 'p6-s4', kind: 'project', title: 'Step 4 · Kaiki is live', folder: 'p6-kaiki-live',
+        task: '<p>When your app runs at its <code>onrender.com</code> address and you could book a seat from your phone, press <b>Mark as done</b>. Remember: on a free plan the bookings are lost when the server sleeps or restarts. That is expected.</p>',
+        hint: 'The deploy fails? Open the Logs and read the first error. Common causes: a missing <code>start</code> script, a file that was not committed (check with <code>git status</code> and <code>git ls-files</code>), or <code>data/routes.json</code> left out by a too-wide <code>.gitignore</code>.',
+        solution: { file: 'the terminal', lang: 'sh', code: '$ git remote add origin https://github.com/eleni/kaiki.git\n$ git push -u origin main\n  … Render: New → Web Service → kaiki\n    Build: npm install   Start: npm start   Instance: Free\n    Health Check Path: /health\n  … then open https://kaiki-xxxx.onrender.com on your phone' } },
+
+      { type: 'h', text: 'You finished Web School' },
+      { type: 'p', html: 'Look at what you built: a profile page and a restaurant site that fit every screen, the Kaiki landing page, the Kaiki app with search, favourites and an offline mode in TypeScript, its tested REST API, and now all of it in Git, safer, and online at an address anyone can open. That is the whole journey of a web application, from the first tag to a live server. <b>Congratulations!</b>' },
+      { type: 'p', html: 'Where to go next: put the landing page of Project 3 on GitHub Pages and link it to your live app; keep the bookings in a <b>database</b> (PostgreSQL or SQLite) instead of a file; try a server framework such as Express or Fastify, and a front-end framework such as React, Vue or Svelte. They will feel familiar, because they are built on everything you learnt here. And keep the <b>Responsive Lab</b> open while you build your own pages.' },
+      { type: 'takeaways', items: [
+        'Ship in steps: Git first, then security, then production readiness, then the deploy.',
+        '<code>.gitignore</code> keeps out dependencies, secrets and data the server writes; <code>.env.example</code> lists the settings.',
+        'Small checks close the common holes: a body limit, nosniff, quiet errors, and text that never becomes HTML.',
+        'A host needs PORT, a health check, a clean stop and a start script; everything else that differs online is an environment variable.',
+        'Free plans are for learning: the server sleeps and forgets its files. Real data needs a database.',
+        'Test the live app where your users are: on a phone, on mobile data, with DevTools and Lighthouse.',
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -17269,7 +17469,7 @@ function renderNodeSetup() {
     <li>In VS Code: <b>File → Open Folder</b>, and choose <code>web-school-node-exercises</code>.</li>
     <li>Open the terminal in VS Code. It is already in the right folder.</li>
   </ol>
-  <p>There is one folder per exercise, named after its chapter, such as <code>71-hello</code>. In each one: a <code>README.md</code> with the task, a file to change, and a <code>.test.js</code> file that checks it. Do not change the test files. Project 5 has one bigger folder, <code>p5-ferry-api</code>, with a test file for each step. The exercises use only what comes with Node.js: there is nothing to install with npm, and they work without the internet.</p>
+  <p>There is one folder per exercise, named after its chapter, such as <code>71-hello</code>. In each one: a <code>README.md</code> with the task, a file to change, and a <code>.test.js</code> file that checks it. Do not change the test files. Projects 5 and 6 have one bigger folder each, <code>p5-ferry-api</code> and <code>p6-kaiki-live</code>, with a test file for each step. The exercises use only what comes with Node.js: there is nothing to install with npm, and they work without the internet.</p>
 
   <h2 id="first">6. Run your first test</h2>
   <pre class="code"><code>${hl('$ cd 71-hello\n$ node --test\n✖ node hello.js Eleni prints "Hello, Eleni!"\n...\nℹ pass 0\nℹ fail 3', 'sh')}</code></pre>
@@ -17796,6 +17996,11 @@ const GLOSSARY = [
   ['hash (password)', 'A one-way scramble of a password, made with a slow function such as scrypt. Store this, never the password.', 'sh03'],
   ['HttpOnly cookie', 'A cookie that JavaScript cannot read, so XSS cannot steal it.', 'sh03'],
   ['npm audit', 'A command that lists known security problems in the packages of a project.', 'sh03'],
+  ['static hosting', 'A host that sends your files as they are, such as GitHub Pages. Enough for pages without a server.', 'sh04'],
+  ['GitHub Pages', 'GitHub’s free static hosting: Settings → Pages publishes a branch at <code>&lt;name&gt;.github.io/&lt;repo&gt;/</code>.', 'sh04'],
+  ['deploy', 'Put a new version of your code on the host, so people get it. Often automatic on every push.', 'sh04'],
+  ['health check', 'An address such as <code>/health</code> that a host calls to know that your server is up.', 'sh04'],
+  ['relative path', 'A path read from the folder of the page, such as <code>images/logo.svg</code>; it works in any folder.', 'sh04'],
   ['path.join', 'Builds a file path from parts, with the right separator: / on macOS and Linux, \\ on Windows.', 'nd03'],
 ].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
 
@@ -17886,6 +18091,7 @@ function renderHelp() {
     <li>Each exercise shows its folder and the commands: <code>cd</code> into the folder, change the file, and run <code>node --test</code>. When every test has a ✔ and it says <code>fail 0</code>, press <b>Mark as done</b>.</li>
     <li>The tests run on your computer, so the page cannot see them: it trusts your <b>Mark as done</b>. Hints and solutions are on the page, as for every exercise.</li>
     <li><b>Project 5</b> is one folder, <code>p5-ferry-api</code>, with a test file for each step: run one step with <code>node --test step1-routes.test.js</code>, or all of them with <code>npm test</code>. When it is done, <code>npm start</code> serves the finished app at <code>http://localhost:3000</code>.</li>
+    <li><b>Project 6</b>, <code>p6-kaiki-live</code>, works the same way, with tests for steps 1 to 3. Its last step, putting the app online, happens on GitHub and Render with your own free accounts, so it has a checklist instead of tests.</li>
     <li>From chapter 79 on, you also need <b>Git</b>; the same setup page shows how to install it.</li>
     <li>On a phone or tablet you can still read Level 4, and do its quizzes and in-page exercises.</li>
   </ul>

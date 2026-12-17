@@ -1,0 +1,14 @@
+[
+  {"id": 1, "from": "Piraeus", "to": "Naxos", "depart": "07:25", "hours": 5.5, "price": 39, "company": "Blue Star", "seats": 8},
+  {"id": 2, "from": "Piraeus", "to": "Naxos", "depart": "15:30", "hours": 3.5, "price": 72, "company": "SeaJets", "seats": 8},
+  {"id": 3, "from": "Piraeus", "to": "Paros", "depart": "07:25", "hours": 4, "price": 36, "company": "Blue Star", "seats": 8},
+  {"id": 4, "from": "Piraeus", "to": "Santorini", "depart": "07:00", "hours": 8, "price": 49, "company": "Blue Star", "seats": 8},
+  {"id": 5, "from": "Piraeus", "to": "Syros", "depart": "08:00", "hours": 3, "price": 31, "company": "Blue Star", "seats": 8},
+  {"id": 6, "from": "Piraeus", "to": "Mykonos", "depart": "07:30", "hours": 5, "price": 42, "company": "Blue Star", "seats": 8},
+  {"id": 7, "from": "Piraeus", "to": "Chania", "depart": "21:00", "hours": 9, "price": 40, "company": "ANEK", "seats": 8},
+  {"id": 8, "from": "Piraeus", "to": "Heraklion", "depart": "21:30", "hours": 9, "price": 41, "company": "Minoan", "seats": 8},
+  {"id": 9, "from": "Rafina", "to": "Andros", "depart": "07:45", "hours": 2, "price": 19, "company": "Golden Star", "seats": 8},
+  {"id": 10, "from": "Rafina", "to": "Tinos", "depart": "07:45", "hours": 4, "price": 32, "company": "Golden Star", "seats": 8},
+  {"id": 11, "from": "Rafina", "to": "Mykonos", "depart": "09:00", "hours": 2.5, "price": 68, "company": "SeaJets", "seats": 8},
+  {"id": 12, "from": "Lavrio", "to": "Kea", "depart": "08:00", "hours": 1, "price": 13, "company": "Kea Lines", "seats": 2}
+]
