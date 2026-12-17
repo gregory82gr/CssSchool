@@ -1,0 +1,13 @@
+{
+  "name": "kaiki-packets",
+  "version": "1.0.0",
+  "description": "Project 7 of Web School: follow the packets of one page load, and a chat over raw TCP",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "trace": "node trace-cli.js",
+    "chat": "node start-chat.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" }
+}

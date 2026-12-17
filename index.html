@@ -1242,7 +1242,7 @@ const COURSE = [
       { id: 'net06', n: 87, title: 'UDP, QUIC and HTTP/3', min: 40, ready: true },
       { id: 'net07', n: 88, title: 'TLS and HTTPS', min: 45, ready: true },
       { id: 'net08', n: 89, title: 'HTTP on the wire', min: 45, ready: true },
-      { id: 'p7', n: 'P7', title: 'Project 7 · Follow Kaiki’s packets', min: 150, project: true },
+      { id: 'p7', n: 'P7', title: 'Project 7 · Follow Kaiki’s packets', min: 150, project: true, ready: true },
     ]},
   ]},
 ];
@@ -10834,6 +10834,7 @@ console.log('This line runs first!');` },
           { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
         ] },
 
+      { type: 'tip', title: 'Under the hood', html: 'One <code>fetch()</code> can cost a DNS lookup, a TCP handshake and a TLS handshake before the request even leaves: several round trips. Chapters 82 to 89 (<a href="#net01">Level 5 · Under the hood</a>) follow such a request packet by packet.' },
       { type: 'quiz', questions: [
         { q: 'What does <code>fetch(\'data/islands.json\')</code> give you straight away?', options: ['The islands', 'A promise of a response', 'An error'], a: 1,
           why: 'A promise. <code>await</code> it to get the response, then <code>await response.json()</code> to get the data.' },
@@ -15327,6 +15328,7 @@ Content-Type: application/json
         solution: { file: 'server.js', code: "import { createServer } from 'node:http';\n\nconst routes = [ /* … the same four routes … */ ];\n\nexport function createApp() {\n  return createServer((req, res) => {\n    const url = new URL(req.url, 'http://localhost');\n\n    if (req.method === 'GET' && url.pathname === '/routes') {\n      const to = url.searchParams.get('to');\n      const list = to ? routes.filter((route) => route.to === to) : routes;\n      res.writeHead(200, { 'Content-Type': 'application/json' });\n      res.end(JSON.stringify(list));\n      return;\n    }\n\n    res.writeHead(404, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ error: 'Not found' }));\n  });\n}\n" },
         explain: 'The status code and the Content-Type are read by programs, not people. A wrong one makes <code>fetch</code>, browsers and other tools misunderstand a body that looks perfect.' },
 
+      { type: 'tip', title: 'Under the hood', html: 'Your server reads <code>req.method</code>, <code>req.url</code> and <code>req.headers</code>, but on the wire they are just lines of text inside TCP segments. Chapter 89 (<a href="#net08">HTTP on the wire</a>) shows the raw text, and lets you type a request by hand.' },
       { type: 'quiz', questions: [
         { q: 'Which part of the request says what the client wants to do?', options: ['The status code', 'The method, such as GET or POST', 'The Content-Type'], a: 1,
           why: 'The method is the verb: GET reads, POST sends something new. Status codes are in responses.' },
@@ -16081,6 +16083,7 @@ console.log({ seats, price })               // in your code: names and values to
           { t: async (d) => { await CK.until(() => d.querySelectorAll('#list li').length === 12); return CK.errors(d).length === 0; }, msg: 'There are no errors in the console.' },
         ] },
 
+      { type: 'tip', title: 'Under the hood', html: 'The Timing tab of the Network panel splits one request into DNS lookup, initial connection, SSL, waiting and download. Chapters 84 to 89 explain every phase, and Project 7 (<a href="#p7">Follow Kaiki’s packets</a>) has you measure them yourself.' },
       { type: 'quiz', questions: [
         { q: 'In the Styles pane, a <code>color</code> is crossed out. What does that mean?', options: ['The value is wrong', 'Another, stronger rule sets the same property, and wins', 'The browser does not support color'], a: 1,
           why: 'Crossed out means overridden. The winning rule is higher in the list. A value the browser does not understand gets a ⚠ sign instead.' },
@@ -16458,6 +16461,7 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
         solution: { file: 'server.js and public/config.js', code: "// server.js, in createApp\nconst dataDir = process.env.DATA_DIR || join(import.meta.dirname, 'data');\nconst cors = {\n  'Access-Control-Allow-Origin': process.env.ALLOWED_ORIGIN || 'http://localhost:5500',\n  'Access-Control-Allow-Methods': 'GET, POST',\n  'Access-Control-Allow-Headers': 'Content-Type',\n};\n\n// public/config.js\nexport function apiBase(hostname) {\n  if (hostname === 'localhost' || hostname === '127.0.0.1') return 'http://localhost:3000';\n  return ONLINE_API;\n}" },
         explain: 'The code is the same everywhere; only the environment changes. That is what makes one repository work on your computer, on a host, and on a teammate’s computer.' },
 
+      { type: 'tip', title: 'Under the hood', html: 'What does “online” really mean for a visitor? A name that DNS turns into an address, a road of routers, TCP and TLS handshakes, and a CDN edge near them. <a href="#net01">Level 5 · Under the hood</a> follows your live app’s packets all the way.' },
       { type: 'quiz', questions: [
         { q: 'Which host do you need for the Kaiki landing page of Project 3 (HTML, CSS and a little JavaScript)?', options: ['A server host such as Render', 'A static host such as GitHub Pages', 'Both'], a: 1,
           why: 'It is only files. A static host sends them as they are, fast and for free.' },
@@ -16533,8 +16537,8 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
 
       { type: 'h', text: 'You built a whole web app' },
       { type: 'p', html: 'Look at what you built: a profile page and a restaurant site that fit every screen, the Kaiki landing page, the Kaiki app with search, favourites and an offline mode in TypeScript, its tested REST API, and now all of it in Git, safer, and online at an address anyone can open. That is the whole journey of a web application, from the first tag to a live server. <b>Congratulations!</b>' },
-      { type: 'p', html: 'One part is left, and it is different: <b>Level 5 · Under the hood</b>. There are no new tools to install. Instead you follow your own pages across the internet, packet by packet, in live 3D models: layers, addresses, TCP, encryption and HTTP as it really travels. You can read it now, or whenever you are curious.' },
-      { type: 'p', html: 'Where to go next: put the landing page of Project 3 on GitHub Pages and link it to your live app; keep the bookings in a <b>database</b> (PostgreSQL or SQLite) instead of a file; try a server framework such as Express or Fastify, and a front-end framework such as React, Vue or Svelte. They will feel familiar, because they are built on everything you learnt here. And keep the <b>Responsive Lab</b> open while you build your own pages.' },
+      { type: 'p', html: 'One part is left, and it is different: <a href="#net01">Level 5 · Under the hood</a>. There are no new tools to install. Instead you follow your own pages across the internet, packet by packet, in live 3D models: layers, addresses, TCP, encryption and HTTP as it really travels. It ends with Project 7, where you trace the real packets of the Kaiki app you just put online.' },
+      { type: 'p', html: 'A small idea while it is fresh: put the landing page of Project 3 on GitHub Pages too, and link it to your live app.' },
       { type: 'takeaways', items: [
         'Ship in steps: Git first, then security, then production readiness, then the deploy.',
         '<code>.gitignore</code> keeps out dependencies, secrets and data the server writes; <code>.env.example</code> lists the settings.',
@@ -17591,6 +17595,105 @@ $ node start.js       # then reload http://localhost:3000 with DevTools open: 30
         'HTTP/2 sends the same messages as binary frames on many streams over one TCP connection, with HPACK; HTTP/3 does the same over QUIC.',
         'Cache-Control, ETag and 304 Not Modified let browsers, CDNs and service workers reuse copies: the fastest request is the one never sent.',
         'Long caching is safe only for files whose names change with their content.',
+      ] },
+    ],
+  },
+  p7: {
+    sub: 'The last project: follow one load of a real page down every layer, write your own tracer and a chat over raw TCP, and write the trip report',
+    blocks: [
+      { type: 'lead', html: 'In Part P you followed packets in models. Now you follow the real ones. You read the timing of a real page load, write a program that loads a page by hand, layer by layer, with a stopwatch on every phase, build a chat that speaks raw TCP, and end with a one-page <b>trip report</b> of your own page. Plan about two and a half hours.' },
+      { type: 'h', text: 'The plan' },
+      { type: 'table', head: ['Step', 'You do', 'Chapters'], rows: [
+        ['1', 'Read the timing of a page load and draw it as a waterfall', '78, 82'],
+        ['2', '<code>trace.js</code>: DNS, then TCP, then TLS, then HTTP/1.1, each phase timed', '84–89'],
+        ['3', '<code>chat.js</code>: a chat server over raw TCP, with no HTTP at all', '86'],
+        ['4', 'Your trip report: the whole trip of your own page, in one page', '82–89'],
+      ] },
+      { type: 'p', html: 'Steps 2 and 3 are in the folder <code>p7-kaiki-packets</code> of the exercises download (<a href="#node-setup">Set up your computer</a>). Read its <code>README.md</code>. Run all its tests with <code>npm test</code>.' },
+
+      { type: 'h', text: 'Step 1 · The waterfall' },
+      { type: 'p', html: 'Open any page, open DevTools (chapter 78), go to <b>Network</b> and reload. Click the first row, the page itself, and open its <b>Timing</b> tab. The browser measured every phase of the trip. JavaScript can read the same numbers, from the W3C <b>Navigation Timing</b> standard: in the Console, <code>performance.getEntriesByType(\'navigation\')[0]</code>.' },
+      { type: 'table', head: ['DevTools says', 'Navigation Timing', 'What happened', 'Chapter'], rows: [
+        ['DNS Lookup', '<code>domainLookupStart</code> → <code>domainLookupEnd</code>', 'The name became an address', '84'],
+        ['Initial connection', '<code>connectStart</code> → <code>connectEnd</code>', 'The TCP handshake, and TLS inside it', '86'],
+        ['SSL', '<code>secureConnectionStart</code> → <code>connectEnd</code>', 'The TLS handshake (0 when the page is not HTTPS)', '88'],
+        ['Waiting for server response', '<code>requestStart</code> → <code>responseStart</code>', 'The request went, the server thought, the first byte came back: “time to first byte”', '89'],
+        ['Content Download', '<code>responseStart</code> → <code>responseEnd</code>', 'The rest of the bytes', '86'],
+      ] },
+      { type: 'p', html: 'Look at the sizes: for a small page, most of the time is <b>round trips</b>. DNS, TCP, TLS 1.3 and the request each cost about one. The download is often the shortest bar.' },
+      { type: 'exercise', id: 'p7-s1', kind: 'project', tab: 'js', title: 'Step 1 · Draw the waterfall', height: 230,
+        task: '<p><code>t</code> holds the Navigation Timing of one load of Web School. Write <code>phases(t)</code> that returns <code>{ dns, tcp, tls, wait, download }</code> in milliseconds, rounded to 0.1, as in the table above. The TCP part is <code>connectStart</code> → <code>secureConnectionStart</code>. When <code>secureConnectionStart</code> is 0 the page is not HTTPS: then <code>tls</code> is 0 and TCP lasts until <code>connectEnd</code>.</p><p>Then draw the waterfall: for each phase longer than 0, add to <code>#fall</code> a <code>&lt;div class="bar dns"&gt;</code> (the class is the phase name) with the text <code>dns 24.7 ms</code>, <code>style.left</code> = where the phase starts and <code>style.width</code> = how long it lasts, both in % of <code>t.responseEnd</code>. Show <code>Total 147.8 ms</code> in <code>#total</code>.</p>',
+        html: '<div id="fall"></div>\n<p id="total"></p>',
+        css: "#fall { font: 0.8rem system-ui, sans-serif; border-left: 1px solid #999; padding: 0.3rem 0; margin-right: 6rem; }\n.bar { position: relative; box-sizing: border-box; margin: 0.25rem 0; padding: 0.2rem 0.3rem; border-radius: 3px; color: #111; white-space: nowrap; }\n.dns { background: #9fd6cc; } .tcp { background: #f4b48f; } .tls { background: #d9b8ea; }\n.wait { background: #aac2f2; } .download { background: #a6d8b2; }\n#total { font: bold 0.9rem system-ui, sans-serif; }",
+        js: "// One load of a page, from the browser\u2019s Navigation Timing (ms since the start)\nconst t = {\n  startTime: 0,\n  domainLookupStart: 3.2, domainLookupEnd: 27.9,\n  connectStart: 27.9, secureConnectionStart: 51.4, connectEnd: 78.2,\n  requestStart: 78.6, responseStart: 122.2, responseEnd: 147.8,\n};\n\n// How long each phase took, rounded to 0.1 ms\nfunction phases(t) {\n}\n\n// Draw the waterfall in #fall, and the total in #total\n",
+        hint: 'A small helper <code>const r = (ms) =&gt; Math.round(ms * 10) / 10;</code>. For the bars, keep the start of each phase in an object: <code>{ dns: t.domainLookupStart, tcp: t.connectStart, tls: t.secureConnectionStart, wait: t.requestStart, download: t.responseStart }</code>, and loop over <code>Object.entries(phases(t))</code>.',
+        solution: { js: "// One load of a page, from the browser\u2019s Navigation Timing (ms since the start)\nconst t = {\n  startTime: 0,\n  domainLookupStart: 3.2, domainLookupEnd: 27.9,\n  connectStart: 27.9, secureConnectionStart: 51.4, connectEnd: 78.2,\n  requestStart: 78.6, responseStart: 122.2, responseEnd: 147.8,\n};\n\n// How long each phase took, rounded to 0.1 ms\nfunction phases(t) {\n  const r = (ms) => Math.round(ms * 10) / 10;\n  const secure = t.secureConnectionStart > 0; // 0 when the page is not HTTPS\n  return {\n    dns: r(t.domainLookupEnd - t.domainLookupStart),\n    tcp: r((secure ? t.secureConnectionStart : t.connectEnd) - t.connectStart),\n    tls: secure ? r(t.connectEnd - t.secureConnectionStart) : 0,\n    wait: r(t.responseStart - t.requestStart),\n    download: r(t.responseEnd - t.responseStart),\n  };\n}\n\n// Draw the waterfall in #fall, and the total in #total\nconst starts = { dns: t.domainLookupStart, tcp: t.connectStart, tls: t.secureConnectionStart, wait: t.requestStart, download: t.responseStart };\nconst pct = (ms) => (ms / t.responseEnd) * 100;\nfor (const [name, ms] of Object.entries(phases(t))) {\n  if (ms === 0) continue;\n  const bar = document.createElement('div');\n  bar.className = `bar ${name}`;\n  bar.style.left = pct(starts[name]) + '%';\n  bar.style.width = pct(ms) + '%';\n  bar.textContent = `${name} ${ms} ms`;\n  document.querySelector('#fall').append(bar);\n}\ndocument.querySelector('#total').textContent = `Total ${t.responseEnd} ms`;\n" },
+        checks: [
+          { t: (d) => typeof CK.val(d, 'phases') === 'function' && CK.val(d, '(() => { const p = phases(t); return [p.dns, p.tcp, p.tls, p.wait, p.download].join(); })()') === '24.7,23.5,26.8,43.6,25.6', msg: '<code>phases(t)</code> gives dns 24.7, tcp 23.5, tls 26.8, wait 43.6 and download 25.6.' },
+          { t: (d) => CK.val(d, '(() => { const p = phases({ domainLookupStart: 1, domainLookupEnd: 9.5, connectStart: 9.5, secureConnectionStart: 0, connectEnd: 35.25, requestStart: 35.3, responseStart: 70, responseEnd: 71 }); return [p.dns, p.tcp, p.tls, p.wait, p.download].join(); })()') === '8.5,25.8,0,34.7,1', msg: 'A plain HTTP page (<code>secureConnectionStart</code> 0): no TLS, and TCP lasts until <code>connectEnd</code>.' },
+          { t: (d) => CK.val(d, '(() => { const p = phases({ domainLookupStart: 0, domainLookupEnd: 0, connectStart: 0, secureConnectionStart: 0, connectEnd: 0, requestStart: 0.4, responseStart: 31.2, responseEnd: 33 }); return [p.dns, p.tcp, p.tls, p.wait, p.download].join(); })()') === '0,0,0,30.8,1.8', msg: 'A reused connection (everything 0 until the request) gives 0 for DNS, TCP and TLS.' },
+          { t: (d) => [...d.querySelectorAll('#fall .bar')].map((b) => b.className + ':' + CK.text(b)).join('|') === 'bar dns:dns 24.7 ms|bar tcp:tcp 23.5 ms|bar tls:tls 26.8 ms|bar wait:wait 43.6 ms|bar download:download 25.6 ms', msg: 'Five bars, in order, each with its class and a text like <code>dns 24.7 ms</code>.' },
+          { t: (d) => { const want = [[3.2, 24.7], [27.9, 23.5], [51.4, 26.8], [78.6, 43.6], [122.2, 25.6]]; const bars = [...d.querySelectorAll('#fall .bar')]; return bars.length === 5 && bars.every((b, i) => Math.abs(parseFloat(b.style.left) - want[i][0] / 1.478) < 0.15 && Math.abs(parseFloat(b.style.width) - want[i][1] / 1.478) < 0.15); }, msg: 'Each bar starts and lasts in % of the whole load: the wait bar starts at about 53% and is about 29.5% wide.' },
+          { t: (d) => CK.text(d.querySelector('#total')) === 'Total 147.8 ms' && CK.errors(d).length === 0, msg: '<code>#total</code> shows <code>Total 147.8 ms</code>, with no errors in the console.' },
+        ] },
+      { type: 'tip', title: 'Your own page', html: 'Open your live Kaiki address from Project 6, or Web School itself, and type in the Console <code>copy(performance.getEntriesByType(\'navigation\')[0].toJSON())</code>. It copies the real numbers: paste them in place of <code>t</code> above and see your own waterfall. Reload a few times: the second load often has DNS and TCP at 0, because the browser reused what it had.' },
+
+      { type: 'h', text: 'Step 2 · Trace it by hand' },
+      { type: 'p', html: 'Now you are the browser. <code>trace(url)</code> in <code>trace.js</code> does each layer of Part P itself, in order, with a stopwatch: <code>dns.lookup</code> for the address (chapter 84), <code>net.connect</code> for the TCP handshake (chapter 86), <code>tls.connect</code> over that socket with SNI and ALPN (chapter 88), and an HTTP/1.1 request written by hand (chapter 89). Then it splits the answer into status line, headers and body. Here is a run on Web School; your numbers will differ.' },
+      { type: 'code', lang: 'sh', code: `$ npm run trace -- https://gregory82gr.github.io/CssSchool/
+https://gregory82gr.github.io/CssSchool/
+185.199.108.153 · TLSv1.3 · ALPN http/1.1 · 200 · 1834 bytes
+
+dns         24.7 ms  █████
+tcp         23.5 ms  █████
+tls         26.8 ms  █████
+wait        43.6 ms  █████████
+download     1.9 ms  █
+total      120.5 ms
+server: GitHub.com
+cache-control: max-age=600
+age: 37` },
+      { type: 'local', id: 'p7-s2', kind: 'project', title: 'Step 2 · trace.js', folder: 'p7-kaiki-packets',
+        task: '<p>Write <code>trace(url, { lookup, ca })</code>. It resolves to <code>{ address, dns, tcp, tls, wait, download, total, protocol, alpn, status, headers, bytes }</code>: the times in ms rounded to 0.1, the TLS version, the protocol the server chose by ALPN, the status as a number, the headers with lower-case names, and the size of the body. The comments in <code>trace.js</code> list the five parts. The tests start a pretend HTTPS server on your computer that thinks for 150 ms, and give a slow DNS of 40 ms, so they can check that you time the right things. Check with <code>node --test step2-trace.test.js</code>, then try a real page with <code>npm run trace</code>.</p>',
+        hint: 'Wrap each callback API in a Promise and take <code>performance.now()</code> after each one. DNS: <code>lookup(hostname, (err, address) =&gt; …)</code>. TLS over an open TCP socket: <code>tls.connect({ socket, servername: hostname, ALPNProtocols: [\'http/1.1\'], ca }, ready)</code>; afterwards <code>getProtocol()</code> and <code>alpnProtocol</code> tell you what was agreed. Send <code>Connection: close</code>, so the end of the answer is the end of the connection. The first <code>\'data\'</code> event is the first byte.',
+        solution: { file: 'trace.js', code: "import dns from 'node:dns';\nimport net from 'node:net';\nimport tls from 'node:tls';\n\n// Load one page over HTTPS by hand, layer by layer, and time every phase,\n// like the Timing tab of DevTools (chapter 78) and the waterfall of step 1.\n//\n// Resolves to an object with:\n//   address   the IP address that DNS gave, such as '185.199.108.153'\n//   dns, tcp, tls, wait, download, total   milliseconds, rounded to 0.1\n//   protocol  the TLS version, such as 'TLSv1.3'\n//   alpn      the protocol the server chose in the handshake: 'http/1.1'\n//   status    the HTTP status code, as a number\n//   headers   the response headers, names in lower case\n//   bytes     the size of the body in bytes\n//\n// options.lookup: a function like dns.lookup. The tests give their own, slow on purpose.\n// options.ca: an extra certificate to trust. The tests use a test certificate.\nexport async function trace(url, { lookup = dns.lookup, ca } = {}) {\n  const { hostname, port, pathname, search } = new URL(url);\n  const round = (ms) => Math.round(ms * 10) / 10;\n  const t0 = performance.now();\n\n  // 1. DNS\n  const address = await new Promise((resolve, reject) => {\n    lookup(hostname, (err, addr) => (err ? reject(err) : resolve(addr)));\n  });\n  const t1 = performance.now();\n\n  // 2. TCP: the three-way handshake (chapter 86)\n  const raw = await new Promise((resolve, reject) => {\n    const s = net.connect(Number(port) || 443, address, () => resolve(s));\n    s.once('error', reject);\n  });\n  const t2 = performance.now();\n\n  // 3. TLS over that TCP connection (chapter 88)\n  const socket = await new Promise((resolve, reject) => {\n    const s = tls.connect({ socket: raw, servername: hostname, ALPNProtocols: ['http/1.1'], ca: ca ? [...tls.rootCertificates, ca] : undefined }, () => resolve(s));\n    s.once('error', (err) => { raw.destroy(); reject(err); });\n  });\n  const t3 = performance.now();\n\n  // 4. HTTP/1.1 (chapter 89)\n  socket.write(`GET ${pathname}${search} HTTP/1.1\\r\\nHost: ${hostname}\\r\\nUser-Agent: kaiki-trace\\r\\nAccept: */*\\r\\nConnection: close\\r\\n\\r\\n`);\n  let t4;\n  const chunks = [];\n  await new Promise((resolve, reject) => {\n    socket.on('data', (c) => { t4 ??= performance.now(); chunks.push(c); });\n    socket.on('end', resolve);\n    socket.on('error', reject);\n  });\n  const t5 = performance.now();\n\n  // 5. Status line, headers, body\n  const all = Buffer.concat(chunks);\n  const split = all.indexOf('\\r\\n\\r\\n');\n  const [statusLine, ...lines] = all.subarray(0, split).toString('latin1').split('\\r\\n');\n  const headers = {};\n  for (const line of lines) {\n    const i = line.indexOf(':');\n    headers[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();\n  }\n  const result = {\n    address,\n    dns: round(t1 - t0), tcp: round(t2 - t1), tls: round(t3 - t2),\n    wait: round(t4 - t3), download: round(t5 - t4), total: round(t5 - t0),\n    protocol: socket.getProtocol(),\n    alpn: socket.alpnProtocol,\n    status: Number(statusLine.split(' ')[1]),\n    headers,\n    bytes: all.length - split - 4,\n  };\n  socket.destroy();\n  return result;\n}\n" },
+        explain: 'Each await is one layer, and one or more round trips: that is why HTTP/3 and TLS 1.3 work so hard to save trips. Real browsers do the same steps, but reuse connections, ask DNS ahead of time, and speak h2 or h3.' },
+      { type: 'trap', title: 'Never switch off the certificate check', html: 'When a TLS connection fails with a certificate error, the internet’s favourite answer is <code>rejectUnauthorized: false</code>. Then anyone on the path can pretend to be the server (chapter 88). The tests check that your tracer <b>refuses</b> a certificate it cannot trust. When you need to trust a test certificate, add it with <code>ca</code>, as the tests do.' },
+
+      { type: 'h', text: 'Step 3 · A chat over raw TCP' },
+      { type: 'p', html: 'HTTP is only one language that runs over TCP. In <code>chat.js</code>, people connect to port 7007 and type lines of text: the server sends each line to everyone else. A teammate’s first version works when you type slowly by hand, and breaks on a real network, for the reason of chapter 86: <b>TCP carries a stream of bytes, not messages</b>.' },
+      { type: 'local', id: 'p7-s3', kind: 'project', title: 'Step 3 · chat.js', folder: 'p7-kaiki-packets',
+        task: '<ul><li>Handle only <b>whole lines</b>: collect the bytes, and split at <code>\\n</code>; a line cut in two pieces is one message, and two lines in one piece are two. Remove a <code>\\r</code> at the end (Windows and telnet send <code>\\r\\n</code>), and let Greek letters cut between two pieces arrive whole.</li><li>When someone gives their name, the others get <code>* Eleni joined</code>; when they leave, by <code>/quit</code> or by closing, <code>* Eleni left</code>.</li><li><code>/who</code> answers <code>* Online: Eleni, Nikos</code>; <code>/quit</code> answers <code>* Bye</code> and closes the connection.</li></ul><p>The exact texts are at the top of <code>chat.js</code>. Check with <code>node --test step3-chat.test.js</code>. Then <code>npm run chat</code>, and in two other terminals <code>node chat-client.js</code>.</p>',
+        hint: 'Call <code>socket.setEncoding(\'utf8\')</code> and keep a <code>buffer</code> string for each connection. In the <code>\'data\'</code> handler, add the text, then <code>while ((end = buffer.indexOf(\'\\n\')) !== -1)</code> take one line out and handle it. Leaving goes in <code>socket.on(\'close\', …)</code>, so it works for both ways of leaving.',
+        solution: { file: 'chat.js', code: "import net from 'node:net';\n\n// The Kaiki harbour chat: a TCP server with no HTTP at all, only lines of text.\n//\n//   server \u2192 new client   Welcome to the Kaiki chat. Your name?\n//   client                Eleni\n//   server \u2192 Eleni        Hello, Eleni. Type a message, /who or /quit.\n//   server \u2192 the others   * Eleni joined\n//   client                The 08:15 boat is late\n//   server \u2192 the others   Eleni: The 08:15 boat is late\n//   client                /who\n//   server \u2192 Eleni        * Online: Eleni, Nikos\n//   client                /quit            (or the connection closes)\n//   server \u2192 the others   * Eleni left\nexport function createChat() {\n  const people = new Map(); // socket \u2192 name, only for people who gave a name\n\n  const toOthers = (socket, line) => {\n    for (const [other] of people) if (other !== socket) other.write(line + '\\n');\n  };\n\n  function onLine(socket, line) {\n    if (!people.has(socket)) {\n      const name = line || 'guest';\n      people.set(socket, name);\n      socket.write(`Hello, ${name}. Type a message, /who or /quit.\\n`);\n      toOthers(socket, `* ${name} joined`);\n    } else if (line === '/who') {\n      socket.write(`* Online: ${[...people.values()].join(', ')}\\n`);\n    } else if (line === '/quit') {\n      socket.end('* Bye\\n');\n    } else if (line) {\n      toOthers(socket, `${people.get(socket)}: ${line}`);\n    }\n  }\n\n  return net.createServer((socket) => {\n    socket.setEncoding('utf8'); // keeps half a Greek letter until the rest arrives\n    socket.write('Welcome to the Kaiki chat. Your name?\\n');\n\n    // TCP is a stream of bytes, not of messages (chapter 86):\n    // collect, and handle only whole lines.\n    let buffer = '';\n    socket.on('data', (text) => {\n      buffer += text;\n      let end;\n      while ((end = buffer.indexOf('\\n')) !== -1) {\n        const line = buffer.slice(0, end).replace(/\\r$/, '').trim();\n        buffer = buffer.slice(end + 1);\n        onLine(socket, line);\n      }\n    });\n\n    socket.on('close', () => {\n      const name = people.get(socket);\n      if (name === undefined) return;\n      people.delete(socket);\n      toOthers(socket, `* ${name} left`);\n    });\n    socket.on('error', () => {}); // a client that vanishes is not a server crash\n  });\n}\n" },
+        explain: 'Every protocol over TCP needs a way to find where a message ends: a line end here and in HTTP/1.1 headers, a length in HTTP/1.1 bodies, TLS records and HTTP/2 frames. QUIC has messages of its own, on streams.' },
+      { type: 'tip', title: 'Optional: watch it with Wireshark', html: 'The free program <b>Wireshark</b> shows real packets, decoded like the header diagrams of Part P. Capture on the <b>loopback</b> interface, filter with <code>tcp.port == 7007</code>, and send a chat message: you will see the handshake, your text in a segment with the PSH flag, and the ACKs. There is no check for this step.' },
+
+      { type: 'h', text: 'Step 4 · Your trip report' },
+      { type: 'p', html: 'Put it all together for <b>your own page</b>: your live Kaiki from Project 6, or Web School. Fill in <code>TRIP-REPORT.md</code> in the folder. It asks the questions of Part P, one layer at a time:' },
+      { type: 'flow', items: [
+        '<b>The name</b>: the address from your trace, IPv4 or IPv6, whose network it is, and DNS the first and second time (chapter 84).',
+        '<b>The road</b>: <code>traceroute</code> (macOS, Linux) or <code>tracert</code> (Windows) to that address: how many hops, and where your provider ends (chapter 84).',
+        '<b>The connection</b>: TCP and TLS times, how many round trips, TLS version, and the Protocol column in DevTools (chapters 86–88).',
+        '<b>The answer</b>: status, <code>Content-Type</code>, <code>Cache-Control</code>, <code>ETag</code>, <code>Age</code>; how long the server thought (chapter 89).',
+        '<b>The second visit</b>: what comes from caches, the service worker, or a 304, and what would change on the other side of the world (chapter 89).',
+        '<b>One sentence</b>: what you understand now about the trip of a page that you did not before.',
+      ] },
+      { type: 'local', id: 'p7-s4', kind: 'project', title: 'Step 4 · The trip report', folder: 'p7-kaiki-packets',
+        task: '<p>Fill in every section of <code>TRIP-REPORT.md</code> with your own measurements, then press <b>Mark as done</b>. It is a good base for a presentation, or a chapter of a thesis.</p>',
+        hint: 'No answer is wrong if you measured it: numbers change with the time of day, the network and the place. If a value surprises you, measure three times and write the middle one.',
+        solution: { file: 'TRIP-REPORT.md (an example for Web School)', lang: 'txt', code: "# Trip report: one visit to my page\n\nPage: https://gregory82gr.github.io/CssSchool/\nDate and place: an evening, home Wi-Fi in Thessaloniki (an example: yours will differ)\n\n## 1. The name\n- Address: 185.199.108.153 (IPv4). DNS also has 2606:50c0:8000::153 (IPv6).\n- These addresses belong to GitHub Pages, served by a CDN: the machine that\n  answered is an edge server near me, not one computer at GitHub.\n- DNS: 24.7 ms the first time, 0 ms the second: the answer was in the cache.\n\n## 2. The road\n- traceroute: 9 hops. Hop 1 is my home router (192.168.1.1);\n  hops 2 to 5 are my provider; then the CDN\u2019s own network.\n\n## 3. The connection\n- TCP 23.5 ms (one round trip), TLS 26.8 ms (TLS 1.3: one more round trip).\n- TLS 1.3, ALPN http/1.1 in my trace (I only offered http/1.1).\n  DevTools shows h2 in the Protocol column, because Chrome offers h2.\n\n## 4. The answer\n- 200, text/html; charset=utf-8, Cache-Control: max-age=600, an ETag, Age: 37.\n- The server thought for about 20 ms (wait 43.6 ms = one round trip + 20 ms).\n\n## 5. The second visit\n- index.html came from the service worker, the other files from its cache:\n  zero packets on the network until the service worker checked for updates.\n- Far away, every round trip is longer, so DNS, TCP, TLS and wait grow;\n  the CDN makes it shorter by answering from a closer edge.\n\n## 6. One sentence\nMost of the time of a small page is round trips, not bytes: fewer and shorter\ntrips (caches, a CDN, TLS 1.3, QUIC) make the web fast.\n" } },
+
+      { type: 'h', text: 'You finished Web School' },
+      { type: 'p', html: 'Look back at the whole road. You wrote your first tag, made pages that fit every screen, gave them behaviour in JavaScript and safety in TypeScript, built the Kaiki app and the server behind it, put it in Git, made it safe and put it online. And now you can follow one visit to it all the way down: the name, the road, the handshakes, the encryption, the bytes on the wire, and the caches that make the second visit free. Few people who build web pages can say that. <b>Congratulations, and thank you for learning with Web School!</b>' },
+      { type: 'p', html: 'Where to go next: keep the Kaiki bookings in a <b>database</b> (PostgreSQL or SQLite) instead of a file; try a server framework such as Express or Fastify, and a front-end framework such as React, Vue or Svelte: they will feel familiar, because they are built on everything you learnt here. To go deeper into networks, read the free book <i>High Performance Browser Networking</i> by Ilya Grigorik, capture your own traffic with Wireshark, and open the RFCs this part quoted: they are more readable than their reputation. And keep the <b>Responsive Lab</b> open while you build your own pages.' },
+      { type: 'takeaways', items: [
+        'DevTools and Navigation Timing show where the time of a page load goes: DNS, TCP, TLS, waiting and download.',
+        'For small pages, round trips cost more than bytes; caches, CDNs, TLS 1.3 and QUIC all save trips.',
+        'Each layer is a few lines of Node.js: <code>dns.lookup</code>, <code>net.connect</code>, <code>tls.connect</code> over that socket, and HTTP written as text.',
+        'TCP carries a stream: every protocol on it must say where a message ends.',
+        'Never turn off certificate checks; trust a test certificate with <code>ca</code> instead.',
+        'Measure your own page: a trip report turns theory into numbers you can explain.',
       ] },
     ],
   },
@@ -18689,7 +18792,7 @@ function renderNodeSetup() {
     <li>In VS Code: <b>File → Open Folder</b>, and choose <code>web-school-node-exercises</code>.</li>
     <li>Open the terminal in VS Code. It is already in the right folder.</li>
   </ol>
-  <p>There is one folder per exercise, named after its chapter, such as <code>71-hello</code>. In each one: a <code>README.md</code> with the task, a file to change, and a <code>.test.js</code> file that checks it. Do not change the test files. Projects 5 and 6 have one bigger folder each, <code>p5-ferry-api</code> and <code>p6-kaiki-live</code>, with a test file for each step. The exercises use only what comes with Node.js: there is nothing to install with npm, and they work without the internet.</p>
+  <p>There is one folder per exercise, named after its chapter, such as <code>71-hello</code>. In each one: a <code>README.md</code> with the task, a file to change, and a <code>.test.js</code> file that checks it. Do not change the test files. Projects 5, 6 and 7 have one bigger folder each, <code>p5-ferry-api</code>, <code>p6-kaiki-live</code> and <code>p7-kaiki-packets</code>, with a test file for each step. The exercises use only what comes with Node.js: there is nothing to install with npm, and they work without the internet.</p>
 
   <h2 id="first">6. Run your first test</h2>
   <pre class="code"><code>${hl('$ cd 71-hello\n$ node --test\n✖ node hello.js Eleni prints "Hello, Eleni!"\n...\nℹ pass 0\nℹ fail 3', 'sh')}</code></pre>
@@ -20764,6 +20867,11 @@ const GLOSSARY = [
   ['router', 'A device that reads the IP header of each packet and sends it one hop closer to its destination.', 'net02'],
   ['TTL (time to live)', 'A number in the IP header that every router lowers by 1. At 0 the packet is dropped, so it cannot circle for ever.', 'net02'],
   ['NAT', 'Network address translation: your home router swaps your private address for its one public address, and back for the answers.', 'net02'],
+  ['Navigation Timing', 'A browser standard (W3C) that records when each phase of a page load happened: DNS, connect, TLS, request, response.', 'p7'],
+  ['time to first byte (TTFB)', 'The time from sending a request to the first byte of the answer: one round trip plus the time the server thinks.', 'p7'],
+  ['waterfall', 'A chart of a page load with one bar per phase or per file, each starting where it began in time. DevTools draws one in the Network panel.', 'p7'],
+  ['Wireshark', 'A free program that captures real packets on a network interface and decodes every header.', 'p7'],
+  ['loopback interface', 'The pretend network interface for 127.0.0.1 and ::1: packets never leave the computer.', 'p7'],
   ['UDP', 'User Datagram Protocol: sends single messages with ports and a checksum, but no connection, order or resending.', 'net06'],
   ['datagram', 'One self-contained message sent on its own, such as a UDP message. It arrives whole or not at all.', 'net06'],
   ['QUIC', 'A transport built on UDP (RFC 9000): streams, TLS 1.3 built in, and connections that survive a change of network.', 'net06'],
@@ -20908,7 +21016,7 @@ function renderHelp() {
     <li>Exercises you solved are marked ✓ and remembered.</li>
   </ul>
 
-  <h2>Node.js exercises (Level 4)</h2>
+  <h2>Node.js exercises (Levels 4 and 5)</h2>
   <ul>
     <li>Exercises marked <b>💻 On your computer</b> are done in a folder you download, with Node.js installed on your computer. The <a href="#node-setup">Set up your computer</a> page shows how, for Windows, macOS and Linux.</li>
     <li>Each exercise shows its folder and the commands: <code>cd</code> into the folder, change the file, and run <code>node --test</code>. When every test has a ✔ and it says <code>fail 0</code>, press <b>Mark as done</b>.</li>
@@ -20916,7 +21024,15 @@ function renderHelp() {
     <li><b>Project 5</b> is one folder, <code>p5-ferry-api</code>, with a test file for each step: run one step with <code>node --test step1-routes.test.js</code>, or all of them with <code>npm test</code>. When it is done, <code>npm start</code> serves the finished app at <code>http://localhost:3000</code>.</li>
     <li><b>Project 6</b>, <code>p6-kaiki-live</code>, works the same way, with tests for steps 1 to 3. Its last step, putting the app online, happens on GitHub and Render with your own free accounts, so it has a checklist instead of tests.</li>
     <li>From chapter 79 on, you also need <b>Git</b>; the same setup page shows how to install it.</li>
-    <li>On a phone or tablet you can still read Level 4, and do its quizzes and in-page exercises.</li>
+    <li>The network exercises of Level 5 (folders <code>84-…</code> to <code>89-…</code>) talk to small servers that the tests start on your own computer, so they need no internet. <b>Project 7</b>, <code>p7-kaiki-packets</code>, has tests for steps 2 and 3; step 1 is checked on the page, and step 4 is a trip report you write yourself.</li>
+    <li>On a phone or tablet you can still read Levels 4 and 5, and do their quizzes and in-page exercises.</li>
+  </ul>
+
+  <h2>The 3D models (Level 5)</h2>
+  <ul>
+    <li>Press <b>Play</b> to watch the packets, or <b>Step</b> to go one packet at a time. Drag to turn the scene, and tap a computer or a router to see what it does. <b>Show the layers</b> wraps and unwraps each packet; <b>Follow the packet</b> moves the camera with it.</li>
+    <li>The <b>Ladder</b> view shows the same packets as a classic network drawing, with time running down. It is the default when your device asks for less motion, and the only view when it cannot show 3D.</li>
+    <li>Every model writes what happens in plain text under it, so you can also follow it with a screen reader.</li>
   </ul>
 
   <h2>Your own experiments</h2>
