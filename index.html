@@ -1063,8 +1063,8 @@ const COURSE = [
   { id: 'L4', name: 'Level 4 · Node.js', goal: 'Build the server side: run JavaScript on your computer and write a REST API for your pages.', parts: [
     { name: 'Part N · Node.js and APIs', items: [
       { id: 'nd01', n: 71, title: 'What Node.js is', min: 35, ready: true },
-      { id: 'nd02', n: 72, title: 'Modules, npm and package.json', min: 30, ready: false },
-      { id: 'nd03', n: 73, title: 'Files and folders', min: 30, ready: false },
+      { id: 'nd02', n: 72, title: 'Modules, npm and package.json', min: 35, ready: true },
+      { id: 'nd03', n: 73, title: 'Files and folders', min: 35, ready: true },
       { id: 'nd04', n: 74, title: 'HTTP and your first server', min: 35, ready: false },
       { id: 'nd05', n: 75, title: 'A REST API', min: 45, ready: false },
       { id: 'nd06', n: 76, title: 'Calling your API from the page', min: 40, ready: false },
@@ -14591,6 +14591,300 @@ Give me some numbers, like: node stats.js 4 8 15`,
       ] },
     ],
   },
+  nd02: {
+    sub: 'Split a Node.js program into files, describe it in package.json, and use code that other people wrote',
+    blocks: [
+      { type: 'lead', html: 'In chapter 57 you split a page’s script into modules with <code>import</code> and <code>export</code>. Node.js uses the same modules, plus a large library of its own and more than two million packages that other people share through <b>npm</b>. This chapter shows how a Node.js project is put together: its files, its <code>package.json</code>, and the packages it uses.' },
+
+      { type: 'h', text: 'Modules in Node.js' },
+      { type: 'p', html: 'A module in Node.js is just a <code>.js</code> file. It works exactly like in the browser: what it exports, others can import.' },
+      { type: 'code', lang: 'js', code:
+`// format.js
+export function money(amount) {
+  return '€' + amount.toFixed(2);
+}
+
+// app.js
+import { money } from './format.js';
+console.log(money(12.5));   // €12.50` },
+      { type: 'code', lang: 'sh', code: '$ node app.js\n€12.50' },
+      { type: 'p', html: 'Two rules are the same as in the browser: write the path with <code>./</code>, and write the whole file name, <code>.js</code> included.' },
+
+      { type: 'h', text: 'Node’s own modules' },
+      { type: 'p', html: 'Node.js comes with ready modules for the jobs a server does. Import them by name, with <code>node:</code> in front, and no path:' },
+      { type: 'table', head: ['Module', 'For', 'Chapter'], rows: [
+        ['<code>node:fs/promises</code>', 'Reading and writing files and folders', '73'],
+        ['<code>node:path</code>', 'Joining and taking apart file paths', '73'],
+        ['<code>node:http</code>', 'Web servers', '74'],
+        ['<code>node:test</code>, <code>node:assert</code>', 'Tests', '77'],
+        ['<code>node:os</code>', 'The computer: its temporary folder, its user, its system', '73'],
+        ['<code>node:crypto</code>', 'Random ids, such as <code>crypto.randomUUID()</code>', '75'],
+      ] },
+      { type: 'code', lang: 'js', code:
+`import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { platform } from 'node:os';
+
+console.log(platform());   // 'win32', 'darwin' (macOS) or 'linux'` },
+
+      { type: 'h', text: 'package.json: the project’s card' },
+      { type: 'p', html: 'Every Node.js project has a file called <code>package.json</code> in its main folder. It is plain JSON that says what the project is and how to use it. Create one with <code>npm init -y</code>, then change it by hand:' },
+      { type: 'code', lang: 'js', code:
+`{
+  "name": "ferry-api",
+  "version": "1.0.0",
+  "description": "Ferry routes and bookings for the Kaiki app",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {}
+}` },
+      { type: 'table', head: ['Field', 'What it says'], rows: [
+        ['<code>name</code>, <code>version</code>', 'What the project is called, and which version it is: <b>major.minor.patch</b>, such as <code>1.4.2</code>.'],
+        ['<code>type: "module"</code>', 'The <code>.js</code> files use <code>import</code> and <code>export</code>. Always add it.'],
+        ['<code>scripts</code>', 'Short names for longer commands. Run them with <code>npm run dev</code>; <code>start</code> and <code>test</code> also work as <code>npm start</code> and <code>npm test</code>.'],
+        ['<code>engines</code>', 'Which Node.js versions the project needs.'],
+        ['<code>dependencies</code>', 'The packages from npm that the project uses. npm fills it in for you.'],
+      ] },
+      { type: 'trap', title: 'Common mistake: JSON is strict', html: 'In <code>package.json</code>, every name and every text needs <b>double</b> quotes, and there is <b>no comma</b> after the last item. No comments either. One wrong comma, and npm stops with <i>“Unexpected token”</i> or <i>“not valid JSON”</i>.' },
+
+      { type: 'h', text: 'Two kinds of modules' },
+      { type: 'p', html: 'Before <code>import</code> existed, Node.js had its own module system, called <b>CommonJS</b>. You will see it in older code and old answers online:' },
+      { type: 'table', head: ['', 'ES modules (use these)', 'CommonJS (old)'], rows: [
+        ['Import', '<code>import { money } from \'./format.js\';</code>', '<code>const { money } = require(\'./format\');</code>'],
+        ['Export', '<code>export function money() {…}</code>', '<code>module.exports = { money };</code>'],
+        ['Used when', '<code>"type": "module"</code>, or the file ends in <code>.mjs</code>', 'No <code>"type"</code>, or the file ends in <code>.cjs</code>'],
+        ['Also in the browser', 'Yes', 'No'],
+      ] },
+      { type: 'trap', title: 'Common mistake: require in an ES module', html: '<code>ReferenceError: require is not defined in ES module scope</code> means old code was copied into a module project. Change <code>require(…)</code> to <code>import … from …</code>, with the <code>.js</code> ending.' },
+      { type: 'tip', title: 'Where am I?', html: 'In a module, <code>import.meta.dirname</code> is the folder of the current file, and <code>import.meta.filename</code> the file itself. Use them to find files next to your code, whatever folder the terminal is in (chapter 73).' },
+
+      { type: 'h', text: 'npm: code that other people share' },
+      { type: 'p', html: '<b>npm</b> comes with Node.js. It downloads <b>packages</b> (shared modules) from the npm registry at npmjs.com and keeps a list of them in <code>package.json</code>.' },
+      { type: 'code', lang: 'sh', code:
+`$ npm install dayjs
+added 1 package in 2s
+$ npm install --save-dev prettier
+$ npm run dev` },
+      { type: 'table', head: ['Command or file', 'What it does'], rows: [
+        ['<code>npm install dayjs</code>', 'Downloads the package into <code>node_modules/</code> and adds it to <code>dependencies</code>.'],
+        ['<code>npm install --save-dev prettier</code>', 'A tool you only need while you build, not to run: it goes to <code>devDependencies</code>.'],
+        ['<code>npm install</code>', 'Alone, in a project you downloaded: installs everything that <code>package.json</code> lists.'],
+        ['<code>node_modules/</code>', 'The downloaded packages. Big, and made again by <code>npm install</code>: never edit it, and keep it out of Git with a <code>.gitignore</code> line <code>node_modules/</code>.'],
+        ['<code>package-lock.json</code>', 'The exact versions that were installed, so everyone gets the same. Keep it in Git; npm writes it.'],
+        ['<code>npx prettier --write .</code>', 'Runs a tool from a package without a script.'],
+      ] },
+      { type: 'code', lang: 'js', code:
+`// A package is imported by its name, without ./ and without .js
+import dayjs from 'dayjs';
+console.log(dayjs().add(3, 'day').format('D MMM'));   // 19 Dec` },
+      { type: 'p', html: 'In <code>dependencies</code>, npm writes versions like <code>"dayjs": "^1.11.13"</code>. The <code>^</code> (caret) means “this version or any newer one with the same first number”: <code>1.12.0</code> is fine, <code>2.0.0</code> is not. By the rule called <b>semantic versioning</b>, a new first number (major) may break your code; a new minor adds features; a new patch only fixes bugs.' },
+      { type: 'tip', title: 'Fewer packages are better', html: 'Every package is code you did not write, but that runs with all your rights. Before you install one, check whether Node.js can already do it: it now has its own test runner, <code>fetch</code>, <code>--watch</code>, <code>--env-file</code> and much more. That is why every exercise and the project of this level need <b>no</b> packages at all.' },
+      { type: 'phone', title: 'Not only for servers', html: 'Many tools you meet in front-end work are npm packages run by Node.js: Vite (chapter 70), TypeScript, Prettier, linters. Even if you never write a server, you will use <code>package.json</code> and <code>npm run</code>.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'nd02-e1', kind: 'practice', tab: 'js', title: 'What does ^ allow?', height: 170,
+        task: '<p>Write <code>caretAllows(range, version)</code>, the rule npm uses for <code>^</code>. <code>range</code> is like <code>\'^1.4.0\'</code> and <code>version</code> like <code>\'1.9.2\'</code>. It returns <code>true</code> when:</p><ul><li>the <b>major</b> (first) numbers are the same, and</li><li>the version is not older than the range: a higher minor, or the same minor and a patch that is the same or higher.</li></ul><p>The page then shows a ✓ or ✗ for five versions against <code>^1.4.0</code>.</p>',
+        html: '<h3>Allowed by ^1.4.0?</h3>\n<ul id="list"></ul>',
+        css: 'body { font-family: system-ui, sans-serif; }',
+        js: "function caretAllows(range, version) {\n  // Turn '^1.4.0' and '1.9.2' into numbers: [1, 4, 0] and [1, 9, 2]\n  const want = range.slice(1).split('.').map(Number);\n  const have = version.split('.').map(Number);\n  // Your code here\n  return false;\n}\n\nconst list = document.querySelector('#list');\nfor (const v of ['1.4.0', '1.4.7', '1.12.0', '1.3.9', '2.0.0']) {\n  const li = document.createElement('li');\n  li.textContent = v + ' ' + (caretAllows('^1.4.0', v) ? '✓' : '✗');\n  list.append(li);\n}\n",
+        hint: 'First <code>if (have[0] !== want[0]) return false;</code>. Then <code>if (have[1] !== want[1]) return have[1] &gt; want[1];</code>. Last, <code>return have[2] &gt;= want[2];</code>',
+        solution: { js: "function caretAllows(range, version) {\n  // Turn '^1.4.0' and '1.9.2' into numbers: [1, 4, 0] and [1, 9, 2]\n  const want = range.slice(1).split('.').map(Number);\n  const have = version.split('.').map(Number);\n  if (have[0] !== want[0]) return false;\n  if (have[1] !== want[1]) return have[1] > want[1];\n  return have[2] >= want[2];\n}\n\nconst list = document.querySelector('#list');\nfor (const v of ['1.4.0', '1.4.7', '1.12.0', '1.3.9', '2.0.0']) {\n  const li = document.createElement('li');\n  li.textContent = v + ' ' + (caretAllows('^1.4.0', v) ? '✓' : '✗');\n  list.append(li);\n}\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#list li')].map(CK.text).join('|') === '1.4.0 ✓|1.4.7 ✓|1.12.0 ✓|1.3.9 ✗|2.0.0 ✗', msg: 'The page shows ✓ for 1.4.0, 1.4.7 and 1.12.0, and ✗ for 1.3.9 and 2.0.0.' },
+          { t: (d) => CK.val(d, "caretAllows('^2.1.3', '2.1.3') && caretAllows('^2.1.3', '2.10.0') && !caretAllows('^2.1.3', '2.1.2') && !caretAllows('^2.1.3', '3.0.0') && !caretAllows('^2.1.3', '1.9.9')") === true, msg: 'It works for other ranges too, such as <code>^2.1.3</code>: 2.10.0 is newer than 2.1.3, because 10 is a number, not text.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'nd02-e2', kind: 'fix', title: 'A receipt in two files', folder: '72-modules',
+        task: '<p><b>receipt.js</b> adds up the prices given in the terminal; the helpers <code>withVat</code> and <code>money</code> are in <b>prices.js</b>. It does not run. Fix the three bugs:</p><ol><li><code>withVat</code> is never exported;</li><li>receipt.js uses <code>require</code>, but the folder uses ES modules;</li><li>the path has no <code>.js</code> ending.</li></ol>',
+        example: `$ node receipt.js 10 15
+Net €25.00 · with VAT €31.00`,
+        hint: 'Add <code>export</code> in front of <code>function withVat</code>. In receipt.js, the first line becomes <code>import { withVat, money } from \'./prices.js\';</code>',
+        solution: { file: 'receipt.js', code: "import { withVat, money } from './prices.js';\n\nconst prices = process.argv.slice(2).map(Number);\nlet net = 0;\nfor (const price of prices) net += price;\n\nconsole.log('Net ' + money(net) + ' · with VAT ' + money(withVat(net)));\n\n// and in prices.js:\n// export function withVat(net) { … }\n" },
+        explain: 'Old CommonJS code is everywhere online. In a project with <code>"type": "module"</code>, translate it: <code>require</code> becomes <code>import</code>, and the path gets its <code>.js</code>.' },
+      { type: 'local', id: 'nd02-e3', kind: 'practice', title: 'Write a package.json', folder: '72-package',
+        task: '<p>The <b>package.json</b> in this folder only has a name and a version. Give it: version <code>1.1.0</code>, the description <b>Small tools for ferry timetables</b>, <code>"type": "module"</code>, the scripts <code>start</code> (<code>node app.js</code>) and <code>test</code> (<code>node --test</code>), and <code>engines</code> with Node.js <code>&gt;=22</code>. Then try <code>npm start</code> and <code>npm test</code>.</p>',
+        example: `$ npm start
+ferry-tools 1.1.0 · Small tools for ferry timetables`,
+        hint: 'Look at the example <code>package.json</code> in this chapter. Check the commas: one between items, none after the last.',
+        solution: { file: 'package.json', code: '{\n  "name": "ferry-tools",\n  "version": "1.1.0",\n  "description": "Small tools for ferry timetables",\n  "type": "module",\n  "scripts": {\n    "start": "node app.js",\n    "test": "node --test"\n  },\n  "engines": {\n    "node": ">=22"\n  }\n}\n' } },
+
+      { type: 'quiz', questions: [
+        { q: 'How do you import the file system module of Node.js?', options: ['<code>import fs from \'./fs.js\'</code>', '<code>import { readFile } from \'node:fs/promises\'</code>', '<code>npm install fs</code>'], a: 1,
+          why: 'Node’s own modules are imported by name with <code>node:</code> in front. Nothing to install.' },
+        { q: 'What does <code>"type": "module"</code> in package.json do?', options: ['Makes the project a package on npm', 'Makes <code>.js</code> files ES modules, with import and export', 'Makes the code run faster'], a: 1,
+          why: 'Without it, <code>.js</code> files are treated as old CommonJS. Always add it to new projects.' },
+        { q: 'Should <code>node_modules/</code> go into Git?', options: ['Yes, always', 'No: <code>npm install</code> makes it again from package.json and package-lock.json', 'Only the big packages'], a: 1,
+          why: 'It is big and can be rebuilt at any time. Keep <code>package.json</code> and <code>package-lock.json</code> in Git, and <code>node_modules/</code> in <code>.gitignore</code>.' },
+        { q: 'A project depends on <code>"^3.2.0"</code>. Which version may npm install?', options: ['3.1.9', '3.8.1', '4.0.0'], a: 1,
+          why: 'Same major (3) and not older than 3.2.0. A new major, such as 4, may break your code, so <code>^</code> does not allow it.' },
+        { q: 'You have <code>"dev": "node --watch server.js"</code> in scripts. How do you run it?', options: ['<code>npm dev</code>', '<code>npm run dev</code>', '<code>node dev</code>'], a: 1,
+          why: '<code>npm run</code> plus the name. Only <code>start</code> and <code>test</code> have the short forms <code>npm start</code> and <code>npm test</code>.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'A Node.js module is a file: <code>export</code> in one, <code>import { … } from \'./file.js\'</code> in another, with <code>./</code> and <code>.js</code>.',
+        'Node’s own modules are imported by name: <code>node:fs/promises</code>, <code>node:path</code>, <code>node:http</code>, <code>node:test</code>.',
+        '<code>package.json</code> describes the project. Always add <code>"type": "module"</code>; put commands in <code>scripts</code> and run them with <code>npm run</code>.',
+        '<code>require</code> and <code>module.exports</code> are the old CommonJS way. Read them, but write <code>import</code>.',
+        '<code>npm install</code> adds packages to <code>node_modules/</code> (never in Git) and <code>package-lock.json</code> (in Git). <code>^1.4.0</code> means 1.4.0 or newer, but not 2.',
+      ] },
+    ],
+  },
+  nd03: {
+    sub: 'Read and write files, find your way in folders, and keep data in JSON files that outlive your program',
+    blocks: [
+      { type: 'lead', html: 'A page in the browser cannot touch the files on your computer, for good reasons. A program in Node.js can. When the program ends, its variables are gone; what it wrote to a <b>file</b> stays. That is how the server of this level will remember the bookings: in a JSON file. This chapter shows how to read and write files and folders safely.' },
+
+      { type: 'h', text: 'Read a file' },
+      { type: 'p', html: 'The functions for files are in <code>node:fs/promises</code> (fs: file system). They are <b>asynchronous</b>, like <code>fetch</code> (chapter 58): they give back a Promise, so you <code>await</code> them. In a module you can use <code>await</code> at the top level.' },
+      { type: 'code', lang: 'js', code:
+`import { readFile } from 'node:fs/promises';
+
+const text = await readFile('islands.txt', 'utf8');
+const islands = text.split('\\n').filter((line) => line !== '');
+console.log(islands.length + ' islands, the first is ' + islands[0]);` },
+      { type: 'p', html: 'The second argument, <code>\'utf8\'</code>, is the <b>encoding</b>: it turns the bytes of the file into text. Without it you get a <code>Buffer</code> of raw bytes, which is right for images, but not for text.' },
+
+      { type: 'h', text: 'Write a file' },
+      { type: 'code', lang: 'js', code:
+`import { writeFile, appendFile, mkdir } from 'node:fs/promises';
+
+await mkdir('logs', { recursive: true });                 // make the folder, if it is not there
+await writeFile('logs/today.txt', 'Started\\n');          // create, or replace everything
+await appendFile('logs/today.txt', 'Booked 2 seats\\n');  // add at the end` },
+      { type: 'trap', title: 'Common mistake: writeFile replaces', html: '<code>writeFile</code> throws away what was in the file before, without asking. To add, use <code>appendFile</code>, or read the data first, change it, and write it all back, as below.' },
+
+      { type: 'h', text: 'Data in a JSON file' },
+      { type: 'p', html: 'For a list of things, such as bookings, keep them as JSON: <code>JSON.stringify</code> turns them into text to write, and <code>JSON.parse</code> turns the text back into arrays and objects (chapter 59). The pattern is always the same: <b>read, change, write</b>.' },
+      { type: 'code', lang: 'js', code:
+`import { readFile, writeFile } from 'node:fs/promises';
+
+const file = 'bookings.json';
+const bookings = JSON.parse(await readFile(file, 'utf8'));   // read
+bookings.push({ name: 'Eleni', seats: 2 });                   // change
+await writeFile(file, JSON.stringify(bookings, null, 2));     // write` },
+      { type: 'p', html: 'The <code>null, 2</code> in <code>JSON.stringify</code> adds line breaks and 2 spaces of indentation, so a person can read the file too:' },
+      { type: 'code', lang: 'js', code:
+`[
+  {
+    "name": "Eleni",
+    "seats": 2
+  }
+]` },
+      { type: 'tip', title: 'Small projects, small storage', html: 'A JSON file is a fine store for a small app, a prototype, or this level’s project. Big apps with many users at once use a <b>database</b>, which can save safely while many requests come in together. The read, change, write idea stays the same.' },
+
+      { type: 'h', text: 'When it goes wrong: error codes' },
+      { type: 'p', html: 'Files can be missing, locked, or in a folder you may not read. Then the Promise is rejected with an error that has a <code>code</code>. Catch the codes you expect, and let the others through:' },
+      { type: 'code', lang: 'js', code:
+`async function readBookings(file) {
+  try {
+    return JSON.parse(await readFile(file, 'utf8'));
+  } catch (err) {
+    if (err.code === 'ENOENT') return [];   // no file yet: no bookings
+    throw err;                              // anything else is a real problem
+  }
+}` },
+      { type: 'table', head: ['Code', 'Means'], rows: [
+        ['<code>ENOENT</code>', 'No such file or folder (error: no entry).'],
+        ['<code>EACCES</code>, <code>EPERM</code>', 'You are not allowed to read or write there.'],
+        ['<code>EISDIR</code>', 'It is a folder, but you treated it as a file.'],
+        ['<code>EEXIST</code>', 'It is already there (for example <code>mkdir</code> without <code>recursive</code>).'],
+      ] },
+      { type: 'trap', title: 'Common mistake: catching everything', html: '<code>catch { return []; }</code> also hides a broken JSON file, and the next save writes an empty list over all your data. Only turn the errors you expect, such as <code>ENOENT</code>, into a normal result.' },
+
+      { type: 'h', text: 'Folders and paths' },
+      { type: 'code', lang: 'js', code:
+`import { readdir, stat } from 'node:fs/promises';
+import { join, extname, basename } from 'node:path';
+
+const names = await readdir('bookings');          // ['eleni.json', 'nikos.json', 'notes.txt']
+for (const name of names) {
+  const path = join('bookings', name);            // 'bookings/eleni.json' (\\ on Windows)
+  if (extname(name) !== '.json') continue;        // skip notes.txt
+  const info = await stat(path);
+  console.log(basename(name, '.json'), info.size + ' bytes');
+}` },
+      { type: 'table', head: ['From node:path', 'Gives'], rows: [
+        ['<code>join(\'data\', \'routes.json\')</code>', '<code>data/routes.json</code> on macOS and Linux, <code>data\\routes.json</code> on Windows.'],
+        ['<code>extname(\'eleni.json\')</code>', '<code>\'.json\'</code>'],
+        ['<code>basename(\'data/eleni.json\', \'.json\')</code>', '<code>\'eleni\'</code>'],
+        ['<code>dirname(\'data/eleni.json\')</code>', '<code>\'data\'</code>'],
+      ] },
+      { type: 'trap', title: 'Common mistake: building paths with +', html: '<code>\'data\' + \'/\' + name</code> breaks on Windows, and with a folder that already ends in <code>/</code>. <code>join()</code> always uses the right separator. And remember: <code>readdir</code> gives only the <b>names</b>, not the whole paths.' },
+
+      { type: 'h', text: 'Relative to what?' },
+      { type: 'p', html: 'A path like <code>\'data/routes.json\'</code> is <b>relative</b>: Node looks for it in the <b>working directory</b>, the folder the terminal is in (<code>process.cwd()</code>), not the folder of your file. Run the same program from another folder, and it cannot find its data.' },
+      { type: 'code', lang: 'sh', code:
+`$ cd ferry-api
+$ node server.js          ✔ finds data/routes.json
+$ cd ..
+$ node ferry-api/server.js
+Error: ENOENT: no such file or directory, open 'data/routes.json'` },
+      { type: 'p', html: 'For files that belong to your code, start from the folder of the file itself, <code>import.meta.dirname</code>:' },
+      { type: 'code', lang: 'js', code:
+`import { join } from 'node:path';
+
+// Always next to this file, wherever the terminal is
+const ROUTES = join(import.meta.dirname, 'data', 'routes.json');` },
+      { type: 'tip', title: 'Sync versions', html: 'Every function also has a synchronous twin in <code>node:fs</code>, such as <code>readFileSync</code>. It stops everything until the file is read. That is fine for a small script or for reading settings once at the start, but in a server it would make every other visitor wait, so a server uses the <code>await</code> versions.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'nd03-e1', kind: 'practice', tab: 'js', title: 'From file text to data', height: 200,
+        task: '<p>A file <code>routes.csv</code> holds one route per line, with commas between the values. In Node you would read it with <code>readFile</code>; here the text is already in <code>text</code>. Write <code>parseRoutes(text)</code> so that it returns an array of objects like <code>{ to: \'Naxos\', hours: 5.5 }</code>:</p><ul><li>skip the first line (the titles) and empty lines;</li><li><code>hours</code> must be a <b>number</b>.</li></ul>',
+        html: '<h3>Routes from Piraeus</h3>\n<ol id="list"></ol>',
+        css: 'body { font-family: system-ui, sans-serif; }',
+        js: "// What readFile('routes.csv', 'utf8') would give you\nconst text = 'to,hours\\nNaxos,5.5\\nParos,4\\n\\nMilos,7\\n';\n\nfunction parseRoutes(text) {\n  // Your code here\n  return [];\n}\n\nconst list = document.querySelector('#list');\nfor (const route of parseRoutes(text)) {\n  const li = document.createElement('li');\n  li.textContent = route.to + ' · ' + route.hours + ' h';\n  list.append(li);\n}\nconsole.log(JSON.stringify(parseRoutes(text)));\n",
+        hint: "<code>text.split('\\n').slice(1).filter((line) =&gt; line !== '')</code> gives the lines. Then <code>.map((line) =&gt; { const [to, hours] = line.split(','); return { to, hours: Number(hours) }; })</code>",
+        solution: { js: "// What readFile('routes.csv', 'utf8') would give you\nconst text = 'to,hours\\nNaxos,5.5\\nParos,4\\n\\nMilos,7\\n';\n\nfunction parseRoutes(text) {\n  return text\n    .split('\\n')\n    .slice(1)\n    .filter((line) => line !== '')\n    .map((line) => {\n      const [to, hours] = line.split(',');\n      return { to, hours: Number(hours) };\n    });\n}\n\nconst list = document.querySelector('#list');\nfor (const route of parseRoutes(text)) {\n  const li = document.createElement('li');\n  li.textContent = route.to + ' · ' + route.hours + ' h';\n  list.append(li);\n}\nconsole.log(JSON.stringify(parseRoutes(text)));\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#list li')].map(CK.text).join('|') === 'Naxos · 5.5 h|Paros · 4 h|Milos · 7 h', msg: 'The list shows Naxos, Paros and Milos, without the titles line or an empty item.' },
+          { t: (d) => CK.logs(d).includes('[{"to":"Naxos","hours":5.5},{"to":"Paros","hours":4},{"to":"Milos","hours":7}]'), msg: 'The data is right: <code>hours</code> is a number, not the text “5.5”.' },
+          { t: (d) => JSON.stringify(CK.val(d, "parseRoutes('to,hours\\nKea,1\\n')")) === '[{"to":"Kea","hours":1}]', msg: '<code>parseRoutes</code> works for other text too.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'nd03-e2', kind: 'practice', title: 'Notes that are still there tomorrow', folder: '73-notes',
+        task: '<p>In <b>notes.js</b>, write two functions that keep notes in a JSON file:</p><ul><li><code>listNotes(file)</code> returns the array in the file, <code>[]</code> if the file does not exist yet (<code>ENOENT</code>), and throws any other error;</li><li><code>addNote(file, text)</code> reads the notes, adds <code>text</code>, writes them back with <code>JSON.stringify(notes, null, 2)</code>, and returns how many there are now.</li></ul><p><b>cli.js</b> is ready, to try it by hand:</p>',
+        example: `$ node cli.js add "Buy ferry tickets"
+1 notes
+$ node cli.js list
+1. Buy ferry tickets`,
+        hint: 'Use the <code>readBookings</code> pattern from this chapter for <code>listNotes</code>. <code>addNote</code> is read, change, write: <code>const notes = await listNotes(file);</code>, <code>notes.push(text);</code>, <code>await writeFile(…)</code>, <code>return notes.length;</code>',
+        solution: { file: 'notes.js', code: "import { readFile, writeFile } from 'node:fs/promises';\n\n// Returns the notes saved in `file` (a JSON array of strings).\n// No file yet means no notes: return [].\nexport async function listNotes(file) {\n  try {\n    return JSON.parse(await readFile(file, 'utf8'));\n  } catch (err) {\n    if (err.code === 'ENOENT') return [];\n    throw err;\n  }\n}\n\n// Adds one note, saves the file, and returns how many notes there are now.\nexport async function addNote(file, text) {\n  const notes = await listNotes(file);\n  notes.push(text);\n  await writeFile(file, JSON.stringify(notes, null, 2));\n  return notes.length;\n}\n" } },
+      { type: 'local', id: 'nd03-e3', kind: 'fix', title: 'Count the booked seats', folder: '73-report',
+        task: '<p><code>summarise(folder)</code> in <b>report.js</b> should read every <code>.json</code> booking in a folder and add up the seats. It crashes. Fix the three bugs:</p><ol><li><code>readFile</code> gets only the name, not the whole path;</li><li><code>readFile</code> is not awaited;</li><li><code>notes.txt</code> is read as JSON too.</li></ol>',
+        example: `$ node show.js bookings
+3 bookings · 7 seats`,
+        hint: 'Inside the loop: first <code>if (!name.endsWith(\'.json\')) continue;</code>, then <code>const text = await readFile(join(folder, name), \'utf8\');</code>',
+        solution: { file: 'report.js', code: "import { readdir, readFile } from 'node:fs/promises';\nimport { join } from 'node:path';\n\n// Adds up the seats of every booking file (*.json) in a folder.\nexport async function summarise(folder) {\n  const names = await readdir(folder);\n  let files = 0;\n  let seats = 0;\n  for (const name of names) {\n    if (!name.endsWith('.json')) continue;\n    const text = await readFile(join(folder, name), 'utf8');\n    const booking = JSON.parse(text);\n    files++;\n    seats += booking.seats;\n  }\n  return { files, seats };\n}\n" },
+        explain: 'These are the three classic file bugs: a name instead of a path, a Promise instead of a value, and trusting that a folder holds only what you expect.' },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>await readFile(\'a.txt\')</code> give you, without <code>\'utf8\'</code>?', options: ['The text', 'A Buffer of raw bytes', 'An error'], a: 1,
+          why: 'Without an encoding you get the bytes. Add <code>\'utf8\'</code> to get text.' },
+        { q: 'How do you add one booking to a <code>bookings.json</code> file?', options: ['<code>appendFile</code> with the new booking', 'Read and parse the array, push the booking, stringify and write it all back', '<code>writeFile</code> with only the new booking'], a: 1,
+          why: 'Read, change, write. Appending would break the JSON, and writeFile alone would replace all the other bookings.' },
+        { q: '<code>readFile</code> fails with <code>err.code === \'ENOENT\'</code>. What happened?', options: ['The file does not exist', 'The JSON is broken', 'You may not read it'], a: 0,
+          why: 'ENOENT means no such file or folder. A broken JSON file fails later, in <code>JSON.parse</code>.' },
+        { q: '<code>readdir(\'bookings\')</code> gives <code>[\'eleni.json\']</code>. How do you read that file?', options: ['<code>readFile(\'eleni.json\', \'utf8\')</code>', '<code>readFile(join(\'bookings\', \'eleni.json\'), \'utf8\')</code>', '<code>readFile(\'bookings\' + \'eleni.json\', \'utf8\')</code>'], a: 1,
+          why: 'readdir gives names only. join() builds the whole path, with the right separator on every system.' },
+        { q: 'Your server finds <code>data/routes.json</code> only when you start it from its own folder. The fix?', options: ['Always cd into the folder first', 'Build the path from <code>import.meta.dirname</code>', 'Copy the data to every folder'], a: 1,
+          why: 'Relative paths start from the working directory. <code>join(import.meta.dirname, \'data\', \'routes.json\')</code> starts from the file’s own folder.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'Files are in <code>node:fs/promises</code>: <code>await readFile(path, \'utf8\')</code>, <code>writeFile</code> (replaces), <code>appendFile</code>, <code>mkdir(…, { recursive: true })</code>, <code>readdir</code>.',
+        'For data: read, <code>JSON.parse</code>, change, <code>JSON.stringify(data, null, 2)</code>, write.',
+        'Catch only the errors you expect, such as <code>ENOENT</code>, and let the others through.',
+        'Build paths with <code>join()</code> from <code>node:path</code>. <code>readdir</code> gives names, not paths.',
+        'Relative paths start from the terminal’s folder; files of your app start from <code>import.meta.dirname</code>.',
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -16118,12 +16412,25 @@ const GLOSSARY = [
   ['Node.js', 'A program that runs JavaScript outside the browser: on your computer or on a server. It has files and the network instead of a page.', 'nd01'],
   ['runtime', 'The place where JavaScript runs and the ready objects it gets there. The browser and Node.js are two runtimes for the same language.', 'nd01'],
   ['terminal', 'A window where you type commands, such as <code>cd</code> and <code>node</code>. Terminal on macOS and Linux, PowerShell or Terminal on Windows.', 'nd01'],
-  ['working directory', 'The folder the terminal is in. Commands such as <code>node --test</code> work on the files there. Change it with <code>cd</code>.', 'nd01'],
+  ['working directory', 'The folder the terminal is in. Commands such as <code>node --test</code> work on the files there, and relative paths start there. Change it with <code>cd</code>; in code it is <code>process.cwd()</code>.', 'nd01'],
   ['REPL', 'Read, evaluate, print, loop: type <code>node</code> alone to try JavaScript one line at a time.', 'nd01'],
   ['process.argv', 'In Node.js, the words typed after the file name, as strings. Yours start at index 2: <code>process.argv.slice(2)</code>.', 'nd01'],
   ['exit code', 'The number a program gives back when it ends: 0 means success, any other number means a problem. Set it with <code>process.exitCode</code>.', 'nd01'],
   ['LTS', 'Long Term Support: the Node.js version that gets fixes for years. Install that one.', 'nd01'],
   ['node --test', 'Node.js’s own test runner. It runs the <code>.test.js</code> files and shows ✔ or ✖ for each test.', 'nd01'],
+  ['npm', 'The package manager that comes with Node.js. It installs packages from the npm registry and runs the scripts in package.json.', 'nd02'],
+  ['package', 'Shared code that you install with npm, such as dayjs, and import by its name.', 'nd02'],
+  ['package.json', 'The file that describes a Node.js project: its name, version, <code>"type"</code>, scripts and dependencies.', 'nd02'],
+  ['node_modules', 'The folder where npm puts the installed packages. Never edit it, and keep it out of Git.', 'nd02'],
+  ['package-lock.json', 'The exact versions npm installed, so everyone gets the same. Keep it in Git.', 'nd02'],
+  ['dependency', 'A package your project needs. <code>devDependencies</code> are only needed while building, such as a code formatter.', 'nd02'],
+  ['semantic versioning', 'Versions as major.minor.patch: a new major may break code, a minor adds features, a patch fixes bugs. <code>^1.4.0</code> allows 1.4.0 up to, not including, 2.0.0.', 'nd02'],
+  ['CommonJS', 'Node’s old module system, with <code>require()</code> and <code>module.exports</code>. New code uses ES modules.', 'nd02'],
+  ['import.meta.dirname', 'In a Node.js module, the folder of the current file. Use it to find files that belong to your code.', 'nd02'],
+  ['node:fs/promises', 'Node’s module for files and folders: readFile, writeFile, appendFile, mkdir, readdir, stat, rm.', 'nd03'],
+  ['encoding', 'How bytes become text. Pass <code>\'utf8\'</code> to readFile to get text instead of a Buffer.', 'nd03'],
+  ['ENOENT', 'The error code for “no such file or folder”.', 'nd03'],
+  ['path.join', 'Builds a file path from parts, with the right separator: / on macOS and Linux, \\ on Windows.', 'nd03'],
 ].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
 
 function renderGlossary() {
