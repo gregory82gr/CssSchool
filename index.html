@@ -1061,7 +1061,7 @@ const COURSE = [
       { id: 'p4', n: 'P4', title: 'Project 4 · Ferry timetable app', min: 210, project: true, ready: true },
     ]},
   ]},
-  { id: 'L4', name: 'Level 4 · Node.js', goal: 'Build the server side: run JavaScript on your computer and write a REST API for your pages.', parts: [
+  { id: 'L4', name: 'Level 4 · Server side', goal: 'Build the server side: run JavaScript on your computer and write a REST API for your pages.', parts: [
     { name: 'Part N · Node.js and APIs', items: [
       { id: 'nd01', n: 71, title: 'What Node.js is', min: 35, ready: true },
       { id: 'nd02', n: 72, title: 'Modules, npm and package.json', min: 35, ready: true },
@@ -2443,7 +2443,7 @@ const P4 = (() => {
     </li>`;
   const page = (cards) =>
 `<header class="app-head">
-  <h1><span aria-hidden="true">⛴</span> Ferry times</h1>
+  <h1><span aria-hidden="true">⛴</span> Kaiki · Ferry times</h1>
   <p id="net" class="net" role="status"></p>
 </header>
 <div class="app">
@@ -11127,9 +11127,9 @@ check('money(0)', money(0), '€0.00');` },
     ],
   },
   p4: {
-    sub: 'An optional final project: a ferry timetable app with search, filters, saved favourites and an offline mode, built in six steps and finished in TypeScript',
+    sub: 'The Kaiki app: a ferry timetable app with search, filters, saved favourites and an offline mode, built in six steps and finished in TypeScript',
     blocks: [
-      { type: 'lead', html: 'In the last project you build a small but real <b>app</b>: a ferry timetable that people can search, filter and sort, where they can star their favourite departures, and which still works when the phone loses its connection on the boat. Step 1 is the responsive layout in CSS; steps 2 to 5 are JavaScript, using everything from Parts C, H and L; step 6 turns the app into TypeScript with Part M. Each step starts from the result of the one before and is checked at <b>360</b>, <b>768</b> and <b>1280px</b>. Plan about three and a half hours.' },
+      { type: 'lead', html: 'In this project you build the <b>Kaiki app</b> that the landing page of Project 3 promised, a small but real app: a ferry timetable that people can search, filter and sort, where they can star their favourite departures, and which still works when the phone loses its connection on the boat. Step 1 is the responsive layout in CSS; steps 2 to 5 are JavaScript, using everything from Parts C, H and L; step 6 turns the app into TypeScript with Part M. Each step starts from the result of the one before and is checked at <b>360</b>, <b>768</b> and <b>1280px</b>. Plan about three and a half hours.' },
 
       { type: 'h', text: 'The plan' },
       { type: 'table', head: ['Step', 'You build', 'Chapters'], rows: [
@@ -11254,8 +11254,8 @@ check('money(0)', money(0), '€0.00');` },
         ] },
 
       { type: 'h', text: 'You built an app' },
-      { type: 'p', html: 'Look at your app at every width, with the keyboard only, and with a screen reader if you can. It loads real data, handles slow and broken networks, remembers what people chose, and tells everyone what changed. That is the work of a front-end developer. <b>Congratulations on finishing Web School!</b>' },
-      { type: 'p', html: 'Where to go next: put your projects online (GitHub Pages and Netlify are free), add a service worker to this app, move it into a Vite project (chapter 70), and try a test runner such as Vitest on <b>format.ts</b>. When you are comfortable, a framework such as React, Vue or Svelte will feel familiar: it is the same idea of state and one function that draws the page.' },
+      { type: 'p', html: 'Look at your app at every width, with the keyboard only, and with a screen reader if you can. It loads real data, handles slow and broken networks, remembers what people chose, and tells everyone what changed. That is the work of a front-end developer. <b>Congratulations on finishing Level 3!</b>' },
+      { type: 'p', html: 'Next: the app reads a fixed timetable, and nobody can book a seat. <b>Level 4</b> builds the other half, the <b>server</b>, with Node.js, and in Project 5 you write the API that this app talks to.' },
       { type: 'takeaways', items: [
         'Keep data and choices in variables, and let one function draw the page from them.',
         'Put small pure helpers in their own module: easy to reuse and to test.',
@@ -13804,10 +13804,10 @@ import { line } from './format.ts';` },
       { type: 'h', text: 'Exercises' },
       { type: 'exercise', id: 'ch41-e1', kind: 'practice', title: 'Name the icon buttons', tab: 'html', height: 180,
         task: '<p>The toolbar has three icon buttons with no names. Give each an <code>aria-label</code>: <b>Search</b>, <b>Open menu</b> and <b>Close</b>. The decorative logo image next to the site name should be skipped: give it <code>alt=""</code>.</p>',
-        html: '<header class="bar">\n  <img src="images/logo.svg" width="32" height="32">\n  <strong>Island Ferries</strong>\n  <button type="button">🔍</button>\n  <button type="button">☰</button>\n  <button type="button">×</button>\n</header>',
+        html: '<header class="bar">\n  <img src="images/logo.svg" width="32" height="32">\n  <strong>Kaiki</strong>\n  <button type="button">🔍</button>\n  <button type="button">☰</button>\n  <button type="button">×</button>\n</header>',
         css: '.bar {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n.bar button {\n  font: inherit;\n  min-width: 44px;\n  min-height: 44px;\n}',
         hint: '<code>&lt;button type="button" aria-label="Search"&gt;🔍&lt;/button&gt;</code>, and the same for the other two.',
-        solution: { html: '<header class="bar">\n  <img src="images/logo.svg" alt="" width="32" height="32">\n  <strong>Island Ferries</strong>\n  <button type="button" aria-label="Search">🔍</button>\n  <button type="button" aria-label="Open menu">☰</button>\n  <button type="button" aria-label="Close">×</button>\n</header>' },
+        solution: { html: '<header class="bar">\n  <img src="images/logo.svg" alt="" width="32" height="32">\n  <strong>Kaiki</strong>\n  <button type="button" aria-label="Search">🔍</button>\n  <button type="button" aria-label="Open menu">☰</button>\n  <button type="button" aria-label="Close">×</button>\n</header>' },
         checks: [
           { t: (d) => [...d.querySelectorAll('button')].map((b) => (b.getAttribute('aria-label') || '').trim().toLowerCase()).join('|') === 'search|open menu|close', msg: 'The buttons are called Search, Open menu and Close.' },
           { t: (d) => d.querySelector('img').getAttribute('alt') === '', msg: 'The decorative logo has <code>alt=""</code>.' },
@@ -13912,7 +13912,7 @@ import { line } from './format.ts';` },
       { type: 'p', html: 'Some people (for example with dyslexia) use tools that add more space between lines, words and letters. Your layout must survive it: no fixed heights on text boxes, and no text clipped by <code>overflow: hidden</code>. Text written by CSS with <code>::before</code> and <code>::after</code> is read by most screen readers, so keep it for decoration or for words that are also fine to hear.' },
 
       { type: 'buildalong', title: 'A footer made accessible', cssMode: true, height: 260,
-        html: '<footer class="foot">\n  <p class="small">© 2026 Island Ferries. Prices include taxes.</p>\n  <p><a href="#">Contact</a> · <a href="#">Privacy</a> · <a href="#">Accessibility</a></p>\n  <p class="status"><span class="dot"></span> Ticket office open</p>\n</footer>',
+        html: '<footer class="foot">\n  <p class="small">© 2026 Kaiki. Prices include taxes.</p>\n  <p><a href="#">Contact</a> · <a href="#">Privacy</a> · <a href="#">Accessibility</a></p>\n  <p class="status"><span class="dot"></span> Ticket office open</p>\n</footer>',
         steps: [
           { title: 'The problems', text: 'Light grey small text, links that are only a slightly different colour, no visible focus, and a status shown only by a green dot.', css: '.foot {\n  padding: 1rem;\n  background: #1f2a44;\n  color: #8a93a8;\n}\n.small {\n  font-size: 0.8rem;\n  color: #5f6b85;\n}\n.foot a {\n  color: #a5b4ff;\n  text-decoration: none;\n}\n.foot a:focus {\n  outline: none;\n}\n.dot {\n  display: inline-block;\n  width: 0.75rem;\n  height: 0.75rem;\n  border-radius: 50%;\n  background: #2a9d8f;\n}' },
           { title: 'Contrast', text: 'Lighter text on the dark background: now well above 4.5 : 1.', css: '.foot {\n  padding: 1rem;\n  background: #1f2a44;\n  color: #e0e5f0;\n}\n.small {\n  font-size: 0.875rem;\n  color: #c3cad9;\n}\n.foot a {\n  color: #c7d0ff;\n  text-decoration: none;\n}\n.foot a:focus {\n  outline: none;\n}\n.dot {\n  display: inline-block;\n  width: 0.75rem;\n  height: 0.75rem;\n  border-radius: 50%;\n  background: #2a9d8f;\n}' },
@@ -14118,14 +14118,14 @@ import { line } from './format.ts';` },
   <p>All routes, all companies, one simple booking.</p>
 </body>
 </html>`,
-        hint: 'For example <code>&lt;title&gt;Ferry tickets to the Greek islands | Island Ferries&lt;/title&gt;</code>.',
+        hint: 'For example <code>&lt;title&gt;Ferry tickets to the Greek islands | Kaiki&lt;/title&gt;</code>.',
         solution: { html:
 `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ferry tickets to the Greek islands | Island Ferries</title>
+  <title>Ferry tickets to the Greek islands | Kaiki</title>
   <meta name="description" content="Compare ferry times and book tickets to the Greek islands in a few minutes, on any phone or computer.">
 </head>
 <body>
@@ -14268,9 +14268,9 @@ import { line } from './format.ts';` },
     ],
   },
   p3: {
-    sub: 'The final project: a modern, accessible, responsive landing page for an app, using everything in the course',
+    sub: 'The Kaiki story begins: a modern, accessible, responsive landing page for a ferry app, using everything from Levels 1 to 3',
     blocks: [
-      { type: 'lead', html: 'This is the last project. You build the landing page of <b>Kaiki</b>, an app for buying Greek ferry tickets. A landing page has one job: explain a product quickly and lead people to one action, here “Get the app”. You will use Level 3 in full: design tokens and dark mode, cascade layers, motion that respects the user, accessible HTML and a professional head. Each of the <b>seven steps</b> starts from the result of the one before and is checked at <b>360</b>, <b>768</b> and <b>1280px</b>: five steps of HTML and CSS, then two of JavaScript. Plan about three hours.' },
+      { type: 'lead', html: 'This project starts the <b>Kaiki</b> story, which runs to the end of the course: here the landing page, in Project 4 the app itself, and in Project 5 its server. You build the landing page of <b>Kaiki</b>, an app for buying Greek ferry tickets. A landing page has one job: explain a product quickly and lead people to one action, here “Get the app”. You will use Level 3 in full: design tokens and dark mode, cascade layers, motion that respects the user, accessible HTML and a professional head. Each of the <b>seven steps</b> starts from the result of the one before and is checked at <b>360</b>, <b>768</b> and <b>1280px</b>: five steps of HTML and CSS, then two of JavaScript. Plan about three hours.' },
 
       { type: 'h', text: 'The plan' },
       { type: 'table', head: ['Step', 'You build', 'Chapters'], rows: [
@@ -14425,8 +14425,8 @@ import { line } from './format.ts';` },
         ] },
 
       { type: 'h', text: 'You did it' },
-      { type: 'p', html: 'Look at your page at every width, in light and dark mode, with the keyboard, and with the checklist of chapter 40. It is responsive to the screen <i>and</i> to the person, accessible, ready for search and sharing, and organised so that you or someone else can change it next year. With the theme switch and the ferry search it also <i>does</i> things, loads real data and stays usable for everyone. That is professional front-end work. <b>Congratulations on finishing the main course!</b>' },
-      { type: 'p', html: 'Where to go next: put your projects online (GitHub Pages and Netlify are free), keep the <b>Responsive Lab</b> open while you work on your own pages, and read MDN Web Docs whenever you meet something you do not know. For one more challenge, build the optional <b>Project 4</b>: a full ferry timetable app.' },
+      { type: 'p', html: 'Look at your page at every width, in light and dark mode, with the keyboard, and with the checklist of chapter 40. It is responsive to the screen <i>and</i> to the person, accessible, ready for search and sharing, and organised so that you or someone else can change it next year. With the theme switch and the ferry search it also <i>does</i> things, loads real data and stays usable for everyone. That is professional front-end work. <b>Congratulations: you can build a professional front end!</b>' },
+      { type: 'p', html: 'Where to go next: put your projects online (GitHub Pages and Netlify are free), keep the <b>Responsive Lab</b> open while you work on your own pages, and read MDN Web Docs whenever you meet something you do not know. Next, Part M adds <b>TypeScript</b>, and then <b>Project 4</b> builds the Kaiki app itself: a full ferry timetable.' },
       { type: 'takeaways', items: [
         'A landing page explains one product quickly and leads to one action.',
         'Write the full HTML first, with the head, landmarks and real elements; then style in layers.',
@@ -15601,7 +15601,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   p5: {
     sub: 'Build the server of the Kaiki ferry app: a REST API for routes and bookings that saves its data, checks every booking, and serves the page that uses it',
     blocks: [
-      { type: 'lead', html: 'In Project 4 the ferry app read a fixed timetable. In this project you build the other half: a <b>Node.js server</b> with a REST API, so people can see how many seats are left, <b>book</b>, change and cancel, and the bookings are still there tomorrow. The page is ready in the project folder; it talks to your API with <code>fetch</code>, as in chapter 76. Everything in Level 4 comes together here.' },
+      { type: 'lead', html: 'In Project 4 the Kaiki app read a fixed timetable. In this project you build the other half: a <b>Node.js server</b> with a REST API, so people can see how many seats are left, <b>book</b>, change and cancel, and the bookings are still there tomorrow. The page is ready in the project folder; it talks to your API with <code>fetch</code>, as in chapter 76. Everything in Level 4 comes together here.' },
 
       { type: 'h', text: 'What you will build' },
       { type: 'table', head: ['Request', 'Answer'], rows: [
@@ -15664,6 +15664,9 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
       { type: 'h', text: 'Going further' },
       { type: 'p', html: 'Ideas, if you want more: a <code>GET /api/bookings?email=</code> so people can find their bookings; a <code>DELETE</code> that needs the email too, so nobody can cancel other people’s trips; the Project 4 page (search, favourites, offline) reading the routes from <code>/api/routes</code> instead of the JSON file; the server written in TypeScript (chapter 77); or the same API with a framework such as Express or Fastify, to see how much they do for you.' },
 
+      { type: 'h', text: 'You finished Web School' },
+      { type: 'p', html: 'Look at what you built along the way: a profile page and a restaurant site that fit every screen, the Kaiki landing page, the Kaiki app with search, favourites and an offline mode, written in TypeScript, and now the server behind it, with a tested REST API that keeps its data. That is a whole web application, front end and back end. <b>Congratulations!</b>' },
+      { type: 'p', html: 'Where to go next: put your pages online (GitHub Pages is free for the front end; a Node.js host such as Render or Railway for the server), learn <b>Git</b> to keep the history of your work, and keep the <b>Responsive Lab</b> open while you build your own pages. Then try a database such as SQLite instead of the JSON file, a framework such as Express or Fastify on the server, and React, Vue or Svelte on the page: they will feel familiar, because they are built on everything you learnt here.' },
       { type: 'takeaways', items: [
         'An API is a list of promises: every route has a clear answer for success and for each kind of failure.',
         'Check in layers: the fields (400), then the state of the data (404, 409), then save, then answer.',
@@ -16048,7 +16051,7 @@ function renderChapter(it) {
   <div class="chapter-foot">
     <button class="btn ${done ? 'done' : ''}" id="doneBtn" aria-pressed="${done}">${done ? '✓ Marked as done' : 'Mark this chapter as done'}</button>
   </div>
-  ${next ? `<a class="card next-card" href="#${next.id}"><div class="eyebrow">Next${next.ready ? '' : ' · coming soon'}</div><b>${next.project ? '' : `Chapter ${next.n}, `}${esc(next.title)}</b></a>` : ''}
+  ${next ? `<a class="card next-card" href="#${next.id}"><div class="eyebrow">Next${next.ready ? '' : ' · coming soon'}</div><b>${next.project ? '' : `Chapter ${next.n}, `}${esc(next.title)}</b></a>` : `<a class="card next-card" href="#overview"><div class="eyebrow">🎓 The end of the course</div><b>Back to the overview: see your progress</b></a>`}
   <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
 }
 
@@ -16699,7 +16702,7 @@ function mountExercise(el, b) {
 const NODE_ZIP = 'downloads/web-school-node-exercises.zip';
 function renderNodeSetup() {
   return `
-  <div class="eyebrow">Level 4 · Node.js</div>
+  <div class="eyebrow">Level 4 · Server side</div>
   <h1>Set up Node.js</h1>
   <p class="sub">Install Node.js, get the exercises of Level 4 and run your first test. It takes about 15 minutes, once.</p>
 

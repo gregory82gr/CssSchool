@@ -1,6 +1,6 @@
 # Web School · Node.js exercises
 
-These are the exercises for **Level 4 · Node.js** of Web School. Each folder is one exercise, named after its chapter (for example `71-hello` belongs to chapter 71).
+These are the exercises for **Level 4 · Server side (Node.js)** of Web School. Each folder is one exercise, named after its chapter (for example `71-hello` belongs to chapter 71).
 
 ## What you need
 
