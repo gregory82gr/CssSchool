@@ -933,7 +933,7 @@ h2, h3 { font-weight: 600; }
 /* ============================================================
    Level 5 · networking: header diagram and live packet model
    ============================================================ */
-:root { --l-link: #6b4fd1; --l-inet: #23885a; --l-trans: #2f63cc; --l-app: #a86a12; --l-udp: #c2551c; --l-tls: #b8326f; }
+:root { --l-link: #6b4fd1; --l-inet: #23885a; --l-trans: #2f63cc; --l-app: #8c5a0e; --l-udp: #a8461a; --l-tls: #b8326f; }
 :root[data-theme="dark"] { --l-link: #a58cff; --l-inet: #4fc98a; --l-trans: #7fa6ff; --l-app: #f2b233; --l-udp: #ff9b62; --l-tls: #ff7fb6; }
 .c-link { --lc: var(--l-link); } .c-inet { --lc: var(--l-inet); } .c-trans { --lc: var(--l-trans); } .c-app { --lc: var(--l-app); } .c-udp { --lc: var(--l-udp); } .c-tls { --lc: var(--l-tls); } .c-none { --lc: var(--muted); }
 
@@ -957,6 +957,7 @@ h2, h3 { font-weight: 600; }
 .hd-f { min-width: 0; min-height: 3.1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0.2rem 0.15rem;
   border: 1.5px solid var(--lc); border-radius: 6px; background: color-mix(in srgb, var(--lc) 10%, var(--panel)); color: var(--text); font: inherit; cursor: pointer; overflow: hidden; }
 .hd-f .hd-n { font-size: 0.74rem; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.hd-long { font-family: var(--mono); overflow-wrap: anywhere; font-size: 0.85rem; }
 .hd-f .hd-v { font-size: 0.8rem; font-family: var(--mono); font-weight: 700; overflow-wrap: anywhere; text-align: center; }
 .hd-f.flag .hd-n { font-weight: 700; font-family: var(--mono); }
 .hd-f.flag.on { background: var(--lc); color: #fff; }
@@ -1063,6 +1064,20 @@ h2, h3 { font-weight: 600; }
 .cw-key i { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; margin-right: 0.35rem; vertical-align: -0.1rem; }
 .cw-key i.cw-thk { height: 0; border-top: 3px dashed var(--l-app); border-radius: 0; vertical-align: 0.2rem; }
 .cw-read { margin: 0.6rem 1rem; }
+.hol-p { fill: var(--l-trans); } .hol-c { fill: var(--l-inet); } .hol-f { fill: var(--l-udp); }
+.hol-bar { opacity: 0.22; } .hol-done { stroke: currentColor; stroke-width: 2; } .hol-title { fill: var(--text); font-size: 13px; font-weight: 700; font-family: var(--font); }
+.hol-wait { fill: #b3261e; font-size: 12px; font-family: var(--font); } :root[data-theme="dark"] .hol-wait { fill: #ff8a80; }
+.hol-x { fill: #b3261e; font-weight: 700; } :root[data-theme="dark"] .hol-x { fill: #ff8a80; }
+.hol-key i.hol-p, .hol-key i.hol-c, .hol-key i.hol-f { background: currentColor; }
+.hol-key .hol-p { color: var(--l-trans); } .hol-key .hol-c { color: var(--l-inet); } .hol-key .hol-f { color: var(--l-udp); }
+.rh-io { display: grid; gap: 0.8rem; padding: 0.4rem 1rem 1rem; }
+@media (min-width: 760px) { .rh-io { grid-template-columns: 1fr 1fr; } }
+.rh-io label { font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 0.3rem; }
+.rh-req { width: 100%; min-height: 11rem; font: 0.88rem/1.45 var(--mono); padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--code-bg); color: var(--text); resize: vertical; box-sizing: border-box; }
+.rh-res { margin: 0; min-height: 11rem; font: 0.88rem/1.45 var(--mono); padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--code-bg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rh-res .crlf, .hd-http .crlf { color: var(--muted); font-size: 0.75em; }
+.rh-st { font-weight: 700; } .rh-wait { color: var(--muted); font-style: italic; }
+.rh-note { margin: 0 1rem 1rem; }
 .cw-tab { margin: 0 1rem 0.9rem; }
 .cw-tab summary { cursor: pointer; color: var(--accent); min-height: 36px; display: flex; align-items: center; }
 </style>
@@ -1224,9 +1239,9 @@ const COURSE = [
       { id: 'net03', n: 84, title: 'Names and addresses', min: 45, ready: true },
       { id: 'net04', n: 85, title: 'Inside a TCP segment', min: 50, ready: true },
       { id: 'net05', n: 86, title: 'TCP in motion', min: 55, ready: true },
-      { id: 'net06', n: 87, title: 'UDP, QUIC and HTTP/3', min: 40 },
-      { id: 'net07', n: 88, title: 'TLS and HTTPS', min: 45 },
-      { id: 'net08', n: 89, title: 'HTTP on the wire', min: 45 },
+      { id: 'net06', n: 87, title: 'UDP, QUIC and HTTP/3', min: 40, ready: true },
+      { id: 'net07', n: 88, title: 'TLS and HTTPS', min: 45, ready: true },
+      { id: 'net08', n: 89, title: 'HTTP on the wire', min: 45, ready: true },
       { id: 'p7', n: 'P7', title: 'Project 7 · Follow Kaiki’s packets', min: 150, project: true },
     ]},
   ]},
@@ -17180,6 +17195,405 @@ bye!`,
       ] },
     ],
   },
+  net06: {
+    sub: 'When speed beats reliability: UDP, and how QUIC builds a better TCP on top of it for HTTP/3',
+    blocks: [
+      { type: 'lead', html: 'TCP gives you a perfect stream of bytes, and makes you pay for it: a handshake before the first byte, and a strict order that makes every byte wait for a lost one. <b>UDP</b> gives you almost nothing: it sends a datagram and forgets it. That is exactly what DNS, video calls and games want. And it is what the newest web protocol, <b>QUIC</b>, builds on: a new transport with encryption inside, running over UDP, carrying <b>HTTP/3</b>. In this chapter you see why the web moved, and you race the two side by side.' },
+
+      { type: 'h', text: 'UDP: 8 bytes and nothing more' },
+      { type: 'p', html: 'UDP (RFC 768, 1980) adds ports and a checksum to IP, and nothing else. No handshake, no sequence numbers, no acknowledgments, no window: each <code>send()</code> becomes one datagram, which arrives whole, or not at all, maybe twice, maybe in another order. Here is the DNS question of chapter 84 as it really travels:' },
+      { type: 'header', sample: 'dns', show: 'udp', title: 'A DNS question in a UDP datagram' },
+      { type: 'table', head: ['Property', 'TCP', 'UDP'], rows: [
+        ['Connection', 'Handshake first (1 round trip)', 'None: send at once'],
+        ['Unit', 'A stream of bytes; your writes may be split or joined', 'Datagrams; each <code>send()</code> arrives whole or not at all'],
+        ['Lost data', 'Sent again until it arrives', 'Gone, unless the application sends it again'],
+        ['Order', 'Always in order', 'Any order'],
+        ['Speed control', 'Flow and congestion control', 'None: the application must be fair itself'],
+        ['Header', '20–60 bytes', '8 bytes'],
+        ['Used by', 'HTTP/1.1, HTTP/2, SSH, email', 'DNS, video and voice calls, games, QUIC (HTTP/3)'],
+      ] },
+      { type: 'tip', title: 'Late is the same as lost', html: 'In a video call, a voice packet that arrives 300 ms late is useless: the moment has passed. TCP would stop everything to get it back; the call would freeze. Real-time apps prefer UDP, and simply play on without the missing piece.' },
+
+      { type: 'h', text: 'Why the web needed something new' },
+      { type: 'p', html: 'HTTP/2 (chapter 89) sends all the files of a page over <b>one</b> TCP connection. That saves handshakes, but TCP knows nothing about files: it sees one byte stream. When one segment is lost, every byte behind it waits, even bytes of other files that arrived safely. Choose a lost packet and a round trip below, and compare.' },
+      { type: 'hol', title: 'One lost packet: HTTP/2 over TCP and HTTP/3 over QUIC' },
+      { type: 'p', html: 'Changing TCP itself is almost impossible: it lives in every operating system, and countless firewalls and routers on the way look inside TCP headers and break anything new (this is called <b>ossification</b>). UDP passes through them. So QUIC runs over UDP, lives in the application (your browser brings its own), and <b>encrypts almost its whole header</b>, so the boxes on the way cannot depend on it and freeze it again.' },
+
+      { type: 'h', text: 'QUIC: a new transport over UDP' },
+      { type: 'p', html: 'QUIC (RFC 9000, 2021) gives everything TCP gives, and more. Press play to watch a first connection.' },
+      { type: 'netmodel', scenario: 'quic', title: 'A QUIC handshake and an HTTP/3 request' },
+      { type: 'table', head: ['Feature', 'What it means'], rows: [
+        ['TLS 1.3 built in (RFC 9001)', 'The transport and the encryption handshakes are one: the request leaves after <b>one</b> round trip, or with <b>0-RTT</b> in the very first flight on a return visit.'],
+        ['Independent streams', 'Each file on its own stream; a loss stops only that stream. No head-of-line blocking between files.'],
+        ['Packet numbers, never reused', 'A resent frame goes in a new packet with a new number, so round trips are measured without guessing.'],
+        ['Connection IDs', 'The connection survives a change of address: Wi-Fi to 5G, or a NAT that changes the port.'],
+        ['Almost everything encrypted', 'Even acknowledgments and packet numbers. Only a few header bits are visible.'],
+        ['Congestion control', 'The same ideas as TCP (Reno, CUBIC, BBR), but in the application, so it can improve without an operating system update.'],
+      ] },
+      { type: 'p', html: 'HTTP/3 (RFC 9114, 2022) is HTTP with the same methods, status codes and headers as before, carried on QUIC streams. Your code does not change: <code>fetch()</code> works the same, and the browser chooses the protocol. Look at the <b>Protocol</b> column in the Network panel of DevTools (chapter 78): <code>http/1.1</code>, <code>h2</code> or <code>h3</code>.' },
+      { type: 'trap', title: 'UDP can be blocked', html: 'Some company networks block UDP port 443. Browsers therefore keep TCP as a fallback: they try HTTP/3 and HTTP/2 side by side, and use whatever answers. A site that offers HTTP/3 must also keep HTTP/2 over TCP. And QUIC’s rule “the first packet is at least 1,200 bytes” is there to make sure that a forged address cannot be used to make the server flood someone else.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'net06-e1', kind: 'practice', tab: 'js', title: 'Build a UDP header', height: 130,
+        task: '<p>Write <code>udpHeader(sport, dport, data)</code> that returns the 8 bytes of a UDP header as an array: the source port, the destination port, the length (8 + the bytes of data) and the checksum, each in 2 bytes, high byte first. Use checksum 0, which in IPv4 means “not computed”.</p><p>Then show the header for the DNS question (port 53124 to port 53, 39 bytes of data) in <code>#out</code>, as two-digit hex numbers with spaces: <code>cf 84 00 35 00 2f 00 00</code>.</p>',
+        html: '<p><code id="out"></code></p>',
+        css: '#out { font-size: 1.1rem; }',
+        js: "const query = new Array(39).fill(0); // the 39 bytes of the DNS question of chapter 84\n\n// The 8-byte UDP header, as an array of numbers from 0 to 255\nfunction udpHeader(sport, dport, data) {\n}\n\n// Then show the header of the DNS question in hex in #out, like: cf 84 00 35 00 2f 00 00\n",
+        hint: 'Two bytes of a number <code>n</code>: <code>Math.floor(n / 256)</code> and <code>n % 256</code>. Return <code>[...two(sport), ...two(dport), ...two(8 + data.length), 0, 0]</code>. For the hex: <code>b.toString(16).padStart(2, \'0\')</code>.',
+        solution: { js: "const query = new Array(39).fill(0); // the 39 bytes of the DNS question of chapter 84\n\n// The 8-byte UDP header, as an array of numbers from 0 to 255\nfunction udpHeader(sport, dport, data) {\n  const two = (n) => [Math.floor(n / 256), n % 256]; // big-endian: high byte first\n  const length = 8 + data.length;\n  return [...two(sport), ...two(dport), ...two(length), 0, 0]; // checksum 0: not computed\n}\n\n// Then show the header of the DNS question in hex in #out, like: cf 84 00 35 00 2f 00 00\nconst header = udpHeader(53124, 53, query);\ndocument.querySelector('#out').textContent = header.map((b) => b.toString(16).padStart(2, '0')).join(' ');\n" },
+        checks: [
+          { t: (d) => typeof CK.val(d, 'udpHeader') === 'function', msg: 'There is a function called <code>udpHeader</code>.' },
+          { t: (d) => JSON.stringify(CK.val(d, 'udpHeader(53124, 53, query)')) === '[207,132,0,53,0,47,0,0]', msg: 'The DNS question’s header is <code>[207, 132, 0, 53, 0, 47, 0, 0]</code>: 53124 = 207 × 256 + 132, and the length is 8 + 39 = 47.' },
+          { t: (d) => JSON.stringify(CK.val(d, 'udpHeader(443, 58211, new Array(1200).fill(1))')) === '[1,187,227,99,4,184,0,0]', msg: 'It works for other ports and sizes: a 1,200-byte QUIC datagram has length 1208 = 4 × 256 + 184.' },
+          { t: (d) => JSON.stringify(CK.val(d, 'udpHeader(65535, 0, [])')) === '[255,255,0,0,0,8,0,0]', msg: 'The edges work: port 65535 is <code>255, 255</code>, and an empty datagram has length 8.' },
+          { t: (d) => CK.text(d.querySelector('#out')) === 'cf 84 00 35 00 2f 00 00', msg: 'The page shows <code>cf 84 00 35 00 2f 00 00</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net06-e2', kind: 'fix', tab: 'js', title: 'Count the round trips', height: 260,
+        task: '<p><code>firstByte(setup, rtt)</code> should say how long it takes, from nothing, until the first byte of the answer arrives. Every setup needs one round trip for the request and its answer, plus its handshakes. Two of the counts are wrong:</p><ol><li>the <b>TLS 1.2</b> handshake takes <b>two</b> round trips, not one (TLS 1.3 needs one);</li><li>with <b>0-RTT</b>, QUIC sends the request in its very first flight, so the QUIC handshake costs <b>no</b> extra round trip.</li></ol><p>At a 40 ms round trip the table must show 80, 160, 120, 80 and 40 ms.</p>',
+        html: '<table>\n  <tbody id="rows"></tbody>\n</table>',
+        css: 'table { border-collapse: collapse; font: 0.95rem system-ui, sans-serif; }\nth, td { border: 1px solid #c6c5d0; padding: 0.3rem 0.7rem; text-align: left; }\ntd { font-family: ui-monospace, monospace; text-align: right; }',
+        js: "const RTT = 40; // ms\n\nconst setups = [\n  ['HTTP over TCP', { tcp: true }],\n  ['HTTPS: TCP + TLS 1.2', { tcp: true, tls: '1.2' }],\n  ['HTTPS: TCP + TLS 1.3', { tcp: true, tls: '1.3' }],\n  ['HTTP/3: QUIC', { quic: true }],\n  ['HTTP/3: QUIC, 0-RTT', { quic: true, zeroRtt: true }],\n];\n\n// How long until the first byte of the answer arrives, in ms\nfunction firstByte(setup, rtt) {\n  let trips = 1;                          // the request goes, the answer comes back\n  if (setup.tcp) trips += 1;              // the TCP handshake\n  if (setup.tls === '1.2') trips += 1;    // the TLS 1.2 handshake\n  if (setup.tls === '1.3') trips += 1;    // the TLS 1.3 handshake\n  if (setup.quic) trips += 1;             // QUIC: transport and TLS in one handshake\n  if (setup.zeroRtt) trips += 0;          // 0-RTT: the request goes in the first flight\n  return trips * rtt;\n}\n\n// One row per setup: its name, then the time\ndocument.querySelector('#rows').innerHTML = setups\n  .map(([name, setup]) => `<tr><th>${name}</th><td>${firstByte(setup, RTT)} ms</td></tr>`)\n  .join('');\n",
+        hint: 'Change <code>trips += 1</code> to <code>trips += 2</code> for TLS 1.2, and count the QUIC handshake only when there is no 0-RTT: <code>if (setup.quic &amp;&amp; !setup.zeroRtt) trips += 1;</code>.',
+        solution: { js: "const RTT = 40; // ms\n\nconst setups = [\n  ['HTTP over TCP', { tcp: true }],\n  ['HTTPS: TCP + TLS 1.2', { tcp: true, tls: '1.2' }],\n  ['HTTPS: TCP + TLS 1.3', { tcp: true, tls: '1.3' }],\n  ['HTTP/3: QUIC', { quic: true }],\n  ['HTTP/3: QUIC, 0-RTT', { quic: true, zeroRtt: true }],\n];\n\n// How long until the first byte of the answer arrives, in ms\nfunction firstByte(setup, rtt) {\n  let trips = 1;                          // the request goes, the answer comes back\n  if (setup.tcp) trips += 1;              // the TCP handshake\n  if (setup.tls === '1.2') trips += 2;    // the TLS 1.2 handshake takes two round trips\n  if (setup.tls === '1.3') trips += 1;    // the TLS 1.3 handshake\n  if (setup.quic && !setup.zeroRtt) trips += 1; // QUIC: transport and TLS in one handshake\n  // 0-RTT: the request goes in the very first flight, so no extra round trip\n  return trips * rtt;\n}\n\n// One row per setup: its name, then the time\ndocument.querySelector('#rows').innerHTML = setups\n  .map(([name, setup]) => `<tr><th>${name}</th><td>${firstByte(setup, RTT)} ms</td></tr>`)\n  .join('');\n" },
+        checks: [
+          { t: (d) => CK.val(d, 'firstByte({ tcp: true }, 40)') === 80 && CK.val(d, "firstByte({ tcp: true, tls: '1.3' }, 40)") === 120, msg: 'Plain TCP: 2 round trips (80 ms). TCP + TLS 1.3: 3 (120 ms).' },
+          { t: (d) => CK.val(d, "firstByte({ tcp: true, tls: '1.2' }, 40)") === 160, msg: 'TCP + TLS 1.2: 4 round trips, 160 ms.' },
+          { t: (d) => CK.val(d, 'firstByte({ quic: true }, 40)') === 80 && CK.val(d, 'firstByte({ quic: true, zeroRtt: true }, 40)') === 40, msg: 'QUIC: 2 round trips (80 ms); with 0-RTT just 1 (40 ms).' },
+          { t: (d) => CK.val(d, "firstByte({ tcp: true, tls: '1.2' }, 100)") === 400 && CK.val(d, 'firstByte({ quic: true, zeroRtt: true }, 100)') === 100, msg: 'It works for any round trip time: at 100 ms, TLS 1.2 costs 400 ms before the first byte.' },
+          { t: (d) => [...d.querySelectorAll('#rows tr')].map((tr) => [...tr.cells].map((c) => CK.text(c)).join(':')).join('|') === 'HTTP over TCP:80 ms|HTTPS: TCP + TLS 1.2:160 ms|HTTPS: TCP + TLS 1.3:120 ms|HTTP/3: QUIC:80 ms|HTTP/3: QUIC, 0-RTT:40 ms', msg: 'The table shows 80, 160, 120, 80 and 40 ms.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net06-e3', kind: 'target', tab: 'js', title: 'Who waits for the lost packet?', height: 200,
+        task: '<p>This is the model above in code. <code>arrivals[i]</code> is when packet <code>i</code> arrived and <code>streams[i]</code> which file it belongs to. Packet 0 was lost and came again at 82 ms. Write <code>finishTimes(arrivals, streams, mode)</code> that returns an object with the time each file is complete for the browser:</p><ul><li><code>\'tcp\'</code>: one byte stream in order, so a packet is delivered only when <b>every earlier packet</b> has arrived;</li><li><code>\'quic\'</code>: each stream in its own order, so a packet waits only for the earlier packets <b>of its own stream</b>.</li></ul><p>Then fill the table as in the target: file, TCP time, QUIC time.</p>',
+        html: '<table>\n  <thead><tr><th>File</th><th>TCP</th><th>QUIC</th></tr></thead>\n  <tbody id="rows"></tbody>\n</table>',
+        css: 'table { border-collapse: collapse; font: 0.95rem system-ui, sans-serif; }\nth, td { border: 1px solid #c6c5d0; padding: 0.3rem 0.7rem; text-align: left; }\ntd { font-family: ui-monospace, monospace; }',
+        js: "// Nine packets of three files over one connection; packet 1 was lost and came again at 82 ms\nconst streams = ['page', 'css', 'photo', 'page', 'css', 'photo', 'page', 'photo', 'photo'];\nconst arrivals = [82, 22, 24, 26, 28, 30, 32, 34, 36];\n\n// For each file, the time (ms) when the browser can have all of it.\n// mode 'tcp': one byte stream, in order. mode 'quic': each stream in its own order.\nfunction finishTimes(arrivals, streams, mode) {\n}\n\n// Then fill the table: one row per file, with its time over TCP and over QUIC\n",
+        hint: 'Walk through the packets once, in order. Keep <code>all</code>, the latest arrival so far of any packet, and <code>upTo[stream]</code>, the latest so far of that stream. Packet <code>i</code> is delivered at <code>all</code> (TCP) or <code>upTo[streams[i]]</code> (QUIC); its file is complete when its last packet is delivered.',
+        solution: { js: "// Nine packets of three files over one connection; packet 1 was lost and came again at 82 ms\nconst streams = ['page', 'css', 'photo', 'page', 'css', 'photo', 'page', 'photo', 'photo'];\nconst arrivals = [82, 22, 24, 26, 28, 30, 32, 34, 36];\n\n// For each file, the time (ms) when the browser can have all of it.\n// mode 'tcp': one byte stream, in order. mode 'quic': each stream in its own order.\nfunction finishTimes(arrivals, streams, mode) {\n  const done = {};\n  const upTo = {};   // per stream: the latest arrival so far\n  let all = 0;       // for everything: the latest arrival so far\n  arrivals.forEach((t, i) => {\n    const s = streams[i];\n    all = Math.max(all, t);\n    upTo[s] = Math.max(upTo[s] || 0, t);\n    done[s] = mode === 'tcp' ? all : upTo[s];\n  });\n  return done;\n}\n\n// Then fill the table: one row per file, with its time over TCP and over QUIC\nconst tcp = finishTimes(arrivals, streams, 'tcp');\nconst quic = finishTimes(arrivals, streams, 'quic');\ndocument.querySelector('#rows').innerHTML = ['page', 'css', 'photo']\n  .map((f) => `<tr><th>${f}</th><td>${tcp[f]} ms</td><td>${quic[f]} ms</td></tr>`)\n  .join('');\n" },
+        checks: [
+          { t: (d) => JSON.stringify(CK.val(d, "finishTimes(arrivals, streams, 'tcp')")) === '{"page":82,"css":82,"photo":82}', msg: 'Over TCP every file waits for the lost packet: all are ready at 82 ms.' },
+          { t: (d) => JSON.stringify(CK.val(d, "finishTimes(arrivals, streams, 'quic')")) === '{"page":82,"css":28,"photo":36}', msg: 'Over QUIC only the page waits: the CSS is ready at 28 ms and the photo at 36 ms.' },
+          { t: (d) => { const t = CK.val(d, "finishTimes([10, 12, 50, 14], ['a', 'b', 'a', 'b'], 'tcp')"); const q = CK.val(d, "finishTimes([10, 12, 50, 14], ['a', 'b', 'a', 'b'], 'quic')"); return !!t && !!q && t.a === 50 && t.b === 50 && q.a === 50 && q.b === 14; }, msg: 'It works for other arrivals: when a late packet of <code>a</code> comes third, over TCP <code>b</code> waits for it too.' },
+          { t: (d) => JSON.stringify(CK.val(d, "finishTimes([5, 6], ['x', 'x'], 'quic')")) === '{"x":6}' && JSON.stringify(CK.val(d, "finishTimes([], [], 'tcp')")) === '{}', msg: 'One file, or no packets at all, also work.' },
+          { t: (d) => [...d.querySelectorAll('#rows tr')].map((tr) => [...tr.cells].map((c) => CK.text(c)).join(':')).join('|') === 'page:82 ms:82 ms|css:82 ms:28 ms|photo:82 ms:36 ms', msg: 'The table shows the three files with their TCP and QUIC times.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'net06-e4', kind: 'practice', title: 'A UDP ping', folder: '87-udp-ping',
+        task: '<p>Open the folder <code>87-udp-ping</code>. <b>server.js</b> is a ready UDP echo server. In <b>ping.js</b>, write <code>ping(host, port, { count, timeout })</code> with <code>node:dgram</code>. Send <code>ping 1</code>, <code>ping 2</code>, …, one at a time; wait for the answer with the <b>same number</b>, or for the timeout; then send the next. Return <code>{ sent, received, lost, rtts }</code>, where <code>rtts</code> holds the time in ms of each answer, or <code>null</code> for a lost one.</p><p>The tests’ echo server is unkind on purpose: it drops one ping and answers another one too late. A late answer must not be counted for the next ping.</p>',
+        example: `$ node --test
+✔ every ping is answered on a good line
+✔ a dropped ping counts as lost after the timeout
+✔ a late answer is not mistaken for the next one
+$ node server.js &        # in one terminal
+$ node ping-cli.js 127.0.0.1 7008
+ping 1: 0.4 ms
+ping 2: 0.2 ms
+…
+4 sent, 4 received, 0 lost`,
+        hint: 'Create one socket with <code>dgram.createSocket(\'udp4\')</code> and keep a single <code>\'message\'</code> handler that checks the number in the answer against the ping you are waiting for. For each ping, make a promise that resolves on the right answer or on a <code>setTimeout</code>, whichever comes first, and <code>await</code> it before you send the next. Time it with <code>performance.now()</code>.',
+        solution: { file: 'ping.js', code: "import dgram from 'node:dgram';\n\n// Send \"ping 1\", \"ping 2\", ... one at a time over UDP.\n// Wait for the answer with the same number, or for the timeout.\n// Returns { sent, received, lost, rtts } (rtts: ms for each ping, or null if lost)\nexport async function ping(host, port, { count = 4, timeout = 1000 } = {}) {\n  const socket = dgram.createSocket('udp4');\n  let waiting = null; // { n, done } for the ping we wait for now\n\n  socket.on('message', (message) => {\n    // A late answer to an earlier ping has another number: ignore it\n    if (waiting && message.toString() === 'ping ' + waiting.n) waiting.done(true);\n  });\n\n  const rtts = [];\n  for (let n = 1; n <= count; n++) {\n    const started = performance.now();\n    const answered = await new Promise((resolve) => {\n      const timer = setTimeout(() => resolve(false), timeout);\n      waiting = { n, done: (ok) => { clearTimeout(timer); resolve(ok); } };\n      socket.send('ping ' + n, port, host);\n    });\n    waiting = null;\n    rtts.push(answered ? performance.now() - started : null);\n  }\n  socket.close();\n\n  const received = rtts.filter((ms) => ms !== null).length;\n  return { sent: count, received, lost: count - received, rtts };\n}\n" },
+        explain: 'This is how real tools work over UDP: the application numbers its messages, sets its own timers, and decides what “lost” means. TCP did all of that for you; QUIC does it again, in the application, with far more care.' },
+
+      { type: 'quiz', questions: [
+        { q: 'Why does DNS use UDP?', options: ['UDP is encrypted', 'A question and its answer each fit in one small datagram; a TCP handshake would add a whole round trip', 'TCP cannot carry DNS'], a: 1,
+          why: 'For one small question, a handshake doubles the time. If no answer comes, the resolver simply asks again.' },
+        { q: 'A UDP header is 8 bytes. What is in it?', options: ['Ports, length, checksum', 'Ports, sequence number, flags', 'Addresses and TTL'], a: 0,
+          why: 'Source port, destination port, length and checksum, 16 bits each. The addresses and the TTL are in the IP header.' },
+        { q: 'Over HTTP/2, one packet of the page is lost. What happens to the CSS whose packets all arrived?', options: ['It is shown at once', 'It waits until the lost packet arrives, because TCP delivers bytes strictly in order', 'It is sent again'], a: 1,
+          why: 'TCP sees one byte stream, not files: head-of-line blocking. Over HTTP/3, QUIC streams are independent.' },
+        { q: 'Why does QUIC run over UDP instead of being a new protocol next to TCP and UDP?', options: ['UDP is faster than IP', 'Firewalls and NAT boxes on the way pass UDP but would block or break a new protocol', 'Because QUIC has no ports'], a: 1,
+          why: 'The internet’s middleboxes only know TCP and UDP. Running over UDP and encrypting its own header lets QUIC pass them, and keep changing.' },
+        { q: 'How many round trips until the first byte of the answer, for a first visit over QUIC?', options: ['1', '2', '3'], a: 1,
+          why: 'One for the combined QUIC and TLS handshake, one for the request and the answer. TCP with TLS 1.3 needs 3.' },
+        { q: 'Your phone moves from Wi-Fi to 5G during a download. Which connection can go on?', options: ['A TCP connection', 'A QUIC connection, thanks to its connection IDs', 'Neither'], a: 1,
+          why: 'TCP is tied to the 4-tuple, which changes with the address. QUIC identifies the connection by its connection IDs.' },
+      ] },
+      { type: 'takeaways', items: [
+        'UDP adds only ports, a length and a checksum to IP: no connection, no order, no resending. It suits DNS, real-time media and games.',
+        'One TCP connection carrying many files suffers head-of-line blocking: a lost segment holds back every byte behind it.',
+        'QUIC is a transport over UDP with TLS 1.3 built in, independent streams, packet numbers that are never reused, connection IDs and an encrypted header.',
+        'HTTP/3 is HTTP over QUIC: the first byte after 2 round trips (1 with 0-RTT), against 3 for TCP + TLS 1.3 and 4 with TLS 1.2.',
+        'Browsers keep HTTP/2 over TCP as a fallback, and DevTools shows which protocol each request used.',
+      ] },
+    ],
+  },
+  net07: {
+    sub: 'What the padlock really promises: certificates, the TLS 1.3 handshake, keys and the limits of HTTPS',
+    blocks: [
+      { type: 'lead', html: 'Without encryption, every router, Wi-Fi owner and provider on the way can read and change your pages, as you saw in chapter 83. <b>TLS</b> (Transport Layer Security) puts a protected tunnel between the two ends, and HTTPS is simply HTTP inside it. In this chapter you open the very first TLS message byte by byte, follow the handshake that makes the keys, check a certificate chain the way a browser does, and learn what the padlock proves, and what it does not.' },
+
+      { type: 'h', text: 'Three promises' },
+      { type: 'table', head: ['Promise', 'Against', 'How'], rows: [
+        ['<b>Confidentiality</b>: nobody else can read it', 'Anyone listening on the path', 'Encryption with keys that only the two ends know (AES-GCM or ChaCha20-Poly1305).'],
+        ['<b>Integrity</b>: nobody can change it unseen', 'A router or proxy that edits pages, adds ads or malware', 'Every record carries an authentication tag; a single changed bit makes it fail.'],
+        ['<b>Authentication</b>: you talk to the real site', 'A fake server in the middle', 'A <b>certificate</b> that a trusted authority signed for this name, and a signature that only its private key can make.'],
+      ] },
+
+      { type: 'h', text: 'The ClientHello, byte by byte' },
+      { type: 'p', html: 'Right after the TCP handshake, the browser sends a <b>ClientHello</b>. It is not encrypted yet: anyone on the path can read it, as you can here. Open the TLS layer and tap the last field to read the offers one by one. (A real browser’s ClientHello is about twice as long: more cipher suites and extensions, random “GREASE” values that keep servers honest about unknown ones, and padding.)' },
+      { type: 'header', sample: 'hello', show: 'tls', title: 'The ClientHello, the first TLS message' },
+
+      { type: 'h', text: 'The TLS 1.3 handshake' },
+      { type: 'p', html: 'TLS 1.3 (RFC 8446, 2018) needs <b>one</b> round trip, because the client guesses the key-exchange method and sends its <b>key share</b> in the first message. Step through it below. The packet panel shows what is in the clear and what is encrypted.' },
+      { type: 'netmodel', scenario: 'tls', title: 'TCP, then a TLS 1.3 handshake, then the request' },
+      { type: 'p', html: 'How can two computers agree on a secret while everyone listens? With <b>Diffie-Hellman key exchange</b>. Each side picks a random private number and sends only a public value made from it (here, a point on the X25519 curve). Each combines <b>its own private number</b> with <b>the other’s public value</b>, and both get the same secret. A listener has both public values but neither private number, and computing the secret from public values alone is believed to be infeasible. From that secret, both sides derive the keys for each direction (HKDF).' },
+      { type: 'tip', title: 'What the certificate is for', html: 'Diffie-Hellman alone would happily make a secret with an attacker in the middle. The certificate and the <b>CertificateVerify</b> signature close that gap: only the holder of the private key for <code>*.github.io</code> can sign this exact handshake. Then the <b>Finished</b> messages check that both sides saw the same handshake, byte for byte.' },
+
+      { type: 'h', text: 'Certificates and the chain of trust' },
+      { type: 'p', html: 'A certificate (X.509) says: “this <b>public key</b> belongs to these <b>names</b>, from this date to that date”, and it is signed by a <b>certificate authority</b> (CA). The browser cannot know every site’s key, but it knows about a hundred <b>root</b> CAs, built into the operating system or the browser. The site sends its own certificate and the intermediate ones; the browser checks the signatures step by step up to a root it trusts.' },
+      { type: 'code', lang: 'txt', code: `*.github.io                  ← the site's certificate (the "leaf"): names, public key, dates
+   issued and signed by ↓
+Example TLS CA               ← an intermediate CA: the server sends it too
+   issued and signed by ↓
+Example Root CA              ← a root, already in your browser: never sent` },
+      { type: 'table', head: ['The browser checks', 'If it fails'], rows: [
+        ['A name in the certificate covers the host you typed (<code>*.github.io</code> covers exactly one label: <code>gregory82gr.github.io</code>, but not <code>a.b.github.io</code>)', 'NET::ERR_CERT_COMMON_NAME_INVALID'],
+        ['Today is between “not before” and “not after”', 'NET::ERR_CERT_DATE_INVALID (a wrong clock on your computer causes it too)'],
+        ['Each certificate is signed by the next, up to a trusted root', 'NET::ERR_CERT_AUTHORITY_INVALID'],
+        ['It is not revoked, and it is logged in public <b>Certificate Transparency</b> logs', 'An error, or a warning, depending on the browser'],
+      ] },
+      { type: 'p', html: '<b>Let’s Encrypt</b> gives certificates for free, checked automatically with the ACME protocol (RFC 8555): GitHub Pages, Render and most hosts get yours for you. Lifetimes are short on purpose, so a stolen key is useful only briefly: at most 398 days today, falling step by step to 47 days by 2029 under the browsers’ common rules. Only automation can keep up, and that is the point.' },
+
+      { type: 'h', text: 'What the padlock does not promise' },
+      { type: 'trap', title: 'A padlock is not a seal of honesty', html: 'The padlock proves that you talk, privately, to whoever controls <b>this name</b>. A phishing site at <code>paypa1-login.example</code> can get a valid certificate for its own name in a minute. Check the <b>name</b>, not the padlock. And HTTPS protects the trip, not the ends: a server with an XSS bug (chapter 80) serves the attacker’s script over perfect HTTPS.' },
+      { type: 'table', head: ['Still visible to the network', 'Why'], rows: [
+        ['Your IP address and the server’s', 'Routers need them to deliver the packets.'],
+        ['The site’s name, in the SNI', 'Sent in the clear in the ClientHello. <b>Encrypted Client Hello</b> (ECH) hides it where both sides support it.'],
+        ['Your DNS questions', 'Unless DNS over HTTPS or TLS is on (chapter 84).'],
+        ['Sizes and timing of the traffic', 'Encryption hides content, not how much or when.'],
+      ] },
+      { type: 'p', html: 'Two last guards. <b>HSTS</b>: the header <code>Strict-Transport-Security: max-age=31536000</code> tells the browser to use only HTTPS for this site for a year, so an attacker cannot quietly keep you on <code>http://</code>. <code>github.io</code> is even on the browsers’ built-in <b>HSTS preload</b> list. And <b>mixed content</b>: an HTTPS page that loads a script over plain HTTP would undo everything, so browsers block it.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'net07-e1', kind: 'practice', tab: 'js', title: 'Does the name match?', height: 230,
+        task: '<p>Write <code>nameMatches(pattern, host)</code>, the name check of RFC 6125, as browsers do it:</p><ul><li>capital letters do not matter;</li><li>without a <code>*</code>, the names must be equal;</li><li>a <code>*</code> may only be the <b>whole first label</b>, and it stands for <b>exactly one</b> label: <code>*.github.io</code> covers <code>gregory82gr.github.io</code>, but neither <code>github.io</code> nor <code>a.b.github.io</code>.</li></ul><p>Then show one item per test: <code>pattern · host · yes</code> (or <code>no</code>).</p>',
+        html: '<ul id="out"></ul>',
+        css: '#out { font: 0.92rem ui-monospace, monospace; line-height: 1.6; }',
+        js: "const tests = [\n  ['*.github.io', 'gregory82gr.github.io'],\n  ['*.github.io', 'GREGORY82GR.GitHub.io'],\n  ['*.github.io', 'github.io'],\n  ['*.github.io', 'a.b.github.io'],\n  ['github.com', 'github.com'],\n  ['github.com', 'www.github.com'],\n];\n\n// Does a name in a certificate cover this host name? (RFC 6125)\nfunction nameMatches(pattern, host) {\n}\n\n// Then one item per test in #out, like: *.github.io \u00b7 gregory82gr.github.io \u00b7 yes\n",
+        hint: 'Split both into labels with <code>.toLowerCase().split(\'.\')</code>. If the counts differ, it is <code>false</code>. Otherwise every label must be equal, except that the first label of the pattern may be <code>*</code>, which matches any non-empty label.',
+        solution: { js: "const tests = [\n  ['*.github.io', 'gregory82gr.github.io'],\n  ['*.github.io', 'GREGORY82GR.GitHub.io'],\n  ['*.github.io', 'github.io'],\n  ['*.github.io', 'a.b.github.io'],\n  ['github.com', 'github.com'],\n  ['github.com', 'www.github.com'],\n];\n\n// Does a name in a certificate cover this host name? (RFC 6125)\nfunction nameMatches(pattern, host) {\n  const p = pattern.toLowerCase().split('.');\n  const h = host.toLowerCase().split('.');\n  if (p.length !== h.length) return false; // a * stands for exactly one label\n  return p.every((label, i) => (i === 0 && label === '*' ? h[0] !== '' : label === h[i]));\n}\n\n// Then one item per test in #out, like: *.github.io \u00b7 gregory82gr.github.io \u00b7 yes\nconst out = document.querySelector('#out');\nfor (const [pattern, host] of tests) {\n  const li = document.createElement('li');\n  li.textContent = `${pattern} \u00b7 ${host} \u00b7 ${nameMatches(pattern, host) ? 'yes' : 'no'}`;\n  out.append(li);\n}\n" },
+        checks: [
+          { t: (d) => typeof CK.val(d, 'nameMatches') === 'function', msg: 'There is a function called <code>nameMatches</code>.' },
+          { t: (d) => CK.val(d, "nameMatches('*.github.io', 'gregory82gr.github.io')") === true && CK.val(d, "nameMatches('*.GitHub.IO', 'Gregory82gr.github.io')") === true && CK.val(d, "nameMatches('github.com', 'GitHub.com')") === true, msg: 'Matching names work, with any capitals.' },
+          { t: (d) => CK.val(d, "nameMatches('*.github.io', 'github.io')") === false && CK.val(d, "nameMatches('*.github.io', 'a.b.github.io')") === false, msg: 'A <code>*</code> stands for exactly one label: not zero, not two.' },
+          { t: (d) => CK.val(d, "nameMatches('github.com', 'www.github.com')") === false && CK.val(d, "nameMatches('www.github.com', 'github.com')") === false && CK.val(d, "nameMatches('github.com', 'github.co')") === false, msg: 'Different names do not match, in either direction.' },
+          { t: (d) => CK.val(d, "nameMatches('*.github.io', '.github.io')") === false && CK.val(d, "nameMatches('*.github.io', 'evilgithub.io')") === false, msg: 'An empty first label, or a name that only ends the same way, does not match.' },
+          { t: (d) => [...d.querySelectorAll('#out li')].map((li) => CK.text(li)).join('|') === '*.github.io · gregory82gr.github.io · yes|*.github.io · GREGORY82GR.GitHub.io · yes|*.github.io · github.io · no|*.github.io · a.b.github.io · no|github.com · github.com · yes|github.com · www.github.com · no', msg: 'The list shows the six tests with yes or no.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net07-e2', kind: 'target', tab: 'js', title: 'Check a certificate chain', height: 260,
+        task: '<p>Write <code>checkChain(chain, host, now, roots)</code> as a browser checks a chain. <code>chain[0]</code> is the site’s certificate, then the intermediates; dates are text such as <code>\'2026-12-17\'</code>, which compare correctly as strings. Return the <b>first</b> problem, in this order, or <code>\'trusted\'</code>:</p><ol><li><code>\'wrong name\'</code>: no name of <code>chain[0].names</code> matches the host (<code>nameMatches</code> is ready);</li><li><code>\'not yet valid\'</code> or <code>\'expired\'</code>: <code>now</code> is outside the dates of any certificate;</li><li><code>\'broken chain\'</code>: a certificate’s <code>issuer</code> is not the <code>subject</code> of the next one;</li><li><code>\'unknown root\'</code>: the last certificate’s issuer is not in <code>roots</code>.</li></ol><p>Then fill the table as in the target: host, date, result.</p>',
+        html: '<table>\n  <thead><tr><th>Host</th><th>Date</th><th>Result</th></tr></thead>\n  <tbody id="rows"></tbody>\n</table>',
+        css: 'table { border-collapse: collapse; font: 0.9rem system-ui, sans-serif; }\nth, td { border: 1px solid #c6c5d0; padding: 0.3rem 0.6rem; text-align: left; }',
+        js: "// Ready: does a certificate name cover the host? (the last exercise)\nfunction nameMatches(pattern, host) {\n  const p = pattern.toLowerCase().split('.'), h = host.toLowerCase().split('.');\n  return p.length === h.length && p.every((l, i) => (i === 0 && l === '*' ? h[0] !== '' : l === h[i]));\n}\n\nconst ROOTS = ['Example Root CA', 'Other Root CA']; // the roots this browser trusts\nconst leaf = { subject: '*.github.io', names: ['*.github.io', 'github.io'], issuer: 'Example TLS CA', notBefore: '2026-03-01', notAfter: '2027-03-01' };\nconst middle = { subject: 'Example TLS CA', issuer: 'Example Root CA', notBefore: '2021-01-01', notAfter: '2031-01-01' };\n\nconst cases = [\n  ['gregory82gr.github.io', [leaf, middle], '2026-12-17'],\n  ['shop.example', [leaf, middle], '2026-12-17'],\n  ['gregory82gr.github.io', [leaf, middle], '2027-06-01'],\n  ['gregory82gr.github.io', [leaf], '2026-12-17'],\n  ['gregory82gr.github.io', [leaf, { ...middle, issuer: 'My Own Root' }], '2026-12-17'],\n];\n\n// 'trusted', or the first problem: 'wrong name', 'expired', 'not yet valid', 'broken chain', 'unknown root'\nfunction checkChain(chain, host, now, roots) {\n}\n\n// Then one row per case: the host, the date, the result\n",
+        hint: 'Check in the given order and <code>return</code> at the first problem. For the dates: <code>if (now &lt; cert.notBefore)</code> and <code>if (now &gt; cert.notAfter)</code> inside a loop over the chain. For the links: compare <code>chain[i].issuer</code> with <code>chain[i + 1].subject</code>. Last, <code>roots.includes(chain[chain.length - 1].issuer)</code>.',
+        solution: { js: "// Ready: does a certificate name cover the host? (the last exercise)\nfunction nameMatches(pattern, host) {\n  const p = pattern.toLowerCase().split('.'), h = host.toLowerCase().split('.');\n  return p.length === h.length && p.every((l, i) => (i === 0 && l === '*' ? h[0] !== '' : l === h[i]));\n}\n\nconst ROOTS = ['Example Root CA', 'Other Root CA']; // the roots this browser trusts\nconst leaf = { subject: '*.github.io', names: ['*.github.io', 'github.io'], issuer: 'Example TLS CA', notBefore: '2026-03-01', notAfter: '2027-03-01' };\nconst middle = { subject: 'Example TLS CA', issuer: 'Example Root CA', notBefore: '2021-01-01', notAfter: '2031-01-01' };\n\nconst cases = [\n  ['gregory82gr.github.io', [leaf, middle], '2026-12-17'],\n  ['shop.example', [leaf, middle], '2026-12-17'],\n  ['gregory82gr.github.io', [leaf, middle], '2027-06-01'],\n  ['gregory82gr.github.io', [leaf], '2026-12-17'],\n  ['gregory82gr.github.io', [leaf, { ...middle, issuer: 'My Own Root' }], '2026-12-17'],\n];\n\n// 'trusted', or the first problem: 'wrong name', 'expired', 'not yet valid', 'broken chain', 'unknown root'\nfunction checkChain(chain, host, now, roots) {\n  if (!chain[0].names.some((n) => nameMatches(n, host))) return 'wrong name';\n  for (const cert of chain) {\n    if (now < cert.notBefore) return 'not yet valid';\n    if (now > cert.notAfter) return 'expired';\n  }\n  for (let i = 0; i + 1 < chain.length; i++) {\n    if (chain[i].issuer !== chain[i + 1].subject) return 'broken chain';\n  }\n  if (!roots.includes(chain[chain.length - 1].issuer)) return 'unknown root';\n  return 'trusted';\n}\n\n// Then one row per case: the host, the date, the result\ndocument.querySelector('#rows').innerHTML = cases\n  .map(([host, chain, now]) => `<tr><td>${host}</td><td>${now}</td><td>${checkChain(chain, host, now, ROOTS)}</td></tr>`)\n  .join('');\n" },
+        checks: [
+          { t: (d) => CK.val(d, "checkChain([leaf, middle], 'gregory82gr.github.io', '2026-12-17', ROOTS)") === 'trusted', msg: 'A good chain for the right name, on a good date, is <code>\'trusted\'</code>.' },
+          { t: (d) => CK.val(d, "checkChain([leaf, middle], 'shop.example', '2026-12-17', ROOTS)") === 'wrong name' && CK.val(d, "checkChain([leaf, middle], 'github.io', '2026-12-17', ROOTS)") === 'trusted', msg: 'The name is checked against all of the certificate’s names: <code>github.io</code> is in the list.' },
+          { t: (d) => CK.val(d, "checkChain([leaf, middle], 'gregory82gr.github.io', '2027-06-01', ROOTS)") === 'expired' && CK.val(d, "checkChain([leaf, middle], 'gregory82gr.github.io', '2025-06-01', ROOTS)") === 'not yet valid' && CK.val(d, "checkChain([leaf, { ...middle, notAfter: '2026-01-01' }], 'gregory82gr.github.io', '2026-12-17', ROOTS)") === 'expired', msg: 'Dates are checked for every certificate, the intermediate too.' },
+          { t: (d) => CK.val(d, "checkChain([leaf], 'gregory82gr.github.io', '2026-12-17', ROOTS)") === 'unknown root' && CK.val(d, "checkChain([leaf, { ...middle, issuer: 'My Own Root' }], 'gregory82gr.github.io', '2026-12-17', ROOTS)") === 'unknown root', msg: 'A chain that does not end at a trusted root gives <code>\'unknown root\'</code>.' },
+          { t: (d) => CK.val(d, "checkChain([leaf, { ...middle, subject: 'Some Other CA' }], 'gregory82gr.github.io', '2026-12-17', ROOTS)") === 'broken chain', msg: 'If the leaf’s issuer is not the next certificate’s subject, the chain is broken.' },
+          { t: (d) => CK.val(d, "checkChain([leaf, middle], 'a.b.github.io', '2030-01-01', ROOTS)") === 'wrong name', msg: 'The order matters: the name is checked first.' },
+          { t: (d) => [...d.querySelectorAll('#rows tr')].map((tr) => [...tr.cells].map((c) => CK.text(c)).join(':')).join('|') === 'gregory82gr.github.io:2026-12-17:trusted|shop.example:2026-12-17:wrong name|gregory82gr.github.io:2027-06-01:expired|gregory82gr.github.io:2026-12-17:unknown root|gregory82gr.github.io:2026-12-17:unknown root', msg: 'The table shows the five cases with their results.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net07-e3', kind: 'fix', tab: 'js', title: 'Read a TLS record', height: 120,
+        task: '<p>Every TLS message travels in <b>records</b>, each with a 5-byte header: content type (1 byte), version (2 bytes), length (2 bytes). In a handshake record, the next byte is the handshake type. <code>readRecord(b)</code> has two bugs:</p><ol><li>the length is read with the bytes the wrong way round: like every number in TLS, it is <b>big-endian</b>;</li><li>the handshake type is the byte <b>after</b> the 5-byte header, and it exists only when the content type is 22 (handshake); otherwise it must be <code>null</code>.</li></ol><p>The page must show <code>handshake · 0x0301 · 212 bytes · ClientHello</code>.</p>',
+        html: '<p><code id="out"></code></p>',
+        css: '#out { font-size: 1rem; }',
+        js: "// The first bytes of the ClientHello record in this chapter\nconst record = [0x16, 0x03, 0x01, 0x00, 0xd4, 0x01, 0x00, 0x00, 0xd0, 0x03, 0x03];\n\nconst TYPES = { 20: 'change_cipher_spec', 21: 'alert', 22: 'handshake', 23: 'application_data' };\nconst HANDSHAKES = { 1: 'ClientHello', 2: 'ServerHello', 4: 'NewSessionTicket', 11: 'Certificate', 15: 'CertificateVerify', 20: 'Finished' };\n\n// Read the 5-byte record header, and the handshake type if it is a handshake record\nfunction readRecord(b) {\n  return {\n    type: TYPES[b[0]],\n    version: '0x' + (b[1] * 256 + b[2]).toString(16).padStart(4, '0'),\n    length: b[3] + b[4] * 256,\n    handshake: HANDSHAKES[b[4]],\n  };\n}\n\nconst r = readRecord(record);\ndocument.querySelector('#out').textContent = `${r.type} \u00b7 ${r.version} \u00b7 ${r.length} bytes \u00b7 ${r.handshake}`;\n",
+        hint: 'Length: <code>b[3] * 256 + b[4]</code>. Handshake: <code>b[0] === 22 ? HANDSHAKES[b[5]] : null</code>.',
+        solution: { js: "// The first bytes of the ClientHello record in this chapter\nconst record = [0x16, 0x03, 0x01, 0x00, 0xd4, 0x01, 0x00, 0x00, 0xd0, 0x03, 0x03];\n\nconst TYPES = { 20: 'change_cipher_spec', 21: 'alert', 22: 'handshake', 23: 'application_data' };\nconst HANDSHAKES = { 1: 'ClientHello', 2: 'ServerHello', 4: 'NewSessionTicket', 11: 'Certificate', 15: 'CertificateVerify', 20: 'Finished' };\n\n// Read the 5-byte record header, and the handshake type if it is a handshake record\nfunction readRecord(b) {\n  return {\n    type: TYPES[b[0]],\n    version: '0x' + (b[1] * 256 + b[2]).toString(16).padStart(4, '0'),\n    length: b[3] * 256 + b[4],\n    handshake: b[0] === 22 ? HANDSHAKES[b[5]] : null,\n  };\n}\n\nconst r = readRecord(record);\ndocument.querySelector('#out').textContent = `${r.type} \u00b7 ${r.version} \u00b7 ${r.length} bytes \u00b7 ${r.handshake}`;\n" },
+        checks: [
+          { t: (d) => { const r = CK.val(d, 'readRecord(record)'); return !!r && r.type === 'handshake' && r.version === '0x0301'; }, msg: 'The type and the version are read: handshake, 0x0301.' },
+          { t: (d) => { const r = CK.val(d, 'readRecord(record)'); const big = CK.val(d, 'readRecord([23, 3, 3, 0x40, 0x11])'); return !!r && r.length === 212 && !!big && big.length === 16401; }, msg: 'The length is big-endian: 0x00 0xd4 is 212, and 0x40 0x11 is 16,401.' },
+          { t: (d) => { const r = CK.val(d, 'readRecord(record)'); return !!r && r.handshake === 'ClientHello'; }, msg: 'The handshake type comes from the byte after the header: ClientHello.' },
+          { t: (d) => { const a = CK.val(d, 'readRecord([23, 3, 3, 0, 1, 2])'); const s = CK.val(d, 'readRecord([22, 3, 3, 0, 4, 2, 0, 0, 0])'); return !!a && a.type === 'application_data' && a.handshake === null && !!s && s.handshake === 'ServerHello'; }, msg: 'Application data has no handshake type (<code>null</code>); a ServerHello record is read as ServerHello.' },
+          { t: (d) => CK.text(d.querySelector('#out')) === 'handshake · 0x0301 · 212 bytes · ClientHello', msg: 'The page shows <code>handshake · 0x0301 · 212 bytes · ClientHello</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'net07-e4', kind: 'fix', title: 'A TLS checker that trusts everyone', folder: '88-tls-check',
+        task: '<p>Open the folder <code>88-tls-check</code>. <b>check.js</b> connects with <code>node:tls</code> and reports whether a server’s certificate is trusted. To report problems instead of failing, it connects with <code>rejectUnauthorized: false</code>, and then forgets to look: it says <b>every</b> server is trusted. Fix it:</p><ol><li><code>authorized</code> comes from <code>socket.authorized</code>;</li><li><code>error</code> is <code>socket.authorizationError</code> when it is not trusted, <code>null</code> otherwise;</li><li>pass <code>servername</code> to <code>tls.connect</code>, so it is sent as SNI and the certificate is checked against that name.</li></ol><p>The tests start a TLS server on your computer with a test certificate for <code>localhost</code>. Then check a real site:</p>',
+        example: `$ node --test
+✔ with its CA, the server is trusted, over TLS 1.3
+✔ a certificate for another name is NOT trusted
+…
+$ node site.js github.com
+✔ trusted
+protocol: TLSv1.3 · cipher: TLS_AES_128_GCM_SHA256
+certificate for: github.com · DNS:github.com, DNS:www.github.com
+valid until: …`,
+        hint: 'Add <code>servername</code> to the options object of <code>tls.connect</code>. In the result, use <code>authorized: socket.authorized</code> and <code>error: socket.authorized ? null : String(socket.authorizationError)</code>.',
+        solution: { file: 'check.js', code: "import tls from 'node:tls';\n\n// Connect with TLS and report what we learned about the server.\n// Resolves to { authorized, error, protocol, cipher, subject, names, validTo }\nexport function checkSite(host, port, { ca, servername = host } = {}) {\n  return new Promise((resolve, reject) => {\n    // rejectUnauthorized: false lets us REPORT a bad certificate instead of failing...\n    const socket = tls.connect({ host, port, ca, servername, rejectUnauthorized: false }, () => {\n      const cert = socket.getPeerCertificate();\n      resolve({\n        authorized: socket.authorized, // ...so we must look at the result ourselves\n        error: socket.authorized ? null : String(socket.authorizationError),\n        protocol: socket.getProtocol(),\n        cipher: socket.getCipher().name,\n        subject: cert.subject && cert.subject.CN,\n        names: cert.subjectaltname,\n        validTo: cert.valid_to,\n      });\n      socket.end();\n    });\n    socket.setTimeout(5000, () => socket.destroy(new Error('No answer in time')));\n    socket.on('error', reject);\n  });\n}\n" },
+        explain: '<code>rejectUnauthorized: false</code> is the most copied line in TLS code, usually to silence an error during development. Left in, it turns HTTPS into encryption with a stranger: anyone in the middle can present any certificate. If you must use it to inspect, always check <code>socket.authorized</code> yourself, as here.' },
+
+      { type: 'quiz', questions: [
+        { q: 'Which part of the TLS 1.3 handshake is sent in the clear?', options: ['Everything', 'The ClientHello and the ServerHello; everything after the ServerHello is encrypted', 'Nothing'], a: 1,
+          why: 'The keys can only be computed once both key shares are known, so the two Hello messages are readable. The certificate is already encrypted in TLS 1.3.' },
+        { q: 'Why does TLS 1.3 need only one round trip, where TLS 1.2 needed two?', options: ['It uses smaller keys', 'The client sends its key share already in the ClientHello', 'It skips the certificate'], a: 1,
+          why: 'By guessing the key-exchange group (usually X25519), the client lets the server compute the keys at once and answer with encrypted data.' },
+        { q: 'Does a certificate for <code>*.github.io</code> cover <code>docs.app.github.io</code>?', options: ['Yes', 'No: a * stands for exactly one label', 'Only on GitHub'], a: 1,
+          why: 'RFC 6125: the wildcard matches one whole label, so it covers <code>app.github.io</code> but not names two levels down.' },
+        { q: 'A phishing site shows a padlock. What does that tell you?', options: ['The site is safe', 'Your connection to whoever controls that exact name is encrypted, nothing more', 'GitHub checked the site'], a: 1,
+          why: 'Certificates prove control of a name, not honesty. Read the name in the address bar.' },
+        { q: 'Someone records your HTTPS traffic today and steals the server’s private key next year. Can they read the recording?', options: ['Yes, with the key they can decrypt it', 'No: TLS 1.3 keys come from ephemeral key shares that were thrown away (forward secrecy)', 'Only the headers'], a: 1,
+          why: 'The certificate key only signs. The session keys came from Diffie-Hellman values that no longer exist.' },
+        { q: 'What can a network observer still see during an HTTPS visit?', options: ['The pages you read', 'The IP addresses, the site name in the SNI (without ECH), and the size and timing of the traffic', 'Your passwords'], a: 1,
+          why: 'TLS hides content, not the metadata routers need, nor the size of what moves.' },
+      ] },
+      { type: 'takeaways', items: [
+        'TLS gives confidentiality, integrity and authentication; HTTPS is HTTP inside TLS.',
+        'TLS 1.3 takes one round trip: the key shares in the two Hellos make a shared secret by Diffie-Hellman, and everything after the ServerHello is encrypted.',
+        'A certificate binds names to a public key; the browser checks the name, the dates and the signatures up to a trusted root, and CertificateVerify proves the server holds the key.',
+        'Ephemeral key shares give forward secrecy. Short-lived certificates from automated CAs such as Let’s Encrypt are the norm.',
+        'The padlock does not mean honest: IP addresses, the SNI name and traffic sizes stay visible, and HSTS keeps you on HTTPS.',
+      ] },
+    ],
+  },
+  net08: {
+    sub: 'Requests and responses as text and as frames: HTTP/1.1, HTTP/2 and HTTP/3, and the caches that make the second visit free',
+    blocks: [
+      { type: 'lead', html: 'Everything in this part was there to carry one thing: an HTTP request and its response. You have written servers that answer HTTP (chapter 74) and code that sends it (chapter 58); now you look at the messages themselves. You type requests by hand to a pretend server, watch HTTP/2 mix three files in one connection, and follow the second visit to Web School, which needs almost no network at all.' },
+
+      { type: 'h', text: 'A message is text' },
+      { type: 'p', html: 'An HTTP/1.1 message (RFC 9112) is lines of text, each ending with CR LF: a <b>start line</b>, <b>headers</b> as <code>Name: value</code>, an <b>empty line</b>, then the <b>body</b>. Open the HTTP layer of the frame from chapter 83:' },
+      { type: 'header', sample: 'get', show: 'http', title: 'A GET request, as text inside the TCP segment' },
+      { type: 'p', html: 'Now be the browser. Type a request, or start from one of the examples, and send it to a pretend GitHub Pages server. Try to break it: remove the empty line, the <code>Host</code> header, or the slash after <code>/CssSchool</code>.' },
+      { type: 'rawhttp', title: 'Talk to a pretend GitHub Pages server' },
+      { type: 'table', head: ['Status', 'Means', 'Common ones'], rows: [
+        ['1xx', 'Wait, more is coming', '101 Switching Protocols (WebSocket), 103 Early Hints'],
+        ['2xx', 'Success', '200 OK, 201 Created, 204 No Content'],
+        ['3xx', 'Look elsewhere, or use your copy', '301 Moved Permanently, 302 Found, 304 Not Modified, 307/308 redirects that keep the method'],
+        ['4xx', 'The client made a mistake', '400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 405 Method Not Allowed, 429 Too Many Requests'],
+        ['5xx', 'The server failed', '500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout'],
+      ] },
+
+      { type: 'h', text: 'Where does a body end?' },
+      { type: 'p', html: 'TCP is a byte stream (chapter 86), so HTTP must say where each body ends. Since HTTP/1.1, a connection stays open for the next request (<b>keep-alive</b>), so “when the connection closes” is no longer an answer. There are two: <code>Content-Length: 1834</code>, when the size is known before sending, or <code>Transfer-Encoding: chunked</code>, when the server streams a body it is still making: each chunk starts with its size in hexadecimal, and a chunk of size 0 ends the body.' },
+      { type: 'code', lang: 'txt', code: `HTTP/1.1 200 OK␍␊
+Content-Type: text/html; charset=utf-8␍␊
+Transfer-Encoding: chunked␍␊
+␍␊
+1a␍␊                                   ← 26 bytes follow
+<h1>Kaiki ferries</h1>
+<p>␍␊
+f␍␊                                    ← 15 bytes
+Next boat 08:15␍␊
+0␍␊                                    ← the end
+␍␊` },
+      { type: 'p', html: 'Bodies are usually <b>compressed</b>: the browser sends <code>Accept-Encoding: br, gzip</code>, the server picks one and says <code>Content-Encoding: br</code>. Text such as HTML, CSS and JavaScript often shrinks to a fifth. Images and video are already compressed, so they are sent as they are.' },
+
+      { type: 'h', text: 'HTTP/2: the same meaning, in binary frames' },
+      { type: 'p', html: 'HTTP/2 (RFC 9113) keeps the methods, status codes and headers, and changes how they travel. Each message is cut into <b>frames</b> with a 9-byte header: length (24 bits), type (8), flags (8) and a <b>stream</b> number (31). Many streams share one connection, so requests no longer wait for each other. Headers are compressed with <b>HPACK</b>, which remembers headers already sent, and they are written in lower case, with pseudo-headers for the start line: <code>:method</code>, <code>:path</code>, <code>:authority</code>, <code>:status</code>.' },
+      { type: 'netmodel', scenario: 'h2', title: 'HTTP/2: three files in one connection' },
+      { type: 'table', head: ['Feature', 'HTTP/1.1', 'HTTP/2', 'HTTP/3'], rows: [
+        ['Format', 'Text lines', 'Binary frames', 'Binary frames'],
+        ['Requests per connection at once', 'One (browsers open about 6 connections)', 'Many streams', 'Many streams'],
+        ['Header compression', 'None', 'HPACK', 'QPACK'],
+        ['Transport', 'TCP, TLS optional', 'TCP + TLS (in browsers)', 'QUIC over UDP, TLS 1.3 built in'],
+        ['A lost packet blocks', 'Its connection', 'Every stream', 'Only its own stream'],
+        ['Standard', 'RFC 9112', 'RFC 9113', 'RFC 9114'],
+      ] },
+      { type: 'tip', title: 'See it yourself', html: '<code>curl -v https://gregory82gr.github.io/CssSchool/</code> prints the TLS handshake, the request and the response headers. In DevTools (chapter 78), right-click the column headers of the Network panel and turn on <b>Protocol</b>. HTTP/2 and HTTP/3 are binary, but the tools show them in the HTTP/1.1 style, because the meaning is the same.' },
+
+      { type: 'h', text: 'Caching: the fastest request is no request' },
+      { type: 'p', html: 'Every answer can say how long it may be kept, and how to check it later (RFC 9111):' },
+      { type: 'table', head: ['Header', 'Means'], rows: [
+        ['<code>Cache-Control: max-age=600</code>', 'Use this copy for 600 seconds without asking. GitHub Pages sends this.'],
+        ['<code>Cache-Control: no-cache</code>', 'Keep it, but ask the server before every use. Not “do not cache”!'],
+        ['<code>Cache-Control: no-store</code>', 'Do not keep it anywhere: for private data such as a bank statement.'],
+        ['<code>Cache-Control: public, max-age=31536000, immutable</code>', 'Keep for a year and never ask: for files whose <b>name</b> changes with every version, such as <code>app.3f9c2b.js</code>.'],
+        ['<code>ETag: "69611c2e-2f1a4"</code>', 'A fingerprint of this version. Later: <code>If-None-Match: "69611c2e-2f1a4"</code> → <b>304 Not Modified</b>, no body.'],
+        ['<code>Last-Modified</code>', 'The older way to check: <code>If-Modified-Since</code> → 304.'],
+        ['<code>Age: 37</code>', 'Set by a shared cache such as a CDN: this copy has waited 37 seconds there already.'],
+      ] },
+      { type: 'p', html: 'GitHub Pages sits behind a <b>CDN</b>: the copy usually comes from a cache server near you, which adds headers such as <code>Age</code> and <code>X-Cache: HIT</code>. And Web School adds one more cache of its own, in your browser: its <b>service worker</b> (chapter 62’s PWA step). Watch the second visit:' },
+      { type: 'netmodel', scenario: 'revisit', title: 'The second visit to Web School' },
+      { type: 'trap', title: 'Long caching needs new names', html: 'If you give <code>style.css</code> <code>max-age=31536000</code> and then change it, visitors keep the old file for a year: no request is sent, so nothing can tell them. Either keep a short <code>max-age</code> (or <code>no-cache</code>) with an ETag, as GitHub Pages does, or put a fingerprint in the file name and change the name with every version, as build tools do.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'net08-e1', kind: 'practice', tab: 'js', title: 'Write a request by hand', height: 170,
+        task: '<p>Write <code>request(method, path, host, headers)</code> that returns the text of an HTTP/1.1 request: the request line (<code>GET /CssSchool/ HTTP/1.1</code>), the <code>Host</code> header, then every entry of <code>headers</code> as <code>Name: value</code>, in order, then the empty line. <b>Every</b> line ends with <code>\\r\\n</code>, the empty one too.</p><p>Then show <code>text</code> in <code>#out</code>, with every <code>\\r\\n</code> replaced by <code>␍␊</code> and a new line, so the line ends are visible.</p>',
+        html: '<pre id="out"></pre>',
+        css: '#out { font: 0.92rem ui-monospace, monospace; background: #f3f4f8; padding: 0.6rem; }',
+        js: "// The text of an HTTP/1.1 request: request line, Host, the other headers, an empty line.\n// Every line ends with \\r\\n.\nfunction request(method, path, host, headers = {}) {\n}\n\n// Then show this request in #out, with every \\r\\n shown as \u240d\u240a and a new line\nconst text = request('GET', '/CssSchool/', 'gregory82gr.github.io', { Accept: 'text/html', 'Accept-Encoding': 'br, gzip' });\n",
+        hint: 'Start with <code>let text = `${method} ${path} HTTP/1.1\\r\\nHost: ${host}\\r\\n`;</code>, add a line for each <code>[name, value]</code> of <code>Object.entries(headers)</code>, and return <code>text + \'\\r\\n\'</code>. For the page: <code>text.replaceAll(\'\\r\\n\', \'␍␊\\n\')</code>.',
+        solution: { js: "// The text of an HTTP/1.1 request: request line, Host, the other headers, an empty line.\n// Every line ends with \\r\\n.\nfunction request(method, path, host, headers = {}) {\n  let text = `${method} ${path} HTTP/1.1\\r\\nHost: ${host}\\r\\n`;\n  for (const [name, value] of Object.entries(headers)) {\n    text += `${name}: ${value}\\r\\n`;\n  }\n  return text + '\\r\\n'; // the empty line: the headers are over\n}\n\n// Then show this request in #out, with every \\r\\n shown as \u240d\u240a and a new line\nconst text = request('GET', '/CssSchool/', 'gregory82gr.github.io', { Accept: 'text/html', 'Accept-Encoding': 'br, gzip' });\ndocument.querySelector('#out').textContent = text.replaceAll('\\r\\n', '\u240d\u240a\\n');\n" },
+        checks: [
+          { t: (d) => typeof CK.val(d, 'request') === 'function', msg: 'There is a function called <code>request</code>.' },
+          { t: (d) => CK.val(d, "request('GET', '/', 'example.com')") === 'GET / HTTP/1.1\r\nHost: example.com\r\n\r\n', msg: 'Without extra headers: the request line, Host, and the empty line, each ending with CR LF.' },
+          { t: (d) => CK.val(d, "request('HEAD', '/a?b=1', 'x.io', { Accept: '*/*', Connection: 'close' })") === 'HEAD /a?b=1 HTTP/1.1\r\nHost: x.io\r\nAccept: */*\r\nConnection: close\r\n\r\n', msg: 'Other methods, paths and headers come out in order.' },
+          { t: (d) => CK.val(d, 'text').endsWith('\r\n\r\n') && !CK.val(d, 'text').replaceAll('\r\n', '').includes('\n'), msg: 'Every line ends with CR LF, never with a lone LF, and the text ends with the empty line.' },
+          { t: (d) => d.querySelector('#out').textContent.trim() === 'GET /CssSchool/ HTTP/1.1␍␊\nHost: gregory82gr.github.io␍␊\nAccept: text/html␍␊\nAccept-Encoding: br, gzip␍␊\n␍␊', msg: 'The page shows the request with ␍␊ at every line end, the empty line last.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net08-e2', kind: 'target', tab: 'js', title: 'Undo the chunks', height: 170,
+        task: '<p><code>body</code> is a chunked body exactly as it travels. Write <code>dechunk(body)</code> that returns the data: read a size in <b>hexadecimal</b> up to CR LF, take that many characters, skip the CR LF after them, and go on until a chunk of size 0. A size may be followed by <code>;name=value</code> (a chunk extension): ignore it.</p><p>Then show the result in <code>#out</code> and the number of data chunks, <code>3 chunks</code>, in <code>#count</code>.</p>',
+        html: '<pre id="out"></pre>\n<p id="count"></p>',
+        css: '#out { font: 0.95rem ui-monospace, monospace; background: #f3f4f8; padding: 0.6rem; }',
+        js: "// A body sent with Transfer-Encoding: chunked, as it travels\nconst body = '1a\\r\\n<h1>Kaiki ferries</h1>\\n<p>\\r\\nf\\r\\nNext boat 08:15\\r\\n5\\r\\n</p>\\n\\r\\n0\\r\\n\\r\\n';\n\n// Put the chunks back together: size in hex, CR LF, the data, CR LF ... until a chunk of size 0\nfunction dechunk(body) {\n}\n\n// Then show the result in #out, and the number of data chunks in #count\n",
+        hint: 'Keep a position <code>i</code>. <code>const end = body.indexOf(\'\\r\\n\', i);</code> gives the end of the size line; <code>parseInt(body.slice(i, end), 16)</code> reads the size, and stops by itself at a <code>;</code>. The data is <code>body.slice(end + 2, end + 2 + size)</code>; the next size starts at <code>end + 2 + size + 2</code>. Count the chunks in a variable outside the function.',
+        solution: { js: "// A body sent with Transfer-Encoding: chunked, as it travels\nconst body = '1a\\r\\n<h1>Kaiki ferries</h1>\\n<p>\\r\\nf\\r\\nNext boat 08:15\\r\\n5\\r\\n</p>\\n\\r\\n0\\r\\n\\r\\n';\n\n// Put the chunks back together: size in hex, CR LF, the data, CR LF ... until a chunk of size 0\nlet chunks = 0; // how many data chunks the last call found\n\nfunction dechunk(body) {\n  let text = '';\n  chunks = 0;\n  let i = 0;\n  while (true) {\n    const end = body.indexOf('\\r\\n', i);\n    const size = parseInt(body.slice(i, end), 16); // parseInt stops at a \";\" extension\n    if (!size) break;                              // 0: the last chunk\n    text += body.slice(end + 2, end + 2 + size);\n    chunks++;\n    i = end + 2 + size + 2;                        // skip the data and its CR LF\n  }\n  return text;\n}\n\n// Then show the result in #out, and the number of data chunks in #count\ndocument.querySelector('#out').textContent = dechunk(body);\ndocument.querySelector('#count').textContent = `${chunks} chunks`;\n" },
+        checks: [
+          { t: (d) => CK.val(d, 'dechunk(body)') === '<h1>Kaiki ferries</h1>\n<p>Next boat 08:15</p>\n', msg: 'The body becomes the page fragment again.' },
+          { t: (d) => CK.val(d, "dechunk('5\\r\\nHello\\r\\n0\\r\\n\\r\\n')") === 'Hello' && CK.val(d, "dechunk('0\\r\\n\\r\\n')") === '', msg: 'One chunk, and an empty body, work.' },
+          { t: (d) => CK.val(d, "dechunk('A\\r\\n0123456789\\r\\n1;part=2\\r\\n!\\r\\n0\\r\\n\\r\\n')") === '0123456789!', msg: 'Sizes are hexadecimal (A is 10), and an extension after <code>;</code> is ignored.' },
+          { t: (d) => CK.val(d, "dechunk('3\\r\\na\\r\\n\\r\\n0\\r\\n\\r\\n')") === 'a\r\n', msg: 'The data may itself contain CR LF: the size, not the line end, decides where a chunk ends.' },
+          { t: (d) => d.querySelector('#out').textContent === '<h1>Kaiki ferries</h1>\n<p>Next boat 08:15</p>\n' && CK.text(d.querySelector('#count')) === '3 chunks', msg: 'The page shows the result and <code>3 chunks</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'net08-e3', kind: 'fix', tab: 'js', title: 'Fresh or stale?', height: 230,
+        task: '<p><code>isFresh(h, age)</code> decides what a cache does: use its copy (<code>true</code>) or ask the server (<code>false</code>). <code>age</code> is how many seconds this cache has had the copy. It has three bugs:</p><ol><li><code>max-age</code> is in <b>seconds</b>, like <code>age</code>, not in milliseconds;</li><li>the <code>Age</code> header says how long the copy already waited in <b>another</b> cache, such as the CDN: add it to <code>age</code> in the <code>max-age</code> case too;</li><li><code>no-cache</code> means “ask the server every time”, so it is never fresh.</li></ol><p>The page must show: use, ask, ask, ask, use, use, ask.</p>',
+        html: '<ul id="out"></ul>',
+        css: '#out { font: 0.95rem system-ui, sans-serif; line-height: 1.6; list-style: none; padding: 0; }',
+        js: "const cases = [\n  [{ 'cache-control': 'max-age=600' }, 300],\n  [{ 'cache-control': 'max-age=600' }, 700],\n  [{ 'cache-control': 'max-age=600', age: '400' }, 300],\n  [{ 'cache-control': 'no-cache, max-age=600' }, 10],\n  [{ 'cache-control': 'public, max-age=31536000, immutable' }, 86400],\n  [{ expires: 'Thu, 17 Dec 2026 10:10:00 GMT', date: 'Thu, 17 Dec 2026 10:00:00 GMT' }, 300],\n  [{}, 0],\n];\n\n// Can a cache use its copy without asking the server? (RFC 9111, simplified)\n// h: the response headers, with lower-case names. age: seconds since this cache got the copy.\nfunction isFresh(h, age) {\n  const cc = h['cache-control'] || '';\n  if (cc.includes('no-store')) return false;\n  const maxAge = /max-age=(\\d+)/.exec(cc);\n  if (maxAge) return age < Number(maxAge[1]) * 1000;\n  if (h.expires && h.date) {\n    const lifetime = (Date.parse(h.expires) - Date.parse(h.date)) / 1000;\n    return age + Number(h.age || 0) < lifetime;\n  }\n  return false;\n}\n\nconst out = document.querySelector('#out');\ncases.forEach(([headers, age], i) => {\n  const li = document.createElement('li');\n  li.textContent = `${i + 1}. ${isFresh(headers, age) ? 'use the copy' : 'ask the server'}`;\n  out.append(li);\n});\n",
+        hint: 'Return <code>false</code> for <code>no-cache</code> as for <code>no-store</code>. Compute <code>const total = age + Number(h.age || 0);</code> once, and compare <code>total &lt; Number(maxAge[1])</code>.',
+        solution: { js: "const cases = [\n  [{ 'cache-control': 'max-age=600' }, 300],\n  [{ 'cache-control': 'max-age=600' }, 700],\n  [{ 'cache-control': 'max-age=600', age: '400' }, 300],\n  [{ 'cache-control': 'no-cache, max-age=600' }, 10],\n  [{ 'cache-control': 'public, max-age=31536000, immutable' }, 86400],\n  [{ expires: 'Thu, 17 Dec 2026 10:10:00 GMT', date: 'Thu, 17 Dec 2026 10:00:00 GMT' }, 300],\n  [{}, 0],\n];\n\n// Can a cache use its copy without asking the server? (RFC 9111, simplified)\n// h: the response headers, with lower-case names. age: seconds since this cache got the copy.\nfunction isFresh(h, age) {\n  const cc = h['cache-control'] || '';\n  if (cc.includes('no-store') || cc.includes('no-cache')) return false; // no-cache: always ask first\n  const total = age + Number(h.age || 0); // the copy may already have waited in another cache\n  const maxAge = /max-age=(\\d+)/.exec(cc);\n  if (maxAge) return total < Number(maxAge[1]); // seconds, like age\n  if (h.expires && h.date) {\n    const lifetime = (Date.parse(h.expires) - Date.parse(h.date)) / 1000;\n    return total < lifetime;\n  }\n  return false;\n}\n\nconst out = document.querySelector('#out');\ncases.forEach(([headers, age], i) => {\n  const li = document.createElement('li');\n  li.textContent = `${i + 1}. ${isFresh(headers, age) ? 'use the copy' : 'ask the server'}`;\n  out.append(li);\n});\n" },
+        checks: [
+          { t: (d) => CK.val(d, "isFresh({ 'cache-control': 'max-age=600' }, 300)") === true && CK.val(d, "isFresh({ 'cache-control': 'max-age=600' }, 700)") === false && CK.val(d, "isFresh({ 'cache-control': 'max-age=600' }, 600)") === false, msg: '<code>max-age=600</code> is fresh for less than 600 seconds: 300 yes, 600 and 700 no.' },
+          { t: (d) => CK.val(d, "isFresh({ 'cache-control': 'max-age=600', age: '400' }, 300)") === false && CK.val(d, "isFresh({ 'cache-control': 'max-age=600', age: '100' }, 300)") === true, msg: 'The <code>Age</code> header counts: 400 s at the CDN + 300 s here is past 600.' },
+          { t: (d) => CK.val(d, "isFresh({ 'cache-control': 'no-cache, max-age=600' }, 10)") === false && CK.val(d, "isFresh({ 'cache-control': 'no-store' }, 0)") === false, msg: '<code>no-cache</code> and <code>no-store</code> are never fresh.' },
+          { t: (d) => CK.val(d, "isFresh({ expires: 'Thu, 17 Dec 2026 10:10:00 GMT', date: 'Thu, 17 Dec 2026 10:00:00 GMT' }, 300)") === true && CK.val(d, "isFresh({ expires: 'Thu, 17 Dec 2026 10:10:00 GMT', date: 'Thu, 17 Dec 2026 10:00:00 GMT', age: '400' }, 300)") === false && CK.val(d, 'isFresh({}, 0)') === false, msg: '<code>Expires</code> still works, with <code>Age</code>; with no caching headers, ask.' },
+          { t: (d) => [...d.querySelectorAll('#out li')].map((li) => CK.text(li)).join('|') === '1. use the copy|2. ask the server|3. ask the server|4. ask the server|5. use the copy|6. use the copy|7. ask the server', msg: 'The list shows: use, ask, ask, ask, use, use, ask.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'local', id: 'net08-e4', kind: 'practice', title: 'A server that says “nothing changed”', folder: '89-cache',
+        task: '<p>Open the folder <code>89-cache</code>. <b>server.js</b> serves a small site, and every visit downloads every file again. Teach it HTTP caching:</p><ol><li>send an <code>ETag</code> with every file, made from its size and its last change time (<code>stat()</code>), in double quotes;</li><li>answer <b>304</b> with no body when <code>If-None-Match</code> holds the current ETag (it may be a list, or <code>*</code>);</li><li>send <code>Cache-Control: no-cache</code> for HTML and <code>public, max-age=31536000, immutable</code> for the fingerprinted files under <code>/assets/</code>.</li></ol>',
+        example: `$ node --test
+✔ every file has an ETag in double quotes
+✔ If-None-Match with the current ETag answers 304 with no body
+✔ a changed file gets a new ETag, so the old one no longer gives 304
+…
+$ node start.js       # then reload http://localhost:3000 with DevTools open: 304`,
+        hint: '<code>const info = await stat(file);</code> gives <code>info.size</code> and <code>info.mtimeMs</code>; the ETag can be <code>`"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`</code>. Split <code>req.headers[\'if-none-match\']</code> at commas and trim each part. For a 304, write the head with the ETag and Cache-Control and call <code>res.end()</code> with nothing.',
+        solution: { file: 'server.js', code: "import { createServer } from 'node:http';\nimport { readFile, stat } from 'node:fs/promises';\nimport { join, extname, sep } from 'node:path';\n\nconst TYPES = {\n  '.html': 'text/html; charset=utf-8',\n  '.css': 'text/css; charset=utf-8',\n  '.js': 'text/javascript; charset=utf-8',\n  '.svg': 'image/svg+xml',\n};\n\n// Serves the files in a folder (public/ by default)\nexport function createApp(root = join(import.meta.dirname, 'public')) {\n  return createServer(async (req, res) => {\n    const { pathname } = new URL(req.url, 'http://localhost');\n    try {\n      const name = decodeURIComponent(pathname === '/' ? '/index.html' : pathname);\n      const file = join(root, name);\n      if (!file.startsWith(root + sep)) throw new Error('Outside the folder');\n      // 1. An ETag for this version of the file: its size and its last change time\n      const info = await stat(file);\n      const etag = `\"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}\"`;\n      // 3. Cache-Control: no-cache for HTML, a year for fingerprinted /assets/\n      const cache = name.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache';\n      const headers = { ETag: etag, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' };\n      // 2. 304 Not Modified when If-None-Match matches (it may be a list, or *)\n      const asked = (req.headers['if-none-match'] || '').split(',').map((t) => t.trim());\n      if (asked.includes(etag) || asked.includes('*')) {\n        res.writeHead(304, headers);\n        res.end();\n        return;\n      }\n      const body = await readFile(file);\n      res.writeHead(200, { ...headers, 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' });\n      res.end(body);\n    } catch {\n      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });\n      res.end('Not found');\n    }\n  });\n}\n" },
+        explain: 'This is what GitHub Pages, nginx and every CDN do for you. An ETag from size and time is cheap, because the file need not be read; a content hash is stricter, and that is what the fingerprints in asset names are.' },
+
+      { type: 'quiz', questions: [
+        { q: 'How does a server know that the headers of an HTTP/1.1 request are over?', options: ['The connection closes', 'An empty line: CR LF CR LF', 'A Content-Length header'], a: 1,
+          why: 'The headers end at the first empty line. Content-Length or chunked encoding then says where the body ends.' },
+        { q: 'Which header does HTTP/1.1 require in every request?', options: ['User-Agent', 'Host', 'Accept'], a: 1,
+          why: 'One IP address serves many sites, so the server needs the name. Without Host, an HTTP/1.1 server answers 400.' },
+        { q: 'What does <code>Cache-Control: no-cache</code> mean?', options: ['Never store the response', 'Store it, but check with the server before each use', 'Cache it for one hour'], a: 1,
+          why: 'no-cache forces revalidation, usually with an ETag and a cheap 304. no-store is the one that forbids storing.' },
+        { q: 'A response has <code>max-age=600</code> and <code>Age: 550</code> when it reaches your browser. How long may the browser use it without asking?', options: ['600 seconds', '50 seconds', '1,150 seconds'], a: 1,
+          why: 'The copy already waited 550 seconds in a shared cache, so only 50 of its 600 are left.' },
+        { q: 'How does HTTP/2 send three requests at once over one TCP connection?', options: ['It opens three connections', 'It cuts them into frames on separate streams and mixes the frames', 'It sends them as one big request'], a: 1,
+          why: 'Each frame carries a stream number, so the receiver can put each message back together.' },
+        { q: 'Why can <code>app.3f9c2b.js</code> be cached for a year, but <code>index.html</code> not?', options: ['JavaScript never changes', 'A new version of app.js gets a new name, so a stale copy can never be asked for; index.html keeps its name', 'Browsers do not cache HTML'], a: 1,
+          why: 'Fingerprinted names make long caching safe. The page that links to them must stay fresh, so it uses no-cache or a short max-age.' },
+      ] },
+      { type: 'takeaways', items: [
+        'HTTP/1.1 is text: a start line, headers, an empty line and a body whose end is given by Content-Length or chunked encoding. Every line ends with CR LF, and Host is required.',
+        'Status codes come in five classes: 1xx info, 2xx success, 3xx redirect or use your copy, 4xx client error, 5xx server error.',
+        'HTTP/2 sends the same messages as binary frames on many streams over one TCP connection, with HPACK; HTTP/3 does the same over QUIC.',
+        'Cache-Control, ETag and 304 Not Modified let browsers, CDNs and service workers reuse copies: the fastest request is the one never sent.',
+        'Long caching is safe only for files whose names change with their content.',
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -17518,6 +17932,8 @@ function renderBlock(b) {
     case 'local': return `<div class="lx" data-rt="${rt(b)}"></div>`;
     case 'header': return `<figure class="hd" data-rt="${rt(b)}"></figure>`;
     case 'cwnd': return `<figure class="cw" data-rt="${rt(b)}"></figure>`;
+    case 'hol': return `<figure class="cw hol" data-rt="${rt(b)}"></figure>`;
+    case 'rawhttp': return `<section class="cw rh" data-rt="${rt(b)}" aria-label="${esc(b.title || 'Talk to a pretend web server')}"></section>`;
     case 'netmodel': return `<section class="nm" data-rt="${rt(b)}" aria-label="${esc(b.title || 'Live model')}"></section>`;
     case 'quiz': return `<section class="quiz" data-rt="${rt(b)}"></section>`;
     case 'phones': return renderPhones(b);
@@ -18391,31 +18807,65 @@ const NET = (() => {
     while (s >> 16) s = (s & 0xffff) + (s >> 16);
     return (~s) & 0xffff;
   };
-  /* TCP checksum: over a pseudo-header (addresses, protocol, length), the header and the data */
-  const tcpChecksum = (seg, src, dst) => {
-    const copy = [...seg]; copy[16] = 0; copy[17] = 0;
-    return checksum([...src, ...dst, 0, 6, ...u16(copy.length), ...copy]);
+  /* TCP and UDP checksum: over a pseudo-header (addresses, protocol, length), the header and the data */
+  const tcpChecksum = (seg, src, dst, proto = 6) => {
+    const at = proto === 17 ? 6 : 16;
+    const copy = [...seg]; copy[at] = 0; copy[at + 1] = 0;
+    const c = checksum([...src, ...dst, 0, proto, ...u16(copy.length), ...copy]);
+    return proto === 17 && c === 0 ? 0xffff : c; /* in UDP, 0 means "no checksum", so a real 0 is sent as 0xFFFF (RFC 768) */
   };
+  /* A small fixed random-looking byte source, so the samples look real but never change */
+  const fake = (seed, n) => { const out = []; let v = seed; for (let i = 0; i < n; i++) { v = (v * 1103515245 + 12345) >>> 0; out.push((v >>> 16) & 255); } return out; };
+  const str = (t) => [...t].map((c) => c.charCodeAt(0));
+  const ext = (type, data) => [...u16(type), ...u16(data.length), ...data];
+  /* A TLS 1.3 ClientHello in a TLS record (RFC 8446), as a browser sends it, a little shorter */
+  function clientHello(host) {
+    const sni = [0, ...u16(host.length), ...str(host)];
+    const alpn = [2, ...str('h2'), 8, ...str('http/1.1')];
+    const exts = [
+      ...ext(0x0000, [...u16(sni.length), ...sni]),
+      ...ext(0x000a, [...u16(4), 0x00, 0x1d, 0x00, 0x17]),
+      ...ext(0x000d, [...u16(8), 0x04, 0x03, 0x08, 0x04, 0x04, 0x01, 0x05, 0x03]),
+      ...ext(0x0010, [...u16(alpn.length), ...alpn]),
+      ...ext(0x002b, [4, 0x03, 0x04, 0x03, 0x03]),
+      ...ext(0x002d, [1, 1]),
+      ...ext(0x0033, [...u16(36), 0x00, 0x1d, ...u16(32), ...fake(7, 32)]),
+    ];
+    const body = [0x03, 0x03, ...fake(3, 32), 32, ...fake(5, 32), ...u16(6), 0x13, 0x01, 0x13, 0x02, 0x13, 0x03, 1, 0, ...u16(exts.length), ...exts];
+    const hs = [1, (body.length >> 16) & 255, ...u16(body.length & 0xffff), ...body];
+    return [0x16, 0x03, 0x01, ...u16(hs.length), ...hs];
+  }
   function build(s) {
-    const opts = hexB(s.tcp.options || '');
-    const data = [...(s.data || '')].map((c) => c.charCodeAt(0));
-    const off = 5 + opts.length / 4;
-    const t = s.tcp;
-    const seg = [...u16(t.sport), ...u16(t.dport), ...u32(t.seq), ...u32(t.ack), off << 4, t.flags, ...u16(t.win), 0, 0, 0, 0, ...opts, ...data];
+    const data = Array.isArray(s.data) ? s.data : str(s.data || '');
     const src = ip4(s.ip.src), dst = ip4(s.ip.dst);
-    const c = tcpChecksum(seg, src, dst); seg[16] = c >> 8; seg[17] = c & 255;
-    const ip = [0x45, 0, ...u16(20 + seg.length), ...u16(s.ip.id), ...u16(s.ip.df ? 0x4000 : 0), s.ip.ttl, 6, 0, 0, ...src, ...dst];
+    let seg, hlen, key, proto;
+    if (s.udp) {
+      const u = s.udp;
+      seg = [...u16(u.sport), ...u16(u.dport), ...u16(8 + data.length), 0, 0, ...data];
+      const c = tcpChecksum(seg, src, dst, 17); seg[6] = c >> 8; seg[7] = c & 255;
+      hlen = 8; key = 'udp'; proto = 17;
+    } else {
+      const opts = hexB(s.tcp.options || '');
+      const off = 5 + opts.length / 4;
+      const t = s.tcp;
+      seg = [...u16(t.sport), ...u16(t.dport), ...u32(t.seq), ...u32(t.ack), off << 4, t.flags, ...u16(t.win), 0, 0, 0, 0, ...opts, ...data];
+      const c = tcpChecksum(seg, src, dst); seg[16] = c >> 8; seg[17] = c & 255;
+      hlen = off * 4; key = 'tcp'; proto = 6;
+    }
+    const ip = [0x45, 0, ...u16(20 + seg.length), ...u16(s.ip.id), ...u16(s.ip.df ? 0x4000 : 0), s.ip.ttl, proto, 0, 0, ...src, ...dst];
     const ic = checksum(ip); ip[10] = ic >> 8; ip[11] = ic & 255;
     const eth = [...macB(s.eth.dst), ...macB(s.eth.src), ...u16(0x0800)];
     const bytes = [...eth, ...ip, ...seg];
     const layers = [
       { key: 'eth', start: 0, len: 14 },
       { key: 'ipv4', start: 14, len: 20 },
-      { key: 'tcp', start: 34, len: off * 4 },
+      { key, start: 34, len: hlen },
     ];
-    if (data.length) layers.push({ key: 'http', start: 34 + off * 4, len: data.length });
+    if (data.length) layers.push({ key: s.app || 'http', start: 34 + hlen, len: data.length });
     return { bytes, layers, meta: s.meta || {} };
   }
+  /* The DNS question of chapter 84, as bytes (RFC 1035) */
+  const dnsQuery = (id, name) => [...u16(id), 0x01, 0x00, ...u16(1), 0, 0, 0, 0, 0, 0, ...name.split('.').flatMap((l) => [l.length, ...str(l)]), 0, ...u16(1), ...u16(1)];
   const SAMPLES = {
     /* A real-looking SYN from a laptop (Linux) to GitHub Pages: options MSS, SACK permitted, timestamps, NOP, window scale */
     syn: () => build({
@@ -18437,6 +18887,22 @@ const NET = (() => {
       ip: { src: '192.168.1.20', dst: '185.199.108.153', ttl: 64, id: 0x5c1f, df: true },
       tcp: { sport: 52816, dport: 80, seq: 0x1b0c4e22, ack: 0x6e2d5a11, flags: 0x18, win: 502, options: '0101 080a 3a6f1d02 9c41b7e0' },
       data: 'GET /CssSchool/ HTTP/1.1\r\nHost: gregory82gr.github.io\r\nUser-Agent: Mozilla/5.0\r\nAccept: text/html\r\n\r\n',
+      meta: { scale: 7, dir: 'out' },
+    }),
+    /* A DNS question over UDP: no handshake, an 8-byte header, and the question */
+    dns: () => build({
+      eth: { dst: '02:1a:2b:3c:4d:5e', src: '02:aa:bb:cc:dd:01' },
+      ip: { src: '192.168.1.20', dst: '198.51.100.53', ttl: 64, id: 0x8d4b, df: false },
+      udp: { sport: 53124, dport: 53 },
+      data: dnsQuery(0x3f2a, 'gregory82gr.github.io'), app: 'dns',
+      meta: { dir: 'out' },
+    }),
+    /* The first TLS message of an HTTPS connection: the ClientHello, after the TCP handshake */
+    hello: () => build({
+      eth: { dst: '02:1a:2b:3c:4d:5e', src: '02:aa:bb:cc:dd:01' },
+      ip: { src: '192.168.1.20', dst: '185.199.108.153', ttl: 64, id: 0x5c1f, df: true },
+      tcp: { sport: 52814, dport: 443, seq: 0x8a3f91c3, ack: 0x5e1a77b4, flags: 0x18, win: 502, options: '0101 080a 3a6f1c6d 7c2e0d91' },
+      data: clientHello('gregory82gr.github.io'), app: 'tls',
       meta: { scale: 7, dir: 'out' },
     }),
   };
@@ -18487,9 +18953,71 @@ const HD_FIELDS = {
     { k: 'win', s: 'Window', n: 'Window', bits: 16, d: 'How many more bytes the sender of this segment can receive right now (flow control). A slow receiver makes it smaller.', why: (v, x) => (x.flag('SYN') ? `Never scaled in a SYN or SYN-ACK (RFC 7323): ${v.toLocaleString('en-US')} bytes${v === 64240 ? ' = 44 × 1,460' : ''}.` : x.meta.scale ? `Multiplied by 2^${x.meta.scale} = ${2 ** x.meta.scale}, as agreed in the handshake: ${(v * 2 ** x.meta.scale).toLocaleString('en-US')} bytes.` : '') },
     { k: 'sum', s: 'Checksum', n: 'Checksum', bits: 16, fmt: 'hex', d: 'Finds damaged segments. Computed over a pseudo-header (both IP addresses, the protocol and the TCP length), the TCP header and the data.', why: (v, x) => (x.tcpOk() ? '✓ Correct for this segment and these IP addresses.' : '✗ Wrong: the receiver would drop this segment.') },
     { k: 'urg', s: 'Urgent pointer', n: 'Urgent pointer', bits: 16, d: 'Only used with URG. Here 0.' },
-    { k: 'opt', s: 'Options', n: 'Options', bits: 0, d: 'Extra settings, most of them only in the SYN and SYN-ACK.' },
+    { k: 'opt', s: 'Options', n: 'Options', bits: 0, v: true, list: (b) => hdOptions(b), d: 'Extra settings, most of them only in the SYN and SYN-ACK.' },
+  ] },
+  udp: { name: 'UDP header (RFC 768)', short: 'UDP', fields: [
+    { k: 'sport', s: 'Source port', n: 'Source port', bits: 16, d: 'The port of the program that sent the datagram. The answer comes back to it.', why: (v) => `${v} is ${portText(v)}.` },
+    { k: 'dport', s: 'Destination port', n: 'Destination port', bits: 16, d: 'The port of the program that must receive it.', why: (v) => `${v} is ${portText(v)}.` },
+    { k: 'len', s: 'Length', n: 'Length', bits: 16, d: 'The length of the whole datagram in bytes: this 8-byte header plus the data.', why: (v) => `${v} = 8 (header) + ${v - 8} (data).` },
+    { k: 'sum', s: 'Checksum', n: 'Checksum', bits: 16, fmt: 'hex', d: 'The same internet checksum as TCP, with the same pseudo-header. In IPv4 it may be 0, meaning “not computed”; in IPv6 it is required.', why: (v, x) => (v === 0 ? 'Not computed.' : x.udpOk() ? '✓ Correct for this datagram and these IP addresses.' : '✗ Wrong: the receiver would drop it.') },
+  ] },
+  dns: { name: 'DNS message (RFC 1035)', short: 'DNS', fields: [
+    { k: 'id', s: 'ID', n: 'Transaction ID', bits: 16, fmt: 'hex', d: 'A random number. The answer must carry the same one, and arrive on the same random source port; together they make forged answers hard to slip in.' },
+    { k: 'qr', s: 'QR', n: 'QR · query or response', bits: 1, d: '0 for a question, 1 for an answer.' },
+    { k: 'op', s: 'Opcode', n: 'Opcode', bits: 4, d: 'The kind of question. 0 is a normal query.' },
+    { k: 'aa', s: 'AA', n: 'AA · authoritative answer', bits: 1, d: 'Set in answers that come straight from the authoritative server, not from a cache.' },
+    { k: 'tc', s: 'TC', n: 'TC · truncated', bits: 1, d: 'The answer did not fit in the UDP datagram. The client asks again over TCP.' },
+    { k: 'rd', s: 'RD', n: 'RD · recursion desired', bits: 1, d: '1: “please find the whole answer for me”. Your laptop always asks its resolver like this.', why: (v) => (v ? 'On: the resolver will walk the tree for us.' : '') },
+    { k: 'ra', s: 'RA', n: 'RA · recursion available', bits: 1, d: 'Set by a server in its answer if it can do recursion.' },
+    { k: 'z', s: 'Z', n: 'Z · reserved', bits: 1, d: 'Must be 0.' },
+    { k: 'ad', s: 'AD', n: 'AD · authentic data', bits: 1, d: 'DNSSEC: the resolver checked the signatures (RFC 4035).' },
+    { k: 'cd', s: 'CD', n: 'CD · checking disabled', bits: 1, d: 'DNSSEC: “do not check signatures for me”.' },
+    { k: 'rcode', s: 'RCODE', n: 'Response code', bits: 4, d: '0 no error, 2 server failure, 3 no such name (NXDOMAIN).' },
+    { k: 'qd', s: 'Questions', n: 'Question count', bits: 16, d: 'How many questions follow. Always 1 in practice.' },
+    { k: 'an', s: 'Answers', n: 'Answer count', bits: 16, d: 'How many answer records follow. 0 in a question.' },
+    { k: 'ns', s: 'Authority', n: 'Authority count', bits: 16, d: 'NS records, for example in a referral from a root server.' },
+    { k: 'ar', s: 'Additional', n: 'Additional count', bits: 16, d: 'Extra records, such as the addresses of those name servers (glue).' },
+    { k: 'qname', s: 'Name', n: 'Question name', bits: 0, v: true, fmt: 'dnsname', d: 'The name, as labels: a length byte, then the letters. A 0 byte ends it. No dots are sent.', why: (v) => `Sent as ${v.split('.').map((l) => `${l.length} “${l}”`).join(', ')}, 0.` },
+    { k: 'qtype', s: 'Type', n: 'Question type', bits: 16, d: '1 = A (IPv4 address), 28 = AAAA (IPv6), 5 = CNAME, 15 = MX, 65 = HTTPS.', why: (v) => (v === 1 ? '1: an A record, an IPv4 address.' : '') },
+    { k: 'qclass', s: 'Class', n: 'Question class', bits: 16, d: '1 = IN, the internet. The other classes are history.' },
+  ] },
+  tls: { name: 'TLS record and ClientHello (RFC 8446)', short: 'TLS', fields: [
+    { k: 'ctype', s: 'Content type', n: 'Record content type', bits: 8, d: 'What the record carries: 22 handshake, 23 application data, 21 alert, 20 change cipher spec.', why: (v) => (v === 22 ? '22: a handshake message, in the clear.' : '') },
+    { k: 'rver', s: 'Version', n: 'Record version', bits: 16, fmt: 'hex', d: 'A frozen “legacy” value. 0x0301 (TLS 1.0) in the first record, so old middleboxes do not choke. The real version is agreed in an extension.' },
+    { k: 'rlen', s: 'Length', n: 'Record length', bits: 16, d: 'The bytes that follow in this record. At most 2<sup>14</sup> = 16,384 (plus a little for encryption).' },
+    { k: 'htype', s: 'Type', n: 'Handshake type', bits: 8, d: '1 ClientHello, 2 ServerHello, 11 Certificate, 15 CertificateVerify, 20 Finished.', why: (v) => (v === 1 ? '1: ClientHello, the first message of the handshake.' : '') },
+    { k: 'hlen', s: 'Handshake length', n: 'Handshake length', bits: 24, d: 'The length of the ClientHello itself, in 3 bytes.' },
+    { k: 'cver', s: 'Legacy version', n: 'Legacy version', bits: 16, fmt: 'hex', d: 'Always 0x0303 (“TLS 1.2”) in TLS 1.3, for the same reason. The “supported versions” extension says 1.3.' },
+    { k: 'rand', s: 'Random', n: 'Client random', bits: 256, fmt: 'hexbytes', d: '32 fresh random bytes. Both randoms go into the key schedule, so every connection gets different keys.' },
+    { k: 'rest', s: 'Session ID, cipher suites, extensions', n: 'The rest of the ClientHello', bits: 0, v: true, list: (b) => hdHello(b), d: 'Everything the client offers. The server picks one of each and answers with a ServerHello. All of this is sent <b>in the clear</b>; only what comes after the ServerHello is encrypted.' },
   ] },
 };
+/* The rest of a ClientHello, in words */
+function hdHello(b) {
+  const u16 = (i) => b[i] * 256 + b[i + 1];
+  const out = [];
+  let i = 0;
+  out.push(`<b>Legacy session ID</b> (${b[i]} bytes): random. TLS 1.3 does not need it; it is there so middleboxes see a familiar TLS 1.2 shape.`);
+  i += 1 + b[i];
+  const cs = u16(i); const names = { 0x1301: 'TLS_AES_128_GCM_SHA256', 0x1302: 'TLS_AES_256_GCM_SHA384', 0x1303: 'TLS_CHACHA20_POLY1305_SHA256' };
+  const suites = []; for (let k = 0; k < cs; k += 2) suites.push(names[u16(i + 2 + k)] || '0x' + u16(i + 2 + k).toString(16));
+  out.push(`<b>Cipher suites</b>: ${suites.join(', ')}. In TLS 1.3 a suite names only the encryption and the hash; the key exchange is separate.`);
+  i += 2 + cs;
+  out.push('<b>Compression</b>: none (compression inside TLS made the CRIME attack possible, so it is gone).');
+  i += 1 + b[i];
+  const end = i + 2 + u16(i); i += 2;
+  const EXT = {
+    0x0000: (d) => `<b>server_name</b> (SNI): <code>${String.fromCharCode(...d.slice(5))}</code>. Tells the server which site you want, because one IP address serves many sites. It is <b>visible</b> on the network; Encrypted Client Hello (ECH) hides it.`,
+    0x000a: () => '<b>supported_groups</b>: x25519, secp256r1: the curves for the key exchange.',
+    0x000d: () => '<b>signature_algorithms</b>: which signatures the client can check on the certificate and the handshake (ECDSA, RSA-PSS, …).',
+    0x0010: () => '<b>ALPN</b>: <code>h2</code>, <code>http/1.1</code>. The application protocol is agreed inside the handshake, with no extra round trip.',
+    0x002b: () => '<b>supported_versions</b>: TLS 1.3, TLS 1.2. This is where the real version is negotiated.',
+    0x002d: () => '<b>psk_key_exchange_modes</b>: how a resumed session may make new keys.',
+    0x0033: (d) => `<b>key_share</b>: an X25519 public key (${d.length - 6} bytes). Sending it now, before the server answers, is what makes TLS 1.3 take one round trip instead of two.`,
+  };
+  while (i < end) { const t = u16(i), l = u16(i + 2); out.push(EXT[t] ? EXT[t](b.slice(i + 4, i + 4 + l)) : `Extension ${t} (${l} bytes)`); i += 4 + l; }
+  return out;
+}
 
 /* Read n bits (up to 32) from a bit position */
 function hdBits(bytes, start, n) {
@@ -18533,11 +19061,12 @@ function mountHeader(el, b) {
   x.layerOf = (k) => x.layers.find((l) => l.key === k);
   const ip = () => x.layerOf('ipv4').start;
   x.tcpOk = () => { const t = x.layerOf('tcp'); const seg = x.bytes.slice(t.start); const src = x.bytes.slice(ip() + 12, ip() + 16), dst = x.bytes.slice(ip() + 16, ip() + 20); return NET.tcpChecksum(seg, src, dst) === hdBits(x.bytes, (t.start + 16) * 8, 16); };
+  x.udpOk = () => { const t = x.layerOf('udp'); const seg = x.bytes.slice(t.start); const src = x.bytes.slice(ip() + 12, ip() + 16), dst = x.bytes.slice(ip() + 16, ip() + 20); return NET.tcpChecksum(seg, src, dst, 17) === hdBits(x.bytes, (t.start + 6) * 8, 16); };
   let cur = x.layerOf(b.show || 'tcp') ? (b.show || 'tcp') : x.layers[0].key;
   let sel = null;
   let W = 32;
   const uid = 'hd' + Math.random().toString(36).slice(2, 8);
-  const COL = { eth: 'link', ipv4: 'inet', tcp: 'trans', http: 'app' };
+  const COL = { eth: 'link', ipv4: 'inet', tcp: 'trans', udp: 'udp', http: 'app', dns: 'dns', tls: 'tls' };
   el.innerHTML = `<div class="hd-head"><span class="hd-title">🔬 ${esc(b.title || 'Inside a real frame')}</span><span class="hd-size">${x.bytes.length} bytes on the wire</span></div>
     <div class="hd-bar" role="tablist" aria-label="Layers of this frame, outside first">${x.layers.map((l) => `<button role="tab" type="button" class="hd-tab c-${COL[l.key]}" id="${uid}-t-${l.key}" data-k="${l.key}" aria-controls="${uid}-p" style="flex-grow:${l.len}"><b>${l.key === 'http' ? 'HTTP data' : HD_FIELDS[l.key].short}</b><small>${l.len} B</small></button>`).join('')}</div>
     <div class="hd-panel" id="${uid}-p" role="tabpanel"></div>
@@ -18548,10 +19077,11 @@ function mountHeader(el, b) {
 
   const fieldsOf = (k) => {
     const l = x.layerOf(k);
+    const fixed = HD_FIELDS[k].fields.reduce((n, f) => n + (f.v ? 0 : f.bits), 0);
     let pos = 0;
     return HD_FIELDS[k].fields.map((f) => {
       let bits = f.bits;
-      if (f.k === 'opt') bits = (l.len - 20) * 8;
+      if (f.v) bits = l.len * 8 - fixed; /* the one field whose size depends on the packet */
       const o = { ...f, bits, bit: l.start * 8 + pos };
       pos += bits;
       return o;
@@ -18561,7 +19091,9 @@ function mountHeader(el, b) {
     const B = x.bytes;
     if (f.fmt === 'mac') return B.slice(f.bit / 8, f.bit / 8 + 6).map((v) => v.toString(16).padStart(2, '0')).join(':');
     if (f.fmt === 'ip') return B.slice(f.bit / 8, f.bit / 8 + 4).join('.');
-    if (f.k === 'opt') return null;
+    if (f.list) return null;
+    if (f.fmt === 'hexbytes') return B.slice(f.bit / 8, f.bit / 8 + f.bits / 8).map((v) => v.toString(16).padStart(2, '0')).join('');
+    if (f.fmt === 'dnsname') { const n = []; let i = f.bit / 8; while (B[i]) { n.push(String.fromCharCode(...B.slice(i + 1, i + 1 + B[i]))); i += 1 + B[i]; } return n.join('.'); }
     return hdBits(B, f.bit, f.bits);
   };
   const show = (f, v) => {
@@ -18604,7 +19136,7 @@ function mountHeader(el, b) {
       for (const p of r) {
         const v = valueOf(p.f);
         const label = p.f.flag ? p.f.s : p.f.s + (p.cont ? ' (cont.)' : '');
-        const val = p.f.k === 'opt' ? `${(p.f.bits / 8)} bytes` : p.f.flag || (p.f.bits < 8 && p.f.fmt !== 'hex') ? String(v) : p.take < 6 ? '' : show(p.f, v);
+        const val = p.f.list ? `${(p.f.bits / 8)} bytes` : p.f.fmt === 'hexbytes' ? (p.first ? `${p.f.bits / 8} bytes` : '') : p.f.flag || (p.f.bits < 8 && p.f.fmt !== 'hex') ? String(v) : p.take < 6 ? '' : show(p.f, v);
         const cls = `hd-f c-${COL[cur]}${p.f.flag ? ' flag' : ''}${p.f.flag && v ? ' on' : ''}${sel === p.f.k ? ' sel' : ''}`;
         html += p.first
           ? `<button type="button" class="${cls}" style="grid-column:span ${p.take}" data-f="${p.f.k}" aria-pressed="${sel === p.f.k}">${p.f.flag ? `<span class="hd-n" aria-hidden="true">${esc(label)}</span><span class="sr-only">${esc(p.f.k)} flag </span>` : `<span class="hd-n">${esc(label)}</span>`}${val !== '' ? `<span class="hd-v">${esc(val)}</span>` : ''}<span class="sr-only">, ${p.f.bits} bit${p.f.bits > 1 ? 's' : ''}</span></button>`
@@ -18613,22 +19145,29 @@ function mountHeader(el, b) {
       html += '</div>';
     });
     html += '</div>';
-    panel.innerHTML = `<p class="hd-cap">${HD_FIELDS[cur].name}: ${l.len} bytes, drawn ${W} bits per row, as in the RFC. Tap a field.</p>` + html;
+    panel.innerHTML = `<p class="hd-cap">${HD_FIELDS[cur].name}: ${l.len} bytes, drawn ${W} bits per row, as in the RFCs. Tap a field.</p>` + html;
     panel.querySelectorAll('[data-f]').forEach((n) => n.addEventListener('click', () => { sel = n.dataset.f; drawPanel(); const btn = panel.querySelector(`button[data-f="${sel}"]`); if (btn && n !== btn) btn.focus(); }));
     drawInfo(); drawHex();
   }
   function drawInfo() {
     if (!sel || cur === 'http') {
-      info.innerHTML = cur === 'http' ? '' : `<p class="hd-hint">${cur === 'eth' ? 'On the wire the network card also sends a preamble before the frame and a 4-byte checksum (FCS, a CRC-32) after it. Captures usually do not show them. On Wi-Fi the frame is an 802.11 frame; the card turns it into this form for you.' : cur === 'ipv4' ? 'Routers read this header, and only this header, to move the packet one hop closer.' : 'Only the two computers at the ends read this header. Routers on the way do not look inside it.'}</p>`;
+      const HINT = {
+        eth: 'On the wire the network card also sends a preamble before the frame and a 4-byte checksum (FCS, a CRC-32) after it. Captures usually do not show them. On Wi-Fi the frame is an 802.11 frame; the card turns it into this form for you.',
+        ipv4: 'Routers read this header, and only this header, to move the packet one hop closer.',
+        udp: 'Four fields, 8 bytes, and that is all: no connection, no numbering, no resending. Whatever the application needs on top, it must do itself.',
+        dns: 'The whole question fits in one small datagram. The answer repeats the question and adds the records.',
+        tls: 'The first record of every HTTPS connection. Everything here is readable by anyone on the path; the keys for the rest are made from the key shares.',
+      };
+      info.innerHTML = cur === 'http' ? '' : `<p class="hd-hint">${HINT[cur] || 'Only the two computers at the ends read this header. Routers on the way do not look inside it.'}</p>`;
       return;
     }
     const f = fieldsOf(cur).find((q) => q.k === sel);
     const v = valueOf(f);
     const byteA = Math.floor(f.bit / 8) - x.layerOf(cur).start, byteB = Math.floor((f.bit + f.bits - 1) / 8) - x.layerOf(cur).start;
     const extra = f.why ? f.why(v, { ...x, l: x.layerOf(cur) }) : '';
-    const opts = f.k === 'opt' ? `<ul class="hd-opts">${hdOptions(x.bytes.slice(f.bit / 8, f.bit / 8 + f.bits / 8)).map((o) => `<li>${o}</li>`).join('')}</ul>` : '';
-    info.innerHTML = `<h3>${esc(f.n)} <span>${f.bits} bit${f.bits > 1 ? 's' : ''} · byte${byteA === byteB ? ` ${byteA}` : `s ${byteA}–${byteB}`} of the ${HD_FIELDS[cur].short} header</span></h3>
-      ${v !== null ? `<p class="hd-val">Value: <b>${esc(show(f, v))}</b></p>` : ''}<p>${f.d}</p>${extra ? `<p class="hd-why">${extra}</p>` : ''}${opts}`;
+    const opts = f.list ? `<ul class="hd-opts">${f.list(x.bytes.slice(f.bit / 8, f.bit / 8 + f.bits / 8)).map((o) => `<li>${o}</li>`).join('')}</ul>` : '';
+    info.innerHTML = `<h3>${esc(f.n)} <span>${f.bits} bit${f.bits > 1 ? 's' : ''} · byte${byteA === byteB ? ` ${byteA}` : `s ${byteA}–${byteB}`} of the ${HD_FIELDS[cur].short} ${cur === 'dns' || cur === 'tls' ? 'message' : 'header'}</span></h3>
+      ${v !== null ? `<p class="hd-val">Value: <b${f.fmt === 'hexbytes' ? ' class="hd-long"' : ''}>${esc(show(f, v))}</b></p>` : ''}<p>${f.d}</p>${extra ? `<p class="hd-why">${extra}</p>` : ''}${opts}`;
   }
   function drawHex() {
     const per = W === 32 ? 16 : 8;
@@ -18734,7 +19273,7 @@ function nmRoute(a, b) {
   for (let n = b; n != null; n = prev[n]) path.unshift(n);
   return path;
 }
-const NM_COLORS = { app: { HTTP: '#f2b233', DNS: '#20b2a2', TLS: '#e0529c', ICMP: '#ef5350' }, TCP: '#3d7bf0', UDP: '#f07b3d', ip: '#2fa86b', eth: '#8e6cef' };
+const NM_COLORS = { app: { HTTP: '#f2b233', DNS: '#20b2a2', TLS: '#e0529c', QUIC: '#e0529c', ICMP: '#ef5350' }, TCP: '#3d7bf0', UDP: '#f07b3d', ip: '#2fa86b', eth: '#8e6cef' };
 const NM_LAYER_Y = { link: 0.35, internet: 1.05, transport: 1.75, application: 2.45 };
 const NM_FRONT = 1.0; /* packets travel just in front of the towers, so they are always visible */
 
@@ -18852,6 +19391,62 @@ const NM_SCENES = {
       { local: 'c', label: 'Two windows', text: 'This is <b>flow control</b>: the receiver’s window protects the <b>receiver</b>. The <b>congestion window</b> protects the <b>network</b>. The sender may have in flight only the smaller of the two.' },
     ] };
   },
+  quic: () => {
+    const up = (len, label, text, app, note) => ({ from: 'c', to: 's', ttl: 64, label, text, tr: { p: 'UDP', sport: 58211, dport: 443, len, note }, app: { name: 'QUIC', text: app } });
+    const down = (len, label, text, app, note) => ({ from: 's', to: 'c', ttl: 64, label, text, tr: { p: 'UDP', sport: 443, dport: 58211, len, note }, app: { name: 'QUIC', text: app } });
+    return { lanes: ['c', 's'], events: [
+      { local: 'c', label: 'HTTP/3 is possible', text: 'A server says that it speaks <b>HTTP/3 over QUIC</b> with the header <code>Alt-Svc: h3=":443"</code> in an earlier answer, or with a DNS <b>HTTPS record</b> before the first visit. Many large sites do. Here we pretend GitHub Pages is one of them; for any real site, the Protocol column of DevTools shows <code>h3</code> when it is used.' },
+      up(1252, 'Initial · ClientHello', 'The first QUIC packet carries the TLS 1.3 <b>ClientHello</b> inside a CRYPTO frame: the transport and the encryption handshakes are one. It is padded to at least <b>1,200 bytes</b> (RFC 9000), so the server can tell that the path carries big packets, and so a forged source address cannot make the server send far more than it got.',
+        'Initial packet · CRYPTO frame: TLS ClientHello (key share, ALPN h3, transport parameters) · PADDING. Protected with keys made from the connection ID, which anyone on the path can compute: not secret.',
+        'Inside it, a QUIC long-header packet: version 1, a fresh random connection ID, packet number 0.'),
+      down(1200, 'Initial + Handshake', 'The server answers with two QUIC packets in one datagram: an <b>Initial</b> with the ServerHello (its key share), and a <b>Handshake</b> packet, already encrypted with the new keys, with the start of its certificate. Until it knows the client is real, it may send at most <b>3 times</b> what it received.',
+        'Initial: ServerHello · Handshake: EncryptedExtensions, Certificate (part 1), encrypted', 'Two QUIC packets coalesced in one UDP datagram.'),
+      down(1150, 'Handshake · certificate', 'The rest of the certificate chain, <b>CertificateVerify</b> (proof that it holds the private key) and <b>Finished</b>.',
+        'Handshake: Certificate (part 2), CertificateVerify, Finished, encrypted', 'A Handshake packet: encrypted, with its own packet numbers.'),
+      up(260, 'Finished + GET', 'One round trip after the start, the client sends its <b>Finished</b> and, in the same datagram, the HTTP/3 request on stream 0. With TCP and TLS 1.3 the request would leave one round trip later; with TLS 1.2, two.',
+        'Handshake: Finished · 1-RTT: HTTP/3 HEADERS on stream 0: GET /CssSchool/ (encrypted)', 'A Handshake packet and a short-header 1-RTT packet in one datagram.'),
+      down(1252, 'HEADERS 200 + DATA', 'The answer starts: <b>HANDSHAKE_DONE</b>, then the HTTP/3 response on stream 0. Each stream is delivered on its own, so a lost packet of one file never holds back another file.',
+        '1-RTT: HANDSHAKE_DONE · HTTP/3 HEADERS 200 · DATA (the page, part 1), encrypted', 'A short-header packet: only a few bytes of header, almost everything encrypted, even the packet number.'),
+      up(42, 'ACK frame', 'QUIC acknowledges with <b>ACK frames</b> that list ranges of packet numbers, like SACK. A packet number is never reused: a retransmitted frame travels in a <b>new</b> packet with a new number, so the sender always knows which copy was acknowledged.',
+        '1-RTT: ACK frame (packets 0–1 received), encrypted', 'Even the acknowledgments are encrypted.'),
+      { local: 'c', label: 'Connection migration', text: 'The connection is named by its <b>connection IDs</b>, not by the 4-tuple. When your phone moves from Wi-Fi to 5G, its address and port change, but the connection goes on. A TCP connection would break.' },
+      { local: 'c', label: 'Next time: 0-RTT', text: 'The server also sent a session ticket. On the next visit the client can send its request <b>in the very first datagram</b> (0-RTT). That data could be replayed by an attacker, so browsers use it only for safe requests such as GET.' },
+    ] };
+  },
+  tls: () => {
+    const c = (seq, ack, flags, len, o = {}) => ({ from: 'c', to: 's', ttl: 64, tr: { p: 'TCP', sport: 52814, dport: 443, seq, ack, flags, len, ...(o.tr || {}) }, ...o });
+    const s = (seq, ack, flags, len, o = {}) => ({ from: 's', to: 'c', ttl: 64, tr: { p: 'TCP', sport: 443, dport: 52814, seq, ack, flags, len, ...(o.tr || {}) }, ...o });
+    return { lanes: ['c', 's'], events: [
+      c(0, null, ['SYN'], 0, { label: 'SYN', text: 'First the TCP handshake of chapter 85: one round trip before any TLS byte.' }),
+      s(0, 1, ['SYN', 'ACK'], 0, { label: 'SYN-ACK', text: 'The server accepts.' }),
+      c(1, 1, ['ACK'], 0, { label: 'ACK', text: 'The connection is open. Now TLS starts.' }),
+      c(1, 1, ['PSH', 'ACK'], 517, { label: 'ClientHello', text: 'The <b>ClientHello</b>: the versions, cipher suites and extensions the browser supports, the name of the site (<b>SNI</b>), the application protocols (<b>ALPN</b>: h2, http/1.1) and, already, a <b>key share</b>: an X25519 public key. Everything here is in the clear.', app: { name: 'TLS', text: 'Handshake: ClientHello · SNI gregory82gr.github.io · ALPN h2, http/1.1 · key_share x25519 (in the clear)' } }),
+      s(1, 518, ['ACK'], 1460, { label: 'ServerHello + encrypted…', text: 'The <b>ServerHello</b> picks TLS 1.3, a cipher suite and the server’s own key share. Now <b>both sides can compute the same secret</b> from the two key shares (Diffie-Hellman), and everything after this message is <b>encrypted</b>: EncryptedExtensions (ALPN: h2) and the start of the certificate.', app: { name: 'TLS', text: 'ServerHello (key_share) in the clear · then EncryptedExtensions, Certificate…, encrypted' } }),
+      s(1461, 518, ['PSH', 'ACK'], 1300, { label: 'Certificate, Verify, Finished', text: 'The rest of the <b>certificate chain</b>, then <b>CertificateVerify</b>: a signature over the whole handshake so far, made with the certificate’s private key, and <b>Finished</b>: a MAC that proves nobody changed any handshake message.', app: { name: 'TLS', text: '…Certificate (chain), CertificateVerify, Finished, encrypted' } }),
+      { local: 'c', label: 'Check the certificate', text: 'The browser checks: the certificate names <code>*.github.io</code>, which covers <code>gregory82gr.github.io</code>; it is inside its dates; each certificate is signed by the next one, up to a <b>root</b> that the browser or the operating system trusts; it is not revoked; and the CertificateVerify signature is right. Only then is the server really GitHub.' },
+      c(518, 2761, ['PSH', 'ACK'], 240, { label: 'Finished + GET', text: 'The client sends its own <b>Finished</b> and, right behind it, the first HTTP/2 frames: the request. One round trip of TLS 1.3 after the TCP handshake.', app: { name: 'TLS', text: 'Finished · HTTP/2 SETTINGS, HEADERS: GET /CssSchool/ (encrypted)' } }),
+      s(2761, 758, ['PSH', 'ACK'], 1460, { label: 'HEADERS 200 + DATA', text: 'The answer, encrypted. The server also sends a <b>NewSessionTicket</b>, so a later connection can skip the certificate (resumption).', app: { name: 'TLS', text: 'NewSessionTicket · HTTP/2 HEADERS 200, DATA (the page), encrypted' } }),
+      { local: 'c', label: 'Forward secrecy', text: 'The keys came from <b>ephemeral</b> key shares that both sides now throw away. Even if the server’s private key is stolen next year, nobody can decrypt a recording of this connection: that is <b>forward secrecy</b>. TLS 1.3 has no other way to make keys.' },
+    ] };
+  },
+  h2: () => {
+    const s = (seq, len, label, text, app) => ({ from: 's', to: 'c', ttl: 64, label, text, tr: { p: 'TCP', sport: 443, dport: 52814, seq, ack: 240, flags: len < 1460 ? ['PSH', 'ACK'] : ['ACK'], len }, app: { name: 'TLS', text: app } });
+    return { lanes: ['c', 's'], events: [
+      { local: 'c', label: 'One connection', text: 'The TLS connection from chapter 88 is open and ALPN chose <b>h2</b>. The browser needs three files: the page, its CSS and a photo.' },
+      { from: 'c', to: 's', ttl: 64, label: 'HEADERS 1, 3, 5', text: 'Three requests leave <b>in one segment</b>, as three HEADERS frames on streams 1, 3 and 5. Client streams have odd numbers. The headers are compressed with HPACK, so repeated headers cost a byte or two.', tr: { p: 'TCP', sport: 52814, dport: 443, seq: 1, ack: 1, flags: ['PSH', 'ACK'], len: 239 }, app: { name: 'TLS', text: 'HTTP/2 HEADERS stream 1 GET / · HEADERS stream 3 GET /style.css · HEADERS stream 5 GET /harbour.jpg (encrypted)' } },
+      s(1, 1460, 'DATA 3 (end) + DATA 1', 'The server mixes the answers. The small CSS is complete in the first segment (END_STREAM); the page starts behind it.', 'HEADERS + DATA stream 3 (style.css, END_STREAM) · HEADERS + DATA stream 1 (page, part 1), encrypted'),
+      s(1461, 1460, 'DATA 5', 'The photo starts on stream 5, in the same connection.', 'HEADERS + DATA stream 5 (harbour.jpg, part 1), encrypted'),
+      s(2921, 1460, 'DATA 1 (end)', 'The rest of the page, so the browser can start to lay it out.', 'DATA stream 1 (page, end), encrypted'),
+      s(4381, 1100, 'DATA 5 (end)', 'The rest of the photo.', 'DATA stream 5 (harbour.jpg, end), encrypted'),
+      { local: 'c', label: 'And with HTTP/1.1?', text: 'HTTP/1.1 sends <b>one request at a time</b> per connection, so browsers open up to 6 connections per site, each with its own handshakes and slow start. HTTP/2 needs one. But all its streams share one TCP byte stream: one lost segment stops all three. That is why HTTP/3 moved to QUIC.' },
+    ] };
+  },
+  revisit: () => ({ lanes: ['c', 's'], events: [
+    { local: 'c', label: 'A day later', text: 'You open Web School again. Its <b>service worker</b> starts before any network traffic. For the page itself it asks the network first, so you always get the newest lessons; images, scripts and three.js come straight from its cache: <b>no packets at all</b>.' },
+    { from: 'c', to: 's', ttl: 64, label: 'GET + If-None-Match', text: 'The browser has yesterday’s copy, with its <b>ETag</b>, a fingerprint of that version. It asks: “send the page only if it has changed”. The TLS session is resumed with yesterday’s ticket, so no certificate this time.', tr: { p: 'TCP', sport: 52906, dport: 443, seq: 1, ack: 1, flags: ['PSH', 'ACK'], len: 132 }, app: { name: 'TLS', text: 'HTTP/2 HEADERS: GET /CssSchool/ · if-none-match: "69611c2e-2f1a4" (encrypted)' } },
+    { from: 's', to: 'c', ttl: 64, label: '304 Not Modified', text: 'Nothing changed, so the server answers <b>304 Not Modified</b>: a few dozen bytes instead of the whole page. The browser uses its copy.', tr: { p: 'TCP', sport: 443, dport: 52906, seq: 1, ack: 133, flags: ['PSH', 'ACK'], len: 61 }, app: { name: 'TLS', text: 'HTTP/2 HEADERS: :status 304 · etag: "69611c2e-2f1a4" · cache-control: max-age=600 (encrypted)' } },
+    { local: 'c', label: 'Two small packets', text: 'Yesterday the first visit took dozens of packets: DNS, TCP, TLS, the page and every file. Today: one small question and one small answer, and the rest from caches. The fastest packet is the one that is never sent.' },
+  ] }),
   layers: () => ({ lanes: ['c', 's'], layers: true, events: [
     { local: 'c', label: 'An open connection', text: 'The browser already has a TCP connection to port <b>80</b> (plain HTTP, no encryption), so we can read everything. Turn on <b>Show the layers</b> to watch every layer at work, and press Step or Play.' },
     { from: 'c', to: 's', ttl: 64, label: 'GET /CssSchool/', text: 'One HTTP request goes down the layers of the laptop, across three routers, and up the layers of the server.', tr: { p: 'TCP', sport: 52816, dport: 80, seq: 1, ack: 1, flags: ['PSH', 'ACK'], len: 101 }, app: { name: 'HTTP', text: 'GET /CssSchool/ HTTP/1.1, Host: gregory82gr.github.io (101 bytes)' } },
@@ -18872,7 +19467,7 @@ function nmPacket(e) {
 const nmName = (k) => NM_NODES[k].name;
 const nmFlags = (f) => f.join(', ');
 const nmTrText = (t) => (t.p === 'UDP'
-  ? `UDP adds an 8-byte header: port ${t.sport} → ${t.dport}, length and checksum. No connection, no sequence numbers.`
+  ? `UDP adds an 8-byte header: port ${t.sport} → ${t.dport}, length and checksum.${t.note ? ' ' + t.note : ' No connection, no sequence numbers.'}`
   : `TCP adds its header: port ${t.sport} → ${t.dport}, seq ${t.seq}${t.ack !== null ? `, ack ${t.ack}` : ''}, flags ${nmFlags(t.flags)}${t.win !== undefined ? `, window ${t.win.toLocaleString('en-US')}` : ''}${t.opts ? `, options ${t.opts}` : ''}${t.sack ? `, SACK ${t.sack}` : ''}.`);
 /* Where a packet ends early: a router whose queue is full (e.drop), or the router where the TTL reaches 0 */
 function nmFate(e) {
@@ -18973,7 +19568,7 @@ function nmPacketHTML(pk, shells) {
   if (shells.ip) h += row('c-inet', 'Internet · IPv4', `${pk.ip.src} → ${pk.ip.dst}<br><small>TTL ${pk.ip.ttl} · protocol ${pk.ip.proto} (${t.p})</small>`);
   if (t.p === 'ICMP' && shells.core) h += row('c-icmp', 'Internet · ICMP', `type ${t.type} · code ${t.code}<br><small>${esc(t.name)}</small>`);
   if (shells.tr && t.p !== 'ICMP') h += row(t.p === 'UDP' ? 'c-udp' : 'c-trans', `Transport · ${t.p}`, `port ${t.sport} → ${t.dport}${t.p === 'TCP' ? `<br><small>seq ${t.seq}${t.ack !== null ? ` · ack ${t.ack}` : ''} · ${nmFlags(t.flags)}${t.win !== undefined ? ` · window ${t.win.toLocaleString('en-US')}` : ''} · ${t.len} data bytes${t.opts ? ` · ${t.opts}` : ''}${t.sack ? ` · SACK ${t.sack}` : ''}</small>` : `<br><small>${t.len} bytes of data</small>`}`);
-  if (shells.core && pk.app) h += row(pk.app.name === 'TLS' ? 'c-tls' : pk.app.name === 'DNS' ? 'c-dns' : 'c-app', `Application · ${pk.app.name}`, esc(pk.app.text) + (pk.app.name === 'TLS' && /encrypted/.test(pk.app.text) ? '<br><small>Only the two ends can read this.</small>' : ''));
+  if (shells.core && pk.app) h += row(pk.app.name === 'TLS' || pk.app.name === 'QUIC' ? 'c-tls' : pk.app.name === 'DNS' ? 'c-dns' : 'c-app', `Application · ${pk.app.name}`, esc(pk.app.text) + (/encrypted/.test(pk.app.text) ? '<br><small>Only the two ends can read this.</small>' : ''));
   if (shells.tr && !pk.app && t.p === 'TCP') h += row('c-none', 'Application', '<small>No data: TCP itself made this segment.</small>');
   if (h === '<dl>') return '<p class="nm-empty">Delivered: every layer read its own header and took it off.</p>';
   return h + '</dl>';
@@ -19361,7 +19956,7 @@ function mountNetModel(el, b) {
       const fate = nmFate(e);
       let z = pos(e.to);
       if (fate) z = pos(fate.at) >= 0 ? pos(fate.at) : (a + z) / 2;
-      const kind = e.tr.p === 'ICMP' ? 'icmp' : e.app && e.app.name === 'TLS' ? 'tls' : e.app && e.app.name === 'DNS' ? 'dns' : e.tr.p === 'UDP' ? 'udp' : 'tcp';
+      const kind = e.tr.p === 'ICMP' ? 'icmp' : e.app && (e.app.name === 'TLS' || e.app.name === 'QUIC') ? 'tls' : e.app && e.app.name === 'DNS' ? 'dns' : e.tr.p === 'UDP' ? 'udp' : 'tcp';
       h += `<li class="ld-row ${kind}${fate ? ' lost' : ''}${i === P.i ? ' cur' : ''}" style="--a:${Math.min(a, z)};--b:${Math.max(a, z)}"><span class="ld-arrow ${z > a ? 'r' : 'l'}">${fate ? '<span class="ld-x" aria-hidden="true">✕</span>' : ''}</span><span class="ld-label"><span class="sr-only">${esc(who(e.from))} to ${esc(who(e.to))}${fate ? `, lost at ${esc(who(fate.at))}` : ''}: </span>${esc(e.label)}</span></li>`;
     }
     h += '</ol></div>';
@@ -19548,6 +20143,165 @@ function mountCwnd(el, b) {
   CLEANUP.push(() => ro.disconnect());
 }
 
+/* ---------- Head-of-line blocking: HTTP/2 over TCP and HTTP/3 over QUIC, side by side ---------- */
+const HOL_STREAMS = { p: 'the page', c: 'the CSS', f: 'the photo' };
+const HOL_ORDER = ['p', 'c', 'f', 'p', 'c', 'f', 'p', 'f', 'f'];
+/* When each packet arrives (ms). A lost packet is sent again after three duplicate ACKs, or after a 200 ms timeout. */
+function holArrivals(n, lost, rtt, gap = 2) {
+  const arr = Array.from({ length: n }, (_, i) => rtt / 2 + i * gap);
+  let how = null;
+  if (lost >= 0) {
+    if (lost + 3 < n) { arr[lost] = arr[lost + 3] + rtt / 2 + rtt / 2; how = 'dupacks'; }
+    else { arr[lost] = lost * gap + Math.max(200, 2 * rtt) + rtt / 2; how = 'timeout'; }
+  }
+  return { arr, how };
+}
+/* When each stream can be given to the browser: TCP keeps one order for all bytes; QUIC one order per stream */
+function holFinish(arr, streams, mode) {
+  const done = {}, upTo = {};
+  let all = 0;
+  arr.forEach((t, i) => {
+    const s = streams[i];
+    all = Math.max(all, t);
+    upTo[s] = Math.max(upTo[s] || 0, t);
+    done[s] = mode === 'tcp' ? all : upTo[s];
+  });
+  return done;
+}
+function mountHol(el, b) {
+  const n = HOL_ORDER.length;
+  el.innerHTML = `<div class="cw-head"><span class="hd-title">🚦 ${esc(b.title || 'One lost packet, two protocols')}</span></div>
+    <div class="cw-bar">
+      <label class="nm-opt">Lose <select class="hol-lost"><option value="-1">no packet</option>${HOL_ORDER.map((k, i) => `<option value="${i}"${i === 0 ? ' selected' : ''}>packet ${i + 1} (${HOL_STREAMS[k]})</option>`).join('')}</select></label>
+      <label class="nm-opt">Round trip <select class="hol-rtt"><option value="20">20 ms</option><option value="40" selected>40 ms</option><option value="100">100 ms</option></select></label>
+    </div>
+    <div class="cw-chart"></div>
+    <ul class="cw-key hol-key"><li><i class="hol-p"></i>the page</li><li><i class="hol-c"></i>the CSS</li><li><i class="hol-f"></i>the photo</li><li>■ a packet arrives · ✕ lost · ▮ ready for the browser</li></ul>
+    <p class="cw-read" aria-live="polite"></p>`;
+  const chart = $('.cw-chart', el), read = $('.cw-read', el);
+  function draw() {
+    const lost = +$('.hol-lost', el).value, rtt = +$('.hol-rtt', el).value;
+    const { arr, how } = holArrivals(n, lost, rtt);
+    const T = { tcp: holFinish(arr, HOL_ORDER, 'tcp'), quic: holFinish(arr, HOL_ORDER, 'quic') };
+    const narrow = (chart.clientWidth || 640) < 520;
+    const W = narrow ? 400 : 640, L = narrow ? 70 : 96, Rt = 14, rowH = 26, panelH = 3 * rowH + 30;
+    const H = 2 * panelH + 34;
+    const maxT = Math.max(...arr) * 1.08 + 4;
+    const x = (t) => L + (t / maxT) * (W - L - Rt);
+    let g = '';
+    [['tcp', 'HTTP/2 over TCP'], ['quic', 'HTTP/3 over QUIC']].forEach(([m, title], pi) => {
+      const top = pi * panelH + 4;
+      g += `<text x="4" y="${top + 13}" class="hol-title">${title}</text>`;
+      ['p', 'c', 'f'].forEach((k, ri) => {
+        const y = top + 22 + ri * rowH;
+        g += `<text x="4" y="${y + 15}" class="cw-ax">${HOL_STREAMS[k]}</text>`;
+        g += `<rect x="${x(0)}" y="${y + 4}" width="${x(T[m][k]) - x(0)}" height="${rowH - 10}" rx="3" class="hol-${k} hol-bar"/>`;
+        HOL_ORDER.forEach((s, i) => {
+          if (s !== k) return;
+          if (i === lost) {
+            g += `<text x="${x(rtt / 2 + i * 2)}" y="${y + 16}" text-anchor="middle" class="hol-x">✕</text>`;
+          }
+          g += `<rect x="${x(arr[i]) - 4}" y="${y + 6}" width="8" height="${rowH - 14}" rx="1.5" class="hol-${k}"/>`;
+        });
+        g += `<line x1="${x(T[m][k])}" x2="${x(T[m][k])}" y1="${y + 1}" y2="${y + rowH - 3}" class="hol-done hol-${k}" style="stroke:currentColor"/><text x="${Math.min(x(T[m][k]) + 5, W - 40)}" y="${y + 15}" class="cw-ax">${Math.round(T[m][k])}</text>`;
+      });
+    });
+    g += `<line x1="${x(0)}" x2="${W - Rt}" y1="${H - 22}" y2="${H - 22}" class="cw-grid"/>`;
+    for (let t = 0; t <= maxT; t += maxT > 300 ? 100 : maxT > 120 ? 50 : 20) g += `<text x="${x(t)}" y="${H - 8}" text-anchor="middle" class="cw-ax">${t}</text>`;
+    g += `<text x="${W - Rt}" y="${H - 26}" text-anchor="end" class="cw-ax">ms</text>`;
+    chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Over TCP the page, the CSS and the photo are ready at ${Math.round(T.tcp.p)}, ${Math.round(T.tcp.c)} and ${Math.round(T.tcp.f)} ms; over QUIC at ${Math.round(T.quic.p)}, ${Math.round(T.quic.c)} and ${Math.round(T.quic.f)} ms.">${g}</svg>`;
+    if (lost < 0) { read.innerHTML = `No loss: both deliver every file as soon as its last packet arrives. The difference only shows when something goes wrong.`; return; }
+    const k = HOL_ORDER[lost];
+    const blocked = ['p', 'c', 'f'].filter((s) => s !== k && T.tcp[s] > T.quic[s] + 0.5);
+    read.innerHTML = `Packet ${lost + 1} (${HOL_STREAMS[k]}) is lost and comes again ${how === 'dupacks' ? 'after three duplicate ACKs' : 'only after a <b>timeout</b>, because too few packets follow it to make three duplicate ACKs'}, at ${Math.round(arr[lost])} ms. ` +
+      (blocked.length
+        ? `Over TCP, ${blocked.map((s) => `<b>${HOL_STREAMS[s]}</b> waits ${Math.round(T.tcp[s] - T.quic[s])} ms`).join(' and ')} although all its own bytes have arrived: that is <b>head-of-line blocking</b>. Over QUIC only ${HOL_STREAMS[k]} waits.`
+        : `Here no other file had to wait, because nothing of them came after the lost packet. Try packet 1.`);
+  }
+  el.querySelectorAll('select').forEach((s) => s.addEventListener('change', draw));
+  draw();
+  let wasNarrow = (chart.clientWidth || 640) < 520;
+  const ro = new ResizeObserver(() => { const w = chart.clientWidth < 520; if (chart.clientWidth && w !== wasNarrow) { wasNarrow = w; draw(); } });
+  ro.observe(chart);
+  CLEANUP.push(() => ro.disconnect());
+}
+
+/* ---------- Raw HTTP: type a request, a pretend GitHub Pages server answers ---------- */
+const RH_ETAG = '"69611c2e-2f1a4"';
+const RH_PAGE = '<!DOCTYPE html>\n<html lang="en">\n<head><title>Web School</title></head>\n<body>(a short stand-in for the real page)</body>\n</html>\n';
+const RH_PRESETS = {
+  get: ['A normal GET', 'GET /CssSchool/ HTTP/1.1\nHost: gregory82gr.github.io\nUser-Agent: curl/8.11.1\nAccept: */*\n\n'],
+  noend: ['Forgot the empty line', 'GET /CssSchool/ HTTP/1.1\nHost: gregory82gr.github.io\n'],
+  nohost: ['No Host header', 'GET /CssSchool/ HTTP/1.1\nAccept: */*\n\n'],
+  etag: ['Ask “only if changed”', `GET /CssSchool/ HTTP/1.1\nHost: gregory82gr.github.io\nIf-None-Match: ${RH_ETAG}\n\n`],
+  head: ['HEAD: headers only', 'HEAD /CssSchool/ HTTP/1.1\nHost: gregory82gr.github.io\n\n'],
+  noslash: ['A folder without its slash', 'GET /CssSchool HTTP/1.1\nHost: gregory82gr.github.io\n\n'],
+  post: ['POST to a static site', 'POST /CssSchool/ HTTP/1.1\nHost: gregory82gr.github.io\nContent-Type: application/json\nContent-Length: 15\n\n{"name":"Eleni"}'],
+  missing: ['A page that does not exist', 'GET /CssSchool/nothing.html HTTP/1.1\nHost: gregory82gr.github.io\n\n'],
+};
+/* The pretend server. It answers the way GitHub Pages does, in a simplified form. Returns { text, note } or { wait } */
+function rhServe(raw) {
+  const text = raw.replace(/\r\n/g, '\n');
+  const end = text.indexOf('\n\n');
+  if (end < 0) return { wait: true, note: 'The server is still waiting. The headers end with an <b>empty line</b> (CR LF CR LF on the wire), and it has not arrived yet. A real server would wait some seconds and then close the connection.' };
+  const [first, ...lines] = text.slice(0, end).split('\n');
+  const DATE = new Date().toUTCString();
+  const reply = (code, reason, headers, body = '', note = '') => {
+    const h = { Server: 'GitHub.com', Date: DATE, ...headers };
+    if (body || code === 200) h['Content-Length'] = new TextEncoder().encode(body).length;
+    return { text: `HTTP/1.1 ${code} ${reason}\n${Object.entries(h).map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${body}`, note, code };
+  };
+  const m = /^([A-Z]+) (\S+) HTTP\/(1\.[01])$/.exec(first.trim());
+  if (!m) return reply(400, 'Bad Request', { 'Content-Type': 'text/html' }, '', `The first line must be <code>METHOD /path HTTP/1.1</code>, with single spaces. The server could not read <code>${esc(first.trim()) || '(empty)'}</code>.`);
+  const [, method, path, ver] = m;
+  const hdr = {};
+  for (const l of lines) {
+    const c = l.indexOf(':');
+    if (c < 1 || /\s/.test(l.slice(0, c))) return reply(400, 'Bad Request', { 'Content-Type': 'text/html' }, '', `<code>${esc(l)}</code> is not a header: a header is <code>Name: value</code>, with no space before the colon (RFC 9112).`);
+    hdr[l.slice(0, c).toLowerCase()] = l.slice(c + 1).trim();
+  }
+  if (ver === '1.1' && !hdr.host) return reply(400, 'Bad Request', { 'Content-Type': 'text/html' }, '', 'HTTP/1.1 <b>requires</b> a <code>Host</code> header (RFC 9112). One IP address serves thousands of sites, and this header is how the server knows which one you want.');
+  const host = (hdr.host || 'gregory82gr.github.io').toLowerCase();
+  if (host !== 'gregory82gr.github.io') return reply(404, 'Not Found', { 'Content-Type': 'text/html' }, '', `GitHub Pages has no site called <code>${esc(host)}</code>. Same IP address, different <code>Host</code>, different site.`);
+  if (method !== 'GET' && method !== 'HEAD') return reply(405, 'Method Not Allowed', { Allow: 'GET, HEAD', 'Content-Type': 'text/html' }, '', `A static site has files, not a program that could take your data, so <code>${method}</code> is refused. The <code>Allow</code> header lists what works. Your own Node.js server in chapter 75 took POST requests.`);
+  const close = /close/i.test(hdr.connection || '') ? { Connection: 'close' } : {};
+  if (path === '/CssSchool') return reply(301, 'Moved Permanently', { Location: 'https://gregory82gr.github.io/CssSchool/', ...close }, '', '<code>/CssSchool</code> is a folder, so the server redirects to the same address with a slash. The browser follows <code>Location</code> by itself.');
+  if (path === '/CssSchool/' || path === '/CssSchool/index.html') {
+    const common = { 'Content-Type': 'text/html; charset=utf-8', 'Last-Modified': 'Thu, 17 Dec 2026 09:12:30 GMT', ETag: RH_ETAG, 'Cache-Control': 'max-age=600', ...close };
+    if (hdr['if-none-match'] === RH_ETAG) return reply(304, 'Not Modified', { ETag: RH_ETAG, 'Cache-Control': 'max-age=600', ...close }, '', 'The ETag matches the current version, so the server sends <b>no body</b>: use your own copy. That is how the second visit saves the whole download.');
+    const r = reply(200, 'OK', common, method === 'HEAD' ? '' : RH_PAGE, method === 'HEAD'
+      ? '<code>HEAD</code> gets the same headers as GET, with <code>Content-Length</code>, but no body. Tools use it to check a file without downloading it.'
+      : 'A normal answer: the status line, the headers, an empty line, then exactly <code>Content-Length</code> bytes of body. <code>ETag</code> and <code>Cache-Control: max-age=600</code> let the browser keep it for 10 minutes and later ask “only if changed”.');
+    if (method === 'HEAD') r.text = r.text.replace(/Content-Length: \d+/, `Content-Length: ${new TextEncoder().encode(RH_PAGE).length}`);
+    return r;
+  }
+  return reply(404, 'Not Found', { 'Content-Type': 'text/html; charset=utf-8' }, '<h1>404</h1>\n', 'No such file. The answer still has a body: the 404 page that a person would see.');
+}
+function mountRawHttp(el, b) {
+  const id = 'rh' + Math.random().toString(36).slice(2, 7);
+  el.innerHTML = `<div class="cw-head"><span class="hd-title">✍️ ${esc(b.title || 'Talk to a pretend web server')}</span></div>
+    <div class="cw-bar"><label class="nm-opt">Start from <select class="rh-pre">${Object.entries(RH_PRESETS).map(([k, [t]]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></label>
+    <button type="button" class="small-btn rh-send">Send ▶</button></div>
+    <div class="rh-io">
+      <div><label for="${id}-q">Your request (every line ends with CR LF on the wire)</label><textarea id="${id}-q" class="rh-req" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+      <div><span class="rh-lab" id="${id}-a" style="font-weight:600;font-size:0.9rem;display:block;margin-bottom:0.3rem">The server’s answer</span><pre class="rh-res" tabindex="0" aria-labelledby="${id}-a" aria-live="polite"></pre></div>
+    </div>
+    <p class="rh-note tip-like"></p>`;
+  const q = $('.rh-req', el), res = $('.rh-res', el), note = $('.rh-note', el), pre = $('.rh-pre', el);
+  const send = () => {
+    const r = rhServe(q.value);
+    if (r.wait) { res.innerHTML = '<span class="rh-wait">(no answer yet…)</span>'; note.innerHTML = r.note; return; }
+    const [head, ...rest] = r.text.split('\n\n');
+    const lines = head.split('\n');
+    res.innerHTML = `<span class="rh-st">${esc(lines[0])}</span><span class="crlf" aria-hidden="true">␍␊</span>\n${lines.slice(1).map((l) => esc(l) + '<span class="crlf" aria-hidden="true">␍␊</span>').join('\n')}\n<span class="crlf" aria-hidden="true">␍␊</span>\n${esc(rest.join('\n\n'))}`;
+    note.innerHTML = r.note;
+  };
+  pre.addEventListener('change', () => { q.value = RH_PRESETS[pre.value][1]; send(); });
+  $('.rh-send', el).addEventListener('click', send);
+  q.value = RH_PRESETS.get[1];
+  send();
+}
+
 /* Two phones side by side, to show what the viewport line changes. */
 function renderPhones(b) {
   return `<div class="phones">${b.items.map((p) => {
@@ -19571,6 +20325,8 @@ function mountAll(root) {
     else if (b.type === 'header') mountHeader(el, b);
     else if (b.type === 'netmodel') mountNetModel(el, b);
     else if (b.type === 'cwnd') mountCwnd(el, b);
+    else if (b.type === 'hol') mountHol(el, b);
+    else if (b.type === 'rawhttp') mountRawHttp(el, b);
   });
 }
 
@@ -20008,6 +20764,35 @@ const GLOSSARY = [
   ['router', 'A device that reads the IP header of each packet and sends it one hop closer to its destination.', 'net02'],
   ['TTL (time to live)', 'A number in the IP header that every router lowers by 1. At 0 the packet is dropped, so it cannot circle for ever.', 'net02'],
   ['NAT', 'Network address translation: your home router swaps your private address for its one public address, and back for the answers.', 'net02'],
+  ['UDP', 'User Datagram Protocol: sends single messages with ports and a checksum, but no connection, order or resending.', 'net06'],
+  ['datagram', 'One self-contained message sent on its own, such as a UDP message. It arrives whole or not at all.', 'net06'],
+  ['QUIC', 'A transport built on UDP (RFC 9000): streams, TLS 1.3 built in, and connections that survive a change of network.', 'net06'],
+  ['HTTP/3', 'HTTP over QUIC (RFC 9114). A lost packet only holds back its own stream.', 'net06'],
+  ['0-RTT', 'Sending data in the very first packet to a server you visited before. Fast, but it can be replayed, so only for safe requests.', 'net06'],
+  ['connection ID', 'A number QUIC uses to name a connection, so it keeps working when your address changes, for example from Wi-Fi to mobile.', 'net06'],
+  ['ossification', 'When boxes on the path only let through the packets they already know, so new protocols cannot be deployed. QUIC encrypts almost everything to avoid it.', 'net06'],
+  ['TLS', 'Transport Layer Security: encrypts a connection and proves the server is who it says. HTTPS is HTTP inside TLS.', 'net07'],
+  ['ClientHello', 'The first TLS message: the client’s versions, cipher suites, key share and extensions such as SNI and ALPN.', 'net07'],
+  ['SNI', 'Server Name Indication: the site name in the ClientHello, so one address can serve many sites with the right certificate.', 'net07'],
+  ['ALPN', 'Application-Layer Protocol Negotiation: client and server agree in the TLS handshake whether to speak h2 or http/1.1.', 'net07'],
+  ['key share', 'A public value for Diffie-Hellman that each side sends in TLS 1.3, so the shared key is ready after one round trip.', 'net07'],
+  ['Diffie-Hellman', 'A way for two sides to agree on a secret key over a public network, without ever sending the key.', 'net07'],
+  ['forward secrecy', 'Each connection uses fresh keys that are thrown away, so a stolen server key cannot decrypt recorded old traffic.', 'net07'],
+  ['certificate', 'A signed file that binds a public key to names such as gregory82gr.github.io, for a limited time.', 'net07'],
+  ['certificate authority', 'An organisation that browsers trust to check who owns a name and to sign certificates, such as Let’s Encrypt.', 'net07'],
+  ['root certificate', 'A certificate the browser or operating system trusts by itself. Every chain of trust must end at one.', 'net07'],
+  ['wildcard certificate', 'A certificate for *.example.com: it matches one level of names, such as a.example.com but not a.b.example.com.', 'net07'],
+  ['HSTS', 'HTTP Strict Transport Security: a header that tells the browser to use only HTTPS for a site from now on.', 'net07'],
+  ['mixed content', 'A file loaded over plain HTTP by an HTTPS page. Browsers upgrade or block it.', 'net07'],
+  ['Certificate Transparency', 'Public logs of every certificate issued, so a wrong certificate for your name can be spotted.', 'net07'],
+  ['chunked transfer encoding', 'Sending an HTTP/1.1 body in pieces, each with its size in hex, ending with a piece of size 0.', 'net08'],
+  ['keep-alive', 'Using one TCP connection for many HTTP requests, one after another. The default since HTTP/1.1.', 'net08'],
+  ['HTTP/2', 'HTTP sent as binary frames on many streams over one connection (RFC 9113), with HPACK header compression.', 'net08'],
+  ['HPACK', 'Header compression for HTTP/2: headers already sent are replaced by short numbers. QPACK does the same in HTTP/3.', 'net08'],
+  ['multiplexing', 'Sending many messages at once over one connection by mixing their pieces, each piece labelled with its stream.', 'net08'],
+  ['Cache-Control', 'The HTTP header that says who may keep a response and for how long, such as max-age=600, no-cache or no-store.', 'net08'],
+  ['ETag', 'A fingerprint of one version of a file. The browser sends it back in If-None-Match to ask whether it changed.', 'net08'],
+  ['304 Not Modified', 'The answer when the browser’s copy is still current: headers only, no body.', 'net08'],
   ['IPv4', 'The internet protocol with 32-bit addresses written as four numbers, such as 185.199.108.153. About 4.3 billion addresses.', 'net03'],
   ['IPv6', 'The internet protocol with 128-bit addresses written as eight hex groups, such as 2606:50c0:8000::153.', 'net03'],
   ['CIDR', 'Writing a network as an address and a prefix length, such as 192.168.1.0/24: the first 24 bits name the network.', 'net03'],
