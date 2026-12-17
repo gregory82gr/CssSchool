@@ -26,7 +26,7 @@ Levels 4 and 5 have exercises that run on the learner's computer with Node.js (2
 - `node-exercises/`: the starter kit that learners download, one folder per exercise (each with a README, a starter file and `.test.js` files), `p5-ferry-api/` for Project 5 and `p6-kaiki-live/` for Project 6.
 - `node-exercises-solutions/`: the solution files, laid over the starter files.
 - `downloads/web-school-node-exercises.zip`: the download, built with `python3 tools/build-node-zip.py`.
-- `node tools/check-node-exercises.mjs` checks that every starter fails its tests and every solution passes. For the Git exercises of chapter 79, the solution is a `solve.mjs` script that types the learner's git commands; they need `git` on the PATH. The Level 5 folders (`84-…`, `86-…`) speak DNS over UDP and raw TCP/HTTP against small servers that the tests start on 127.0.0.1, so they need no internet. GitHub Actions runs it with Node 22 and 26, and checks that the zip is up to date.
+- `node tools/check-node-exercises.mjs` checks that every starter fails its tests and every solution passes. For the Git exercises of chapter 79, the solution is a `solve.mjs` script that types the learner's git commands; they need `git` on the PATH. The Level 5 folders (`84-…` to `89-…`) speak DNS and ping over UDP, raw TCP/HTTP, TLS and HTTP caching against small servers that the tests start on 127.0.0.1, so they need no internet. `88-tls-check/test-cert.pem` and `test-key.pem` are a self-signed certificate for `localhost` made only for those tests: the key is public on purpose and protects nothing. GitHub Actions runs it with Node 22 and 26, and checks that the zip is up to date.
 
 ## Checking the in-page exercises
 
