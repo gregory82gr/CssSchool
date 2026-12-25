@@ -1086,9 +1086,124 @@ h2, h3 { font-weight: 600; }
 .rh-note { margin: 0 1rem 1rem; }
 .cw-tab { margin: 0 1rem 0.9rem; }
 .cw-tab summary { cursor: pointer; color: var(--accent); min-height: 36px; display: flex; align-items: center; }
+/* ============================================================
+   Guided parts: the opening animation, the links inside a chapter,
+   animations in steps (.mv) and warm-ups (.wu)
+   ============================================================ */
+#intro { display: none; }
+.intro-play #intro {
+  display: grid; place-content: center; justify-items: center; gap: 1.1rem;
+  position: fixed; inset: 0; z-index: 200; background: var(--bg); touch-action: none; user-select: none; -webkit-user-select: none;
+  animation: intro-out 0.35s ease-in 2s forwards;
+}
+.intro-play #intro.skipped { animation: intro-skip 0.15s ease-out forwards; }
+.intro-tile { display: flex; align-items: center; justify-content: center; width: 8.5rem; height: 8.5rem; border-radius: 1.9rem; background: #3953c9; color: #fff; font: 700 3.4rem/1 var(--mono); animation: intro-tile 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.75s backwards; }
+.intro-tile span { animation: intro-fly 0.7s cubic-bezier(0.2, 0.8, 0.3, 1.1) var(--d, 0s) backwards, intro-ink 0.3s linear 0.8s backwards; }
+.intro-name { font-weight: 700; font-size: 1.5rem; color: var(--text); animation: intro-rise 0.45s ease-out 1.15s backwards; }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-skip { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-tile { from { background: transparent; scale: 0.8; } }
+@keyframes intro-fly { from { opacity: 0; translate: var(--x, 0) var(--y, 0); } }
+@keyframes intro-ink { from { color: var(--accent); } }
+@keyframes intro-rise { from { opacity: 0; translate: 0 0.8rem; } }
+@media print { #intro { display: none !important; } }
+
+.jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: -0.6rem 0 1.4rem; }
+.mv, .wu, .quiz, .ex, .lx, .pg, .page h2 { scroll-margin-top: 80px; }
+
+.mv, .wu { margin: 1.6rem 0; border: 1px solid var(--m3-outline-variant); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+.mv-head, .wu-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--line); }
+.mv-head h2, .wu-head h2 { margin: 0; font-size: 1.05rem; flex: 1; min-width: 12rem; }
+.mv-kind, .wu-kind { padding: 0.15rem 0.65rem; border-radius: 8px; font-size: 0.75rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+.wu-kind { background: var(--good-soft); color: var(--good); }
+.mv-main { display: grid; }
+.mv-main > * { min-width: 0; }
+.mv-stage { padding: 1.1rem 0.9rem; background: radial-gradient(ellipse at 50% 20%, color-mix(in srgb, var(--accent) 9%, var(--panel)), var(--panel-2)); display: grid; align-content: center; overflow: hidden; }
+.mv-stage * { transition: all 0.6s cubic-bezier(0.3, 0, 0.2, 1); }
+.mv-stage .is-on { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mv pre.code { margin: 0; border: 0; border-radius: 0; border-top: 1px solid var(--line); font-size: 0.88rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mv-line { display: block; margin: 0 -0.5rem; padding: 0 0.5rem; border-radius: 5px; }
+.mv-line.cur { background: var(--panel); box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.mv-says { display: grid; padding: 0.7rem 1rem 0.2rem; border-top: 1px solid var(--line); }
+.mv-says p { grid-area: 1 / 1; margin: 0; visibility: hidden; opacity: 0; }
+.mv-says p.cur { visibility: visible; opacity: 1; transition: opacity 0.3s; }
+.mv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem 0.8rem; }
+.mv-count { margin-left: auto; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mv-bar .small-btn[disabled] { opacity: 0.45; cursor: default; }
+@media (min-width: 700px) {
+  .mv-main.has-code { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .mv-main.has-code pre.code { border-top: 0; border-left: 1px solid var(--line); }
+}
+.mv-row { display: flex; align-items: center; }
+.mv-box { display: grid; justify-items: center; padding: 0.7rem 0.8rem; font-size: 1.7rem; line-height: 1.3; border: 2px solid var(--line); border-radius: 14px; background: var(--panel); }
+.mv-stage small { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.mv-page { padding: 0.8rem 0.9rem; border-radius: 10px; background: #fff; color: #1b1f2a; box-shadow: var(--elev-1); line-height: 1.45; }
+.mv-page small { color: #50525d; }
+.mv-tag { display: inline-block; justify-self: start; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--accent-soft); color: var(--m3-on-primary-container); font: 700 0.82rem var(--mono); white-space: nowrap; }
+.mv-out { padding: 0.45rem 0.7rem; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-weight: 600; overflow-wrap: anywhere; }
+
+.wu-task { padding: 0.9rem 1rem 1rem; }
+.wu-task + .wu-task { border-top: 1px solid var(--line); }
+.wu-task h3 { margin: 0 0 0.2rem; font-size: 1.02rem; }
+.wu-task > p { margin: 0.2rem 0 0.7rem; }
+.wu-picks { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+.wu-pick {
+  min-height: 44px; padding: 0.4rem 0.9rem; border: 1px solid var(--m3-outline); border-radius: 12px; background: var(--panel); color: var(--text);
+  font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer;
+}
+.wu-pick:hover { border-color: var(--accent); background: var(--accent-soft); }
+.wu-pick.no { border-color: var(--warn); background: var(--warn-soft); animation: wu-no 0.3s; }
+@keyframes wu-no { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+.wu-pick code, .wu-card code { background: none; border: 0; padding: 0; }
+.wu-list { counter-reset: wu; list-style: none; margin: 0.5rem 0; padding: 0; display: grid; gap: 0.35rem; }
+.wu-list li { counter-increment: wu; display: flex; gap: 0.6rem; padding: 0.4rem 0.7rem; border-radius: 10px; background: var(--good-soft); animation: wu-in 0.3s ease-out; overflow-wrap: anywhere; }
+.wu-list li::before { content: counter(wu) "."; font-weight: 700; color: var(--good); }
+@keyframes wu-in { from { opacity: 0; translate: 0 -0.5rem; } }
+.wu-card { padding: 0.8rem 1rem; border: 2px dashed var(--accent); border-radius: 12px; text-align: center; font-weight: 600; overflow-wrap: anywhere; }
+.wu-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.6rem; margin-top: 0.7rem; }
+.wu-group { min-width: 0; }
+.wu-group .wu-pick { width: 100%; text-align: center; font-weight: 700; }
+.wu-group ul { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.3rem; font-size: 0.88rem; }
+.wu-group li { padding: 0.25rem 0.6rem; border-radius: 8px; background: var(--good-soft); animation: wu-in 0.3s ease-out; overflow-wrap: anywhere; }
+.wu-group li code { background: none; border: 0; padding: 0; }
+.wu-task pre.code { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 2; }
+.wu-gap { display: inline-block; min-width: 3.2rem; padding: 0 0.45rem; border-radius: 6px; border: 2px dashed var(--muted); text-align: center; line-height: 1.5; }
+.wu-gap.cur { border-color: var(--accent); background: var(--accent-soft); }
+.wu-gap.ok { border: 2px solid var(--good); background: var(--good-soft); font-weight: 700; }
+.wu-say { min-height: 1.6rem; margin: 0.6rem 0 0; }
+.wu-say.ok b:first-child { color: var(--good); } .wu-say.bad b:first-child { color: var(--warn); }
+@media (max-width: 959px) { .mv-bar .small-btn, .jump .small-btn { min-height: 44px; } }
 </style>
 </head>
 <body>
+<!-- Opening animation, once per visit. The page loads behind it; a tap, a scroll or a key skips it. It leaves by itself in CSS. -->
+<div id="intro" aria-hidden="true"><div class="intro-tile"><span style="--x:-45vw">&lt;</span><span style="--y:-45vh;--d:.12s">/</span><span style="--x:45vw">&gt;</span></div><div class="intro-name">Web School</div></div>
+<script>
+(function () {
+  var root = document.documentElement, intro = document.getElementById('intro'), seen = true;
+  try { seen = sessionStorage.getItem('cssschool.intro'); sessionStorage.setItem('cssschool.intro', '1'); } catch (e) { /* storage is blocked: never play it */ }
+  if (seen || window !== window.top || matchMedia('(prefers-reduced-motion: reduce)').matches) { intro.remove(); return; }
+  try { var t = (JSON.parse(localStorage.getItem('cssschool.v1')) || {}).theme; if (t) root.dataset.theme = t; else throw 0; } catch (e) { root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+  root.classList.add('intro-play');
+  var on = ['pointerdown', 'wheel', 'keydown'];
+  function skip() { intro.classList.add('skipped'); }
+  on.forEach(function (n) { addEventListener(n, skip, { passive: true }); });
+  // The click that follows a skipping tap must not press something on the page below
+  intro.addEventListener('pointerdown', function () {
+    function swallow(e) { e.preventDefault(); e.stopPropagation(); }
+    addEventListener('click', swallow, true);
+    addEventListener('pointerup', function () { setTimeout(function () { removeEventListener('click', swallow, true); }, 100); }, { once: true, capture: true });
+    addEventListener('pointercancel', function () { removeEventListener('click', swallow, true); }, { once: true, capture: true });
+  });
+  intro.addEventListener('animationend', function (e) {
+    if (e.target !== intro) return;
+    on.forEach(function (n) { removeEventListener(n, skip); });
+    root.classList.remove('intro-play');
+    intro.remove();
+  });
+})();
+</script>
+<script src="guided/level-1.js"></script>
 <a class="sr-only" href="#main">Skip to content</a>
 
 <header class="topbar">
@@ -17981,9 +18096,11 @@ function renderOverview() {
   <p>Most chapters are built from the parts below. Not every chapter has all of them: some need no build along, and in Level 4 the code runs on your own computer instead of in a playground.</p>
   <ul class="tour">
     <li><span class="ico">💡</span><div><h3>The idea</h3><p>A short opening that says what the chapter is about, in a few sentences.</p></div></li>
+    <li><span class="ico">▶️</span><div><h3>See it move</h3><p>In every chapter of Level 1: a short animation that shows the main idea step by step. Play it, pause it, or go back and forth.</p></div></li>
     <li><span class="ico">🧱</span><div><h3>Build along</h3><p>In many chapters: a real piece of a page, built step by step, with the result on a phone, a tablet and a desktop.</p></div></li>
     <li><span class="ico">🧪</span><div><h3>Playground</h3><p>Change the code and see the result at once. Switch the preview between Phone, Tablet and Desktop. With JavaScript, a Console shows messages and errors.</p></div></li>
     <li><span class="ico">⚠️</span><div><h3>Common mistakes</h3><p>The traps most beginners fall into, and how to avoid them.</p></div></li>
+    <li><span class="ico">👆</span><div><h3>Warm-up</h3><p>In every chapter of Level 1: two short tasks that you solve with taps, before you write any code.</p></div></li>
     <li><span class="ico">🎯</span><div><h3>Exercises</h3><p>Usually three: Practice, Match the target, and Fix it. The page checks your answer for you. In Level 4, the 💻 exercises run on your computer, checked by tests with <code>node --test</code>.</p></div></li>
     <li><span class="ico">✅</span><div><h3>Takeaways and quiz</h3><p>What to remember, and a short quiz that explains every answer.</p></div></li>
   </ul>
@@ -18038,6 +18155,8 @@ function renderBlock(b) {
     case 'explorer': return `<div class="explorer" data-rt="${rt(b)}"></div>`;
     case 'buildalong': return `<div class="ba" data-rt="${rt(b)}"></div>`;
     case 'exercise': return `<div class="ex" data-rt="${rt(b)}"></div>`;
+    case 'motion': return `<section class="mv" data-rt="${rt(b)}" aria-label="Animation: ${esc(b.title)}"></section>`;
+    case 'warmup': return `<section class="wu" data-rt="${rt(b)}" aria-label="Warm-up"></section>`;
     case 'local': return `<div class="lx" data-rt="${rt(b)}"></div>`;
     case 'header': return `<figure class="hd" data-rt="${rt(b)}"></figure>`;
     case 'cwnd': return `<figure class="cw" data-rt="${rt(b)}"></figure>`;
@@ -18074,12 +18193,14 @@ function renderChapter(it) {
   const idx = ITEMS.indexOf(it);
   const next = ITEMS[idx + 1];
   const done = !!state.done[it.id];
+  const blocks = chapterBlocks(it.id);
   return `
   <div class="eyebrow">${esc(it.level.name)} · ${esc(it.part)}</div>
   <h1>${it.project ? '' : `${it.n}. `}${esc(it.title)}</h1>
   <p class="sub">${esc(ch.sub)}</p>
   <div class="meta"><span class="pill">⏱ ${it.min} min</span>${done ? '<span class="pill good">✓ Done</span>' : ''}</div>
-  ${ch.blocks.map(renderBlock).join('\n')}
+  ${renderJumps(blocks)}
+  ${blocks.map(renderBlock).join('\n')}
   <div class="chapter-foot">
     <button class="btn ${done ? 'done' : ''}" id="doneBtn" aria-pressed="${done}">${done ? '✓ Marked as done' : 'Mark this chapter as done'}</button>
   </div>
@@ -20421,6 +20542,225 @@ function renderPhones(b) {
   }).join('')}</div>`;
 }
 
+/* ============================================================
+   6c. Guided parts: an animation in steps and a warm-up per chapter.
+       The content and its format are in guided/level-1.js.
+   ============================================================ */
+/* The blocks of a chapter with its animation and warm-up added. The chapter's own list is not changed. */
+function chapterBlocks(id) {
+  const blocks = [...CHAPTERS[id].blocks];
+  const g = (window.GUIDED || {})[id];
+  if (!g) return blocks;
+  const at = (where) => {
+    const i = blocks.findIndex((b) => (where[0] === '@' ? b.type === where.slice(1) : b.type === 'h' && b.text === where));
+    return i < 0 ? blocks.length : i;
+  };
+  if (g.motion) blocks.splice(at(g.motion.before), 0, { type: 'motion', ...g.motion });
+  if (g.warmup) blocks.splice(at('Exercises'), 0, { type: 'warmup', id, tasks: g.warmup });
+  return blocks;
+}
+
+/* Buttons at the top of a chapter that jump to its interactive parts */
+const JUMPS = [['motion', '▶ See it move', '.mv'], ['buildalong', '🧱 Build along', '.ba'], ['playground', '🧪 Playground', '.pg'], ['warmup', '👆 Warm-up', '.wu'],
+  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['quiz', '✅ Quiz', '.quiz']];
+function renderJumps(blocks) {
+  const has = JUMPS.filter(([type]) => blocks.some((b) => b.type === type));
+  return has.length < 2 ? '' : `<nav class="jump" aria-label="In this chapter">${has.map(([, label, sel]) => `<button type="button" class="small-btn" data-jump="${sel}">${label}</button>`).join('')}</nav>`;
+}
+const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mountJumps(page) {
+  page.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => {
+    const el = $(b.dataset.jump, page);
+    el.tabIndex = -1;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' });
+  }));
+}
+
+/* `code` and **bold** in the texts of the guided parts; everything else is plain text */
+const mini = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+
+/* An animation in steps. Every step is worked out from the start, so going back looks the same as going forward. */
+let motionN = 0;
+function mountMotion(el, b) {
+  const uid = 'mv' + (++motionN), last = b.steps.length - 1;
+  el.innerHTML = `
+    <div class="mv-head"><span class="mv-kind">▶ See it move</span><h2>${esc(b.title)}</h2></div>
+    <div class="mv-main ${b.code ? 'has-code' : ''}">
+      <div class="mv-stage" aria-hidden="true"><style>.${uid} { ${b.css || ''} }</style><div class="${uid}">${b.html}</div></div>
+      ${b.code ? `<pre class="code"><code>${b.code.split('\n').map((l) => `<span class="mv-line">${hl(l, b.lang) || ' '}</span>`).join('')}</code></pre>` : ''}
+    </div>
+    <div class="mv-says">${b.steps.map((s) => `<p>${mini(s.say)}</p>`).join('')}</div>
+    <div class="mv-bar"><button type="button" class="btn mv-play"></button><button type="button" class="small-btn mv-back">◀ Back</button><button type="button" class="small-btn mv-next">Next ▶</button><span class="mv-count"></span></div>
+    <div class="sr-only" aria-live="polite"></div>`;
+  const root = $('.' + uid, el), play = $('.mv-play', el), back = $('.mv-back', el), next = $('.mv-next', el), live = $('[aria-live]', el);
+  const says = [...el.querySelectorAll('.mv-says p')], lines = [...el.querySelectorAll('.mv-line')];
+  // Remember how everything the steps touch looks at the start
+  const base = new Map();
+  b.steps.forEach((s) => [...Object.keys(s.set || {}), ...Object.keys(s.text || {})].forEach((sel) => {
+    if (!base.has(sel)) base.set(sel, [...root.querySelectorAll(sel)].map((n) => ({ n, css: n.style.cssText, html: n.innerHTML })));
+  }));
+  let k = 0, timer = null, touched = false;
+
+  function show(n, tell) {
+    k = n;
+    const set = {}, text = {};
+    b.steps.slice(0, k + 1).forEach((s) => {
+      Object.entries(s.set || {}).forEach(([sel, css]) => { set[sel] = (set[sel] || '') + ';' + css; });
+      Object.assign(text, s.text);
+    });
+    base.forEach((list, sel) => list.forEach(({ n: node, css, html }) => {
+      node.style.cssText = css + (set[sel] || '');
+      if (!b.steps.some((s) => s.text && sel in s.text)) return;
+      if (sel in text) node.textContent = text[sel]; else node.innerHTML = html;
+    }));
+    root.querySelectorAll('.is-on').forEach((x) => x.classList.remove('is-on'));
+    (b.steps[k].on || []).forEach((sel) => root.querySelectorAll(sel).forEach((x) => x.classList.add('is-on')));
+    lines.forEach((l, i) => l.classList.toggle('cur', (b.steps[k].lines || []).includes(i + 1)));
+    says.forEach((p, i) => p.classList.toggle('cur', i === k));
+    $('.mv-count', el).textContent = `Step ${k + 1} of ${last + 1}`;
+    back.disabled = k === 0; next.disabled = k === last;
+    if (tell) live.textContent = says[k].textContent;
+    paint();
+  }
+  const paint = () => { play.textContent = timer ? '⏸ Pause' : k === last ? '↻ Play again' : '▶ Play'; };
+  function stop() { clearTimeout(timer); timer = null; paint(); }
+  /* Each step stays long enough to read its text */
+  function wait() {
+    timer = setTimeout(() => {
+      timer = null;
+      if (k < last) { show(k + 1, touched); if (k < last) wait(); }
+      paint();
+    }, 1800 + says[k].textContent.length * 42);
+    paint();
+  }
+  play.addEventListener('click', () => { touched = true; if (timer) { stop(); return; } if (k === last) show(0, true); wait(); });
+  // A disabled button loses the focus, so hand it to the other one
+  back.addEventListener('click', () => { touched = true; stop(); show(k - 1, true); if (back.disabled) next.focus(); });
+  next.addEventListener('click', () => { touched = true; stop(); show(k + 1, true); if (next.disabled) back.focus(); });
+  show(0);
+  // It plays once by itself when it comes into view, and stops when it is out of view
+  const seen = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting && !touched && !timer && k === 0 && !calmMotion()) wait();
+    else if (!e.isIntersecting && timer) stop();
+  }), { threshold: 0.5 });
+  seen.observe($('.mv-stage', el));
+  CLEANUP.push(() => { seen.disconnect(); clearTimeout(timer); });
+}
+
+/* A shuffled copy that is never in the original order */
+function shuffled(list) {
+  const out = [...list];
+  do {
+    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  } while (out.length > 1 && out.every((x, i) => x === list[i]));
+  return out;
+}
+
+function mountWarmup(el, b) {
+  state.warm = state.warm || {};
+  el.innerHTML = `<div class="wu-head"><span class="wu-kind">👆 Warm-up</span><h2>Try the ideas first: just tap</h2><span class="solved-slot"></span></div>
+    ${b.tasks.map((t) => `<div class="wu-task"><h3>${esc(t.title)}</h3><p>${mini(t.task)}</p><div class="wu-body"></div><p class="wu-say" aria-live="polite"></p>
+      <button type="button" class="small-btn wu-show">Show me</button> <button type="button" class="small-btn wu-again" hidden>Try again</button></div>`).join('')}`;
+  const paint = () => { $('.solved-slot', el).innerHTML = state.warm[b.id] ? '<span class="pill good">✓ Done</span>' : ''; };
+  const finished = new Set();
+  paint();
+  el.querySelectorAll('.wu-task').forEach((box, n) => {
+    const t = b.tasks[n], body = $('.wu-body', box), sayEl = $('.wu-say', box), showBtn = $('.wu-show', box), again = $('.wu-again', box);
+    const say = (cls, head, text) => { sayEl.className = 'wu-say ' + cls; sayEl.innerHTML = `<b>${head}</b> ${mini(text)}`; };
+    const pick = (html, tap) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'wu-pick'; x.innerHTML = html; x.addEventListener('click', () => tap(x)); return x; };
+    const wrong = (x, text) => { x.classList.remove('no'); void x.offsetWidth; x.classList.add('no'); say('bad', 'Not yet.', text); };
+    const done = (text) => {
+      say('ok', 'Well done!', text);
+      showBtn.hidden = true; again.hidden = false;
+      finished.add(n);
+      if (finished.size === b.tasks.length) { state.warm[b.id] = Date.now(); save(); paint(); }
+    };
+    let help;
+    function start(focus) {
+      body.innerHTML = ''; sayEl.innerHTML = ''; showBtn.hidden = false; again.hidden = true;
+      help = { order, sort, gaps }[t.kind]();
+      if (focus) $('button', body).focus();
+    }
+    const refocus = () => (body.querySelector('button') || again).focus();
+
+    function order() {
+      let k = 0;
+      const list = document.createElement('ol'), picks = document.createElement('div');
+      list.className = 'wu-list'; picks.className = 'wu-picks';
+      const take = (x) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${x.innerHTML}</span>`;
+        list.append(li); x.remove(); k++;
+        if (k === t.items.length) done('That is the right order.'); else say('ok', 'Yes.', 'What comes next?');
+        refocus();
+      };
+      const buttons = new Map();
+      shuffled(t.items).forEach((it) => {
+        // Two items can have the same text, so compare texts and not places
+        const x = pick(mini(it[0]), (me) => (it[0] === t.items[k][0] ? take(me) : wrong(me, t.items[k][1])));
+        buttons.set(it, x); picks.append(x);
+      });
+      body.append(list, picks);
+      return () => take(buttons.get(t.items[k]));
+    }
+
+    function sort() {
+      const items = shuffled(t.items), card = document.createElement('div'), groups = document.createElement('div'), lists = {};
+      let k = 0;
+      card.className = 'wu-card'; card.setAttribute('aria-live', 'polite'); groups.className = 'wu-groups';
+      const next = () => { if (k < items.length) card.innerHTML = mini(items[k][0]); else card.remove(); };
+      const put = (key) => {
+        const li = document.createElement('li');
+        li.innerHTML = mini(items[k][0]);
+        lists[key].append(li);
+        const why = items[k][2];
+        k++; next();
+        if (k === items.length) { groups.querySelectorAll('.wu-pick').forEach((x) => { x.disabled = true; }); done(why); again.focus(); } else say('ok', 'Yes.', why);
+      };
+      t.groups.forEach(([key, label]) => {
+        const g = document.createElement('div');
+        g.className = 'wu-group';
+        lists[key] = document.createElement('ul');
+        g.append(pick(esc(label), (me) => (items[k][1] === key ? put(key) : wrong(me, 'Look at it again, and try another group.'))), lists[key]);
+        groups.append(g);
+      });
+      body.append(card, groups);
+      next();
+      return () => put(items[k][1]);
+    }
+
+    function gaps() {
+      const answers = [], pre = document.createElement('pre'), picks = document.createElement('div');
+      let k = 0;
+      // Letters that no code uses stand for the gaps while the code is coloured
+      const src = t.code.replace(/\[\[(.*?)\]\]/g, (m, a) => { answers.push(a); return String.fromCharCode(0xE000 + answers.length - 1); });
+      pre.className = 'code'; pre.tabIndex = 0;
+      pre.innerHTML = `<code>${hl(src, t.lang).replace(/[\uE000-\uE0FF]/g, (c) => `<span class="wu-gap" data-g="${c.charCodeAt(0) - 0xE000}">?</span>`)}</code>`;
+      picks.className = 'wu-picks';
+      const spans = answers.map((a, i) => $(`[data-g="${i}"]`, pre));
+      const mark = () => spans.forEach((s, i) => s.classList.toggle('cur', i === k));
+      const fill = (x) => {
+        spans[k].textContent = answers[k]; spans[k].classList.add('ok');
+        x.remove(); k++; mark();
+        if (k === answers.length) { picks.innerHTML = ''; done('The code is complete.'); } else say('ok', 'Yes.', t.hints[k]);
+        refocus();
+      };
+      shuffled([...answers, ...(t.extra || [])]).forEach((w) => {
+        const x = pick(`<code>${esc(w)}</code>`, (me) => (w === answers[k] ? fill(me) : wrong(me, t.hints[k])));
+        x.dataset.w = w; picks.append(x);
+      });
+      body.append(pre, picks);
+      mark(); say('', 'Start with the marked gap.', t.hints[0]);
+      return () => fill([...picks.children].find((x) => x.dataset.w === answers[k]));
+    }
+
+    showBtn.addEventListener('click', () => help());
+    again.addEventListener('click', () => start(true));
+    start();
+  });
+}
+
 function mountAll(root) {
   root.querySelectorAll('[data-rt]').forEach((el) => {
     const b = RT[+el.dataset.rt];
@@ -20429,6 +20769,8 @@ function mountAll(root) {
     else if (b.type === 'exercise') mountExercise(el, b);
     else if (b.type === 'local') mountLocal(el, b);
     else if (b.type === 'quiz') mountQuiz(el, b);
+    else if (b.type === 'motion') mountMotion(el, b);
+    else if (b.type === 'warmup') mountWarmup(el, b);
     else if (b.type === 'specificity') mountSpecificity(el, b);
     else if (b.type === 'explorer') mountExplorer(el, b);
     else if (b.type === 'header') mountHeader(el, b);
@@ -20994,6 +21336,13 @@ function renderHelp() {
     <li>The moon and sun button at the top switches between dark and light.</li>
   </ul>
 
+  <h2>Animations and warm-ups</h2>
+  <ul>
+    <li>The buttons under the title of a chapter jump to its interactive parts.</li>
+    <li>A <b>▶ See it move</b> animation plays once when you reach it. Use <b>Pause</b>, <b>Back</b> and <b>Next</b> to go at your own speed. If your device asks for less motion, it does not start by itself, and the steps change without moving.</li>
+    <li>A <b>👆 Warm-up</b> comes before the exercises and needs no typing: sort things into groups, put steps in order, or tap the missing words. A wrong tap gives a hint, and <b>Show me</b> does the next step for you. Animations and warm-ups are in Level 1 for now.</li>
+  </ul>
+
   <h2>Playgrounds and previews</h2>
   <ul>
     <li>Change the code in a <b>🧪 Playground</b> and the result updates by itself. Use the <b>HTML</b>, <b>CSS</b>, <b>JS</b> and <b>TS</b> tabs to switch between the languages (some exercises have extra tabs for more files, such as <b>format.js</b> or <b>format.ts</b>), and <b>Reset</b> to get the original code back.</li>
@@ -21169,6 +21518,7 @@ function route() {
   if (it && it.ready && CHAPTERS[id]) {
     page.innerHTML = renderChapter(it);
     mountAll(page);
+    mountJumps(page);
     title = it.title;
     const doneBtn = $('#doneBtn');
     doneBtn.addEventListener('click', () => {
