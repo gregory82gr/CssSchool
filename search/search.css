@@ -1,0 +1,65 @@
+/* The search button in the top bar and the search dialog. The colours are the roles of index.html. */
+.search-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; flex: none;
+  min-width: 48px; min-height: 48px; padding: 0; border: 0; border-radius: 999px;
+  background: transparent; color: var(--m3-on-surface-variant); font: inherit; font-size: 0.95rem; cursor: pointer;
+}
+.search-btn[hidden] { display: none; }
+.search-btn svg { width: 24px; height: 24px; fill: currentColor; }
+.search-btn :is(span, kbd) { display: none; }
+.search-btn:hover { background: var(--m3-surface-high); }
+@media (min-width: 700px) {
+  .search-btn { min-height: 44px; min-width: 15rem; padding: 0 0.6rem 0 1rem; margin-right: 0.5rem; background: var(--m3-surface-container); }
+  .topbar.scrolled .search-btn { background: var(--m3-surface); }
+  .search-btn span { display: inline; flex: 1; text-align: left; }
+  .search-btn kbd { display: inline; }
+}
+/* A small phone with the install button too: the mark stands for the name */
+.topbar .brand { white-space: nowrap; }
+@media (max-width: 419px) { .topbar:has(#installBtn:not([hidden])) .brand > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 349px) { .topbar .brand > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.search-btn kbd, .search-foot kbd {
+  padding: 0.1rem 0.45rem; border: 1px solid var(--m3-outline-variant); border-radius: 6px;
+  background: var(--m3-surface); color: inherit; font: 600 0.75rem var(--mono);
+}
+
+.search-dlg {
+  width: min(44rem, calc(100vw - 2rem)); max-width: none; max-height: none; margin: 9vh auto 0; padding: 0;
+  border: 0; border-radius: 24px; background: var(--m3-surface-low); color: var(--text); box-shadow: var(--elev-3);
+}
+.search-dlg::backdrop { background: rgb(0 0 0 / 0.45); }
+.search-box { display: flex; flex-direction: column; max-height: min(78vh, 46rem); max-height: min(78dvh, 46rem); }
+.search-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 0.9rem 0.6rem; }
+.search-input {
+  flex: 1; min-width: 0; min-height: 48px; padding: 0 1.1rem; border: 1px solid var(--m3-outline); border-radius: 999px;
+  background: var(--m3-surface); color: var(--text); font: inherit; font-size: 1.05rem;
+}
+.search-input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.search-chips { flex: none; display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0 0.9rem 0.5rem; }
+.search-chips:empty { display: none; }
+.search-chips [aria-pressed="false"] { background: transparent; box-shadow: inset 0 0 0 1px var(--m3-outline-variant); color: var(--m3-on-surface-variant); }
+.search-count { order: -1; margin: 0; padding: 0 1.1rem 0.5rem; color: var(--m3-on-surface-variant); font-size: 0.88rem; }
+.search-row { order: -2; }
+.search-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0.6rem 0.6rem; border-top: 1px solid var(--m3-outline-variant); }
+.search-group { padding: 0.9rem 0.7rem 0.25rem; color: var(--m3-on-surface-variant); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.search-hit { display: block; margin: 2px 0; padding: 0.55rem 0.7rem; border-radius: 12px; color: var(--text); text-decoration: none; cursor: pointer; scroll-margin: 0.5rem; }
+.search-hit.on { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+.search-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.8rem; }
+.search-top small, .search-desc { color: var(--m3-on-surface-variant); font-size: 0.85rem; }
+.search-desc { display: block; overflow-wrap: anywhere; }
+.search-hit mark { background: none; color: var(--accent); font-weight: 700; }
+.search-more { color: var(--accent); font-size: 0.9rem; font-weight: 600; }
+.search-foot { margin: 0; padding: 0.6rem 1.1rem; border-top: 1px solid var(--m3-outline-variant); color: var(--m3-on-surface-variant); font-size: 0.82rem; }
+@media (max-width: 699px) {
+  /* A phone: near the top, so the results stay visible above the on-screen keyboard */
+  .search-dlg { width: calc(100vw - 1rem); margin-top: 0.5rem; }
+  .search-box { max-height: calc(100vh - 1rem); max-height: calc(100dvh - 1rem); }
+  .search-foot { display: none; }
+  .search-chips:not(.try) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .search-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .search-chips > * { flex: none; }
+}
+
+/* The place in the page that a result leads to */
+.search-found { animation: search-found 1.8s ease-out; }
+@keyframes search-found { 0%, 50% { outline: 3px solid var(--accent); outline-offset: 4px; } 100% { outline: 3px solid transparent; outline-offset: 4px; } }
