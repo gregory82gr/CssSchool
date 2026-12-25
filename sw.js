@@ -3,7 +3,7 @@
    - Everything else (icons, images, data, the TypeScript compiler): saved copy first,
      refreshed in the background.
    Change VERSION when files change, so old copies are cleared. */
-const VERSION = 'web-school-v42';
+const VERSION = 'web-school-v43';
 const CORE = [
   './',
   './index.html',
@@ -33,6 +33,7 @@ const CORE = [
   './images/sea.svg', './images/terrace.svg', './images/wine.svg',
   './images/sea-480.jpg', './images/sea-960.jpg', './images/sea-1600.jpg',
   './images/bay-wide.jpg', './images/bay-square.jpg',
+  './images/home-kaiki.jpg', './images/home-tcp.jpg', './images/home-ask.jpg',
   './media/harbour.jpg', './media/harbour.vtt', './media/weather.html',
 ];
 /* Big files, saved too, so TypeScript chapters and the 3D models work offline */
