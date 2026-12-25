@@ -91,6 +91,12 @@ window.SOURCES = {
     ["MDN: Introduction to events", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events"],
     ["WHATWG: DOM standard", "https://dom.spec.whatwg.org/"],
   ],
+  git01: [
+    ["Pro Git: What is Git?", "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F"],
+    ["Pro Git: Recording Changes to the Repository", "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"],
+    ["Pro Git: Undoing Things", "https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things"],
+    ["Visual Studio Code: Source control", "https://code.visualstudio.com/docs/sourcecontrol/overview"],
+  ],
   ch12: [
     ["MDN: HTML table basics", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_table_basics"],
     ["MDN: HTML table accessibility", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Table_accessibility"],
@@ -481,11 +487,16 @@ window.SOURCES = {
     ["RFC 8200: Internet Protocol, Version 6 (IPv6) Specification", "https://www.rfc-editor.org/rfc/rfc8200"],
   ],
   net03: [
-    ["RFC 1034: Domain names - concepts and facilities", "https://www.rfc-editor.org/rfc/rfc1034"],
-    ["RFC 1035: Domain names - implementation and specification", "https://www.rfc-editor.org/rfc/rfc1035"],
     ["RFC 1918: Address Allocation for Private Internets", "https://www.rfc-editor.org/rfc/rfc1918"],
     ["RFC 4632: Classless Inter-domain Routing (CIDR)", "https://www.rfc-editor.org/rfc/rfc4632"],
     ["RFC 792: Internet Control Message Protocol (ICMP)", "https://www.rfc-editor.org/rfc/rfc792"],
+    ["RFC 5952: A Recommendation for IPv6 Address Text Representation", "https://www.rfc-editor.org/rfc/rfc5952"],
+  ],
+  net09: [
+    ["RFC 1034: Domain names - concepts and facilities", "https://www.rfc-editor.org/rfc/rfc1034"],
+    ["RFC 1035: Domain names - implementation and specification", "https://www.rfc-editor.org/rfc/rfc1035"],
+    ["RFC 2308: Negative Caching of DNS Queries (DNS NCACHE)", "https://www.rfc-editor.org/rfc/rfc2308"],
+    ["RFC 8484: DNS Queries over HTTPS (DoH)", "https://www.rfc-editor.org/rfc/rfc8484"],
   ],
   net04: [
     ["RFC 9293: Transmission Control Protocol (TCP)", "https://www.rfc-editor.org/rfc/rfc9293"],

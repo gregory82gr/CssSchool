@@ -3,9 +3,9 @@ name: In-page exercises
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'guided/**', 'search/**', 'study/**', 'data/**', 'images/**', 'media/**', 'vendor/**', 'tools/check-page-exercises.cjs', 'tools/check-guided.cjs', 'tools/check-search.cjs', 'tools/check-study.cjs', 'tools/check-home.cjs', '.github/workflows/page-exercises.yml']
+    paths: ['index.html', 'guided/**', 'search/**', 'study/**', 'data/**', 'images/**', 'media/**', 'vendor/**', 'tools/check-page-exercises.cjs', 'tools/check-guided.cjs', 'tools/check-search.cjs', 'tools/check-study.cjs', 'tools/check-git-lab.cjs', 'tools/check-home.cjs', '.github/workflows/page-exercises.yml']
   pull_request:
-    paths: ['index.html', 'guided/**', 'search/**', 'study/**', 'data/**', 'images/**', 'media/**', 'vendor/**', 'tools/check-page-exercises.cjs', 'tools/check-guided.cjs', 'tools/check-search.cjs', 'tools/check-study.cjs', 'tools/check-home.cjs', '.github/workflows/page-exercises.yml']
+    paths: ['index.html', 'guided/**', 'search/**', 'study/**', 'data/**', 'images/**', 'media/**', 'vendor/**', 'tools/check-page-exercises.cjs', 'tools/check-guided.cjs', 'tools/check-search.cjs', 'tools/check-study.cjs', 'tools/check-git-lab.cjs', 'tools/check-home.cjs', '.github/workflows/page-exercises.yml']
 
 jobs:
   check:
@@ -57,5 +57,7 @@ jobs:
         run: node tools/check-search.cjs
       - name: Goals, sources, RFC links and the tests of the levels
         run: node tools/check-study.cjs
+      - name: The practice Git answers like the real one
+        run: node tools/check-git-lab.cjs
       - name: The live example and the pictures of the home page
         run: node tools/check-home.cjs

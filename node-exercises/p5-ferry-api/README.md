@@ -21,6 +21,6 @@ Each step has its own tests. Run one step with, for example, `node --test step1-
 The details of every step are in Web School, Project 5. What is ready for you:
 
 - `data/routes.json`: 12 routes, each with `seats` (how many can be booked);
-- `check.js` and `validate.js`: `checkBooking(body)` from chapter 83;
+- `check.js` and `validate.js`: `checkBooking(body)` from chapter 84;
 - in `server.js`: `send`, `readJson`, `seatsLeft(route)`, `withSeats(route)`, the `try`/`catch` and the 404;
 - `start.js`: starts the server on port 3000 (or `PORT`), and stops it cleanly with Ctrl+C.

@@ -8,7 +8,7 @@
     ch01: 'browser server request beginner start', ch02: 'html title meta doctype head body boilerplate template', ch03: 'p h1 h2 ul ol li strong em headings paragraphs lists bold italic', ch04: 'a img anchor href url photo picture alt',
     ch05: 'nav section div landmarks header footer main article', ch06: 'stylesheet link external inline style', ch08: 'color colors hex rgb hsl rem em px pixels', ch09: 'typography font-family line-height google fonts',
     ch10: 'margin padding border box-sizing', ch11: 'gradient rounded corners border-radius box-shadow', js01: 'script tag js console', js02: 'let const string number boolean', js03: 'if else array comparison',
-    js04: 'arrow function parameters arguments return', js05: 'dom event listener click button', ch12: 'table tr td th rows columns', ch13: 'form input label text field', ch14: 'select checkbox radio validation required',
+    js04: 'arrow function parameters arguments return', js05: 'dom event listener click button', git01: 'commit version control save history undo backup', ch12: 'table tr td th rows columns', ch13: 'form input label text field', ch14: 'select checkbox radio validation required',
     ch15: 'video audio iframe captions subtitles', ch16: 'important override priority', ch18: 'child sibling attribute combinators', ch19: 'hover focus before after nth-child', ch20: 'center a div middle block inline',
     ch21: 'absolute relative fixed sticky z-index', ch26: 'mobile first viewport', ch28: 'breakpoints min-width', ch29: 'clamp fluid type', ch30: 'srcset picture lazy loading', ch31: 'hamburger menu navbar',
     ch36: 'hover effect rotate scale', ch37: 'keyframes', ch38: 'variables var dark mode', ch40: 'prefers-reduced-motion prefers-color-scheme', ch41: 'a11y aria screen reader', ch42: 'a11y contrast focus',
@@ -16,8 +16,8 @@
     js10: 'tabs dialog modal accordion', js11: 'matchmedia intersectionobserver resize', js12: 'localstorage json', js13: 'import export', js14: 'api promise await json request', js16: 'speed slow core web vitals',
     js18: 'breakpoint console error stack trace', js21: 'for while repeat', js23: 'closure scope lexical', js24: 'closure scope lexical', js25: 'this bind call apply', js26: 'class constructor new object-oriented oop', js27: 'class extends super object-oriented oop', ts01: 'ts types compiler', nd01: 'nodejs backend', nd02: 'nodejs package manager install dependencies',
     nd03: 'nodejs fs read write', nd04: 'nodejs backend localhost port', nd05: 'nodejs backend crud endpoints post put delete', nd06: 'cors', nd07: 'nodejs unit tests deploy',
-    sh01: 'inspect debug network tab', sh02: 'commit branch merge push version control', sh03: 'xss csrf injection hacker', sh04: 'deploy hosting github pages render domain publish',
-    net02: 'osi model', net03: 'dns ip address domain', net04: 'header sequence number', net05: 'handshake syn ack congestion', net07: 'ssl certificate encryption', net08: 'cache headers status codes',
+    sh01: 'inspect debug network tab', sh02: 'branch merge push pull version control', sh03: 'xss csrf injection hacker', sh04: 'deploy hosting github pages render domain publish',
+    net02: 'osi model', net03: 'ip address subnet port ping traceroute', net09: 'dns domain name nslookup dig', net04: 'header sequence number', net05: 'handshake syn ack congestion', net07: 'ssl certificate encryption', net08: 'cache headers status codes',
     ai01: 'llm gpt chatgpt tokens', ai02: 'prompt engineering', ai05: 'agent coding cli', ai07: 'api key anthropic sdk', ai08: 'prompt injection evals',
   };
   /* [type, name above its results, short name on its filter button] */
