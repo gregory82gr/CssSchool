@@ -6708,7 +6708,7 @@ console.log(total);   // 14.5` },
         checks: [
           { t: (d) => [...d.querySelectorAll('#islands > li')].map(CK.text).join(',') === 'Crete,Rhodes,Naxos,Corfu', msg: 'The list holds the four islands, in order.' },
           { t: (d) => CK.text(d.querySelector('#count')) === 'We sail to 4 islands.', msg: 'The sentence says “We sail to 4 islands.”' },
-          { t: (d) => /\bfor\s*\(/.test(CK.js(d)) && /\.length/.test(CK.js(d)) && !/<li>/.test(CK.js(d)), msg: 'The code uses a loop, <code>createElement</code> and <code>islands.length</code>.' },
+          { t: (d) => /\b(for|while)\s*\(|\.forEach\s*\(/.test(CK.js(d)) && /\.length/.test(CK.js(d)) && !/<li>/.test(CK.js(d)), msg: 'The code uses a loop, <code>createElement</code> and <code>islands.length</code>.' },
           { w: 360, t: CK.noSideScroll, msg: 'On a phone, the list wraps and nothing scrolls sideways.' },
           { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
         ] },
@@ -9881,7 +9881,7 @@ th, td {
         'That width is your breakpoint. Add a media query there, then keep dragging.',
       ] },
       { type: 'p', html: 'Most sites end up with two or three breakpoints, often near 600px, 900px and 1200px, because that is where content often needs it. But the reason is the content, not the device. Devices change every year; your content does not.' },
-      { type: 'tip', title: 'em in media queries', html: 'Some developers write breakpoints in <code>em</code>: <code>(min-width: 48em)</code> is 768px at the default text size. If a user sets a larger default font, the layout changes earlier, which keeps the lines comfortable. Both px and em are fine; be consistent.' },
+      { type: 'tip', title: 'em in media queries', html: 'Some developers write breakpoints in <code>em</code>: <code>(min-width: 48em)</code> is 768px at the default text size. If a user sets a larger default font, the wide layout starts only on a wider screen (with 24px text, at 1152px), so big text keeps the simple layout for longer. Both px and em are fine; be consistent.' },
 
       { type: 'h', text: 'Queries about the device' },
       { type: 'table', head: ['Feature', 'Asks', 'Example use'], rows: [
@@ -14621,7 +14621,7 @@ list.addEventListener('click', (event) => {
   const target = event.target;            // EventTarget | null: could be anything
   if (target instanceof HTMLElement) { … }
 });` },
-      { type: 'p', html: 'For standard events, TypeScript knows the event type from its name: <code>\'click\'</code> gives a <code>MouseEvent</code>, <code>\'keydown\'</code> a <code>KeyboardEvent</code>. But <code>event.target</code> can be any node (a text, an image, the button), so narrow it with <code>instanceof</code> before you use it, or use the element you already have.' },
+      { type: 'p', html: 'For standard events, TypeScript knows the event type from its name: <code>\'click\'</code> gives a <code>MouseEvent</code>, <code>\'keydown\'</code> a <code>KeyboardEvent</code>. But for <code>event.target</code> it only knows <code>EventTarget</code>: it may be the button, an icon inside it, or even the window. So narrow it with <code>instanceof</code> before you use it, or use the element you already have.' },
 
       { type: 'h', text: 'Utility types: new types from old ones' },
       { type: 'table', head: ['Type', 'Gives', 'Use for'], rows: [
@@ -15980,7 +15980,7 @@ import { line } from './format.ts';` },
       { type: 'p', html: 'Keep nesting <b>shallow</b>: one or two levels. Deep nesting creates long, strong selectors that are hard to override, the same problem as in chapter 21.' },
 
       { type: 'h', text: 'Cascade layers' },
-      { type: 'p', html: 'In chapter 21 you learnt the order: origin, specificity, then source order. <b>Layers</b> add a step before specificity. You name your layers in the order you want, and a rule in a <b>later</b> layer beats a rule in an earlier layer, <i>whatever the specificity</i>.' },
+      { type: 'p', html: 'In chapter 21 you learnt the order: importance, specificity, then source order. <b>Layers</b> add a step before specificity. You name your layers in the order you want, and a rule in a <b>later</b> layer beats a rule in an earlier layer, <i>whatever the specificity</i>.' },
       { type: 'code', lang: 'css', code: '/* 1. The order, once, at the top */\n@layer reset, base, components, utilities;\n\n@layer base {\n  #main a { color: navy; }        /* strong selector, early layer */\n}\n@layer components {\n  .btn { color: white; }          /* weak selector, later layer: WINS */\n}\n@layer utilities {\n  .text-center { text-align: center; }\n}' },
       { type: 'table', head: ['Rule', 'Means'], rows: [
         ['Later layer wins', 'Order of the <code>@layer</code> list, not specificity, decides between layers.'],
@@ -17112,7 +17112,7 @@ console.log(platform());   // 'win32', 'darwin' (macOS) or 'linux'` },
       { type: 'table', head: ['', 'ES modules (use these)', 'CommonJS (old)'], rows: [
         ['Import', '<code>import { money } from \'./format.js\';</code>', '<code>const { money } = require(\'./format\');</code>'],
         ['Export', '<code>export function money() {…}</code>', '<code>module.exports = { money };</code>'],
-        ['Used when', '<code>"type": "module"</code>, or the file ends in <code>.mjs</code>', 'No <code>"type"</code>, or the file ends in <code>.cjs</code>'],
+        ['Used when', '<code>"type": "module"</code>, or the file ends in <code>.mjs</code>', '<code>"type": "commonjs"</code>, or the file ends in <code>.cjs</code>. Also with no <code>"type"</code>, unless a newer Node.js finds <code>import</code> or <code>export</code> in the file'],
         ['Also in the browser', 'Yes', 'No'],
       ] },
       { type: 'trap', title: 'Common mistake: require in an ES module', html: '<code>ReferenceError: require is not defined in ES module scope</code> means old code was copied into a module project. Change <code>require(…)</code> to <code>import … from …</code>, with the <code>.js</code> ending.' },
@@ -19106,7 +19106,7 @@ $ node ask.js gregory82gr.github.io 1.1.1.1
       { type: 'p', html: 'After the third segment, a plain ACK from the client with ack = server ISN + 1, both sides are <b>ESTABLISHED</b>. Tools such as Wireshark show <b>relative</b> numbers, counted from each ISN, so the handshake reads “seq 0, seq 0 ack 1, seq 1 ack 1”. The real numbers on the wire are the ones in the diagrams.' },
 
       { type: 'h', text: 'Why the first number is random' },
-      { type: 'p', html: 'A receiver accepts a segment only if its sequence number falls inside the expected window. If an attacker could <b>guess</b> the numbers, they could send fake segments into someone else’s connection without seeing any of its packets. In 1994 exactly that was used to break into a computer that trusted the address of another one. So the ISN is made unpredictable (RFC 9293): a clock that ticks every 4 microseconds, plus a secret hash of the four-tuple. Each connection starts somewhere different, and its numbers grow so slowly that old packets from a previous connection on the same ports cannot be mistaken for new ones.' },
+      { type: 'p', html: 'A receiver accepts a segment only if its sequence number falls inside the expected window. If an attacker could <b>guess</b> the numbers, they could send fake segments into someone else’s connection without seeing any of its packets. In 1994 exactly that was used to break into a computer that trusted the address of another one. So the ISN is made unpredictable (RFC 9293): a clock that ticks every 4 microseconds, plus a secret hash of the four-tuple. Each connection starts somewhere different. And the clock needs more than four hours to go round once, much longer than a packet can survive in the network, so old packets from a previous connection on the same ports are very unlikely to be mistaken for new ones.' },
 
       { type: 'h', text: 'Options: agreed in the handshake' },
       { type: 'p', html: 'Options are written as kind, length, value. Most are only allowed in the SYN and SYN-ACK: each side says what it can do, and a feature is used only if <b>both</b> say so.' },
