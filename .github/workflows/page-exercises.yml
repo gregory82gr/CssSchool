@@ -3,9 +3,9 @@ name: In-page exercises
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'guided/**', 'search/**', 'data/**', 'images/**', 'media/**', 'vendor/**', 'tools/check-page-exercises.cjs', 'tools/check-guided.cjs', 'tools/check-search.cjs', '.github/workflows/page-exercises.yml']
+    paths: ['index.html', 'guided/**', 'search/**', 'study/**', 'data/**', 'images/**', 'media/**', 'vendor/**', 'tools/check-page-exercises.cjs', 'tools/check-guided.cjs', 'tools/check-search.cjs', 'tools/check-study.cjs', '.github/workflows/page-exercises.yml']
   pull_request:
-    paths: ['index.html', 'guided/**', 'search/**', 'data/**', 'images/**', 'media/**', 'vendor/**', 'tools/check-page-exercises.cjs', 'tools/check-guided.cjs', 'tools/check-search.cjs', '.github/workflows/page-exercises.yml']
+    paths: ['index.html', 'guided/**', 'search/**', 'study/**', 'data/**', 'images/**', 'media/**', 'vendor/**', 'tools/check-page-exercises.cjs', 'tools/check-guided.cjs', 'tools/check-search.cjs', 'tools/check-study.cjs', '.github/workflows/page-exercises.yml']
 
 jobs:
   check:
@@ -55,3 +55,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Searches find the right place, and every result exists
         run: node tools/check-search.cjs
+      - name: Every chapter has its sources, and every RFC is a link
+        run: node tools/check-study.cjs
