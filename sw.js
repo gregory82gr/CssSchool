@@ -3,7 +3,7 @@
    - Everything else (icons, images, data, the TypeScript compiler): saved copy first,
      refreshed in the background.
    Change VERSION when files change, so old copies are cleared. */
-const VERSION = 'web-school-v24';
+const VERSION = 'web-school-v25';
 const CORE = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const CORE = [
   './guided/level-2.js',
   './guided/level-3.js',
   './guided/level-4.js',
+  './guided/level-5.js',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
