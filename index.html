@@ -1117,10 +1117,10 @@ h2, h3 { font-weight: 600; }
 .rv button:hover { background: var(--panel-2); } .rv button.bad { border-left-color: var(--warn); background: var(--warn-soft); }
 .rv button > code { padding: 0; border: 0; background: none; font: 0.86rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .rv-say { min-height: 6rem; } .rv-list { padding: 0 1rem 0.6rem; } .rv-list li { margin: 0.35rem 0; }
-.ar { list-style: none; margin: 0; padding: 0.9rem 1rem 0.3rem; display: grid; gap: 0.9rem; }
-.ar li { min-width: 0; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; }
-.ar .ar-you { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); } .ar .ar-ai { border-left-color: var(--good); }
-.ar .rh-res { min-height: 0; } .ar-say { margin: 0; white-space: pre-line; } .ar-note { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.92rem; }
+.ar-list { list-style: none; margin: 0; padding: 0.9rem 1rem 0.3rem; display: grid; gap: 0.9rem; }
+.ar-list li { min-width: 0; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; }
+.ar-list .ar-you { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); } .ar-list .ar-ai { border-left-color: var(--good); }
+.ar-list .rh-res { min-height: 0; } .ar-say { margin: 0; white-space: pre-line; } .ar-note { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.92rem; }
 .ar-n { align-self: center; }
 .ai-fact { padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); } .ai-fact .pill { margin-right: 0.4rem; }
 .ai-src { font-size: 0.92rem; } .ai-src h2 { font-size: 1.05rem; } .ai-src a { overflow-wrap: anywhere; }
@@ -21973,11 +21973,11 @@ const AGENT_RUN = [
 function mountAgentRun(el, b) {
   const WHO = { you: 'You', ai: 'The agent says', run: 'The agent does' };
   el.innerHTML = `<div class="cw-head"><span class="hd-title">⏯️ ${esc(b.title)}</span></div>
-    <ol class="ar"></ol>
+    <ol class="ar-list"></ol>
     <div class="cw-bar"><button type="button" class="btn ar-next">Next</button><button type="button" class="small-btn ar-all">Show all</button><button type="button" class="small-btn ar-new">Start again</button><span class="mv-count ar-n"></span></div>
     <div class="sr-only" aria-live="polite"></div>
     <p class="pl-from">This session was written for the chapter, and it is shorter than a real one. The results of the tests are real: they come from running this code with Node.js.</p>`;
-  const list = $('.ar', el), next = $('.ar-next', el), live = $('[aria-live]', el);
+  const list = $('.ar-list', el), next = $('.ar-next', el), live = $('[aria-live]', el);
   let n = 0;
   const add = () => {
     const [who, text, note] = AGENT_RUN[n++];
