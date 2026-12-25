@@ -561,4 +561,39 @@ Object.assign(window.GUIDED, {
         hints: ['The number changes.', 'Ask the button to listen.', 'Which event is a tap or a click?', 'The text inside the element.'] },
     ],
   },
+
+  git01: {
+    motion: {
+      title: 'A save point, a mistake, and back', before: 'Three places',
+      html: `<div class="gs-ed"><small>style.css, in your folder</small><b class="gs-tx">h1 { color: navy; }</b></div><div class="mv-page gs-pg"><b class="gs-h">Eleni Pappa</b><span>I bake bread.</span></div><div class="gs-hi"><small>History</small><div><i class="gs-c1">●</i><b class="gs-m1"></b></div><div><i class="gs-c2">●</i><b class="gs-m2"></b></div></div><div class="mv-out gs-cm">…</div>`,
+      css: `.gs-ed, .gs-hi { display: grid; gap: .25rem; padding: .55rem .8rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); } .gs-tx { font: 700 .92rem var(--mono); min-height: 1.4rem; } .gs-pg { display: grid; margin: .7rem 0; } .gs-h { font-size: 1.2rem; color: #000080; } .gs-hi > div { display: flex; gap: .5rem; align-items: center; min-height: 1.6rem; } .gs-hi i { font-style: normal; font-size: 1.2rem; line-height: 1; color: var(--accent); } .gs-c1, .gs-c2 { opacity: 0; } .gs-hi b { font-size: .9rem; } .gs-cm { margin-top: .7rem; text-align: center; font: 700 .88rem var(--mono); }`,
+      steps: [
+        { say: 'The page works. The heading is dark blue. The history is still empty, so nothing is safe yet.', on: ['.gs-pg'] },
+        { say: '`git add` and `git commit` make the first save point. The message says what it is.', set: { '.gs-c1': 'opacity:1' }, text: { '.gs-m1': 'Add my profile page', '.gs-cm': 'git commit -m "Add my profile page"' }, on: ['.gs-hi'] },
+        { say: 'You try green. It looks good, so you make a second save point.', set: { '.gs-h': 'color:#1b6b3a', '.gs-c2': 'opacity:1' }, text: { '.gs-tx': 'h1 { color: green; }', '.gs-m2': 'Make the heading green', '.gs-cm': 'git commit -m "Make the heading green"' }, on: ['.gs-tx', '.gs-hi'] },
+        { say: 'Then you delete something by mistake and save. The colour is gone from the page. The history did not change.', set: { '.gs-h': 'color:#000000' }, text: { '.gs-tx': 'h1 {', '.gs-cm': '…' }, on: ['.gs-tx', '.gs-h'] },
+        { say: '`git status` sees that the file is different from the last save point.', text: { '.gs-cm': 'modified:   style.css' }, on: ['.gs-cm'] },
+        { say: '`git restore style.css` brings the file back from there. The mistake is gone, and the good work is not.', set: { '.gs-h': 'color:#1b6b3a' }, text: { '.gs-tx': 'h1 { color: green; }', '.gs-cm': 'git restore style.css' }, on: ['.gs-tx', '.gs-h'] },
+      ],
+    },
+    warmup: [
+      { kind: 'order', title: 'One change on its way into the history', task: 'You want to make the headings green and keep that version.',
+        items: [
+          ['Change `style.css` in the editor', 'There must be a change first.'],
+          ['Save the file', 'Git sees only what is saved.'],
+          ['`git diff`', 'Look at what you did before you choose it.'],
+          ['`git add style.css`', 'Choose what goes into the next commit.'],
+          ['`git commit -m "Make the headings green"`', 'It is chosen. Now save it in the history.'],
+        ] },
+      { kind: 'sort', title: 'Which command?', task: 'What do you type to get this?',
+        groups: [['status', 'git status'], ['diff', 'git diff'], ['log', 'git log'], ['restore', 'git restore']],
+        items: [
+          ['Which files have I changed today?', 'status', 'It lists the files, without the details.'],
+          ['Which words did I change in this file?', 'diff', 'It shows the old and the new lines.'],
+          ['What did I commit last week?', 'log', 'The log is the list of your commits.'],
+          ['Take away what I just did to this file', 'restore', 'It brings the file back. Your last changes are lost.'],
+          ['Is there anything that is not committed yet?', 'status', 'If not, it says “working tree clean”.'],
+        ] },
+    ],
+  },
 });

@@ -3,7 +3,7 @@ import net from 'node:net';
 import tls from 'node:tls';
 
 // Load one page over HTTPS by hand, layer by layer, and time every phase,
-// like the Timing tab of DevTools (chapter 85) and the waterfall of step 1.
+// like the Timing tab of DevTools (chapter 86) and the waterfall of step 1.
 //
 // Resolves to an object with:
 //   address   the IP address that DNS gave, such as '185.199.108.153'
@@ -27,21 +27,21 @@ export async function trace(url, { lookup = dns.lookup, ca } = {}) {
   });
   const t1 = performance.now();
 
-  // 2. TCP: the three-way handshake (chapter 93)
+  // 2. TCP: the three-way handshake (chapter 95)
   const raw = await new Promise((resolve, reject) => {
     const s = net.connect(Number(port) || 443, address, () => resolve(s));
     s.once('error', reject);
   });
   const t2 = performance.now();
 
-  // 3. TLS over that TCP connection (chapter 95)
+  // 3. TLS over that TCP connection (chapter 97)
   const socket = await new Promise((resolve, reject) => {
     const s = tls.connect({ socket: raw, servername: hostname, ALPNProtocols: ['http/1.1'], ca: ca ? [...tls.rootCertificates, ca] : undefined }, () => resolve(s));
     s.once('error', (err) => { raw.destroy(); reject(err); });
   });
   const t3 = performance.now();
 
-  // 4. HTTP/1.1 (chapter 96)
+  // 4. HTTP/1.1 (chapter 98)
   socket.write(`GET ${pathname}${search} HTTP/1.1\r\nHost: ${hostname}\r\nUser-Agent: kaiki-trace\r\nAccept: */*\r\nConnection: close\r\n\r\n`);
   let t4;
   const chunks = [];

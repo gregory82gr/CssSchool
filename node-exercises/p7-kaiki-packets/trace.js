@@ -3,7 +3,7 @@ import net from 'node:net';
 import tls from 'node:tls';
 
 // Load one page over HTTPS by hand, layer by layer, and time every phase,
-// like the Timing tab of DevTools (chapter 85) and the waterfall of step 1.
+// like the Timing tab of DevTools (chapter 86) and the waterfall of step 1.
 //
 // Resolves to an object with:
 //   address   the IP address that DNS gave, such as '185.199.108.153'
