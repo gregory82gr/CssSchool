@@ -6,10 +6,10 @@
   "type": "module",
   "scripts": {
     "demo": "node start.js --pretend",
-    "start": "node --env-file=.env start.js",
+    "start": "node start.js",
     "test": "node --test",
     "evals": "node evals/run.js --pretend",
-    "evals:real": "node --env-file=.env evals/run.js"
+    "evals:real": "node evals/run.js"
   },
   "engines": { "node": ">=22" }
 }
