@@ -3,9 +3,9 @@ name: In-page exercises
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'data/**', 'images/**', 'media/**', 'vendor/**', 'tools/check-page-exercises.cjs', '.github/workflows/page-exercises.yml']
+    paths: ['index.html', 'guided/**', 'data/**', 'images/**', 'media/**', 'vendor/**', 'tools/check-page-exercises.cjs', 'tools/check-guided.cjs', '.github/workflows/page-exercises.yml']
   pull_request:
-    paths: ['index.html', 'data/**', 'images/**', 'media/**', 'vendor/**', 'tools/check-page-exercises.cjs', '.github/workflows/page-exercises.yml']
+    paths: ['index.html', 'guided/**', 'data/**', 'images/**', 'media/**', 'vendor/**', 'tools/check-page-exercises.cjs', 'tools/check-guided.cjs', '.github/workflows/page-exercises.yml']
 
 jobs:
   check:
@@ -27,3 +27,17 @@ jobs:
         run: node tools/check-page-exercises.cjs
         env:
           SHARD: ${{ matrix.shard }}/4
+
+  guided:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Every animation plays and every warm-up can be solved
+        run: node tools/check-guided.cjs
