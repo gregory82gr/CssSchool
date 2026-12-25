@@ -144,4 +144,77 @@ Object.assign(window.GUIDED, {
         hints: ['A child of 4 is under 5. What is the price?', 'The spec says “from 5”, so 5 is included.', 'Which age is the last one with the half price?', 'Which age is the first one with the full price?'] },
     ],
   },
+
+  ai05: {
+    motion: {
+      title: 'Read, act, check, again', before: 'The loop',
+      html: `<div class="mv-out task9">“total(1) gives 13. Fix it.”</div>
+        <div class="ring9"><span class="g9">🔎 Gather</span><i>→</i><span class="a9">✏️ Act</span><i>→</i><span class="v9">✅ Verify</span></div>
+        <div class="log9"><code class="l1"></code><code class="l2"></code><code class="l3"></code><code class="l4"></code></div>`,
+      css: `.task9 { text-align: center; } .ring9 { display: flex; justify-content: center; align-items: center; gap: .4rem; margin: 1rem 0; } .ring9 span { padding: .5rem .6rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); font-size: .85rem; font-weight: 700; white-space: nowrap; } .ring9 i { font-style: normal; color: var(--muted); }
+        .log9 { display: grid; gap: .3rem; width: min(24rem, 100%); margin: 0 auto; } .log9 code { display: block; min-height: 1.9em; box-sizing: border-box; padding: .25rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font: 600 .84rem/1.4 var(--mono); }`,
+      steps: [
+        { say: 'You give the task. The model knows nothing about your files yet.', on: ['.task9'] },
+        { say: '**Gather.** The model asks for a file. The program reads it and puts the text into the context.', text: { '.l1': 'read price.js → n * 12 + 1' }, on: ['.g9', '.l1'] },
+        { say: '**Verify** first: it runs the test, to see the problem with its own eyes.', text: { '.l2': 'test → FAIL: 13, not 12' }, on: ['.v9', '.l2'] },
+        { say: '**Act.** Now it changes the file. The failed test told it what is wrong.', text: { '.l3': 'edit price.js → n * 12' }, on: ['.a9', '.l3'] },
+        { say: '**Verify** again. The same test passes, so there is a reason to stop.', text: { '.l4': 'test → PASS' }, set: { '.l4': 'border-color:var(--good);background:var(--good-soft)' }, on: ['.v9', '.l4'] },
+        { say: 'It answers, and you look at the diff. Without a test, the loop would have ended at “looks right”.', text: { '.task9': '“Fixed. The test passes.”' }, on: ['.task9'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Does it belong in CLAUDE.md?', task: 'Every line is read in every session. Which lines are worth it?',
+        groups: [['in', 'Yes'], ['out', 'No'], ['rule', 'Settings: a strict rule']],
+        items: [
+          ['The tests run with `node --test`', 'in', 'It is needed in almost every session.'],
+          ['There is a folder `public` with the pages', 'out', 'It can see that by itself.'],
+          ['`data/routes.json` is made by a script, do not edit it', 'in', 'A trap: nothing in the file itself says so.'],
+          ['Never read `.env`, without exception', 'rule', 'A deny rule is enforced. A sentence is only advice.'],
+          ['Try to write beautiful code', 'out', 'Nobody can say whether it was followed.'],
+          ['`git push` only after a person has said yes', 'rule', 'An ask rule makes sure of it.'],
+        ] },
+      { kind: 'order', title: 'A safe start', task: 'You want an agent to add a feature. Tap the steps in order.',
+        items: [
+          ['Commit your own open changes', 'How will you know later which changes are the agent’s?'],
+          ['Make a new branch', 'The main branch should stay as it is.'],
+          ['Start the agent in the folder of the project', 'Git is ready. Now the agent can come.'],
+          ['Ask for a plan, in Plan mode', 'What should come before any change?'],
+          ['Let it work, with tests to run', 'You have read the plan and it is good.'],
+          ['Read the diff', 'It says that it is done. Whose turn is it?'],
+        ] },
+    ],
+  },
+
+  ai06: {
+    motion: {
+      title: 'Who does what', before: 'The way through a feature',
+      html: `<div class="lane8"><b>You</b><span class="y1">Spec</span><span class="y2">Plan OK?</span><span class="y3">Diff OK?</span><span class="y4">Merge</span></div>
+        <div class="lane8 ag8"><b>Agent</b><span class="x1">Plan</span><span class="x2">Tests</span><span class="x3">Code</span><span class="x4">Output</span></div>
+        <div class="mv-out st8">main ●</div>`,
+      css: `.lane8 { display: grid; grid-template-columns: 3.4rem repeat(4, minmax(0, 1fr)); gap: .3rem; align-items: center; margin-bottom: .7rem; font-size: .8rem; } .lane8 span { padding: .5rem .15rem; border: 2px solid var(--accent); border-radius: 10px; background: var(--panel); text-align: center; font-weight: 700; opacity: .25; } .ag8 span { border-color: var(--good); } .st8 { text-align: center; font-family: var(--mono); }`,
+      steps: [
+        { say: 'You write down what the feature must do. Your main branch is clean, and there is a new branch for the work.', set: { '.y1': 'opacity:1' }, text: { '.st8': 'main ●  →  max-price ○' }, on: ['.y1'] },
+        { say: 'The agent reads the code and answers with a **plan**. Nothing has changed yet.', set: { '.x1': 'opacity:1' }, on: ['.x1'] },
+        { say: 'You read it. This is the cheapest moment to say “no, differently”.', set: { '.y2': 'opacity:1' }, on: ['.y2'] },
+        { say: 'It writes the **tests** and runs them. They are red, because the feature is not there.', set: { '.x2': 'opacity:1' }, text: { '.st8': '1 passed, 4 failed' }, on: ['.x2', '.st8'] },
+        { say: 'Now the **code**. It runs the tests, corrects, and runs them again, until they are green.', set: { '.x3': 'opacity:1', '.x4': 'opacity:1' }, text: { '.st8': '5 passed' }, on: ['.x3', '.x4', '.st8'] },
+        { say: 'You read every line of the **diff**, and you look at the tests too. One of them is too weak, so it goes back once more.', set: { '.y3': 'opacity:1' }, text: { '.st8': 'one test corrected, 7 of 7 passed' }, on: ['.y3'] },
+        { say: 'You understand it and it does what the spec says. **You** merge.', set: { '.y4': 'opacity:1' }, text: { '.st8': 'main ● ● max-price' }, on: ['.y4', '.st8'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Look closer?', task: 'You review a branch that should add a price filter. Which changes in the diff need a question?',
+        groups: [['ok', 'Expected'], ['ask', 'Ask why']],
+        items: [
+          ['`ferries.js`: ten new lines after the filter for `to`', 'ok', 'This is the feature. You still read the lines.'],
+          ['`package.json`: a new package for comparing numbers', 'ask', 'JavaScript can compare numbers. Nobody asked for a package.'],
+          ['`feature.test.js`: five new tests', 'ok', 'One for each point of the spec.'],
+          ['`ferries.test.js`: an old `assert` is gone', 'ask', 'An old test should still hold. What did it catch?'],
+          ['`style.css`: all colours are written in another way', 'ask', 'It has nothing to do with the task. It belongs in its own branch, or nowhere.'],
+        ] },
+      { kind: 'gaps', title: 'A review request that helps', task: 'Fill in the gaps, so that the answer can be checked.', lang: 'txt',
+        code: 'Compare the diff of this branch with [[SPEC.md]].\nIs each point there, and does each have a [[test]]?\nReport only what is wrong, with an [[input]] that shows it.\nSkip [[style]].', extra: ['feeling', 'price'],
+        hints: ['Which file says what should be built?', 'What proves that a point works?', 'With what can you try out a reported bug yourself?', 'Which remarks would only fill the list?'] },
+    ],
+  },
 });
