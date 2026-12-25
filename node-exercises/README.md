@@ -1,19 +1,19 @@
 # Web School · Node.js exercises
 
-These are the exercises for **Level 4 · Server side (Node.js)**, **Level 5 · Under the hood** and **Level 6 · Build with AI** of Web School. Each folder is one exercise, named after its chapter (for example `78-hello` belongs to chapter 78, `91-dns-query` to chapter 91).
+These are the exercises for **Level 4 · Server side (Node.js)**, **Level 5 · Under the hood** and **Level 6 · Build with AI** of Web School. Each folder is one exercise, named after its chapter (for example `79-hello` belongs to chapter 79, `93-dns-query` to chapter 93).
 
 ## What you need
 
 - **Node.js 22 or newer** (Web School uses Node.js 26 LTS). See *Set up your computer* in Web School.
-- **Git**, for the exercises of chapter 86 (`86-…`). The same page shows how to install it.
+- **Git**, for the exercises of chapter 87 (`87-…`). The same page shows how to install it.
 - A code editor, for example Visual Studio Code.
-- No AI account or key for the exercises of Level 6: you can do them alone, or with an agent if you have one. If you want to try the real Claude in `103-ask` or `p8-ask-kaiki`, use your own key: their `README.md` shows how.
-- No internet: nothing needs to be installed with npm, and the network exercises of Level 5 test against small servers that start on your own computer. The TLS exercise (`95-tls-check`) and Project 7 (`p7-kaiki-packets`) bring their own test certificate for `localhost`; its key is public and is used only by the tests.
+- No AI account or key for the exercises of Level 6: you can do them alone, or with an agent if you have one. If you want to try the real Claude in `105-ask` or `p8-ask-kaiki`, use your own key: their `README.md` shows how.
+- No internet: nothing needs to be installed with npm, and the network exercises of Level 5 test against small servers that start on your own computer. The TLS exercise (`97-tls-check`) and Project 7 (`p7-kaiki-packets`) bring their own test certificate for `localhost`; its key is public and is used only by the tests.
 
 ## How to do an exercise
 
 1. Open a terminal in this folder (in VS Code: *Terminal → New Terminal*).
-2. Go into the exercise folder, for example: `cd 78-hello`
+2. Go into the exercise folder, for example: `cd 79-hello`
 3. Read its `README.md`, and change the file it names.
 4. Check your work: `node --test`
 5. Every test shows ✔ when you are done. A ✖ comes with a message that says what is still wrong.

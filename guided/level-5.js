@@ -100,6 +100,33 @@ Object.assign(window.GUIDED, {
           ['`10.4.0.7`', 'priv', 'In 10.0.0.0/8, common in companies.'],
           ['`::1`', 'loop', 'The loopback address of IPv6.'],
         ] },
+      { kind: 'sort', title: 'Here, or through the router?', task: 'Your laptop is `192.168.1.20/24`. Where does it send a packet for…',
+        groups: [['here', 'Straight there'], ['gw', 'To the router']],
+        items: [
+          ['`192.168.1.200`', 'here', 'The first 24 bits are the same: 192.168.1.'],
+          ['`192.168.2.20`', 'gw', 'The third byte is different, and /24 counts it.'],
+          ['`8.8.8.8`', 'gw', 'Another network, somewhere on the internet.'],
+          ['`192.168.1.1`', 'here', 'In the same network. Often this is the router itself.'],
+          ['`10.0.0.5`', 'gw', 'It is private too, but not in this network.'],
+        ] },
+    ],
+  },
+
+  net09: {
+    motion: {
+      title: 'Why the old address lives on', before: 'Caches and the TTL',
+      html: `<div class="mv-out dq-t">12:00</div><div class="dq-b dq-s"><small>The real record, at the name server</small><b class="dq-r">203.0.113.10</b><span>TTL 3600</span></div><div class="dq-b dq-c"><small>The cache of the resolver</small><b class="dq-k">empty</b><span class="dq-l">–</span></div><div class="dq-b dq-v"><small>A visitor gets</small><b class="dq-g">…</b></div>`,
+      css: `.dq-t { text-align: center; font: 700 1.3rem var(--mono); margin-bottom: .7rem; } .dq-b { display: grid; justify-items: center; gap: .15rem; padding: .55rem .6rem; margin-bottom: .55rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); } .dq-b b { font: 700 1.05rem var(--mono); } .dq-b span { font-size: .88rem; } .dq-c { border-style: dashed; }`,
+      steps: [
+        { say: 'Your site is at `203.0.113.10`. The record has a TTL of 3600 seconds: a cache may keep the answer for one hour.', on: ['.dq-s'] },
+        { say: 'The first visitor of the hour. The cache is empty, so the resolver asks the name server and keeps the answer.', text: { '.dq-k': '203.0.113.10', '.dq-l': 'good until 13:00', '.dq-g': '203.0.113.10' }, on: ['.dq-c', '.dq-v'] },
+        { say: 'At 12:20 you move the site and change the record. Nobody tells the cache.', text: { '.dq-t': '12:20', '.dq-r': '203.0.113.99', '.dq-g': '…' }, on: ['.dq-s'] },
+        { say: 'At 12:40 the next visitor gets the answer from the cache. It is fast, and it is the **old** address.', text: { '.dq-t': '12:40', '.dq-g': '203.0.113.10' }, on: ['.dq-c', '.dq-v'] },
+        { say: 'At 13:00 the hour is over. The cache throws the answer away.', text: { '.dq-t': '13:00', '.dq-k': 'empty', '.dq-l': '–', '.dq-g': '…' }, on: ['.dq-c'] },
+        { say: 'The next visitor makes the resolver ask again, and now everybody gets the new address. With a TTL of 300, the wait would have been five minutes at most.', text: { '.dq-t': '13:05', '.dq-k': '203.0.113.99', '.dq-l': 'good until 14:05', '.dq-g': '203.0.113.99' }, on: ['.dq-c', '.dq-v'] },
+      ],
+    },
+    warmup: [
       { kind: 'order', title: 'The first lookup of a name', task: 'No cache knows `gregory82gr.github.io` yet. Who is asked, and when?',
         items: [
           ['The laptop asks its recursive resolver', 'The laptop asks only one question.'],
@@ -107,6 +134,14 @@ Object.assign(window.GUIDED, {
           ['It asks a server of `.io`, and learns who knows `github.io`', 'One level down.'],
           ['It asks the authoritative server of `github.io`', 'This one has the record itself.'],
           ['The resolver keeps the answer in its cache and sends it to the laptop', 'The next visitor will not need the walk.'],
+        ] },
+      { kind: 'sort', title: 'Which record?', task: 'What do you put into DNS for this?',
+        groups: [['a', 'A'], ['aaaa', 'AAAA'], ['cname', 'CNAME'], ['mx', 'MX']],
+        items: [
+          ['`example.com` is at 203.0.113.10', 'a', 'A holds an IPv4 address.'],
+          ['`www.example.com` is another name for `example.com`', 'cname', 'CNAME points to a name, not to an address.'],
+          ['Mail for `example.com` goes to `mail.example.com`', 'mx', 'MX names the mail servers.'],
+          ['`example.com` is at 2001:db8::10', 'aaaa', 'Four times A: an IPv6 address is four times as long.'],
         ] },
     ],
   },

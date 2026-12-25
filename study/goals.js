@@ -92,6 +92,11 @@ window.GOALS = {
     'Lay out a page for the phone first and adapt it to wider screens',
     'Check every step at three widths',
   ] },
+  git01: { needs: ['p1'], can: [
+    'Record your work in commits, with messages that help you later',
+    'Say where a change is: in the folder, in the staging area or in the history',
+    'See what you changed since the last commit, and bring a file back',
+  ] },
 
   /* ---------- Level 2 ---------- */
   ch12: { needs: ['ch05'], can: [
@@ -463,9 +468,9 @@ window.GOALS = {
     'Stop a script and follow it step by step',
     'Read a request in the Network panel, and test a slow or broken network',
   ] },
-  sh02: { needs: ['nd02'], can: [
-    'Record your work in commits with clear messages',
-    'Look back, and undo a change',
+  sh02: { needs: ['git01', 'nd02'], can: [
+    'Keep generated files and secrets out of the repository',
+    'Look back, and undo a change, also an old commit',
     'Work on a branch, merge it, and solve a conflict',
     'Share a repository on GitHub',
   ] },
@@ -500,8 +505,14 @@ window.GOALS = {
   net03: { needs: ['net02'], can: [
     'Split an IPv4 address into network and host with a prefix',
     'Write an IPv6 address in its short form',
-    'Follow a DNS question from the root to the answer',
+    'Name the four numbers that make a connection different from every other one',
     'Explain how traceroute finds the routers on the way',
+  ] },
+  net09: { needs: ['net03'], can: [
+    'Follow a DNS question from the root to the answer',
+    'Choose the right record type for an address, another name or mail',
+    'Work out how long an old answer can live, and plan a move with the TTL',
+    'Say who can read your DNS questions, and what DoH and DNSSEC change',
   ] },
   net04: { needs: ['net02'], can: [
     'Read the fields of a TCP header from its bytes',

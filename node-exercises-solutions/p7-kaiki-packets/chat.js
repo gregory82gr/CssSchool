@@ -38,7 +38,7 @@ export function createChat() {
     socket.setEncoding('utf8'); // keeps half a Greek letter until the rest arrives
     socket.write('Welcome to the Kaiki chat. Your name?\n');
 
-    // TCP is a stream of bytes, not of messages (chapter 93):
+    // TCP is a stream of bytes, not of messages (chapter 95):
     // collect, and handle only whole lines.
     let buffer = '';
     socket.on('data', (text) => {

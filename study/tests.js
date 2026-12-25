@@ -71,6 +71,12 @@ window.TESTS = {
     { from: 'js05', q: 'What is the effect of this line?', code: "button.addEventListener('click', openMenu());", lang: 'js',
       o: ['The menu opens at once, and a click does nothing', 'The menu opens at every click', 'The menu opens only at the first click', 'The menu opens at once and at every click'],
       why: 'The brackets <code>()</code> call the function right now, and the listener gets only its answer (here <code>undefined</code>). Hand over the function itself: <code>openMenu</code>.' },
+    { from: 'git01', q: 'You change <code>index.html</code> and <code>style.css</code> and save both. Then you type these two commands. What is in the commit?', code: '$ git add style.css\n$ git commit -m "Make the links darker"', lang: 'sh',
+      o: ['Only the change in <code>style.css</code>', 'Both changes, because both files were saved', 'Nothing: <code>git commit</code> must name the file', 'Only the change in <code>index.html</code>'],
+      why: 'A commit takes what is in the staging area. The change in <code>index.html</code> stays in your folder and waits.' },
+    { from: 'git01', q: 'Everything is committed. You change <code>style.css</code>, save it, and do not like it. You type <code>git restore style.css</code>. What happens to your change?',
+      o: ['It is gone, and the file is as it was in the last commit', 'It is gone from the file, but Git keeps it in the history', 'It moves to the staging area', 'Nothing, until you make a commit'],
+      why: 'The file comes back from the last version Git has. The change itself was never added or committed, so nobody can bring it back.' },
   ],
 
   L2: [
@@ -302,7 +308,7 @@ window.TESTS = {
     { from: 'net03', q: 'What is the short form of <code>fe80:0000:0000:0000:02a0:00ff:fe12:0000</code>?',
       o: ['<code>fe80::2a0:ff:fe12:0</code>', '<code>fe80::2a0:ff:fe12::</code>', '<code>fe8::2a:ff:fe12:0</code>', '<code>fe80:0:2a0:ff:fe12:0</code>'],
       why: 'Zeros at the start of a group go, but not at the end. <code>::</code> may stand only once, for the longest run of zero groups.' },
-    { from: 'net03', q: 'At 12:00 you give your site a new IP address. The old DNS record has a TTL of 3600. When can you be fairly sure that nobody is sent to the old address any more?',
+    { from: 'net09', q: 'At 12:00 you give your site a new IP address. The old DNS record has a TTL of 3600. When can you be fairly sure that nobody is sent to the old address any more?',
       o: ['At 13:00', 'At 12:00', 'At 12:06', 'After 3600 minutes'],
       why: 'A resolver that asked just before 12:00 may keep the old answer for 3600 seconds: one hour. So lower the TTL some time <i>before</i> you move.' },
     { from: 'net04', q: 'The client’s SYN has sequence number 1000, and the server’s SYN-ACK has 5000. Which numbers does the third segment of the handshake have?',

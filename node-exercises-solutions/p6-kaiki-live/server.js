@@ -25,7 +25,7 @@ function send(res, status, data, headers = {}) {
 }
 
 // Reads the JSON body of a request. Bad JSON throws a SyntaxError.
-// Step 2: stop at 10 000 bytes with an error of status 413 (chapter 87)
+// Step 2: stop at 10 000 bytes with an error of status 413 (chapter 88)
 async function readJson(req) {
   const chunks = [];
   let size = 0;
