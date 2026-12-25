@@ -1129,6 +1129,10 @@ h2, h3 { font-weight: 600; }
 .ai-fact { padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); } .ai-fact .pill { margin-right: 0.4rem; }
 .ai-src, .sources { font-size: 0.92rem; } .ai-src h2, .sources h2 { font-size: 1.05rem; } .ai-src a, .sources a { overflow-wrap: anywhere; } .sources li { margin: 0.35rem 0; }
 .rfc { white-space: nowrap; }
+.goals { margin: 1rem 0 1.6rem; padding: 0.9rem 1.1rem; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); font-size: 0.95rem; } .goals h2 { margin: 0 0 0.4rem; font-size: 1.05rem; } .goals ul { margin: 0; padding-left: 1.2rem; } .goals li { margin: 0.2rem 0; } .goals p { margin: 0.7rem 0 0; } .goals .meta { margin: 0.7rem 0 0; }
+.syl { margin: 0.8rem 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); } .syl > summary { padding: 0.8rem 1rem; min-height: 44px; cursor: pointer; font-weight: 700; } .syl > div { padding: 0 1rem 1rem; } .syl h3 { margin: 1.3rem 0 0.2rem; font-size: 1.02rem; } .syl h4 { margin: 1rem 0 0.2rem; font-size: 0.98rem; } .syl h4 small { font-weight: 400; color: var(--muted); } .syl ul { margin: 0.2rem 0; } .syl p { margin: 0.2rem 0; }
+.syl-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.8rem 0; }
+@media print { .topbar, .rail, .sidebar, .snackbar, .no-print, footer.site { display: none !important; } body, main, .page { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; } .syl h4, .syl li { break-inside: avoid; } .syl h3, .syl h4 { break-after: avoid; } }
 .cw-tab { margin: 0 1rem 0.9rem; }
 .cw-tab summary { cursor: pointer; color: var(--accent); min-height: 36px; display: flex; align-items: center; }
 /* ============================================================
@@ -1256,6 +1260,7 @@ h2, h3 { font-weight: 600; }
 <script src="guided/level-4.js"></script>
 <script src="guided/level-5.js"></script>
 <script src="guided/level-6.js"></script>
+<script src="study/goals.js"></script>
 <script src="study/sources.js"></script>
 <a class="sr-only" href="#main">Skip to content</a>
 
@@ -1451,6 +1456,7 @@ const EXTRA = [
   { id: 'help', title: 'Help', icon: '❓', short: 'Help' },
   { id: 'about', title: 'About', icon: 'ℹ️', short: 'About' },
   { id: 'node-setup', title: 'Set up your computer', icon: '💻', short: 'Node', rail: false },
+  { id: 'teachers', title: 'For teachers', icon: '🎓', short: 'Teachers', rail: false },
 ];
 
 /* Material-style icons (24×24 paths), drawn inline so they work offline */
@@ -1462,6 +1468,7 @@ const ICON_PATHS = {
   help: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8a4 4 0 0 1 8 0c0 .88-.36 1.68-.93 2.25z',
   about: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
   'node-setup': 'M20 4H4c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.89-2-2-2zm0 14H4V8h16v10zm-2-1h-6v-2h6v2zM7.5 17l-1.41-1.41L8.67 13l-2.59-2.59L7.5 9l4 4-4 4z',
+  teachers: 'M20 3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h4l-1.5 3h2.2l1.5-3h3.6l1.5 3h2.2L16 18h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 13H4V5h16v11zM6 7.5h12v1.8H6zm0 4h8v1.8H6z',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON_PATHS[name]}"/></svg>`;
 
@@ -21324,6 +21331,7 @@ function renderOverview() {
   <h2>Start here: how a chapter works</h2>
   <p>Most chapters are built from the parts below. Not every chapter has all of them: some need no build along, and in Level 4 the code runs on your own computer instead of in a playground.</p>
   <ul class="tour">
+    <li><span class="ico">🏁</span><div><h3>Goals</h3><p>What you can do after the chapter, which chapters to know first, and about how long it takes.</p></div></li>
     <li><span class="ico">💡</span><div><h3>The idea</h3><p>A short opening that says what the chapter is about, in a few sentences.</p></div></li>
     <li><span class="ico">▶️</span><div><h3>See it move</h3><p>In every chapter: a short animation that shows the main idea step by step. Play it, pause it, or go back and forth.</p></div></li>
     <li><span class="ico">🧱</span><div><h3>Build along</h3><p>In many chapters: a real piece of a page, built step by step, with the result on a phone, a tablet and a desktop.</p></div></li>
@@ -21437,7 +21445,7 @@ function renderChapter(it) {
   <div class="eyebrow">${esc(it.level.name)} · ${esc(it.part)}</div>
   <h1>${it.project ? '' : `${it.n}. `}${esc(it.title)}</h1>
   <p class="sub">${esc(ch.sub)}</p>
-  <div class="meta"><span class="pill">⏱ ${it.min} min</span>${done ? '<span class="pill good">✓ Done</span>' : ''}</div>
+  ${renderGoals(it, done)}
   ${renderJumps(blocks)}
   ${blocks.map(renderBlock).join('\n')}
   ${renderSources(it.id)}
@@ -24216,6 +24224,18 @@ function chapterBlocks(id) {
   return blocks;
 }
 
+/* What the student can do after a chapter, what to know first, and the time: from study/goals.js */
+const needLink = (id) => { const n = findItem(id); return `<a href="#${id}">${n.project ? '' : `${n.n}. `}${esc(n.title)}</a>`; };
+function renderGoals(it, done) {
+  const g = (window.GOALS || {})[it.id];
+  const pills = `<span class="pill">⏱ about ${it.min} min</span>${done ? '<span class="pill good">✓ Done</span>' : ''}`;
+  if (!g) return `<div class="meta">${pills}</div>`;
+  return `<section class="goals"><h2>After this ${it.project ? 'project' : 'chapter'} you can</h2>
+    <ul>${g.can.map((x) => `<li>${mini(x)}</li>`).join('')}</ul>
+    <p>${g.needs.length ? `<b>Know first:</b> ${g.needs.map(needLink).join(' · ')}` : 'You need no knowledge to start here.'}</p>
+    <div class="meta">${pills}</div></section>`;
+}
+
 /* The official pages behind a chapter, from study/sources.js */
 function renderSources(id) {
   const list = (window.SOURCES || {})[id];
@@ -25061,6 +25081,75 @@ function mountGlossary(page) {
   }));
 }
 
+/* The page for teachers: the goals of the whole course, ready for a syllabus. Everything is worked out
+   from COURSE, CHAPTERS, GOALS and SOURCES, so a new chapter needs no change here. */
+const levelItems = (lv) => ITEMS.filter((i) => i.level.id === lv.id);
+function levelNeeds(lv) {
+  const own = new Set(levelItems(lv).map((i) => i.id)), at = new Set();
+  levelItems(lv).forEach((i) => ((window.GOALS || {})[i.id] || { needs: [] }).needs.forEach((n) => { if (!own.has(n)) at.add(findItem(n).level.id.slice(1)); }));
+  const list = [...at].sort();
+  return !list.length ? 'Nothing' : list.length === 1 ? `Level ${list[0]}` : `Levels ${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
+}
+/* The goals of some levels as plain text, for a syllabus */
+function goalsText(levels) {
+  const name = (i) => (i.project ? i.title : `${i.n}. ${i.title}`);
+  return levels.map((lv) => [`${lv.name} (about ${levelHours(lv)} hours)`, lv.goal, '', ...levelItems(lv).map((i) => {
+    const g = GOALS[i.id];
+    return [`${name(i)} (${i.min} min)`, 'After this the student can:', ...g.can.map((x) => '- ' + x.replace(/`/g, '')), ...(g.needs.length ? ['Know first: ' + g.needs.map((n) => name(findItem(n))).join('; ')] : []), ''].join('\n');
+  })].join('\n')).join('\n');
+}
+function renderTeachers() {
+  const count = (lv, test) => levelItems(lv).reduce((n, i) => n + CHAPTERS[i.id].blocks.filter(test).length, 0);
+  const hours = COURSE.reduce((sum, lv) => sum + levelHours(lv), 0);
+  return `
+  <div class="eyebrow">More</div>
+  <h1>For teachers</h1>
+  <p class="sub">What the course teaches, what each part needs, and the learning goals of every chapter, ready to copy into a syllabus.</p>
+
+  <h2>The course in numbers</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Level</th><th scope="col">Hours</th><th scope="col">Chapters</th><th scope="col">Projects</th><th scope="col">Exercises</th><th scope="col">Builds on</th></tr></thead>
+    <tbody>${COURSE.map((lv) => { const its = levelItems(lv); return `<tr><th scope="row">${esc(lv.name)}</th><td>${levelHours(lv)}</td><td>${its.filter((i) => !i.project).length}</td><td>${its.filter((i) => i.project).length}</td><td>${count(lv, (b) => b.type === 'exercise' || b.type === 'local')}</td><td>${levelNeeds(lv)}</td></tr>`; }).join('')}</tbody>
+  </table></div>
+  <p>The hours are an estimate for reading, exercises and quizzes: together about ${Math.round(hours / 10) * 10}. They have not been measured with a class yet, so try a chapter or two with your own students before you plan a term.</p>
+
+  <h2>Planning a course</h2>
+  <ul>
+    <li><b>Take what fits.</b> Levels 1 and 2 together are a first course in web pages, Level 3 a second one, and Level 4 a course on the server side. Level 5 also works as practice next to a lecture on computer networks: it can be read at any time, and only its exercises need the JavaScript and Node.js of Levels 3 and 4. The last column of the table and the line “Know first” of every chapter show what your students need before.</li>
+    <li><b>In class or at home.</b> Every chapter has an animation for the explanation, a short warm-up, exercises and a quiz with reasons. The projects take several hours, and suit a week of homework or a small team.</li>
+    <li><b>Link to a chapter.</b> Every chapter has its own address, for example <code>#net04</code>. Copy it from the address bar.</li>
+    <li><b>Sources.</b> Every chapter ends with the official documentation and standards behind it.</li>
+    <li><b>Devices.</b> Levels 1 to 3 need only a browser. The exercises of Levels 4 to 6 that are marked 💻 need a computer with <a href="#node-setup">Node.js</a>. There is no account, and an AI account is not needed either.</li>
+  </ul>
+
+  <h2>What it is not</h2>
+  <ul>
+    <li><b>Not an exam.</b> Hints, solutions and answers are open to everyone, and progress is kept only in the student’s own browser: you cannot see it, and a student can change it. Use the exercises and quizzes for practice, and the projects as a base for work that you grade yourself.</li>
+    <li><b>Not a complete degree course.</b> Databases, sign-in systems and frameworks such as React are not taught.</li>
+  </ul>
+
+  <h2>Learning goals</h2>
+  <p>${ITEMS.reduce((n, i) => n + GOALS[i.id].can.length, 0)} goals, by level. Each one starts with something that you can see or test.</p>
+  <div class="syl-bar no-print"><button type="button" class="btn" data-syl="all">Copy all goals as text</button><button type="button" class="btn ghost" id="sylPrint">Print or save as PDF</button><span role="status" class="syl-msg"></span></div>
+  ${COURSE.map((lv, k) => `<details class="syl" ${k ? '' : 'open'}><summary>${esc(lv.name)}: about ${levelHours(lv)} hours</summary><div>
+    <p>${esc(lv.goal)}</p>
+    <div class="syl-bar no-print"><button type="button" class="small-btn" data-syl="${lv.id}">Copy the goals of Level ${lv.id.slice(1)}</button></div>
+    ${lv.parts.map((pt) => `<h3>${esc(pt.name)}</h3>${pt.items.map((i) => { const g = GOALS[i.id]; return `
+      <h4><a href="#${i.id}">${i.project ? '' : `${i.n}. `}${esc(i.title)}</a> <small>${i.min} min</small></h4>
+      <ul>${g.can.map((x) => `<li>${mini(x)}</li>`).join('')}</ul>
+      ${g.needs.length ? `<p><b>Know first:</b> ${g.needs.map(needLink).join(' · ')}</p>` : ''}`; }).join('')}`).join('')}
+  </div></details>`).join('')}
+  <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
+}
+function mountTeachers(page) {
+  const msg = $('.syl-msg', page);
+  page.querySelectorAll('[data-syl]').forEach((b) => b.addEventListener('click', async () => {
+    const levels = COURSE.filter((lv) => b.dataset.syl === 'all' || lv.id === b.dataset.syl);
+    try { await navigator.clipboard.writeText(goalsText(levels)); snackbar(levels.length > 1 ? 'All goals are copied. Paste them into your document.' : `The goals of ${levels[0].name.split(' · ')[0]} are copied. Paste them into your document.`); } catch (e) { msg.textContent = 'This browser does not allow copying here. Use Print instead.'; }
+  }));
+  $('#sylPrint', page).addEventListener('click', () => { page.querySelectorAll('.syl').forEach((d) => { d.open = true; }); print(); });
+}
+
 function renderHelp() {
   return `
   <div class="eyebrow">More</div>
@@ -25072,6 +25161,8 @@ function renderHelp() {
     <li>The menu lists every chapter, grouped in <b>six levels</b> and eighteen parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
     <li>The bar at the side (on a wide screen) or at the bottom (on a phone) takes you to <b>Home</b>, <b>Learn</b> (the chapter you are on, or the next one to do), the <b>Lab</b>, the <b>Glossary</b> and <b>Help</b>. On a phone it hides while you read down and comes back when you scroll up.</li>
     <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
+    <li>The box at the top of a chapter says what you will be able to do, and which chapters to <b>know first</b>. If you can already do everything in the box, go on to the next chapter.</li>
+    <li>Do you teach? The page <a href="#teachers">For teachers</a> has the goals of all chapters together, to copy or print.</li>
     <li><b>Search</b> looks through the whole course: chapters, their sections, exercises, the glossary and this Help. Press the magnifying glass at the top, or <kbd>Ctrl</kbd> + <kbd>K</kbd> (<kbd>⌘</kbd> + <kbd>K</kbd> on a Mac), or <kbd>/</kbd>. Code works too, for example <code>@media</code> or <code>&lt;nav&gt;</code>.</li>
     <li>The moon and sun button at the top switches between dark and light.</li>
   </ul>
@@ -25158,7 +25249,7 @@ function mountHelp(page) {
   let armed = false;
   btn.addEventListener('click', () => {
     if (!armed) { armed = true; btn.textContent = 'Click again to delete all progress'; $('.reset-msg', page).textContent = 'This cannot be undone.'; return; }
-    ['done', 'ex', 'lab'].forEach((k) => delete state[k]);
+    ['done', 'ex', 'warm', 'lab'].forEach((k) => delete state[k]);
     /* what the learner's own scripts saved in previews */
     Object.keys(localStorage).filter((k) => k.startsWith('cs-play:')).forEach((k) => localStorage.removeItem(k));
     state.done = {};
@@ -25234,6 +25325,8 @@ function renderAbout() {
     <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
   </ul>
 
+  <p>Do you teach? See the page <a href="#teachers">For teachers</a>: hours, what each part needs, and all learning goals.</p>
+
   <h2>How it is built</h2>
   <p>The whole course is one HTML file with plain CSS and JavaScript: no frameworks, no tracking, no account. TypeScript pages use the official TypeScript compiler (Apache 2.0 licence), and the 3D models of Level 5 use three.js (MIT licence); both are stored with the course and loaded only when needed. The Node.js exercises are a small download of plain JavaScript files, tested with Node’s own test runner, with nothing else to install. Your progress stays in your browser. The pictures are simple drawings made for the course.</p>
 
@@ -25282,7 +25375,7 @@ function route() {
     title = it.title;
   } else if (EXTRA.find((x) => x.id === id)) {
     const x = EXTRA.find((e) => e.id === id);
-    const pages = { lab: [renderLab, mountLab], glossary: [renderGlossary, mountGlossary], help: [renderHelp, mountHelp], about: [renderAbout, null], 'node-setup': [renderNodeSetup, null] };
+    const pages = { lab: [renderLab, mountLab], glossary: [renderGlossary, mountGlossary], help: [renderHelp, mountHelp], about: [renderAbout, null], 'node-setup': [renderNodeSetup, null], teachers: [renderTeachers, mountTeachers] };
     page.innerHTML = pages[id][0]();
     if (pages[id][1]) pages[id][1](page);
     title = x.title;

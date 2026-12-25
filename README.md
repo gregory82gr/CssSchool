@@ -37,6 +37,10 @@ Levels 4 and 5 have exercises that run on the learner's computer with Node.js (2
 
 The files `guided/level-1.js` to `guided/level-6.js` hold one animation and one warm-up per chapter; the format is described at the top of `level-1.js`. `chapterBlocks()` in `index.html` adds them when a chapter is drawn, so the chapters themselves stay as they are, and still work if the file does not load. A new file in `guided/` also needs a `<script>` in `index.html` and a line in `CORE` in `sw.js`. `node tools/check-guided.cjs` plays every animation and solves every warm-up in Chromium, on a phone and on a desktop. GitHub Actions runs it too.
 
+## Learning goals
+
+`study/goals.js` holds, for every chapter and project, what the student can do afterwards and which chapters to know first. `renderGoals()` shows them at the top of the chapter, and the page “For teachers” (`#teachers`) all together, to copy or print. Every goal starts with a verb that can be seen and tested. A new chapter needs an entry; `tools/check-study.cjs` finds a missing one, and a prerequisite that comes later in the course.
+
 ## Sources
 
 `study/sources.js` lists the official pages behind every chapter (MDN, WHATWG, W3C, ECMAScript, Node.js, RFCs…), shown at its end by `renderSources()`. A new chapter needs an entry there; the chapters of Level 6 keep their sources in their own `aifacts` block. `linkRFCs()` turns every “RFC 9293” in a text into a link. `node tools/check-study.cjs` checks in Chromium that no chapter is without sources and that no RFC is left without a link. GitHub Actions runs it too.
