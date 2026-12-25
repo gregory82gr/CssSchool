@@ -3330,6 +3330,8 @@ const CHAPTERS = {
       ] },
       { type: 'p', html: 'Step 4 is important for this course. The same file is drawn on a small phone, a tablet and a wide desktop screen. The browser does not know in advance which one it will be. A good page looks right on all of them. This is called <b>responsive design</b>, and you will practise it in every chapter.' },
 
+      { type: 'tip', title: 'Under the hood: this whole course', html: 'These four steps are the story of the course. How a page is <b>written</b> starts here. How the browser turns it into a tree is in chapter 41, and how it draws it in chapter 48. How a server <b>answers</b> is in chapter 74. And how the question and the answer travel across the internet is in chapters 82 to 89 (<a href="#net01">Level 5 · Under the hood</a>). Boxes with this title show you where the next piece is.' },
+
       { type: 'h', text: 'Three languages, three jobs' },
       { type: 'p', html: 'A web page is usually made with three languages. Each one has its own job. Think of a house:' },
       { type: 'trio', items: [
@@ -3337,7 +3339,7 @@ const CHAPTERS = {
         { badge: 'CSS', title: 'The look', text: 'The paint and the furniture. CSS says how each part <i>looks</i>: colours, sizes, spacing, and where things sit on the screen.' },
         { badge: 'JavaScript', title: 'The behaviour', text: 'The electricity. JavaScript makes things <i>happen</i>: a menu that opens, a form that checks your answers.' },
       ] },
-      { type: 'p', html: 'This course teaches the first two: <b>HTML</b> (HyperText Markup Language) and <b>CSS</b> (Cascading Style Sheets). You do not need JavaScript to build beautiful, responsive pages.' },
+      { type: 'p', html: 'This course begins with the first two: <b>HTML</b> (HyperText Markup Language) and <b>CSS</b> (Cascading Style Sheets). With them alone you can build beautiful, responsive pages. <b>JavaScript</b> joins them in chapter 12.' },
 
       { type: 'h', text: 'Tags and elements' },
       { type: 'p', html: 'HTML marks up text with <b>tags</b>. A tag is a word inside angle brackets, like <code>&lt;p&gt;</code>. Most tags come in pairs: an <b>opening tag</b> and a <b>closing tag</b>. The closing tag has a slash: <code>&lt;/p&gt;</code>. The text between them is the <b>content</b>.' },
@@ -4044,6 +4046,8 @@ Athens 117 42</p>
       ] },
       { type: 'p', html: '<code>/</code> goes into a folder, and <code>..</code> means “the folder above”. Relative paths keep working when you move the whole site to another computer or address, which is why we use them for our own files.' },
       { type: 'trap', title: 'Common mistake: paths from your own computer', html: '<code>href="C:\\Users\\Maria\\Desktop\\my-site\\menu.html"</code> works on Maria’s computer and nowhere else. Always use relative paths for your own files.' },
+
+      { type: 'tip', title: 'Under the hood: an address has parts', html: '<code>https://example.com/shop/order.html</code> holds three answers: <b>how</b> to talk (<code>https</code>), <b>to whom</b> (<code>example.com</code>) and <b>what</b> to ask for (<code>/shop/order.html</code>). The browser fills in the missing parts of a relative path from the address of the page. Chapter 82 (<a href="#net01">The journey of one click</a>) takes a full address apart, and chapter 84 shows how the name becomes a number.' },
 
       { type: 'h', text: 'Other kinds of links' },
       { type: 'table', head: ['href', 'What it does'], rows: [
@@ -7105,6 +7109,8 @@ th, td {
 </form>` },
       { type: 'p', html: 'When you press Search, the browser goes to <code>/search?q=</code> followed by what you typed. The <code>name="q"</code> attribute is the part before the <code>=</code>. An input without a <code>name</code> is never sent at all.' },
 
+      { type: 'tip', title: 'Under the hood: where do the answers go?', html: 'With <code>get</code>, the answers become a part of the address, as here: good for a search, because the link can be shared. With <code>post</code>, they travel in the <b>body</b> of the request: right for a booking, or anything that changes something. In chapter 74 you write the server that receives them, and in chapter 89 (<a href="#net08">HTTP on the wire</a>) you see both as plain text.' },
+
       { type: 'h', text: 'Linking a label to its input' },
       { type: 'p', html: 'A label must be <b>connected</b> to its input. There are two ways, and both work:' },
       { type: 'table', head: ['Way', 'Code', 'When'], rows: [
@@ -9541,6 +9547,7 @@ th, td {
 
       { type: 'h', text: 'Loading and space' },
       { type: 'phone', title: 'Kind to phones and slow networks', html: 'Add <code>loading="lazy"</code> to images further down the page: the browser loads them only when the user scrolls near them. Do <b>not</b> use it on the big image at the very top, which should load at once. Always write the <code>width</code> and <code>height</code> attributes (the real size of the file): the browser uses them for the shape, so the page does not jump while images load.' },
+      { type: 'tip', title: 'Under the hood: why a big photo is slow', html: 'A new connection starts carefully: it sends about 14 KB, waits for an answer, then sends twice as much, and so on. At that rate, a photo of 400 KB needs at least five round trips, and one of 100 KB only three. So the right file saves <b>waiting</b>, not only data. Chapter 86 (<a href="#net05">TCP in motion</a>) shows this “slow start” in a chart.' },
       { type: 'p', html: 'Videos and embeds follow the same rules as in chapter 20: <code>video { max-width: 100%; height: auto; }</code>, and for iframes <code>width: 100%; aspect-ratio: 16 / 9; height: auto</code>.' },
 
       { type: 'buildalong', title: 'A photo gallery for every screen', cssMode: true, height: 400,
@@ -9634,6 +9641,8 @@ th, td {
         ['<b>Children</b>', 'The <code>h3</code> and the <code>p</code> are the children of the <code>li</code>.'],
         ['<b>Ancestor</b>', 'Any element above: the <code>li</code> and the <code>ul</code> are ancestors of the <code>h3</code>.'],
       ] },
+
+      { type: 'tip', title: 'Under the hood: from text to tree', html: 'The server sends only text, as bytes. The browser starts to build the tree while the rest is still on its way: it does not wait for the end of the file. That is why a script that runs too early cannot find an element further down the page. Chapter 48 shows what happens after the tree, and chapter 89 (<a href="#net08">HTTP on the wire</a>) what comes before it.' },
 
       { type: 'h', text: 'Finding many elements: querySelectorAll' },
       { type: 'p', html: '<code>querySelector</code> gives you the first match. <code>querySelectorAll</code> gives you <b>all</b> of them, as a list you can loop over:' },
@@ -10582,6 +10591,8 @@ back.length   // 2, a real array again` },
       { type: 'trap', title: 'Common mistake: saving an object directly', html: '<code>localStorage.setItem(\'settings\', { theme: \'dark\' })</code> saves the useless text <code>"[object Object]"</code>. Always <code>JSON.stringify</code> objects and arrays.' },
       { type: 'trap', title: 'Common mistake: forgetting the first visit', html: 'On someone’s first visit, <code>getItem</code> gives <code>null</code>. <code>JSON.parse(null)</code> is <code>null</code>, and <code>null.theme</code> is an error that stops your script. Always have a default: <code>JSON.parse(localStorage.getItem(\'favourites\')) || []</code>.' },
 
+      { type: 'tip', title: 'Under the hood: two kinds of memory', html: '<code>localStorage</code> keeps what <b>your script</b> saves, on this device only: the browser does not send it to the server. The browser also keeps copies of the <b>files</b> of your page, in its HTTP cache, and there the server says for how long. Chapter 89 (<a href="#net08">HTTP on the wire</a>) shows how a second visit can be almost free.' },
+
       { type: 'h', text: 'When storage fails' },
       { type: 'p', html: 'Storage can be full, or blocked by privacy settings. Then <code>setItem</code> throws an error. A small wrapper with <code>try</code> and <code>catch</code> keeps the rest of your page working; you will learn <code>try</code>/<code>catch</code> fully in chapter 58:' },
       { type: 'code', lang: 'js', code:
@@ -10855,6 +10866,19 @@ console.log('This line runs first!');` },
       ] },
       { type: 'tip', title: 'The older way: then()', html: 'You will also see promises used with <code>.then()</code>: <code>fetch(url).then((r) =&gt; r.json()).then((data) =&gt; …)</code>. It does the same thing; <code>async</code>/<code>await</code> just reads more like normal code. You used <code>.then</code> and <code>.catch</code> for the clipboard in Project 1.' },
       { type: 'trap', title: 'Common mistake: forgetting await', html: 'Without <code>await</code>, you get the promise, not the result: <code>const response = fetch(url);</code> holds a ticket, and <code>response.json</code> is not a function on a ticket. If a value looks like <code>[object Promise]</code> or a property is missing, look for a missing <code>await</code>.' },
+
+      { type: 'h', text: 'Under the hood: one thread and a queue' },
+      { type: 'p', html: 'How can JavaScript wait and still answer clicks, if it does one thing at a time? The waiting is not done by your code. The <b>browser</b> looks after the network and the timers. When something is ready, it puts the code that should run into a <b>queue</b>. As soon as the running code has finished, the next piece is taken from the queue, and so on, round and round. This is the <b>event loop</b>. Clicks wait in line too.' },
+      { type: 'code', lang: 'js', code:
+`console.log('1: start');
+setTimeout(() => console.log('4: a timer'), 0);
+Promise.resolve().then(() => console.log('3: a kept promise'));
+console.log('2: end');
+// 1: start
+// 2: end
+// 3: a kept promise
+// 4: a timer` },
+      { type: 'p', html: 'The code that is running always finishes first, even if the timer says 0 milliseconds. Then comes the code that waits for promises, such as the lines after an <code>await</code>. It has its own queue, which is emptied first. Timers and clicks come after it. This also explains why one long calculation freezes a page: while it runs, nothing else in the queue gets its turn, and the browser cannot draw (chapter 48).' },
 
       { type: 'h', text: 'When things go wrong: ok, try and catch' },
       { type: 'p', html: 'Two kinds of failure can happen, and you must handle both:' },
@@ -11163,7 +11187,7 @@ const items = routes.map((r) => {
   return li;
 });
 list.replaceChildren(...items);` },
-      { type: 'tip', title: 'Smooth animation', html: 'Animate <code>transform</code> and <code>opacity</code> (chapter 49): the browser can move them without doing the layout again. For JavaScript animation, use <code>requestAnimationFrame(fn)</code>, which runs <code>fn</code> just before the next frame is drawn.' },
+      { type: 'tip', title: 'Smooth animation', html: 'Animate <code>transform</code> and <code>opacity</code> (chapter 48): the browser can move them without doing the layout again. For JavaScript animation, use <code>requestAnimationFrame(fn)</code>, which runs <code>fn</code> just before the next frame is drawn.' },
 
       { type: 'h', text: '4. Load less' },
       { type: 'table', head: ['Do', 'Why'], rows: [
@@ -11172,6 +11196,8 @@ list.replaceChildren(...items);` },
         ['Fewer libraries', 'A 100 KB library for one small job costs every visitor on every visit. Modern JavaScript often needs none.'],
         ['<code>fetch</code> only what you show', 'Ask the server for one page of results, not ten thousand.'],
       ] },
+
+      { type: 'tip', title: 'Under the hood: every file is a trip', html: 'A file costs more than its size. A new server means a DNS lookup, a TCP handshake and a TLS handshake before the first byte. Chapter 82 (<a href="#net01">The journey of one click</a>) counts these round trips, and chapter 89 shows how <code>Cache-Control</code> saves them on the next visit. What the browser does with your CSS and HTML after that is the rendering pipeline of chapter 48.' },
 
       { type: 'h', text: '5. Measure first' },
       { type: 'p', html: 'Never guess. Measure, change one thing, measure again:' },
@@ -13647,6 +13673,16 @@ import { line } from './format.ts';` },
       ] },
       { type: 'p', html: 'You can also write the three common ones as separate properties, which is easier to change one at a time: <code>translate: 0 -4px;</code>, <code>rotate: 5deg;</code>, <code>scale: 1.05;</code>.' },
       { type: 'trap', title: 'Common mistake: transforming an inline element', html: 'A <code>&lt;span&gt;</code> or <code>&lt;a&gt;</code> is <code>inline</code>, and transforms do nothing on inline boxes. Give it <code>display: inline-block</code> first.' },
+
+      { type: 'h', text: 'Under the hood: from CSS to pixels' },
+      { type: 'p', html: 'Before anything is on the screen, the browser goes through the same steps, always in this order. Together they are called the <b>rendering pipeline</b>:' },
+      { type: 'flow', items: [
+        '<b>Style.</b> From the tree of your HTML (the DOM, chapter 41) and all your CSS rules, it works out the final value of every property for every element. This is where the cascade of chapter 21 happens.',
+        '<b>Layout.</b> It calculates the size and the place of every box: the box model, Flexbox and Grid.',
+        '<b>Paint.</b> It works out what to draw: text, colours, borders and shadows, often in several layers.',
+        '<b>Composite.</b> It puts the layers on top of each other, usually on the graphics chip, and the picture goes to the screen.',
+      ] },
+      { type: 'p', html: 'When something changes, the browser repeats only the steps it needs. A new <code>width</code> needs all four, because other boxes may have to move. A new <code>background-color</code> needs no layout. A new <code>transform</code> or <code>opacity</code> can often go straight to the last step. And there is little time: a screen that shows 60 pictures per second leaves about 16 milliseconds for each.' },
 
       { type: 'h', text: 'What is cheap to animate' },
       { type: 'p', html: 'Some properties are much cheaper for the browser to animate than others. On a slow phone this is the difference between smooth and jerky:' },
@@ -16407,6 +16443,8 @@ send(res, 500, { error: 'Something went wrong.' });   // for the client: nothing
       { type: 'code', lang: 'js', code: "res.setHeader('Set-Cookie', 'session=' + id + '; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=86400');" },
       { type: 'phone', title: 'Public Wi-Fi', html: 'Phones join café, hotel and ferry Wi-Fi all the time, where anyone nearby can watch plain HTTP traffic. With HTTPS, they only see which site is visited, not what is on it.' },
 
+      { type: 'tip', title: 'Under the hood: what the padlock proves', html: 'Two computers that have never met agree on a secret key, while everybody on the way can listen. And your browser checks that it talks to the real site. Chapter 88 (<a href="#net07">TLS and HTTPS</a>) shows how, step by step, and also what the padlock does <b>not</b> promise.' },
+
       { type: 'h', text: 'Your packages' },
       { type: 'p', html: 'Every npm package you install is code by other people that runs with all the rights of your program. Use few, well-known packages, and check them now and then:' },
       { type: 'code', lang: 'sh', code: '$ npm audit          # known security problems in your packages\n$ npm audit fix      # update them, where it is safe\n$ npm outdated       # which packages have newer versions' },
@@ -16613,9 +16651,9 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
     ],
   },
   p6: {
-    sub: 'The last project: get the Kaiki app ready for real people, keep it in Git, make it safe, and put it online',
+    sub: 'Get the Kaiki app ready for real people, keep it in Git, make it safe, and put it online',
     blocks: [
-      { type: 'lead', html: 'Kaiki began as a landing page in Project 3, became an app in Project 4 and got its server in Project 5. In this last project it goes <b>live</b>. You take the finished app of Project 5, put it in Git, fix the security holes a teammate left in it, make it ready for a host, and deploy it to an address you can open on your phone. Plan about three hours.' },
+      { type: 'lead', html: 'Kaiki began as a landing page in Project 3, became an app in Project 4 and got its server in Project 5. In this project it goes <b>live</b>. You take the finished app of Project 5, put it in Git, fix the security holes a teammate left in it, make it ready for a host, and deploy it to an address you can open on your phone. Plan about three hours.' },
       { type: 'h', text: 'The plan' },
       { type: 'table', head: ['Step', 'You do', 'Chapters'], rows: [
         ['1', 'Git: a repository, <code>.gitignore</code>, <code>.env.example</code>, commits', '79'],
@@ -16812,7 +16850,7 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
       { type: 'h', text: 'Encapsulation: envelopes inside envelopes' },
       { type: 'p', html: 'Going <b>down</b>, each layer puts its own header in front of what it got from above. The link layer also adds a trailer, a 4-byte checksum (FCS) at the end. This is <b>encapsulation</b>. Going <b>up</b> at the other end, each layer reads its own header, removes it, and passes the rest up. Each layer reads <b>only its own header</b>: TCP never looks at MAC addresses, and routers never look inside TCP.' },
       { type: 'netmodel', scenario: 'layers', title: 'One request through every layer' },
-      { type: 'p', html: 'Notice what changes on the way and what does not. The <b>MAC addresses</b> change on every link, because each frame only goes to the next device. The <b>TTL</b> goes down by one at every router. The <b>IP addresses</b> stay the same from end to end, with one exception: your home router’s <b>NAT</b> swaps your private address for its public one, and swaps it back for the answer. The <b>ports</b> and the <b>data</b> are never touched by routers.' },
+      { type: 'p', html: 'Notice what changes on the way and what does not. The <b>MAC addresses</b> change on every link, because each frame only goes to the next device. The <b>TTL</b> goes down by one at every router. The <b>IP addresses</b> stay the same from end to end, with one exception: your home router’s <b>NAT</b> swaps your private address for its public one, and swaps it back for the answer. NAT may also change your <b>source port</b>, so that two devices at home never get mixed up. The routers after it touch neither the ports nor the <b>data</b>.' },
 
       { type: 'h', text: 'The same request, byte by byte' },
       { type: 'p', html: 'Here is the GET request of the model as it really travels: 167 bytes, of which 101 are the request itself. Tap a layer, then any field, to see its size, its value and what it means. Open the bytes at the end to see the frame the way the network tool Wireshark shows it: every tap there finds its field too.' },
@@ -17639,7 +17677,7 @@ Next boat 08:15␍␊
         ['<code>Last-Modified</code>', 'The older way to check: <code>If-Modified-Since</code> → 304.'],
         ['<code>Age: 37</code>', 'Set by a shared cache such as a CDN: this copy has waited 37 seconds there already.'],
       ] },
-      { type: 'p', html: 'GitHub Pages sits behind a <b>CDN</b>: the copy usually comes from a cache server near you, which adds headers such as <code>Age</code> and <code>X-Cache: HIT</code>. And Web School adds one more cache of its own, in your browser: its <b>service worker</b> (chapter 62’s PWA step). Watch the second visit:' },
+      { type: 'p', html: 'GitHub Pages sits behind a <b>CDN</b>: the copy usually comes from a cache server near you, which adds headers such as <code>Age</code> and <code>X-Cache: HIT</code>. And Web School adds one more cache of its own, in your browser: its <b>service worker</b> (you met the idea in <a href="#p4">Project 4</a>, step 5). Watch the second visit:' },
       { type: 'netmodel', scenario: 'revisit', title: 'The second visit to Web School' },
       { type: 'trap', title: 'Long caching needs new names', html: 'If you give <code>style.css</code> <code>max-age=31536000</code> and then change it, visitors keep the old file for a year: no request is sent, so nothing can tell them. Either keep a short <code>max-age</code> (or <code>no-cache</code>) with an ETag, as GitHub Pages does, or put a fingerprint in the file name and change the name with every version, as build tools do.' },
 
@@ -18150,7 +18188,7 @@ function renderBlock(b) {
         <div class="example-result-label">Result in the browser</div>
         <iframe title="Result: ${esc(b.title)}" style="height:${b.height || 220}px" sandbox="" srcdoc="${esc(buildDoc(b.code, b.css))}"></iframe>
       </figure>`;
-    case 'table': return `<div class="table-wrap"><table><thead><tr>${b.head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    case 'table': return `<div class="table-wrap"><table><thead><tr>${b.head.map((h) => (h ? `<th scope="col">${h}</th>` : '<td></td>')).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     case 'trap': return `<div class="callout trap" role="note"><span class="callout-title">⚠️ ${esc(b.title || 'Common mistake')}</span>${b.html.startsWith('<p') ? b.html : `<p>${b.html}</p>`}</div>`;
     case 'tip': return `<div class="callout tip" role="note"><span class="callout-title">💡 ${esc(b.title || 'Tip')}</span><p>${b.html}</p></div>`;
     case 'phone': return `<div class="callout phone" role="note"><span class="callout-title">📱 ${esc(b.title || 'On a phone')}</span><p>${b.html}</p></div>`;
@@ -21072,6 +21110,7 @@ const GLOSSARY = [
   ['DOM', 'The Document Object Model: the page as a tree of objects that JavaScript can read and change.', 'js06'],
   ['ESLint', 'A linter: a tool that reads your code and warns about likely bugs.', 'js18'],
   ['event', 'Something that happens on the page, such as a click, a key press or a form being sent.', 'js05'],
+  ['event loop', 'How JavaScript handles waiting: finished jobs stand in a queue, and the next one runs when the running code has ended.', 'js14'],
   ['event delegation', 'One listener on a parent that handles events from all its children, using event.target.closest().', 'js07'],
   ['fetch', 'The function that loads a file or data from the network. It gives a promise.', 'js14'],
   ['function', 'A named block of code that you can run again and again, with inputs (parameters) and a result (return).', 'js04'],
@@ -21085,6 +21124,7 @@ const GLOSSARY = [
   ['preventDefault', 'Stops the browser’s own action for an event, such as sending a form and loading a new page.', 'js07'],
   ['progressive enhancement', 'Building a page that works without JavaScript first, then adding JavaScript features on top.', 'p3'],
   ['promise', 'A value that will arrive later, such as the answer to a fetch. await waits for it.', 'js14'],
+  ['rendering pipeline', 'The steps from code to screen: style, layout, paint and composite.', 'ch36'],
   ['pure function', 'A function that only uses its inputs and returns a result, without changing anything else. Easy to test.', 'js13'],
   ['querySelector', 'Finds the first element that matches a CSS selector. querySelectorAll finds them all.', 'js01'],
   ['roving tabindex', 'A keyboard pattern: one item of a group is in the Tab order, and the arrow keys move between items.', 'js10'],
