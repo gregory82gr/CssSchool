@@ -4316,9 +4316,9 @@ const CHAPTERS = {
       { type: 'quiz', questions: [
         { q: 'Where does the <code>&lt;title&gt;</code> element go?', options: ['In the head', 'In the body, before the heading', 'Before the doctype'], a: 0,
           why: 'The title is information about the page, and that belongs in the head. It is shown on the tab, not on the page.' },
-        { q: 'A page has no viewport line. What happens on a phone?', options: ['Nothing changes: phones use their real width with or without that line', 'The phone pretends to be about 980 px wide and shrinks the page, so the text is tiny', 'The page does not load'], a: 1,
+        { q: 'A page has no viewport line. What happens on a phone?', options: ['Nothing changes: phones use their real width with or without that line', 'The phone draws it about 980 px wide and shrinks it: tiny text', 'The page does not load, because the browser needs that line to know the screen'], a: 1,
           why: 'Phones assume an old desktop page and shrink it. The viewport line tells them to use their real width.' },
-        { q: 'What does <code>lang="en"</code> help with?', options: ['It translates the page into English for visitors who need it', 'It tells screen readers and translation tools which language the text is in', 'It sets the font'], a: 1,
+        { q: 'What does <code>lang="en"</code> help with?', options: ['It translates the page into English for visitors who need it', 'It tells screen readers which language the text is in', 'It chooses a font that has all the letters of that language, and loads it'], a: 1,
           why: 'It does not change how the page looks. It tells programs, such as screen readers, which language to expect.' },
         { q: 'You see <code>ÎšÎ±Î»Î·Î¼Î­ÏÎ±</code> instead of Καλημέρα. What is most likely missing?', options: ['The doctype', 'The title', '<code>&lt;meta charset="utf-8"&gt;</code>'], a: 2,
           why: 'Strange symbols instead of letters mean the browser read the characters with the wrong character set.' },
@@ -4787,7 +4787,7 @@ or jump to our <a href="#tips">Travel tips</a>.</p>
           why: 'An empty alt tells screen readers to skip the image. Leaving alt out may make them read the file name.' },
         { q: 'Why give an image <code>width</code> and <code>height</code> attributes?', options: ['So the image becomes responsive and always fits the width of the screen', 'So the browser keeps its space while it loads, and the text does not jump', 'They are needed for the alt text'], a: 1,
           why: 'The browser learns the image’s shape before it arrives. Making it responsive is a job for CSS.' },
-        { q: 'What does <code>href="#menu"</code> do?', options: ['Opens the file menu.html from the same folder', 'Jumps to the element with <code>id="menu"</code> on the same page', 'Opens a new tab'], a: 1,
+        { q: 'What does <code>href="#menu"</code> do?', options: ['Opens the file menu.html from the same folder', 'Jumps to the element with <code>id="menu"</code> on the same page', 'Opens the page called menu in a new browser tab, if there is one'], a: 1,
           why: 'A hash followed by a name points to the element with that id on the current page.' },
         { q: 'A 1200 px wide image is shown on a 360 px phone. What happens without CSS?', options: ['The browser shrinks it to fit the width of the screen', 'It is cut off neatly', 'It is wider than the screen and the page scrolls sideways'], a: 2,
           why: 'An image keeps its size unless CSS tells it otherwise. <code>max-width: 100%</code> is the fix you will meet in chapter 11.' },
@@ -5092,7 +5092,7 @@ and <strong>strong text</strong>, all in the same line.</p>` },
           why: 'A div is a box with no meaning, made for styling. A section would claim the box is a part of the page with a heading.' },
         { q: 'Who benefits most directly when you use landmarks like <code>&lt;main&gt;</code> and <code>&lt;nav&gt;</code>?', options: ['Only the designer', 'Screen-reader users, who can jump straight to them', 'Nobody: to the browser they are the same as divs'], a: 1,
           why: 'They look the same, but screen readers list them, so users can skip directly to the content or the menu.' },
-        { q: 'Without any CSS, how do header, main, aside and footer sit on a phone?', options: ['Side by side, in the order of the HTML', 'One under another, each as wide as the screen', 'Hidden until you add CSS'], a: 1,
+        { q: 'Without any CSS, how do header, main, aside and footer sit on a phone?', options: ['Side by side, in the order of the HTML', 'One under another, each as wide as the screen', 'Hidden, until you add CSS that places each of them'], a: 1,
           why: 'They are block elements: each starts a new line and fills the width. That stack is the mobile-first starting point.' },
       ] },
     ],
@@ -5280,7 +5280,7 @@ h1 {
       ] },
 
       { type: 'quiz', questions: [
-        { q: 'Which is the best place for the CSS of a 20-page website?', options: ['A <code>style</code> attribute on every element', 'A <code>&lt;style&gt;</code> element in each page', 'One external file, linked from every page'], a: 2,
+        { q: 'Which is the best place for the CSS of a 20-page website?', options: ['A <code>style</code> attribute on every element of each page', 'A <code>&lt;style&gt;</code> element in each page', 'One external file, linked from every page'], a: 2,
           why: 'One file styles every page, is easy to change in one place, and is downloaded only once.' },
         { q: 'In <code>p { color: gray; }</code>, what is <code>color</code>?', options: ['The selector', 'The property', 'The value'], a: 1,
           why: '<code>p</code> is the selector, <code>color</code> the property, <code>gray</code> the value.' },
@@ -5706,7 +5706,7 @@ h1, h2 {
           why: 'Pixels are fixed. A box wider than the screen makes the page scroll sideways.' },
         { q: 'Which unit is best for font sizes?', options: ['<code>px</code>', '<code>rem</code>', '<code>vh</code>'], a: 1,
           why: '<code>rem</code> follows the reader’s font-size setting, so people who need bigger text get it.' },
-        { q: '<code>width: 50%</code> is 50% of what?', options: ['Of the screen, always', 'Of the parent element’s width', 'Of the element’s font size'], a: 1,
+        { q: '<code>width: 50%</code> is 50% of what?', options: ['Of the width of the screen, always', 'Of the parent element’s width', 'Of the element’s font size'], a: 1,
           why: 'Percentages for width are measured against the parent element (the container).' },
         { q: 'What does <code>max-width: 700px</code> do on a 360px phone?', options: ['The box is 700px wide and sticks out of the screen', 'The box takes the space it has, up to 700px', 'The box disappears'], a: 1,
           why: 'It is a limit, not a size: at most 700px, and less when there is less room.' },
@@ -5894,7 +5894,7 @@ h1 {
           why: 'If none of the named fonts is installed, the browser still has a sensible font of the right kind.' },
         { q: 'Which line height is best for body text?', options: ['<code>line-height: 1</code>', '<code>line-height: 1.6</code>', '<code>line-height: 16px</code>'], a: 1,
           why: 'About 1.5 to 1.7 is comfortable, and a unitless number scales with every font size.' },
-        { q: 'What does <code>max-width: 65ch</code> on an article do on a phone?', options: ['It makes the text overflow', 'Nothing visible: the screen is already narrower than 65 characters', 'It shrinks the font until 65 characters fit on each line'], a: 1,
+        { q: 'What does <code>max-width: 65ch</code> on an article do on a phone?', options: ['It makes the text overflow', 'Nothing you can see: the screen is narrower than that', 'It shrinks the font until 65 characters fit on each line'], a: 1,
           why: 'It only limits the width when there is more room, which is why it is right on every screen.' },
         { q: 'What is the smallest sensible size for body text on a phone?', options: ['0.6rem (about 10px)', '12px', '1rem (16px)'], a: 2,
           why: 'Smaller text forces people to zoom, and phones may zoom in by themselves on small form fields.' },
@@ -6060,7 +6060,7 @@ h1 {
           why: 'The background fills the content and the padding. The margin is always transparent.' },
         { q: '<code>width: 200px; padding: 10px; border: 5px solid;</code> with the default box-sizing. How wide is the box?', options: ['200px', '220px', '230px'], a: 2,
           why: '200 + 10 + 10 + 5 + 5 = 230. With <code>border-box</code> it would be exactly 200.' },
-        { q: 'What does <code>margin: 1rem 2rem</code> mean?', options: ['Top 1rem, right 2rem, nothing else', 'Top and bottom 1rem, left and right 2rem', 'Left 1rem, right 2rem'], a: 1,
+        { q: 'What does <code>margin: 1rem 2rem</code> mean?', options: ['Top 1rem, right 2rem, nothing else', 'Top and bottom 1rem, left and right 2rem', 'Left and right 1rem, top and bottom 2rem'], a: 1,
           why: 'With two values, the first is vertical (top and bottom) and the second horizontal (left and right).' },
         { q: 'A paragraph has <code>margin-bottom: 20px</code>, the next has <code>margin-top: 30px</code>. How far apart are they?', options: ['50px', '30px', '20px'], a: 1,
           why: 'Vertical margins collapse: the bigger one wins.' },
@@ -7635,11 +7635,11 @@ th, td {
       ] },
 
       { type: 'quiz', questions: [
-        { q: 'Which of these belongs in a table?', options: ['A logo beside a menu, on one line', 'Train departures with times and platforms', 'A photo with a caption'], a: 1,
+        { q: 'Which of these belongs in a table?', options: ['A logo beside a menu, on one line', 'Train departures with times and platforms', 'A photo with a caption under it, and a link'], a: 1,
           why: 'Departures are data with rows (trains) and columns (time, platform). The others are layout or media.' },
-        { q: 'Where does <code>&lt;caption&gt;</code> go?', options: ['Anywhere in the table', 'First thing inside <code>&lt;table&gt;</code>', 'Just before <code>&lt;table&gt;</code>'], a: 1,
+        { q: 'Where does <code>&lt;caption&gt;</code> go?', options: ['Anywhere, as long as it is inside the table', 'First thing inside <code>&lt;table&gt;</code>', 'Just before <code>&lt;table&gt;</code>'], a: 1,
           why: 'The caption must be the first child of the table element.' },
-        { q: 'What does <code>scope="col"</code> on a <code>&lt;th&gt;</code> say?', options: ['This heading is for the column below it', 'This cell is as wide as two columns', 'This column scrolls'], a: 0,
+        { q: 'What does <code>scope="col"</code> on a <code>&lt;th&gt;</code> say?', options: ['This heading is for the column below it', 'This cell is as wide as two columns', 'This column scrolls when the table is too wide'], a: 0,
           why: 'It links the heading to the cells in its column, so screen readers can announce it with each value.' },
         { q: 'A row has a cell with <code>colspan="2"</code>. In a 3-column table, how many cells does that row have in the code?', options: ['1', '2', '3'], a: 1,
           why: 'The spanning cell covers two columns, so one more cell completes the three.' },
@@ -7862,13 +7862,13 @@ th, td {
           why: 'The browser only sends fields that have a name. The name is the key the server reads.' },
         { q: 'How do you connect <code>&lt;label&gt;</code> and <code>&lt;input id="city"&gt;</code>?', options: ['<code>&lt;label name="city"&gt;</code>', '<code>&lt;label for="city"&gt;</code>', '<code>&lt;label id="city"&gt;</code>'], a: 1,
           why: 'The label’s <code>for</code> must match the input’s <code>id</code> exactly.' },
-        { q: 'Why is a placeholder not enough as a label?', options: ['It disappears when you type, and it is not a reliable name for screen readers', 'HTML does not allow a placeholder without a label', 'It makes the input smaller'], a: 0,
+        { q: 'Why is a placeholder not enough as a label?', options: ['It disappears when you type, and it is not a reliable name for screen readers', 'HTML does not allow a placeholder without a label, so the browser hides it', 'It makes the input smaller'], a: 0,
           why: 'Once the user types, the hint is gone, and grey placeholder text is also hard to read.' },
         { q: 'What does clicking a connected label do?', options: ['Nothing', 'It puts the cursor in its input', 'It sends the form to the server'], a: 1,
           why: 'The label becomes part of the target, which makes small boxes much easier to tap on a phone.' },
         { q: 'A button inside a form opens a help box with JavaScript. Which type should it have?', options: ['<code>type="submit"</code>', '<code>type="button"</code>', 'No type'], a: 1,
           why: 'Without a type it is a submit button, and pressing it would send the form.' },
-        { q: 'Why keep input text at least 1rem (16px) on a phone?', options: ['Smaller text is cut off when the form is sent', 'iPhones zoom in on smaller inputs, and the page jumps', 'It sends faster'], a: 1,
+        { q: 'Why keep input text at least 1rem (16px) on a phone?', options: ['Smaller text is cut off when the form is sent', 'iPhones zoom in on smaller inputs, and the page jumps', 'Bigger text is sent to the server faster and more safely'], a: 1,
           why: 'With 16px or more, the browser does not need to zoom, so the layout stays still.' },
       ] },
     ],
@@ -8160,7 +8160,7 @@ th, td {
       { type: 'quiz', questions: [
         { q: 'Which type opens a number pad like a phone dialler?', options: ['<code>type="number"</code>', '<code>type="tel"</code>', '<code>type="text"</code>'], a: 1,
           why: '<code>tel</code> is made for phone numbers. <code>number</code> is for quantities and may show a different keyboard with arrows.' },
-        { q: 'Three radio buttons can all be selected together. Why?', options: ['They have different <code>name</code> values', 'They have no <code>value</code>', 'They are not inside a <code>&lt;form&gt;</code>'], a: 0,
+        { q: 'Three radio buttons can all be selected together. Why?', options: ['They have different <code>name</code> values', 'They have no <code>value</code>, so they all count as the same one', 'They are not inside a <code>&lt;form&gt;</code>'], a: 0,
           why: 'Radios form a group only when they share one name.' },
         { q: 'What is <code>&lt;legend&gt;</code> for?', options: ['A note under the form about the required fields', 'The question for a group of options in a fieldset', 'The text of the button'], a: 1,
           why: 'Screen readers read the legend together with each option, so users hear the question too.' },
@@ -8407,13 +8407,13 @@ th, td {
           why: 'figcaption is the caption everyone sees; alt is the replacement text for people who cannot see the image.' },
         { q: 'A <code>&lt;video&gt;</code> shows only a still picture and no buttons. What is missing?', options: ['<code>controls</code>', '<code>poster</code>', '<code>loop</code>'], a: 0,
           why: 'Without <code>controls</code> the browser shows no player buttons.' },
-        { q: 'What does <code>&lt;track kind="captions"&gt;</code> add?', options: ['A second sound track', 'Subtitles from a .vtt file', 'A list of chapters'], a: 1,
+        { q: 'What does <code>&lt;track kind="captions"&gt;</code> add?', options: ['A second sound track in another language', 'Subtitles from a .vtt file', 'A list of chapters'], a: 1,
           why: 'Captions help deaf viewers and everyone watching with the sound off.' },
         { q: 'Why give every iframe a <code>title</code>?', options: ['It appears above the frame as a heading that all visitors see', 'Screen readers announce it, so users know what the frame holds', 'It makes the frame load faster'], a: 1,
           why: 'Without a title, a screen reader can only say “frame”.' },
-        { q: 'An embed is <code>width="560"</code>. What happens on a 360px phone with no CSS?', options: ['It shrinks by itself', 'The page scrolls sideways', 'It is hidden'], a: 1,
+        { q: 'An embed is <code>width="560"</code>. What happens on a 360px phone with no CSS?', options: ['It shrinks by itself to fit the screen', 'The page scrolls sideways', 'It is hidden'], a: 1,
           why: 'The fixed width is wider than the screen. CSS must set <code>width: 100%</code> or <code>max-width: 100%</code>.' },
-        { q: 'You set an iframe to <code>width: 100%</code>. What keeps its video shape?', options: ['<code>height: 100%</code> on the iframe itself', '<code>aspect-ratio: 16 / 9</code> with <code>height: auto</code>', 'Nothing is needed'], a: 1,
+        { q: 'You set an iframe to <code>width: 100%</code>. What keeps its video shape?', options: ['<code>height: 100%</code> on the iframe itself', '<code>aspect-ratio: 16 / 9</code> with <code>height: auto</code>', 'Nothing: an iframe always keeps the shape of its video'], a: 1,
           why: 'An iframe has no natural shape, so <code>aspect-ratio</code> gives it one at every width.' },
       ] },
     ],
@@ -8537,7 +8537,7 @@ th, td {
           why: 'One class (.link) and one pseudo-class (:hover) make 2 in the middle column; nav is 1 element.' },
         { q: 'Which wins: <code>#main p</code> or <code>.article .body .text p</code>?', options: ['<code>#main p</code>', '<code>.article .body .text p</code>', 'The later one'], a: 0,
           why: '(1, 0, 1) against (0, 3, 1): the first column differs, and one id beats any number of classes.' },
-        { q: 'Your rule inside <code>@media (min-width: 768px)</code> does nothing on a desktop. A likely cause is…', options: ['Media queries only work on phones and tablets', 'A rule outside it is more specific, or comes later', 'The browser is too old'], a: 1,
+        { q: 'Your rule inside <code>@media (min-width: 768px)</code> does nothing on a desktop. A likely cause is…', options: ['Media queries only work on phones and tablets', 'A rule outside it is more specific, or comes later', 'The browser is too old to understand <code>min-width</code>'], a: 1,
           why: 'Media queries add no specificity. Use the same selector and put the media query after the normal rule.' },
         { q: 'Why is <code>!important</code> a bad everyday fix?', options: ['It is slow', 'Only another !important can beat it, so the CSS becomes hard to change', 'Some browsers skip declarations that have it, so the look changes'], a: 1,
           why: 'It hides the real problem and starts an arms race of important rules.' },
@@ -8658,11 +8658,11 @@ th, td {
           why: 'Text properties such as line height are inherited; box properties are not.' },
         { q: 'Why does a link inside a red paragraph stay blue?', options: ['Links never change colour: you can only change their underline and their font', 'The browser has a rule that sets a colour on <code>a</code> directly, which beats inheritance', 'Red is not allowed for links'], a: 1,
           why: 'Any direct rule beats an inherited value. <code>a { color: inherit; }</code> fixes it.' },
-        { q: 'What does <code>border: 2px solid currentColor</code> do?', options: ['Draws a black border', 'Draws a border in the element’s text colour', 'Draws a border in the background colour'], a: 1,
+        { q: 'What does <code>border: 2px solid currentColor</code> do?', options: ['Draws a black border, whatever colour the text has', 'Draws a border in the element’s text colour', 'Draws a border in the background colour'], a: 1,
           why: '<code>currentColor</code> is the text colour, so the border follows any colour change.' },
         { q: 'Buttons on your page use a tiny font. The best fix is…', options: ['<code>button { font: inherit; }</code>', 'A font size on every button class', '<code>!important</code> on body'], a: 0,
           why: 'It makes buttons take the font family, size and weight of their parent.' },
-        { q: 'A paragraph seems to have its parent’s blue background. Is background inherited?', options: ['Yes: every element takes the background of its parent', 'No: the paragraph is transparent, so the parent shows through'], a: 1,
+        { q: 'A paragraph seems to have its parent’s blue background. Is background inherited?', options: ['Yes: every element takes the background colour of its parent element', 'No: the paragraph is transparent, so the parent shows through'], a: 1,
           why: 'Background is not inherited. Its default is transparent.' },
       ] },
     ],
@@ -8766,7 +8766,7 @@ th, td {
       ] },
 
       { type: 'quiz', questions: [
-        { q: 'What does <code>article &gt; p</code> choose?', options: ['Every p anywhere inside an article, however deep', 'Only p elements that are direct children of an article', 'The p right after an article'], a: 1,
+        { q: 'What does <code>article &gt; p</code> choose?', options: ['Every p anywhere inside an article, however deep', 'Only p elements that are direct children of an article', 'The first p that comes right after an article, on the same level'], a: 1,
           why: '<code>&gt;</code> is the child combinator: one level down only.' },
         { q: 'Which selector chooses the paragraph right after an h1?', options: ['<code>h1 p</code>', '<code>h1 + p</code>', '<code>h1 ~ p</code>'], a: 1,
           why: '<code>+</code> is the next sibling only; <code>~</code> would choose every later paragraph.' },
@@ -8909,7 +8909,7 @@ th, td {
           why: 'Touch screens have no real hover. Important content must not depend on it.' },
         { q: 'Why is <code>a:focus { outline: none; }</code> harmful?', options: ['It slows the page down', 'Keyboard users can no longer see where they are', 'It removes the link from the order of the Tab key'], a: 1,
           why: 'The outline is how keyboard users see the focus. Replace it, do not remove it.' },
-        { q: 'A <code>::before</code> rule does nothing. What is the most likely cause?', options: ['It has no <code>content</code> property', 'It needs JavaScript', 'It only works on divs'], a: 0,
+        { q: 'A <code>::before</code> rule does nothing. What is the most likely cause?', options: ['It has no <code>content</code> property', 'It needs JavaScript to add the content', 'It only works on divs'], a: 0,
           why: 'Without <code>content</code>, even an empty one, the pseudo-element is not created.' },
         { q: 'What does <code>li:not(:last-child)</code> choose?', options: ['The last item, and no others', 'Every item except the last', 'No items'], a: 1,
           why: 'It is ideal for borders between items, with none after the last.' },
@@ -9032,17 +9032,17 @@ th, td {
       ] },
 
       { type: 'quiz', questions: [
-        { q: 'You set <code>height: 50px</code> on a link and nothing changes. Why?', options: ['Links are inline, and inline elements ignore height', 'A height on a link only works with <code>!important</code>', 'Links cannot have a height'], a: 0,
+        { q: 'You set <code>height: 50px</code> on a link and nothing changes. Why?', options: ['Links are inline, and inline elements ignore height', 'A height on a link only works with <code>!important</code>', 'Links cannot have a height: only images and buttons can'], a: 0,
           why: 'Make the link inline-block or block, and the height works.' },
         { q: 'Which keeps an empty gap where the element was?', options: ['<code>display: none</code>', '<code>visibility: hidden</code>', 'The hidden attribute'], a: 1,
           why: 'visibility: hidden makes it invisible but keeps its space.' },
-        { q: '<code>margin-inline: auto</code> does not centre your box. What is missing?', options: ['A width or max-width smaller than the parent', '<code>text-align: center</code> on the parent', 'display: inline'], a: 0,
+        { q: '<code>margin-inline: auto</code> does not centre your box. What is missing?', options: ['A width or max-width smaller than the parent', '<code>text-align: center</code> on the parent', '<code>display: inline</code>, so that the box sits in the line of text'], a: 0,
           why: 'A box that already fills the width has nothing to centre.' },
         { q: 'Which overflow value shows a scrollbar only when the content does not fit?', options: ['<code>scroll</code>', '<code>auto</code>', '<code>hidden</code>'], a: 1,
           why: '<code>scroll</code> shows scrollbars always; <code>auto</code> only when needed.' },
         { q: 'Your page scrolls sideways on a phone. The best fix is…', options: ['Hide it with <code>overflow-x: hidden</code> on body', 'Find the box that is too wide and fix it', 'Make the font smaller'], a: 1,
           why: 'Hiding the overflow also hides content. Find the culprit with a temporary outline on every element.' },
-        { q: 'What does <code>text-overflow: ellipsis</code> need to work?', options: ['Nothing else', '<code>white-space: nowrap</code> and <code>overflow: hidden</code>', 'A fixed height and a font size in px'], a: 1,
+        { q: 'What does <code>text-overflow: ellipsis</code> need to work?', options: ['Nothing else: it works on every element by itself', '<code>white-space: nowrap</code> and <code>overflow: hidden</code>', 'A fixed height and a font size in px'], a: 1,
           why: 'The text must stay on one line and the extra must be hidden; then the … appears.' },
       ] },
     ],
@@ -9145,7 +9145,7 @@ th, td {
       ] },
 
       { type: 'quiz', questions: [
-        { q: 'An absolute badge appears in the page corner instead of the card corner. What is missing?', options: ['<code>position: relative</code> on the card', '<code>z-index</code> on the badge', '<code>display: block</code> on the badge'], a: 0,
+        { q: 'An absolute badge appears in the page corner instead of the card corner. What is missing?', options: ['<code>position: relative</code> on the card', 'A higher <code>z-index</code> on the badge than on the card', '<code>display: block</code> on the badge'], a: 0,
           why: 'Without a positioned ancestor, absolute boxes are placed from the page.' },
         { q: 'Which value stays in the flow and sticks only when you scroll past it?', options: ['<code>fixed</code>', '<code>sticky</code>', '<code>absolute</code>'], a: 1,
           why: 'Sticky behaves normally until its offset is reached, then sticks.' },
@@ -9153,7 +9153,7 @@ th, td {
           why: 'Absolute and fixed elements leave the normal flow; relative ones keep their space.' },
         { q: '<code>z-index: 10</code> does nothing on a static paragraph. Why?', options: ['10 is too small: z-index starts to work at 100, 1000 or more', 'z-index needs a positioned element (or a flex or grid item)', 'Paragraphs cannot overlap'], a: 1,
           why: 'Add position: relative and the z-index works.' },
-        { q: 'A fixed bar at the bottom hides the last line of the page on a phone. The fix?', options: ['Make the bar transparent', 'Add padding-bottom to the body as tall as the bar', 'Put the bar behind the text with <code>z-index: -1</code>'], a: 1,
+        { q: 'A fixed bar at the bottom hides the last line of the page on a phone. The fix?', options: ['Make the bar a little transparent, so that the text shows through', 'Add padding-bottom to the body as tall as the bar', 'Put the bar behind the text with <code>z-index: -1</code>'], a: 1,
           why: 'The padding makes room, so the end of the page scrolls above the bar.' },
       ] },
     ],
@@ -9383,7 +9383,7 @@ th, td {
           why: '<code>flex: none</code> means do not grow and do not shrink.' },
         { q: 'Cards have <code>flex: 1 1 15rem</code> and the container wraps. On a 360px phone you see…', options: ['Three narrow cards in a single row', 'One card per line, each full width', 'A sideways scroll'], a: 1,
           why: 'Two cards of 15rem do not fit, so each wraps and then grows to fill its line.' },
-        { q: 'How do you push the “Log in” link to the far right of a flex menu?', options: ['<code>float: right</code> on that link', '<code>margin-left: auto</code> on that link', '<code>order: 99</code>'], a: 1,
+        { q: 'How do you push the “Log in” link to the far right of a flex menu?', options: ['<code>float: right</code> on that link', '<code>margin-left: auto</code> on that link', '<code>order: 99</code> on that link, so it is last'], a: 1,
           why: 'An auto margin takes all the free space on that side.' },
         { q: 'A long URL inside a flex item makes the page scroll sideways. The fix?', options: ['<code>min-width: 0</code> and <code>overflow-wrap: anywhere</code> on the item', '<code>flex-wrap: wrap</code>', '<code>overflow: hidden</code> on body, and a smaller font size'], a: 0,
           why: 'Flex items have <code>min-width: auto</code>, so they will not shrink below a long word until you allow it.' },
@@ -9499,7 +9499,7 @@ th, td {
           why: 'repeat(count, size) repeats a column size.' },
         { q: 'Which makes an item cover the full width of any grid?', options: ['<code>grid-column: span 2</code>', '<code>grid-column: 1 / -1</code>', '<code>width: 100%</code>'], a: 1,
           why: 'From the first line to the last line, whatever the number of columns.' },
-        { q: 'Why can <code>50% 50%</code> columns with a gap overflow?', options: ['The % unit does not work in grid columns', '100% plus the gap is wider than the container', 'They cannot; it always fits'], a: 1,
+        { q: 'Why can <code>50% 50%</code> columns with a gap overflow?', options: ['The % unit does not work in grid columns', '100% plus the gap is wider than the container', 'They cannot: grid always makes them a little smaller'], a: 1,
           why: 'fr only shares what is left after the gaps, so the columns and gaps together fill the container exactly.' },
         { q: 'What is a good phone layout for a product grid?', options: ['repeat(3, 200px)', 'One column', 'Four columns'], a: 1,
           why: 'One column on phones, then more columns as the screen grows.' },
@@ -9599,7 +9599,7 @@ th, td {
       { type: 'quiz', questions: [
         { q: 'In <code>grid-template-areas</code>, what does each string stand for?', options: ['One column', 'One row', 'One item'], a: 1,
           why: 'Each quoted string is a row; each word in it is a cell.' },
-        { q: 'How do you make the header cover two columns with areas?', options: ['Write its name twice in the row: "header header"', 'Add <code>span 2</code> after its name: <code>"header span 2"</code>', 'You cannot'], a: 0,
+        { q: 'How do you make the header cover two columns with areas?', options: ['Write its name twice in the row: "header header"', 'Add <code>span 2</code> after its name: <code>"header span 2"</code>', 'You cannot: an area is always exactly one column wide'], a: 0,
           why: 'Repeating the name across cells makes the area cover them.' },
         { q: 'What does <code>repeat(auto-fit, minmax(12rem, 1fr))</code> do on a phone of 360px?', options: ['Three columns', 'One column', 'It scrolls sideways'], a: 1,
           why: 'Two columns of 12rem (192px) plus a gap do not fit in about 328px, so there is one.' },
@@ -9826,7 +9826,7 @@ th, td {
           why: 'max() picks the larger value, so the result is never below 10rem.' },
         { q: '<code>padding: clamp(1rem, 4vw, 2rem)</code> on a 1600px screen is…', options: ['1rem', '64px', '2rem'], a: 2,
           why: '4vw would be 64px, but the maximum is 2rem (32px).' },
-        { q: 'Why does <code>width: 100vw</code> often cause a sideways scroll?', options: ['The vw unit is measured from the desktop screen', 'It includes the scrollbar and ignores the body margin', 'It is too small'], a: 1,
+        { q: 'Why does <code>width: 100vw</code> often cause a sideways scroll?', options: ['The vw unit is measured from the desktop screen', 'It includes the scrollbar and ignores the body margin', 'It is too small, so the browser adds the missing part at the side'], a: 1,
           why: 'The box ends up a bit wider than the space it is in.' },
         { q: 'Inside min(), how do you write “full width minus 2rem”?', options: ['<code>100%-2rem</code>', '<code>100% - 2rem</code>', '<code>(100%)(2rem)</code>'], a: 1,
           why: 'Maths works inside min(), max(), clamp() and calc(), with spaces around + and -.' },
@@ -10046,13 +10046,13 @@ th, td {
       { type: 'quiz', questions: [
         { q: 'Why is <code>font-size: 2vw</code> a bad choice for paragraphs?', options: ['vw is not allowed for fonts', 'It is tiny on phones, huge on big screens, and ignores zoom and text settings', 'The browser has to calculate it again for each letter, which makes pages slow'], a: 1,
           why: 'Plain vw only follows the screen width, not the reader.' },
-        { q: 'In <code>clamp(1.5rem, 1rem + 2vw, 3rem)</code>, what is <code>1rem + 2vw</code>?', options: ['The minimum', 'The preferred value that grows with the screen', 'The maximum, which the text never passes'], a: 1,
+        { q: 'In <code>clamp(1.5rem, 1rem + 2vw, 3rem)</code>, what is <code>1rem + 2vw</code>?', options: ['The minimum, for phones with a very small screen', 'The preferred value that grows with the screen', 'The maximum, which the text never passes'], a: 1,
           why: 'clamp(min, preferred, max): the middle one is used when it is between the limits.' },
-        { q: 'Why add a rem part to the middle value?', options: ['To keep the size linked to the user’s text setting and zoom', 'Because the browser refuses a value that has only vw', 'To make it smaller'], a: 0,
+        { q: 'Why add a rem part to the middle value?', options: ['To keep the size linked to the user’s text setting and zoom', 'Because the browser refuses a value that has only vw', 'To make the heading a little smaller on phones than it is on a desktop'], a: 0,
           why: 'A pure vw value does not grow when the user zooms.' },
         { q: 'Which line height suits a big heading?', options: ['1.15', '1.6', '2'], a: 0,
           why: 'Big text needs tighter lines; body text needs more space.' },
-        { q: 'What does <code>text-wrap: balance</code> do?', options: ['Puts the same space on both sides', 'Spreads the words evenly over the lines', 'Hides long words'], a: 1,
+        { q: 'What does <code>text-wrap: balance</code> do?', options: ['Puts the same space on both sides', 'Spreads the words evenly over the lines', 'Hides long words that do not fit in the box'], a: 1,
           why: 'It avoids a single lonely word on the last line of a heading.' },
       ] },
     ],
@@ -10167,7 +10167,7 @@ th, td {
       ] },
 
       { type: 'quiz', questions: [
-        { q: 'What does <code>960w</code> in a srcset mean?', options: ['Show it at 960px', 'The file is 960 pixels wide', 'Use the file above 960px'], a: 1,
+        { q: 'What does <code>960w</code> in a srcset mean?', options: ['Show it at 960px', 'The file is 960 pixels wide', 'Use the file when the screen is above 960px'], a: 1,
           why: 'w descriptors describe the files; the browser decides which to use.' },
         { q: 'Why does the browser need <code>sizes</code>?', options: ['It uses it to cut the image file to the right size before it is shown', 'It chooses the file before the CSS is known, so it needs the display width', 'It is only for SEO'], a: 1,
           why: 'sizes describes how wide the image will be on screen at each viewport width.' },
@@ -10175,7 +10175,7 @@ th, td {
           why: 'Different crops are art direction, which is what picture is for.' },
         { q: 'Photos of different shapes should fill same-shaped boxes without stretching. Use…', options: ['<code>aspect-ratio</code> with <code>object-fit: cover</code>', 'width and height in px', '<code>object-fit: fill</code> on images with a fixed size'], a: 0,
           why: 'cover crops the extra; fill stretches.' },
-        { q: 'Which image should NOT get <code>loading="lazy"</code>?', options: ['The big image at the top of the page', 'Gallery images at the bottom', 'Images in the footer'], a: 0,
+        { q: 'Which image should NOT get <code>loading="lazy"</code>?', options: ['The big image at the top of the page', 'The gallery images near the bottom of the page', 'Images in the footer'], a: 0,
           why: 'Lazy loading delays the image; the first one on screen should load immediately.' },
         { q: 'Why write width and height attributes on every img?', options: ['They fix the display size, so CSS can no longer change the image by mistake', 'The browser reserves the right shape, so the page does not jump while loading', 'They are required for srcset'], a: 1,
           why: 'With height: auto in CSS, the attributes only give the shape, and the image still scales.' },
@@ -10332,7 +10332,7 @@ document.querySelector('#tours').append(card);` },
         ] },
 
       { type: 'quiz', questions: [
-        { q: 'What does <code>document.querySelectorAll(\'.card\')</code> give you?', options: ['The first card', 'A list of all the cards', 'The number of cards'], a: 1,
+        { q: 'What does <code>document.querySelectorAll(\'.card\')</code> give you?', options: ['The first card on the page', 'A list of all the cards', 'The number of cards'], a: 1,
           why: 'A list (a NodeList) of every match. Loop over it with <code>for…of</code>; its <code>.length</code> is the number.' },
         { q: 'An element has <code>data-tour-id="balos"</code>. How do you read it?', options: ['<code>el.dataset.tour-id</code>', '<code>el.dataset.tourId</code>', '<code>el.data.tourId</code>'], a: 1,
           why: 'Dashes in a data attribute name become camelCase in <code>dataset</code>.' },
@@ -10651,7 +10651,7 @@ render(menu.filter((d) => d.type === 'fish'));   // only fish` },
           why: '<code>map</code> gives a new array of the same length, each item changed by the function.' },
         { q: 'How do you sort numbers from smallest to largest?', options: ['<code>nums.sort()</code>', '<code>nums.sort((a, b) =&gt; a - b)</code>', '<code>nums.sort((a, b) =&gt; b - a)</code>'], a: 1,
           why: 'Without a function, <code>sort</code> compares as text. <code>a - b</code> is negative when <code>a</code> is smaller, so <code>a</code> comes first.' },
-        { q: 'Why redraw everything with one <code>render</code> function?', options: ['Browsers draw a whole list faster than they can change one item', 'There is one place that makes HTML, so the page always matches the data', 'Browsers need it'], a: 1,
+        { q: 'Why redraw everything with one <code>render</code> function?', options: ['Browsers draw a whole list faster than they can change one item', 'There is one place that makes HTML, so the page always matches the data', 'Browsers do not let you change a single item after the page has loaded'], a: 1,
           why: 'Work out the new list, then render it. The page can never be half-updated, and the code is easy to follow.' },
       ] },
 
@@ -10781,7 +10781,7 @@ form.addEventListener('submit', (event) => {
           why: '<code>validity.valueMissing</code> is <code>true</code> when a <code>required</code> field has no value. <code>field.required</code> only says whether the rule exists.' },
         { q: 'Why set <code>form.noValidate = true</code> from JavaScript instead of writing <code>novalidate</code> in the HTML?', options: ['It is shorter', 'If the script fails, the browser’s own checks still work', 'HTML has no such attribute, so only a script can do it'], a: 1,
           why: 'Progressive enhancement: without JavaScript, the browser keeps checking the form by itself.' },
-        { q: 'What makes a screen reader read an error message when the field gets focus?', options: ['Red text', '<code>aria-describedby</code> on the field, naming the message’s id', 'The message written before the label in the HTML'], a: 1,
+        { q: 'What makes a screen reader read an error message when the field gets focus?', options: ['Red text, because screen readers read the most visible words first', '<code>aria-describedby</code> on the field, naming the message’s id', 'The message written before the label in the HTML'], a: 1,
           why: '<code>aria-describedby</code> links the message to the field. Add <code>aria-invalid="true"</code> too, and never rely on colour alone.' },
       ] },
 
@@ -11236,7 +11236,7 @@ function load(key, fallback) {
       { type: 'quiz', questions: [
         { q: 'What does <code>localStorage.getItem(\'theme\')</code> give if nothing was saved?', options: ['<code>\'\'</code>', '<code>undefined</code>', '<code>null</code>'], a: 2,
           why: 'A missing key gives <code>null</code>. Plan for it with a default.' },
-        { q: 'How do you save the array <code>[\'Balos\', \'Elafonisi\']</code>?', options: ['<code>setItem(\'fav\', list.toString)</code>', '<code>setItem(\'fav\', JSON.stringify(list))</code>', '<code>setItem(JSON(list))</code>'], a: 1,
+        { q: 'How do you save the array <code>[\'Balos\', \'Elafonisi\']</code>?', options: ['<code>setItem(\'fav\', list.toString)</code>', '<code>setItem(\'fav\', JSON.stringify(list))</code>', '<code>setItem(\'fav\', JSON.parse(list).toString())</code>'], a: 1,
           why: 'Storage keeps only text. <code>JSON.stringify</code> turns the array into text; <code>JSON.parse</code> turns it back.' },
         { q: 'Which is a bad thing to keep in localStorage?', options: ['A dark mode choice', 'A list of favourite beaches', 'A password'], a: 2,
           why: 'Any script on the page can read localStorage. Keep only harmless preferences there.' },
@@ -11563,7 +11563,7 @@ console.log(booking.seats.length);   // still 3` },
         ] },
 
       { type: 'quiz', questions: [
-        { q: '<code>const a = [1]; const b = a; b.push(2);</code> What is <code>a.length</code>?', options: ['1, because <code>b</code> is a copy', '2, because there is only one array', 'An error, because <code>a</code> is a const'], a: 1,
+        { q: '<code>const a = [1]; const b = a; b.push(2);</code> What is <code>a.length</code>?', options: ['1, because <code>b</code> is a copy of the array', '2, because there is only one array', 'An error, because <code>a</code> is a const'], a: 1,
           why: '<code>b = a</code> copies the reference. Both names lead to the same array.' },
         { q: 'What does <code>const</code> promise for an object?', options: ['The name always leads to the same object', 'The object and everything in it stays the same', 'Other files cannot read the object'], a: 0,
           why: 'You can still change what is inside. Only giving the name a new value is an error.' },
@@ -11814,15 +11814,15 @@ remind('Nikos', 1000);
         ] },
 
       { type: 'quiz', questions: [
-        { q: 'Which description of a closure is right?', options: ['A function together with the variables around the place where it was written', 'A function that has ended and cannot be called again', 'A pair of curly brackets that is closed correctly'], a: 0,
+        { q: 'Which description of a closure is right?', options: ['A function together with the variables around it', 'A function that has ended and cannot be called again', 'A pair of curly brackets that is closed correctly'], a: 0,
           why: 'The function keeps access to those variables for as long as it exists.' },
         { q: 'A function is written in one place and called in another. Where does it look for a name that is not its own?', options: ['Around the place where it is called', 'Around the place where it is written', 'Only among the global variables'], a: 1,
           why: 'This is lexical scope: you can work it out from the text of the program.' },
-        { q: '<code>const a = makeCounter(); const b = makeCounter();</code> You call <code>a()</code> three times and then <code>b()</code>. What does <code>b()</code> give?', options: ['4, because both use the same code', '1, because every call of <code>makeCounter</code> makes its own <code>count</code>', 'An error, because <code>makeCounter</code> has already ended'], a: 1,
+        { q: '<code>const a = makeCounter(); const b = makeCounter();</code> You call <code>a()</code> three times and then <code>b()</code>. What does <code>b()</code> give?', options: ['4, because both use the same code', '1, because every call of <code>makeCounter</code> makes its own <code>count</code>', 'An error, because <code>makeCounter</code> has already ended, and <code>count</code> with it'], a: 1,
           why: 'The code is the same, the variable is not.' },
         { q: '<code>let n = 1; const f = () =&gt; n; n = 5;</code> What does <code>f()</code> give?', options: ['1, the value when <code>f</code> was made', '5, the value now', '<code>undefined</code>, because <code>n</code> is outside <code>f</code>'], a: 1,
           why: 'A closure keeps the variable, not a copy of its value.' },
-        { q: 'After <code>const counter = makeCounter();</code>, how can other code set <code>count</code> back to 0?', options: ['With <code>counter.count = 0</code>', 'With <code>count = 0</code>', 'It cannot, unless <code>makeCounter</code> gives it a function for that'], a: 2,
+        { q: 'After <code>const counter = makeCounter();</code>, how can other code set <code>count</code> back to 0?', options: ['With <code>counter.count = 0</code>', 'With <code>count = 0</code>, written anywhere after that line in the same file', 'It cannot, unless <code>makeCounter</code> gives it a function for that'], a: 2,
           why: 'Only functions written inside <code>makeCounter</code> can see <code>count</code>. The next chapter uses this to keep data safe.' },
         { q: 'Why does <code>makeCounter()()</code> give 1 every time?', options: ['Each time, a new counter is made and called once', 'The second pair of brackets sets the counter back', 'JavaScript ignores the second pair of brackets'], a: 0,
           why: 'Keep the counter in a variable, and call that variable.' },
@@ -12065,9 +12065,9 @@ closeMap();   // now nothing holds bigData, and it can be thrown away` },
           why: 'The object has only the functions. They are the doors, and the variable stays inside.' },
         { q: '<code>for (var i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(i));</code> What is printed?', options: ['0 1 2', '3 3 3', '2 2 2'], a: 1,
           why: 'There is one <code>i</code> for all three functions, and they run after the loop, when it is 3.' },
-        { q: 'What does <code>let</code> in the head of a <code>for</code> loop do differently from <code>var</code>?', options: ['It makes a new variable for every round', 'It makes the loop run faster', 'It stops the loop one round earlier'], a: 0,
+        { q: 'What does <code>let</code> in the head of a <code>for</code> loop do differently from <code>var</code>?', options: ['It makes a new variable for every round', 'It makes the loop run faster', 'It stops the loop one round earlier than <code>var</code>'], a: 0,
           why: 'So each function that is made in the loop remembers the value of its own round.' },
-        { q: 'In <code>debounce</code>, why is <code>let timer</code> outside the returned function?', options: ['So that every call can find the timer of the call before and cancel it', 'Because timers must be global variables', 'So that the timer starts before the first call'], a: 0,
+        { q: 'In <code>debounce</code>, why is <code>let timer</code> outside the returned function?', options: ['So that a call can cancel the timer of the call before', 'Because timers must be global variables', 'So that the timer starts before the first call'], a: 0,
           why: 'Inside, it would be a new, empty variable at every call, and nothing would be cancelled.' },
         { q: '<code>remember(fn)</code> keeps old answers. For which function is that a mistake?', options: ['One that turns kilometres into miles', 'One that returns the number of free seats now', 'One that makes a title from an island’s name'], a: 1,
           why: 'The number of free seats changes, so an old answer is wrong. Remember only answers that depend on nothing but the question.' },
@@ -12247,7 +12247,7 @@ order.total         // 117` },
       { type: 'quiz', questions: [
         { q: 'What decides the value of <code>this</code> in a normal function?', options: ['The file in which the function is written', 'How the function is called', 'The object in which it was written first, for ever'], a: 1,
           why: 'With <code>a.fn()</code> it is <code>a</code>, with <code>b.fn()</code> it is <code>b</code>, even for the same function.' },
-        { q: '<code>const f = trip.total; f();</code> Why does this go wrong?', options: ['<code>f</code> is a copy of the object without its data', 'The call has no object in front of it, so <code>this</code> is not <code>trip</code>', 'A method can be called only once'], a: 1,
+        { q: '<code>const f = trip.total; f();</code> Why does this go wrong?', options: ['<code>f</code> is a copy of the object without its data', 'The call has no object in front of it, so <code>this</code> is not <code>trip</code>', 'A method can be called only once, and <code>total</code> was called when it was saved'], a: 1,
           why: 'You took only the function. Call <code>trip.total()</code>, or hand over <code>() =&gt; trip.total()</code>.' },
         { q: 'Which <code>this</code> does an arrow function use?', options: ['The one of the place where it was written', 'The object in front of the dot when it is called', 'Always the window'], a: 0,
           why: 'It has none of its own, so it uses the one around it. That is why it is good inside a method, and bad as a method.' },
@@ -12453,11 +12453,11 @@ ferries[0] instanceof Ferry  // true` },
       { type: 'quiz', questions: [
         { q: 'When does the constructor run?', options: ['Once, when the class is written', 'Once for every object that is made with <code>new</code>', 'Every time a method of the object is called'], a: 1,
           why: 'It gives each new object its first data.' },
-        { q: 'What does <code>#</code> in <code>#sold</code> do?', options: ['It makes the field private: only code in the class can use it', 'It makes the field a comment, which JavaScript ignores', 'It makes the field a number that cannot change'], a: 0,
+        { q: 'What does <code>#</code> in <code>#sold</code> do?', options: ['It makes the field private: only code in the class can use it', 'It makes the field a comment, which JavaScript ignores when it runs', 'It makes the field a number that cannot change'], a: 0,
           why: 'Outside the class, using it is an error. The # is part of the name.' },
         { q: 'How do you call a <code>static fromText()</code> of the class <code>Ferry</code>?', options: ['<code>Ferry.fromText(\'Naxos:300\')</code>', '<code>new Ferry().fromText(\'Naxos:300\')</code>', '<code>fromText(\'Naxos:300\')</code>'], a: 0,
           why: 'It belongs to the class, not to one ferry.' },
-        { q: 'You read a ferry back from <code>localStorage</code> with <code>JSON.parse</code>. Why does <code>ferry.sell(1)</code> fail?', options: ['Saved data cannot be changed any more', 'It is a plain object now, without the methods of the class', '<code>localStorage</code> makes methods private'], a: 1,
+        { q: 'You read a ferry back from <code>localStorage</code> with <code>JSON.parse</code>. Why does <code>ferry.sell(1)</code> fail?', options: ['Saved data cannot be changed any more', 'It is a plain object now, without the methods of the class', '<code>localStorage</code> makes every method private, so only the class can call it'], a: 1,
           why: 'JSON holds only data. Make a new instance from it.' },
         { q: 'In a method you want to call another method of the same object, <code>show</code>. What do you write?', options: ['<code>show()</code>', '<code>this.show()</code>', '<code>Ferry.show()</code>'], a: 1,
           why: 'Without <code>this</code>, JavaScript looks for a variable <code>show</code>, and there is none.' },
@@ -12635,11 +12635,11 @@ const naxos = new Ferry('Naxos', new Garage(50));` },
           why: 'There is only one object. The class above sets up its part, and then your class adds the rest.' },
         { q: 'Where are the methods of 100 instances of one class kept?', options: ['In every instance, 100 times', 'Once, in an object to which all the instances are linked', 'In the constructor, which makes them again for each call'], a: 1,
           why: 'That object is the prototype of the class. Only the data is separate.' },
-        { q: '<code>f.speed</code> is not in <code>f</code>. What does JavaScript do?', options: ['It gives <code>undefined</code> at once, without looking any further', 'It follows the links of the prototype chain until it finds the name or the chain ends', 'It throws an error and stops the script'], a: 1,
+        { q: '<code>f.speed</code> is not in <code>f</code>. What does JavaScript do?', options: ['It gives <code>undefined</code> at once, without looking any further', 'It follows the prototype chain until it finds the name', 'It throws an error and stops the script'], a: 1,
           why: 'Only if nothing in the whole chain has it, the result is <code>undefined</code>.' },
-        { q: 'A <code>Trip</code> has several <code>Booking</code>s. How do you write that?', options: ['<code>class Trip extends Booking</code>', '<code>class Booking extends Trip</code>', 'A key in <code>Trip</code> with an array of bookings'], a: 2,
+        { q: 'A <code>Trip</code> has several <code>Booking</code>s. How do you write that?', options: ['<code>class Trip extends Booking</code>, once for each booking', '<code>class Booking extends Trip</code>', 'A key in <code>Trip</code> with an array of bookings'], a: 2,
           why: 'A trip is not a kind of booking. “Has a” means composition.' },
-        { q: 'Why should you not add your own method to <code>Array.prototype</code>?', options: ['It changes every array of the page, also for other code', 'Arrays have no prototype, so nothing would happen', 'The browser removes it after a few seconds'], a: 0,
+        { q: 'Why should you not add your own method to <code>Array.prototype</code>?', options: ['It changes every array of the page, also for other code', 'Arrays have no prototype, so nothing would happen', 'The browser removes it again after a few seconds, so it is not safe'], a: 0,
           why: 'It can clash with libraries and with future methods of the language. A plain function is safe.' },
       ] },
 
@@ -12781,13 +12781,13 @@ import { money, total } from './format.js';
         ] },
 
       { type: 'quiz', questions: [
-        { q: 'How do you load a module script in HTML?', options: ['<code>&lt;script src="main.js" module&gt;</code>', '<code>&lt;script type="module" src="main.js"&gt;</code>', '<code>&lt;module src="main.js"&gt;</code>'], a: 1,
+        { q: 'How do you load a module script in HTML?', options: ['<code>&lt;script src="main.js" module="true"&gt;</code>', '<code>&lt;script type="module" src="main.js"&gt;</code>', '<code>&lt;module src="main.js"&gt;</code>'], a: 1,
           why: '<code>type="module"</code>. It also makes the script deferred, so it can go in the head.' },
         { q: 'A module has <code>const list = [];</code> at the top. Can another module use <code>list</code>?', options: ['Yes, a const at the top is global', 'Only if it is exported and imported', 'Never'], a: 1,
           why: 'Each module has its own scope. Only exported names can be imported elsewhere.' },
         { q: 'Which function is pure?', options: ['<code>(a, b) =&gt; a + b</code>', '<code>() =&gt; input.value</code>', '<code>(list) =&gt; list.sort()</code>'], a: 0,
           why: 'It uses only its parameters and changes nothing. The others read the page or change their input.' },
-        { q: 'Modules work on your server but not when you double-click index.html. Why?', options: ['A typing mistake', 'Browsers block module loading from file:// addresses', 'Modules only run in files that end in .mjs'], a: 1,
+        { q: 'Modules work on your server but not when you double-click index.html. Why?', options: ['A typing mistake: on the server, small mistakes in names are ignored', 'Browsers block module loading from file:// addresses', 'Modules only run in files that end in .mjs'], a: 1,
           why: 'Use a local server, such as Live Server or <code>python3 -m http.server</code>.' },
       ] },
 
@@ -12949,7 +12949,7 @@ console.log('2: end');
           why: 'A promise. <code>await</code> it to get the response, then <code>await response.json()</code> to get the data.' },
         { q: 'The server answers 404 Not Found. What does fetch do?', options: ['Throws an error that you catch', 'Gives a response with <code>ok</code> false', 'Waits forever'], a: 1,
           why: 'fetch only rejects when there is no answer at all. Check <code>response.ok</code> for answers like 404 and 500.' },
-        { q: 'Where can you use <code>await</code>?', options: ['In any function, and in any script', 'Inside an <code>async</code> function, or at the top of a module', 'Only inside try'], a: 1,
+        { q: 'Where can you use <code>await</code>?', options: ['In any function and in any script, as long as there is a promise', 'Inside an <code>async</code> function, or at the top of a module', 'Only inside try'], a: 1,
           why: 'In a normal script, <code>await</code> must be inside an <code>async function</code>. Modules allow it at the top level too.' },
         { q: 'Which is a valid JSON object?', options: ['<code>{ name: \'Naxos\' }</code>', '<code>{ "name": "Naxos" }</code>', '<code>{ "name": "Naxos", }</code>'], a: 1,
           why: 'JSON needs double quotes around keys and strings, and no comma after the last item.' },
@@ -13231,7 +13231,7 @@ list.replaceChildren(...items);` },
           why: 'Each key cancels the waiting run; only the call after the pause runs.' },
         { q: 'What is layout thrashing?', options: ['A CSS bug', 'Changing the page and reading sizes in turn, so the browser does the layout again and again', 'Loading too many large images at once, so the page runs out of memory and slows down'], a: 1,
           why: 'Read first, then write; or build everything and insert once.' },
-        { q: 'Before optimising, what should you do?', options: ['Rewrite the slowest-looking functions in a shorter way', 'Measure, for example with the Performance panel or Lighthouse', 'Add a library'], a: 1,
+        { q: 'Before optimising, what should you do?', options: ['Rewrite the slowest-looking functions in a shorter way', 'Measure, for example with the Performance panel or Lighthouse', 'Add a library that makes every page of a site faster by itself'], a: 1,
           why: 'Measure, change one thing, measure again. Fix what is really slow.' },
       ] },
 
@@ -13515,11 +13515,11 @@ check('money(0)', money(0), '€0.00');` },
       { type: 'quiz', questions: [
         { q: 'An error says <code>Cannot read properties of null</code>. What is the most likely cause?', options: ['A typo in a CSS file', '<code>querySelector</code> found nothing', 'The visitor is offline now'], a: 1,
           why: 'Something you used is <code>null</code>; most often a selector that matched no element, or a script that runs before the HTML exists.' },
-        { q: 'What does a breakpoint do?', options: ['It ends the script at that line and reloads the page', 'It pauses the script at that line so you can see every value', 'It removes the line'], a: 1,
+        { q: 'What does a breakpoint do?', options: ['It ends the script at that line and reloads the page', 'It pauses the script at that line so you can see every value', 'It removes the line until you load the page again, so you can compare'], a: 1,
           why: 'While paused, you can hover variables, step one line at a time and watch expressions.' },
         { q: 'Which tool would warn you about a variable that is never used?', options: ['Prettier', 'ESLint', 'Lighthouse'], a: 1,
           why: 'ESLint looks for likely bugs. Prettier only formats; Lighthouse measures the page.' },
-        { q: 'Why are pure functions easy to test?', options: ['They are short', 'The same input always gives the same output, with no page needed', 'They run faster than others, so the tests finish earlier'], a: 1,
+        { q: 'Why are pure functions easy to test?', options: ['They are short', 'The same input always gives the same output, without a page', 'They run faster than others, so the tests finish earlier'], a: 1,
           why: 'You just call them and compare the result. No clicks, no DOM, no waiting.' },
       ] },
 
@@ -14042,7 +14042,7 @@ async function ask() {
           why: 'That is debouncing: fewer requests, and answers that match what the person finally typed.' },
         { q: 'What does an AbortController protect you from?', options: ['A slow old answer overwriting a newer one', 'Typing mistakes', 'The same form being sent twice by mistake'], a: 0,
           why: 'Aborting the previous request means only the newest question can answer.' },
-        { q: 'The server says the email already has an account. What should the page do?', options: ['Clear the whole form, so that they can start again with another email address', 'Show the message under the email field, mark it invalid, focus it, and keep everything typed', 'Show an alert() box'], a: 1,
+        { q: 'The server says the email already has an account. What should the page do?', options: ['Clear the whole form, so that they can start again with another email address', 'Show the message under the email field, and keep everything typed', 'Show an alert() box'], a: 1,
           why: 'Server messages go in the same places as your own, and nothing typed is lost.' },
         { q: 'Which rule for a name field is best?', options: ['Only the letters A to Z', 'First name and last name, at least 2 letters each', 'One “Full name” field that only has to be filled in'], a: 2,
           why: 'Real names have accents, apostrophes, other alphabets, and sometimes just one word.' },
@@ -14154,9 +14154,9 @@ money('9.5');   // ✗ Argument of type 'string' is not assignable to parameter 
         ] },
 
       { type: 'quiz', questions: [
-        { q: 'When does TypeScript find a type error?', options: ['While the page runs, at the wrong line', 'Before the page runs, while checking the code', 'Only in old browsers'], a: 1,
+        { q: 'When does TypeScript find a type error?', options: ['While the page runs, at the wrong line', 'Before the page runs, while checking the code', 'Only in old browsers, when they read the file'], a: 1,
           why: 'TypeScript reads your code and checks the types first. The browser then runs plain JavaScript.' },
-        { q: 'What does the browser run?', options: ['The .ts file', 'JavaScript, with the types removed', 'A special TypeScript engine'], a: 1,
+        { q: 'What does the browser run?', options: ['The .ts file, exactly as you wrote it', 'JavaScript, with the types removed', 'A special TypeScript engine'], a: 1,
           why: 'Browsers only run JavaScript. The compiler removes the types.' },
         { q: '“Argument of type \'string\' is not assignable to parameter of type \'number\'.” What happened?', options: ['A number was given where text was expected', 'Text was given where a number was expected', 'The function does not exist'], a: 1,
           why: 'The value found is a string; the parameter expects a number.' },
@@ -14274,7 +14274,7 @@ function price(base: number, discount = 0): number {      // a default makes it 
       { type: 'quiz', questions: [
         { q: 'What type does TypeScript infer for <code>let hours = 5.5;</code>?', options: ['any', 'number', 'string'], a: 1,
           why: 'TypeScript infers the type from the first value. Later you can only give it numbers.' },
-        { q: 'Where should you almost always write a type?', options: ['On every variable', 'On function parameters', 'Nowhere'], a: 1,
+        { q: 'Where should you almost always write a type?', options: ['On every variable that you make', 'On function parameters', 'Nowhere'], a: 1,
           why: 'TypeScript cannot guess what callers will pass, so parameters need types. Most variables are inferred.' },
         { q: 'What does <code>theme: \'light\' | \'dark\'</code> allow?', options: ['Any text, with light as the default', 'Only the texts light and dark', 'true or false'], a: 1,
           why: 'A union of literal types: only those exact values. A typo becomes a type error.' },
@@ -14672,7 +14672,7 @@ list.addEventListener('click', (event) => {
         ] },
 
       { type: 'quiz', questions: [
-        { q: 'What does <code>&lt;T&gt;</code> in <code>function first&lt;T&gt;(list: T[])</code> mean?', options: ['A tag in HTML', 'A type parameter: whatever type the caller uses', 'Text: the list may only hold strings'], a: 1,
+        { q: 'What does <code>&lt;T&gt;</code> in <code>function first&lt;T&gt;(list: T[])</code> mean?', options: ['A tag in HTML: the function gives back an element', 'A type parameter: whatever type the caller uses', 'Text: the list may only hold strings'], a: 1,
           why: 'T is filled in from the arguments: number for [1, 2], string for [\'a\'].' },
         { q: 'What is <code>Promise&lt;Island[]&gt;</code>?', options: ['A list of promises, one for each island', 'A list of islands that will arrive later', 'An error'], a: 1,
           why: 'await on it gives the Island[].' },
@@ -15131,7 +15131,7 @@ import { line } from './format.ts';` },
       ] },
 
       { type: 'quiz', questions: [
-        { q: 'What does <code>@container (min-width: 30rem)</code> measure?', options: ['The width of the screen or window', 'The nearest ancestor with a container-type', 'The element itself'], a: 1,
+        { q: 'What does <code>@container (min-width: 30rem)</code> measure?', options: ['The width of the screen or window', 'The nearest ancestor with a container-type', 'The element itself, before its padding is added'], a: 1,
           why: 'It asks the nearest container, so the same card can behave differently in different slots.' },
         { q: 'Where does <code>container-type: inline-size</code> go?', options: ['On the card you want to change', 'On a wrapper around it', 'On html'], a: 1,
           why: 'Queries style the container’s children, not the container.' },
@@ -15139,7 +15139,7 @@ import { line } from './format.ts';` },
           why: 'The screen width says nothing about the space the card has.' },
         { q: 'What is <code>1cqi</code>?', options: ['1% of the container’s width', '1% of the screen’s width', '1 character'], a: 0,
           why: 'Container query units are like vw, but relative to the container.' },
-        { q: 'Which is the best job for a media query rather than a container query?', options: ['A product card used in several places', 'Deciding how many columns the whole page has', 'A widget in a sidebar'], a: 1,
+        { q: 'Which is the best job for a media query rather than a container query?', options: ['A product card used in several places', 'Deciding how many columns the whole page has', 'A widget that sits sometimes in a sidebar, sometimes in the page'], a: 1,
           why: 'The page layout depends on the screen; components depend on their slot.' },
       ] },
     ],
@@ -15241,9 +15241,9 @@ import { line } from './format.ts';` },
           why: 'Comparing columns needs the table shape; let it scroll in its box.' },
         { q: 'Why add <code>tabindex="0"</code> to a scrolling table box?', options: ['So the box gets a visible border that shows it can scroll', 'So keyboard users can focus it and scroll with the arrow keys', 'To hide it'], a: 1,
           why: 'Without focus, a keyboard user cannot scroll the hidden columns.' },
-        { q: 'What does <code>content: attr(data-label)</code> show?', options: ['The words “data-label” before every cell', 'The value of the cell’s data-label attribute', 'Nothing'], a: 1,
+        { q: 'What does <code>content: attr(data-label)</code> show?', options: ['The words “data-label” before every cell', 'The value of the cell’s data-label attribute', 'Nothing: <code>content</code> works only with text in quotes'], a: 1,
           why: 'attr() reads an attribute of the element, here the column name.' },
-        { q: 'Why not hide the thead with <code>display: none</code> on phones?', options: ['Table elements cannot be hidden with CSS', 'Screen readers would lose the table headings', 'It is slow'], a: 1,
+        { q: 'Why not hide the thead with <code>display: none</code> on phones?', options: ['Table elements cannot be hidden with CSS', 'Screen readers would lose the table headings', 'It is slow: the browser has to build the whole table again'], a: 1,
           why: 'Visually hidden keeps the headings available to assistive technology.' },
         { q: 'An input has <code>font-size: 14px</code>. What happens on an iPhone?', options: ['Nothing', 'The page zooms in when the field is tapped', 'The keyboard covers the field when it opens'], a: 1,
           why: 'Safari zooms into fields with text smaller than 16px.' },
@@ -15363,13 +15363,13 @@ import { line } from './format.ts';` },
       ] },
 
       { type: 'quiz', questions: [
-        { q: 'A hero with <code>height: 100vh</code> hides its bottom on phones. Why?', options: ['vh is the tallest height, without the browser bars', 'Phones do not support the vh unit in heroes', 'The padding is too big'], a: 0,
+        { q: 'A hero with <code>height: 100vh</code> hides its bottom on phones. Why?', options: ['vh is the tallest height, without the browser bars', 'Phones do not support the vh unit in heroes', 'The padding of the hero is too big for a small screen'], a: 0,
           why: 'With the address bar showing, the visible area is smaller than 100vh. svh uses the smaller size.' },
-        { q: 'What does <code>@media (hover: hover)</code> test?', options: ['If the mouse is over the page now', 'If the main input can hover, like a mouse', 'If the screen is wide'], a: 1,
+        { q: 'What does <code>@media (hover: hover)</code> test?', options: ['If the mouse is over the page now', 'If the main input can hover, like a mouse', 'If the screen is wide enough for a mouse'], a: 1,
           why: 'It asks about the device’s input, so phones (no hover) skip those rules.' },
         { q: 'Which viewport line is right?', options: ['width=device-width, initial-scale=1, user-scalable=no', 'width=device-width, initial-scale=1', 'width=1280'], a: 1,
           why: 'Blocking zoom hurts people who need bigger text.' },
-        { q: 'The page scrolls sideways on a phone. What do you check first?', options: ['Colours', 'Fixed widths, images and long words', 'The font family and its weight'], a: 1,
+        { q: 'The page scrolls sideways on a phone. What do you check first?', options: ['Colours', 'Fixed widths, images and long words', 'The font family, its weight and its colour'], a: 1,
           why: 'These three cause most sideways scrolling.' },
         { q: 'Why test on a real phone at the end?', options: ['Device mode always shows the wrong width, so nothing there can be trusted', 'Touch, the real keyboard and the browser bars only show on a real device', 'It is not needed'], a: 1,
           why: 'Device mode simulates the size, not the whole experience.' },
@@ -15713,7 +15713,7 @@ import { line } from './format.ts';` },
       { type: 'quiz', questions: [
         { q: 'Where do you write the <code>transition</code>?', options: ['On the <code>:hover</code> rule of the element', 'On the normal state of the element', 'In the HTML'], a: 1,
           why: 'On the normal state, it works when the hover starts and when it ends.' },
-        { q: 'A box gets <code>transform: translateX(50px)</code>. What happens to the next paragraph?', options: ['It moves 50px to the right as well', 'Nothing: transforms do not change the layout', 'It goes under the box'], a: 1,
+        { q: 'A box gets <code>transform: translateX(50px)</code>. What happens to the next paragraph?', options: ['It moves 50px to the right as well', 'Nothing: transforms do not change the layout', 'It goes under the box, because the box is now in front'], a: 1,
           why: 'Layout is done first; the transform only changes how the box is drawn.' },
         { q: 'Which pair is the cheapest to animate?', options: ['width and height', 'margin and padding', 'transform and opacity'], a: 2,
           why: 'They do not trigger a new layout, so even slow phones animate them smoothly.' },
@@ -15815,15 +15815,15 @@ import { line } from './format.ts';` },
       ] },
 
       { type: 'quiz', questions: [
-        { q: 'What is the difference between a transition and an animation?', options: ['There is none', 'A transition needs a change of state to start; an animation can run on its own and have many steps', 'A transition works in all browsers; an animation only works when JavaScript starts it'], a: 1,
+        { q: 'What is the difference between a transition and an animation?', options: ['There is none', 'A transition needs a change of state to start; an animation can run on its own and have many steps', 'A transition needs a change of state to start; an animation can run on its own'], a: 1,
           why: 'Transitions go between two states; keyframe animations run by themselves.' },
         { q: 'In <code>animation: fade 1s ease 0.5s</code>, what is 0.5s?', options: ['The duration', 'The delay', 'The number of rounds'], a: 1,
           why: 'The first time is the duration, the second is the delay.' },
         { q: 'Which value makes an animation go back and forth?', options: ['animation-direction: alternate', 'animation-fill-mode: both', 'animation-iteration-count: 2'], a: 0,
           why: 'alternate plays every second round backwards.' },
-        { q: 'Who is <code>prefers-reduced-motion: reduce</code> for?', options: ['People with slow internet', 'People who turned on “Reduce motion” in their settings', 'Phones only'], a: 1,
+        { q: 'Who is <code>prefers-reduced-motion: reduce</code> for?', options: ['People with slow internet, who want pages to load faster', 'People who turned on “Reduce motion” in their settings', 'Phones only'], a: 1,
           why: 'It reads a user setting, often used by people who feel dizzy or ill from motion.' },
-        { q: 'A loading spinner and reduced motion: what is best?', options: ['Hide it completely', 'Keep it (it carries information), maybe slower', 'Make it faster'], a: 1,
+        { q: 'A loading spinner and reduced motion: what is best?', options: ['Hide it completely, so nothing on the page moves', 'Keep it (it carries information), maybe slower', 'Make it faster'], a: 1,
           why: 'The spinner tells people something is happening; remove decoration, not information.' },
       ] },
     ],
@@ -15920,11 +15920,11 @@ import { line } from './format.ts';` },
       { type: 'quiz', questions: [
         { q: 'Which line declares a custom property?', options: ['$brand: blue;', '--brand: blue;', 'var(--brand): blue;'], a: 1,
           why: 'Two dashes and a name; var() is only for using it.' },
-        { q: '<code>.card--sale { --accent: red; }</code>. Which elements get the red accent?', options: ['The whole page', 'Only .card--sale elements and their children', 'Nothing until you use :root'], a: 1,
+        { q: '<code>.card--sale { --accent: red; }</code>. Which elements get the red accent?', options: ['The whole page, because custom properties are global', 'Only .card--sale elements and their children', 'Nothing until you use :root'], a: 1,
           why: 'Variables cascade and inherit like other properties.' },
-        { q: '<code>--size: 2;</code> What does <code>width: var(--size)rem</code> give?', options: ['2rem: the browser joins the two parts', 'Nothing useful: the declaration is invalid', '2px'], a: 1,
+        { q: '<code>--size: 2;</code> What does <code>width: var(--size)rem</code> give?', options: ['2rem: the browser joins the two parts', 'Nothing useful: the declaration is invalid', '2px, because the browser ignores a unit it cannot join'], a: 1,
           why: 'Write calc(var(--size) * 1rem) instead.' },
-        { q: 'What does <code>var(--gap, 1rem)</code> mean?', options: ['Add 1rem to the value of <code>--gap</code>', 'Use --gap, or 1rem if --gap is not set', 'Set --gap to 1rem'], a: 1,
+        { q: 'What does <code>var(--gap, 1rem)</code> mean?', options: ['Add 1rem to the value of <code>--gap</code>', 'Use --gap, or 1rem if --gap is not set', 'Set --gap to 1rem, for this element and its children'], a: 1,
           why: 'The second value is a fallback.' },
         { q: 'Why change <code>--space</code> in a media query instead of each rule?', options: ['It is faster for the browser', 'One change updates every rule that uses it, and the design stays consistent', 'Media queries cannot change padding or margin, only custom properties'], a: 1,
           why: 'One source of truth for the whole spacing scale.' },
@@ -16035,7 +16035,7 @@ import { line } from './format.ts';` },
           why: 'li a chooses the links; li:has(a) chooses the items.' },
         { q: 'Inside <code>.card { … }</code>, what does <code>&amp;.active { … }</code> mean?', options: ['.card .active', '.card.active', '.active .card'], a: 1,
           why: '& is replaced by .card, with no space.' },
-        { q: '<code>@layer base, components;</code> A rule in base uses an id; a rule in components uses a class. Which wins?', options: ['The id rule, because an id beats any class', 'The class rule, because components is the later layer', 'The one written last in the file'], a: 1,
+        { q: '<code>@layer base, components;</code> A rule in base uses an id; a rule in components uses a class. Which wins?', options: ['The id rule, because an id beats any class', 'The class rule, because components is the later layer', 'The one that is written last in the file, as always in CSS'], a: 1,
           why: 'Between layers, the layer order decides before specificity.' },
         { q: 'CSS written outside any layer, against a rule inside a layer:', options: ['The layered rule wins', 'The unlayered rule wins', 'Specificity decides'], a: 1,
           why: 'Unlayered styles count as the last, strongest layer.' },
@@ -16144,7 +16144,7 @@ import { line } from './format.ts';` },
       { type: 'quiz', questions: [
         { q: 'What does <code>color-scheme: light dark</code> do?', options: ['Changes all the colours of your own CSS into their dark versions automatically', 'Lets the browser draw its own parts (form fields, scrollbars) in the matching theme', 'Nothing without JavaScript'], a: 1,
           why: 'Your own colours still need the tokens; color-scheme covers the browser’s parts and light-dark().' },
-        { q: 'Why is <code>html { font-size: 14px; }</code> a problem?', options: ['14px is too big', 'It overrides the text size the user chose in their browser', 'It stops the media queries of the page from working'], a: 1,
+        { q: 'Why is <code>html { font-size: 14px; }</code> a problem?', options: ['14px is too big for phones, where the text should be smaller', 'It overrides the text size the user chose in their browser', 'It stops the media queries of the page from working'], a: 1,
           why: 'Leave the root size alone and use rem, so the user’s setting works.' },
         { q: 'In forced colour mode, what happens to a button that is only a coloured box?', options: ['It looks the same, because buttons keep their own colours', 'Its background is replaced and it can disappear into the page', 'It turns red'], a: 1,
           why: 'Give it a real border (even transparent) so it keeps a visible shape.' },
@@ -16270,7 +16270,7 @@ import { line } from './format.ts';` },
           why: 'It knows it is a button, but not what it is called. Add text or aria-label.' },
         { q: 'Does <code>&lt;div role="button"&gt;</code> work like a real button?', options: ['Yes: the role gives it focus, and the Enter and Space keys', 'No: it is not focusable and does not react to Enter or Space', 'Only on phones'], a: 1,
           why: 'ARIA changes what is announced, not how it behaves.' },
-        { q: 'Which link text is best?', options: ['Click here', 'Read more about this', 'Read the ferry timetable'], a: 2,
+        { q: 'Which link text is best?', options: ['Click here', 'Read more about this on the next page', 'Read the ferry timetable'], a: 2,
           why: 'Link texts are often heard on their own, so they must make sense alone.' },
         { q: 'A decorative swirl image next to a heading should get…', options: ['alt="swirl"', 'alt=""', 'no alt at all'], a: 1,
           why: 'An empty alt tells screen readers to skip it; a missing alt makes some read the file name.' },
@@ -16390,11 +16390,11 @@ import { line } from './format.ts';` },
           why: '4.5 : 1 is the WCAG AA minimum for normal text.' },
         { q: 'You want text that only screen readers hear. Which?', options: ['display: none', '.visually-hidden', 'aria-hidden="true"'], a: 1,
           why: 'display: none and aria-hidden remove it from screen readers too.' },
-        { q: 'Why underline links in body text?', options: ['It is the law', 'So people who cannot see the colour difference still find them', 'So search engines can tell links from normal text'], a: 1,
+        { q: 'Why underline links in body text?', options: ['It is the law', 'So people who cannot see the colour difference still find them', 'So people who do not see the colour still find them'], a: 1,
           why: 'Colour must not be the only signal.' },
-        { q: 'A flex item has <code>order: -1</code>. What happens with <kbd>Tab</kbd>?', options: ['It gets the focus first, because it is shown first', 'Focus still follows the HTML order, so it can jump around on screen', 'It cannot be focused'], a: 1,
+        { q: 'A flex item has <code>order: -1</code>. What happens with <kbd>Tab</kbd>?', options: ['It gets the focus first, because it is shown first', 'Focus still follows the HTML order, so it can jump around on screen', 'It cannot be focused, because it has left the normal order of the page'], a: 1,
           why: 'Focus and screen readers follow the HTML, not the visual order.' },
-        { q: 'Why <code>:focus-visible</code> instead of <code>:focus</code>?', options: ['It is shorter', 'It shows the ring for keyboard use, not after every mouse click', 'It works on links and buttons, but not in form fields'], a: 1,
+        { q: 'Why <code>:focus-visible</code> instead of <code>:focus</code>?', options: ['It is shorter to write, and older browsers understand only this one', 'It shows the ring for keyboard use, not after every mouse click', 'It works on links and buttons, but not in form fields'], a: 1,
           why: 'Keyboard users get a ring; mouse users are not bothered by one.' },
       ] },
     ],
@@ -16575,7 +16575,7 @@ import { line } from './format.ts';` },
           why: 'Other apps fetch the image from outside your site.' },
         { q: 'A good title for a page about bike rentals in Rhodes:', options: ['Home', 'Bike rental in Rhodes Town | Rodos Bikes', 'bikes bike rental rhodes cheap bikes rhodes'], a: 1,
           why: 'Clear words first, then the site name; no keyword lists.' },
-        { q: 'What does <code>&lt;link rel="canonical"&gt;</code> say?', options: ['Which stylesheet to load', 'Which address is the real one for this page', 'Which language the page is written in'], a: 1,
+        { q: 'What does <code>&lt;link rel="canonical"&gt;</code> say?', options: ['Which stylesheet to load first on this page', 'Which address is the real one for this page', 'Which language the page is written in'], a: 1,
           why: 'It stops the same page being counted several times.' },
         { q: 'Which helps both accessibility and search?', options: ['Descriptive headings and link texts', 'A long list in the keywords meta', 'Hidden text'], a: 0,
           why: 'Clear structure helps people and machines understand the page.' },
@@ -16673,13 +16673,13 @@ import { line } from './format.ts';` },
       ] },
 
       { type: 'quiz', questions: [
-        { q: 'Which class name will still be right after a redesign?', options: ['.blue-button', '.left-sidebar', '.primary-action'], a: 2,
+        { q: 'Which class name will still be right after a redesign?', options: ['.blue-button-left', '.left-sidebar', '.primary-action'], a: 2,
           why: 'It names the role, not the colour or the position.' },
-        { q: 'In BEM, what is <code>.menu__item--active</code>?', options: ['A block called item, placed inside another block', 'An element (item) of the menu block, in its active variant', 'A layer'], a: 1,
+        { q: 'In BEM, what is <code>.menu__item--active</code>?', options: ['A block called item, placed inside another block', 'An element (item) of the menu block, in its active variant', 'A layer called menu, which holds the item and its active style'], a: 1,
           why: 'Two underscores for an element, two dashes for a modifier.' },
         { q: '<code>margin-top: 2rem;</code> then <code>margin: 0 auto;</code>. What is the top margin?', options: ['2rem', '0', 'auto'], a: 1,
           why: 'The shorthand sets all four sides, so it resets the top margin.' },
-        { q: 'A line in the Styles panel is crossed out. Why?', options: ['The property name has a typing mistake in it', 'Another rule with more weight sets the same property', 'It is commented out'], a: 1,
+        { q: 'A line in the Styles panel is crossed out. Why?', options: ['The property name has a typing mistake in it', 'Another rule with more weight sets the same property', 'It is commented out, so the browser does not read it'], a: 1,
           why: 'Crossed-out means overridden; a ⚠ icon means invalid.' },
         { q: 'How can you inspect a :hover style without keeping the mouse on it?', options: ['You cannot', 'Force the state with the :hov button in DevTools', 'Add <code>!important</code> to the :hover rule for a moment'], a: 1,
           why: 'DevTools can force :hover, :focus, :active and more.' },
@@ -17155,7 +17155,7 @@ ferry-tools 1.1.0 · Small tools for ferry timetables`,
       { type: 'quiz', questions: [
         { q: 'How do you import the file system module of Node.js?', options: ['<code>import { readFile } from \'./node_modules/fs\'</code>', '<code>import { readFile } from \'node:fs/promises\'</code>', '<code>npm install fs</code>'], a: 1,
           why: 'Node’s own modules are imported by name with <code>node:</code> in front. Nothing to install.' },
-        { q: 'What does <code>"type": "module"</code> in package.json do?', options: ['Publishes the project on npm as a module', 'Makes <code>.js</code> files ES modules, with import and export', 'Makes the code run faster'], a: 1,
+        { q: 'What does <code>"type": "module"</code> in package.json do?', options: ['Publishes the project on npm as a module', 'Makes <code>.js</code> files ES modules, with import and export', 'Makes the code run faster, because Node.js loads all files at once'], a: 1,
           why: 'Without it, Node.js first reads a <code>.js</code> file as old CommonJS, and has to guess when it finds an <code>import</code>. With <code>"commonjs"</code> there, <code>import</code> is an error. Always write <code>"module"</code> in new projects.' },
         { q: 'Should <code>node_modules/</code> go into Git?', options: ['Yes: without it nobody else can ever install the project’s packages', 'No: <code>npm install</code> makes it again from package.json and package-lock.json', 'Only the big packages'], a: 1,
           why: 'It is big and can be rebuilt at any time. Keep <code>package.json</code> and <code>package-lock.json</code> in Git, and <code>node_modules/</code> in <code>.gitignore</code>.' },
@@ -17307,11 +17307,11 @@ $ node cli.js list
           why: 'Without an encoding you get the bytes. Add <code>\'utf8\'</code> to get text.' },
         { q: 'How do you add one booking to a <code>bookings.json</code> file?', options: ['Call <code>appendFile</code> with the new booking as JSON, so it is added at the end', 'Read and parse the array, push the booking, stringify and write it all back', '<code>writeFile</code> with only the new booking'], a: 1,
           why: 'Read, change, write. Appending would break the JSON, and writeFile alone would replace all the other bookings.' },
-        { q: '<code>readFile</code> fails with <code>err.code === \'ENOENT\'</code>. What happened?', options: ['The file does not exist', 'The JSON is broken', 'You may not read it'], a: 0,
+        { q: '<code>readFile</code> fails with <code>err.code === \'ENOENT\'</code>. What happened?', options: ['The file does not exist', 'The JSON in the file is broken', 'You may not read it'], a: 0,
           why: 'ENOENT means no such file or folder. A broken JSON file fails later, in <code>JSON.parse</code>.' },
         { q: '<code>readdir(\'bookings\')</code> gives <code>[\'eleni.json\']</code>. How do you read that file?', options: ['<code>readFile(\'eleni.json\', \'utf8\')</code>', '<code>readFile(join(\'bookings\', \'eleni.json\'), \'utf8\')</code>', '<code>readFile(\'bookings\' + \'eleni.json\', \'utf8\')</code>'], a: 1,
           why: 'readdir gives names only. join() builds the whole path, with the right separator on every system.' },
-        { q: 'Your server finds <code>data/routes.json</code> only when you start it from its own folder. The fix?', options: ['Always cd into the folder first', 'Build the path from <code>import.meta.dirname</code>', 'Copy the data to every folder'], a: 1,
+        { q: 'Your server finds <code>data/routes.json</code> only when you start it from its own folder. The fix?', options: ['Always <code>cd</code> into the folder of the server first', 'Build the path from <code>import.meta.dirname</code>', 'Copy the data to every folder'], a: 1,
           why: 'Relative paths start from the working directory. <code>join(import.meta.dirname, \'data\', \'routes.json\')</code> starts from the file’s own folder.' },
       ] },
 
@@ -17641,7 +17641,7 @@ Location: /bookings/2
           why: 'The path names the thing, the method says what to do. GET must never change data.' },
         { q: 'A POST made a new booking. What is the best answer?', options: ['200, the text “OK”, and no other headers', '201, the new booking, and a Location header', '204'], a: 1,
           why: '201 Created says something new exists; the body and Location tell the client its id and address.' },
-        { q: 'What is the difference between PUT and PATCH?', options: ['None', 'PUT replaces the whole thing; PATCH changes only the fields sent', 'PUT creates a new thing; PATCH deletes the fields you name'], a: 1,
+        { q: 'What is the difference between PUT and PATCH?', options: ['None', 'PUT replaces the whole thing; PATCH changes some fields', 'PUT creates a new thing; PATCH deletes the fields you name'], a: 1,
           why: 'With PUT the body is the complete new version. With PATCH it holds only the changes, such as <code>{ "seats": 4 }</code>.' },
         { q: 'The client sends <code>{ seats: 3 }</code> (not valid JSON). Which status?', options: ['400', '404', '500'], a: 0,
           why: 'The client sent a bad request. 500 would say the server is broken, and the client could not know how to fix it.' },
@@ -17830,7 +17830,7 @@ try {
           why: 'The method, a header that says it is JSON, and the object turned into JSON text.' },
         { q: 'A page at localhost:5500 calls an API at localhost:3000 and the console says “blocked by CORS policy”. Where is the fix?', options: ['In the page: add <code>mode: \'no-cors\'</code> to the fetch, and the answer can be read', 'On the API server: send Access-Control-Allow-… headers and answer OPTIONS', 'Use port 80'], a: 1,
           why: 'Only the server can allow other origins. <code>no-cors</code> just hides the answer from your code.' },
-        { q: 'Why does the server check the form again, when the page already did?', options: ['The check in the page is only there for people who use old browsers', 'Anyone can skip or change the page’s checks, or call the API without the page', 'It does not need to'], a: 1,
+        { q: 'Why does the server check the form again, when the page already did?', options: ['The check in the page is only there for people who use old browsers', 'Anyone can skip or change the page’s checks, or call the API without the page', 'It does not need to: it is only an example of how the same code runs twice'], a: 1,
           why: 'Browser checks are for comfort. The server’s checks are the ones that protect the data.' },
         { q: 'Where is the best place to switch the button back on after a request?', options: ['After the success code', 'In the <code>catch</code>', 'In <code>finally</code>'], a: 2,
           why: '<code>finally</code> runs after success and after errors, so the button is never left disabled.' },
@@ -18001,7 +18001,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
         explain: 'Testing tests by breaking the code on purpose is called <b>mutation testing</b>. A test that survives a mutation was not checking that rule.' },
 
       { type: 'quiz', questions: [
-        { q: 'Which file does <code>node --test</code> run?', options: ['Only <code>test.js</code>', 'Files whose names end in <code>.test.js</code>', 'Every .js file in the folder'], a: 1,
+        { q: 'Which file does <code>node --test</code> run?', options: ['Only the file called <code>test.js</code> in the main folder', 'Files whose names end in <code>.test.js</code>', 'Every .js file in the folder'], a: 1,
           why: 'It looks for test files by name (<code>*.test.js</code> and a few other patterns) in the folder and below.' },
         { q: 'Why do the tests listen on port 0?', options: ['Port 0 is faster', 'The system picks a free port, so tests never clash with another server', 'Port 0 cannot be reached from the internet, so the tests stay secret'], a: 1,
           why: 'Port 0 means “any free port”; <code>server.address().port</code> tells you which one.' },
@@ -18213,15 +18213,15 @@ console.log({ seats, price })               // in your code: names and values to
 
       { type: 'tip', title: 'Under the hood', html: 'The Timing tab of the Network panel splits one request into DNS lookup, initial connection, SSL, waiting and download. Chapters 91 to 96 explain every phase, and Project 7 (<a href="#p7">Follow Kaiki’s packets</a>) has you measure them yourself.' },
       { type: 'quiz', questions: [
-        { q: 'In the Styles pane, a <code>color</code> is crossed out. What does that mean?', options: ['The value is wrong', 'Another, stronger rule sets the same property, and wins', 'This browser does not support the color property'], a: 1,
+        { q: 'In the Styles pane, a <code>color</code> is crossed out. What does that mean?', options: ['The value is wrong, and the browser does not understand it', 'Another, stronger rule sets the same property, and wins', 'This browser does not support the color property'], a: 1,
           why: 'Crossed out means overridden. The winning rule is higher in the list. A value the browser does not understand is crossed out too, but it also has a ⚠ sign.' },
         { q: 'The page says “Sorry, the timetable could not be loaded”. Where do you look first?', options: ['The Styles pane: the rules of the message', 'The Network tab: the status of the request', 'Lighthouse'], a: 1,
           why: 'Network shows whether the request went out and what came back: 404, 500, a CORS error or no answer at all.' },
-        { q: 'What does a breakpoint do?', options: ['It removes that line until you load the page again', 'It stops the code at that line so you can see every variable', 'It makes the code faster'], a: 1,
+        { q: 'What does a breakpoint do?', options: ['It removes that line from the code until you load the page again', 'It stops the code at that line so you can see every variable', 'It makes the code faster'], a: 1,
           why: 'The code waits at the line. You look at the values, then step on line by line or resume.' },
         { q: 'The console shows five red errors. Which one do you read first?', options: ['The last one', 'The first one', 'The longest one'], a: 1,
           why: 'The first error is usually the cause; the others often follow from it.' },
-        { q: 'You changed a colour in the Styles pane and it looks right. What next?', options: ['Nothing: it is saved', 'Copy the change into your CSS file: the tools do not save it', 'Press Ctrl+S in the pane: it then changes your project'], a: 1,
+        { q: 'You changed a colour in the Styles pane and it looks right. What next?', options: ['Nothing: the tools save every change into your CSS file by themselves', 'Copy the change into your CSS file: the tools do not save it', 'Press Ctrl+S in the pane: it then changes your project'], a: 1,
           why: 'Changes in the tools are only for this view of the page. Reload, and they are gone.' },
       ] },
 
@@ -18306,7 +18306,7 @@ console.log({ seats, price })               // in your code: names and values to
         explain: 'The key is still in the first commit. In a real project, ask for a new key now: removing a secret from the history is hard, and copies may already exist.' },
 
       { type: 'quiz', questions: [
-        { q: 'What does <code>git add</code> do?', options: ['Saves a new version of the project in the history', 'Puts changes in the staging area, ready for the next commit', 'Sends the changes to GitHub'], a: 1,
+        { q: 'What does <code>git add</code> do?', options: ['Saves a new version of the project in the history', 'Puts changes in the staging area, ready for the next commit', 'Sends the changes to GitHub, so that your team can see them at once'], a: 1,
           why: '<code>add</code> chooses what goes into the next commit; <code>commit</code> saves it; <code>push</code> sends commits to GitHub.' },
         { q: 'Which files belong in <code>.gitignore</code>?', options: ['index.html and style.css', 'node_modules/ and .env', 'README.md'], a: 1,
           why: 'Files that can be made again (node_modules) or that hold secrets (.env) stay out of the repository.' },
@@ -18460,7 +18460,7 @@ send(res, 500, { error: 'Something went wrong.' });   // for the client: nothing
           why: 'textContent never reads HTML: tags are shown as characters.' },
         { q: 'Your server crashes on a request. What should the client get?', options: ['The error message and the stack, so that people can report the problem well', 'A 500 with a short, general message; the details go to the server log', 'Nothing: close the connection'], a: 1,
           why: 'Details tell an attacker how your code works. Keep them in your log.' },
-        { q: 'Where can a secret API key be kept safely?', options: ['In app.js, if the file is minified', 'In .env on the server, listed in .gitignore', 'In a hidden input of the form'], a: 1,
+        { q: 'Where can a secret API key be kept safely?', options: ['In app.js, if the file is minified', 'In .env on the server, listed in .gitignore', 'In a hidden input of the form, which nobody can see'], a: 1,
           why: 'Anything sent to the browser is public. Secrets stay on the server and out of Git.' },
         { q: 'What do <code>HttpOnly</code> and <code>Secure</code> do on a cookie?', options: ['Make it last longer', 'JavaScript cannot read it, and it is only sent over HTTPS', 'The server encrypts it, and the browser keeps it for longer'], a: 1,
           why: 'HttpOnly keeps it away from XSS; Secure keeps it off plain HTTP.' },
@@ -18593,7 +18593,7 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
 
       { type: 'tip', title: 'Under the hood', html: 'What does “online” really mean for a visitor? A name that DNS turns into an address, a road of routers, TCP and TLS handshakes, and a CDN edge near them. <a href="#net01">Level 5 · Under the hood</a> follows your live app’s packets all the way.' },
       { type: 'quiz', questions: [
-        { q: 'Which host do you need for the Kaiki landing page of Project 3 (HTML, CSS and a little JavaScript)?', options: ['A server host such as Render', 'A static host such as GitHub Pages', 'Both'], a: 1,
+        { q: 'Which host do you need for the Kaiki landing page of Project 3 (HTML, CSS and a little JavaScript)?', options: ['A server host such as Render, on a free plan', 'A static host such as GitHub Pages', 'Both'], a: 1,
           why: 'It is only files. A static host sends them as they are, fast and for free.' },
         { q: 'Your site is at <code>https://eleni.github.io/kaiki/</code>. Where does <code>&lt;link href="/style.css"&gt;</code> look?', options: ['https://eleni.github.io/kaiki/style.css', 'https://eleni.github.io/style.css', 'On your computer'], a: 1,
           why: 'A path that starts with / starts at the top of the domain. Use style.css instead.' },
@@ -18787,7 +18787,7 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
           why: 'SYN goes out, SYN-ACK comes back: one round trip. The client’s ACK can go together with its first data.' },
         { q: 'You move to an internet plan with twice the megabits per second. What happens to the handshakes?', options: ['They take about half the time, because each packet travels twice as fast', 'They take about the same time: it depends on distance, not bandwidth', 'They are no longer needed'], a: 1,
           why: 'A round trip is limited by distance and by the routers on the way. Bandwidth only says how much data fits in each second.' },
-        { q: 'On your second visit, Web School can load with no network at all. Why?', options: ['The browser remembers the IP address', 'Its service worker answers from the cache', 'GitHub Pages sends it faster'], a: 1,
+        { q: 'On your second visit, Web School can load with no network at all. Why?', options: ['The browser remembers the IP address', 'Its service worker answers from the cache', 'GitHub Pages sends it faster the second time'], a: 1,
           why: 'Web School is a PWA: its service worker keeps a copy of the files and answers from it. The fastest packet is the one that is never sent.' },
       ] },
       { type: 'takeaways', items: [
@@ -18890,7 +18890,7 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
       { type: 'quiz', questions: [
         { q: 'Which header does a router read to choose the next hop?', options: ['The Ethernet header', 'The IP header', 'The TCP header'], a: 1,
           why: 'Routers work at the internet layer. They look up the destination IP address in their routing table.' },
-        { q: 'What changes at every router on the way?', options: ['The destination IP address', 'The MAC addresses and the TTL', 'The TCP ports'], a: 1,
+        { q: 'What changes at every router on the way?', options: ['The destination IP address', 'The MAC addresses and the TTL', 'The TCP ports and the sequence numbers'], a: 1,
           why: 'Every link gets a new frame, so new MAC addresses, and every router takes 1 from the TTL. The destination IP stays the same.' },
         { q: 'A frame leaves your laptop over Wi-Fi on its way to GitHub Pages. Whose MAC address is its destination?', options: ['The GitHub Pages server’s', 'Your home router’s', 'The DNS resolver’s'], a: 1,
           why: 'A frame only travels on one link. The next device is your home router, which builds a new frame for the next link.' },
@@ -19044,11 +19044,11 @@ $ node ask.js gregory82gr.github.io 1.1.1.1
           why: 'Both addresses have the same first 24 bits, so they are in the same network. Only packets for other networks go to the default gateway.' },
         { q: 'Which is the correct short form of 2001:0db8:0000:0000:0001:0000:0000:0001?', options: ['2001:db8::1::1', '2001:db8::1:0:0:1', '2001:db8:0:0:1::1'], a: 1,
           why: '<code>::</code> may appear only once. The two runs are equally long, so RFC 5952 shortens the first one.' },
-        { q: 'A DNS record changes, but some people still reach the old address for an hour. Why?', options: ['DNS is broken', 'Caches keep the old answer until its TTL runs out', 'The root servers need an hour to copy it'], a: 1,
+        { q: 'A DNS record changes, but some people still reach the old address for an hour. Why?', options: ['DNS is broken in their country, and it takes an hour to repair it', 'Caches keep the old answer until its TTL runs out', 'The root servers need an hour to copy it'], a: 1,
           why: 'Every resolver and device may keep an answer for its TTL. Lowering the TTL some time before a change makes the switch faster.' },
-        { q: 'How does traceroute learn the address of the third router?', options: ['It asks DNS for the list of all routers between the two addresses, and then reads the third line', 'It sends a probe with TTL 3; the third router drops it and answers with ICMP Time Exceeded from its own address', 'The server tells it'], a: 1,
+        { q: 'How does traceroute learn the address of the third router?', options: ['It asks DNS for the list of all routers between the two addresses, and then reads the third line', 'It sends a probe with TTL 3; the third router drops it and sends an ICMP message back', 'The server tells it'], a: 1,
           why: 'Each router lowers the TTL. Where it reaches 0, the router drops the packet and reports back, and that report shows its address.' },
-        { q: 'Two tabs open connections to the same server on port 443. What keeps them apart?', options: ['The client picks a different source port for each, so the 4-tuples differ', 'They share one connection', 'The server opens port 444 for the second tab and tells the browser'], a: 0,
+        { q: 'Two tabs open connections to the same server on port 443. What keeps them apart?', options: ['The client picks a different source port for each, so the 4-tuples differ', 'Nothing: they always share one connection, so the server sees a single visitor', 'The server opens port 444 for the second tab and tells the browser'], a: 0,
           why: 'A connection is named by source address, source port, destination address and destination port. One different number is enough.' },
       ] },
       { type: 'takeaways', items: [
@@ -19172,7 +19172,7 @@ $ node ask.js gregory82gr.github.io 1.1.1.1
           why: 'A segment is only accepted with a sequence number in the expected window. Unpredictable ISNs (RFC 6528) stop blind spoofing.' },
         { q: 'Your laptop sends MSS 1460 and both sides use timestamps. How many data bytes fit in a full segment?', options: ['1460', '1448', '1500'], a: 1,
           why: 'The timestamp option takes 12 bytes (with 2 NOPs) in every segment, so 1460 − 12 = 1448.' },
-        { q: 'What does the TCP checksum cover, besides the TCP header and data?', options: ['Nothing else', 'A pseudo-header: both IP addresses, the protocol and the TCP length', 'The Ethernet header: both MAC addresses and the type'], a: 1,
+        { q: 'What does the TCP checksum cover, besides the TCP header and data?', options: ['Nothing else: the addresses are the job of IP, which has its own checksum', 'A pseudo-header: both IP addresses, the protocol and the TCP length', 'The Ethernet header: both MAC addresses and the type'], a: 1,
           why: 'The pseudo-header makes a segment that reached the wrong address fail its check.' },
         { q: 'Which flag combination is never valid?', options: ['SYN + ACK', 'FIN + ACK', 'SYN + FIN'], a: 2,
           why: 'A segment cannot open and close a connection at once. Port scanners send such segments to see how a computer reacts; firewalls drop them.' },
@@ -19309,7 +19309,7 @@ bye!`,
       { type: 'quiz', questions: [
         { q: 'The receiver has bytes 1–1460 and 2921–4380, but not 1461–2920. What ack number does it send?', options: ['4381', '1461', '2921'], a: 1,
           why: 'The ack is the first missing byte. With SACK it can add the block 2921–4381 that it already has.' },
-        { q: 'Why does the sender retransmit after three duplicate ACKs, not after one?', options: ['To save bandwidth: three ACKs fit into one segment', 'One or two can come from reordering; three strongly mean a loss', 'Because the RFC needs three handshakes'], a: 1,
+        { q: 'Why does the sender retransmit after three duplicate ACKs, not after one?', options: ['To save bandwidth: three ACKs fit into one segment', 'One or two can come from reordering; three strongly mean a loss', 'Because the RFC says that a connection always starts with three packets'], a: 1,
           why: 'Packets can overtake each other. Three duplicates are rare by chance and come long before a timeout.' },
         { q: 'The receiver sends window 0. What does the sender do?', options: ['Closes the connection', 'Stops sending data and sends small window probes until the window opens', 'Sends the waiting data faster, to fill the gap before the window closes'], a: 1,
           why: 'Window 0 is flow control: the receiver’s buffer is full. The persist timer and its probes make sure a lost window update cannot freeze the connection.' },
@@ -19430,11 +19430,11 @@ ping 2: 0.2 ms
         explain: 'This is how real tools work over UDP: the application numbers its messages, sets its own timers, and decides what “lost” means. TCP did all of that for you; QUIC does it again, in the application, with far more care.' },
 
       { type: 'quiz', questions: [
-        { q: 'Why does DNS use UDP?', options: ['UDP is encrypted', 'A question and its answer each fit in one small datagram; a TCP handshake would add a whole round trip', 'TCP cannot carry DNS messages, because port 53 is reserved for UDP on every server'], a: 1,
+        { q: 'Why does DNS use UDP?', options: ['UDP is encrypted', 'A question and its answer fit in one datagram each, without a handshake first', 'TCP cannot carry DNS messages, because port 53 is reserved for UDP on every server'], a: 1,
           why: 'For one small question, a handshake doubles the time. If no answer comes, the resolver simply asks again.' },
         { q: 'A UDP header is 8 bytes. What is in it?', options: ['Ports, length, checksum', 'Ports, sequence number, flags', 'Addresses and TTL'], a: 0,
           why: 'Source port, destination port, length and checksum, 16 bits each. The addresses and the TTL are in the IP header.' },
-        { q: 'Over HTTP/2, one packet of the page is lost. What happens to the CSS whose packets all arrived?', options: ['It is used at once, because HTTP/2 keeps each file in a stream of its own', 'It waits until the lost packet arrives, because TCP delivers bytes strictly in order', 'It is sent again'], a: 1,
+        { q: 'Over HTTP/2, one packet of the page is lost. What happens to the CSS whose packets all arrived?', options: ['It is used at once, because HTTP/2 keeps each file in a stream of its own', 'It waits until the lost packet arrives, because TCP delivers bytes strictly in order', 'It is sent again together with the lost packet, because HTTP/2 sends all the files as one'], a: 1,
           why: 'TCP sees one byte stream, not files: head-of-line blocking. Over HTTP/3, QUIC streams are independent.' },
         { q: 'Why does QUIC run over UDP instead of being a new protocol next to TCP and UDP?', options: ['UDP packets travel faster than IP packets, so a page needs fewer round trips', 'Firewalls and NAT boxes on the way pass UDP but would block or break a new protocol', 'Because QUIC has no ports'], a: 1,
           why: 'The internet’s middleboxes only know TCP and UDP. Running over UDP and encrypting its own header lets QUIC pass them, and keep changing.' },
@@ -19564,17 +19564,17 @@ valid until: …`,
         explain: '<code>rejectUnauthorized: false</code> is the most copied line in TLS code, usually to silence an error during development. Left in, it turns HTTPS into encryption with a stranger: anyone in the middle can present any certificate. If you must use it to inspect, always check <code>socket.authorized</code> yourself, as here.' },
 
       { type: 'quiz', questions: [
-        { q: 'Which part of the TLS 1.3 handshake is sent in the clear?', options: ['Everything: the encryption starts with the first HTTP request after it', 'The ClientHello and the ServerHello; everything after the ServerHello is encrypted', 'Nothing'], a: 1,
+        { q: 'Which part of the TLS 1.3 handshake is sent in the clear?', options: ['Everything: the encryption starts with the first HTTP request after it', 'The ClientHello and the ServerHello; the rest is encrypted', 'Nothing'], a: 1,
           why: 'The keys can only be computed once both key shares are known, so the two Hello messages are readable. The certificate is already encrypted in TLS 1.3.' },
-        { q: 'Why does TLS 1.3 need only one round trip, where TLS 1.2 needed two?', options: ['It uses smaller keys that fit in one packet', 'The client sends its key share already in the ClientHello', 'It skips the certificate'], a: 1,
+        { q: 'Why does TLS 1.3 need only one round trip, where TLS 1.2 needed two?', options: ['It uses smaller keys that fit in one packet', 'The client sends its key share already in the ClientHello', 'It skips the certificate, which is sent only on the first visit'], a: 1,
           why: 'By guessing the key-exchange group (usually X25519), the client lets the server compute the keys at once and answer with encrypted data.' },
         { q: 'Does a certificate for <code>*.github.io</code> cover <code>docs.app.github.io</code>?', options: ['Yes: a * covers every name below it', 'No: a * stands for exactly one label', 'Only on GitHub'], a: 1,
           why: 'RFC 9525: the wildcard matches one whole label, so it covers <code>app.github.io</code> but not names two levels down.' },
-        { q: 'A phishing site shows a padlock. What does that tell you?', options: ['The company behind the site was checked and is honest, so it is safe', 'Your connection to whoever controls that exact name is encrypted, nothing more', 'GitHub checked the site'], a: 1,
+        { q: 'A phishing site shows a padlock. What does that tell you?', options: ['The company behind the site was checked and is honest, so it is safe', 'The connection to that exact name is encrypted, nothing more', 'GitHub checked the site'], a: 1,
           why: 'Certificates prove control of a name, not honesty. Read the name in the address bar.' },
         { q: 'Someone records your HTTPS traffic today and steals the server’s private key next year. Can they read the recording?', options: ['Yes: whoever has the private key can work out the session keys of every old connection', 'No: TLS 1.3 keys come from ephemeral key shares that were thrown away (forward secrecy)', 'Only the headers'], a: 1,
           why: 'The certificate key only signs. The session keys came from Diffie-Hellman values that no longer exist.' },
-        { q: 'What can a network observer still see during an HTTPS visit?', options: ['The full address of each page, but not the text, the pictures or the forms on it', 'The IP addresses, the site name in the SNI (without ECH), and the size and timing of the traffic', 'Your passwords'], a: 1,
+        { q: 'What can a network observer still see during an HTTPS visit?', options: ['The full address of each page, but not the text, the pictures or the forms on it', 'The IP addresses, usually the site name, and how much is sent and when', 'Your passwords'], a: 1,
           why: 'TLS hides content, not the metadata routers need, nor the size of what moves.' },
       ] },
       { type: 'takeaways', items: [
@@ -19706,15 +19706,15 @@ $ node start.js       # then reload http://localhost:3000 with DevTools open: 30
         explain: 'This is what GitHub Pages, nginx and every CDN do for you. An ETag from size and time is cheap, because the file need not be read; a content hash is stricter, and that is what the fingerprints in asset names are.' },
 
       { type: 'quiz', questions: [
-        { q: 'How does a server know that the headers of an HTTP/1.1 request are over?', options: ['The connection closes', 'An empty line: CR LF CR LF', 'A Content-Length header'], a: 1,
+        { q: 'How does a server know that the headers of an HTTP/1.1 request are over?', options: ['The server closes the connection', 'An empty line: CR LF CR LF', 'A Content-Length header'], a: 1,
           why: 'The headers end at the first empty line. Content-Length or chunked encoding then says where the body ends.' },
         { q: 'Which header does HTTP/1.1 require in every request?', options: ['User-Agent', 'Host', 'Accept'], a: 1,
           why: 'One IP address serves many sites, so the server needs the name. Without Host, an HTTP/1.1 server answers 400.' },
-        { q: 'What does <code>Cache-Control: no-cache</code> mean?', options: ['Never keep the response, not even for a moment', 'Store it, but check with the server before each use', 'Cache it for one hour'], a: 1,
+        { q: 'What does <code>Cache-Control: no-cache</code> mean?', options: ['Never keep the response, not even for a moment', 'Store it, but check with the server before each use', 'Keep it for one hour, then ask the server for a new copy'], a: 1,
           why: 'no-cache forces revalidation, usually with an ETag and a cheap 304. no-store is the one that forbids storing.' },
         { q: 'A response has <code>max-age=600</code> and <code>Age: 550</code> when it reaches your browser. How long may the browser use it without asking?', options: ['600 seconds', '50 seconds', '1,150 seconds'], a: 1,
           why: 'The copy already waited 550 seconds in a shared cache, so only 50 of its 600 are left.' },
-        { q: 'How does HTTP/2 send three requests at once over one TCP connection?', options: ['It opens three connections and joins them on the server', 'It cuts them into frames on separate streams and mixes the frames', 'It sends them as one big request'], a: 1,
+        { q: 'How does HTTP/2 send three requests at once over one TCP connection?', options: ['It opens three connections and joins them on the server', 'It cuts them into frames on separate streams and mixes the frames', 'It sends them as one big request, and the server cuts it into three'], a: 1,
           why: 'Each frame carries a stream number, so the receiver can put each message back together.' },
         { q: 'Why can <code>app.3f9c2b.js</code> be cached for a year, but <code>index.html</code> not?', options: ['JavaScript never changes', 'A new version of app.js gets a new name, so a stale copy can never be asked for; index.html keeps its name', 'Browsers never keep HTML files, because every page can hold private data; scripts cannot hold any'], a: 1,
           why: 'Fingerprinted names make long caching safe. The page that links to them must stay fresh, so it uses no-cache or a short max-age.' },
@@ -19927,15 +19927,15 @@ age: 37` },
         ] },
 
       { type: 'quiz', questions: [
-        { q: 'What does a language model produce at each step?', options: ['A whole answer from a database', 'How likely each possible next token is', 'A web search'], a: 1,
+        { q: 'What does a language model produce at each step?', options: ['A whole answer, taken from a database of texts', 'How likely each possible next token is', 'A web search'], a: 1,
           why: 'One token is chosen and added, and the model runs again. An app can give it a search tool as an extra, but the text is still written token by token.' },
-        { q: 'You ask the same question twice and get two different answers. What is the most likely reason?', options: ['The model learned from the first question and improved', 'Tokens are chosen with a draw, so the text can take another path', 'One of the answers must be wrong'], a: 1,
+        { q: 'You ask the same question twice and get two different answers. What is the most likely reason?', options: ['The model learned from the first question, and improved its answer to it', 'Tokens are chosen with a draw, so the text can take another path', 'One of the answers must be wrong'], a: 1,
           why: 'Different words are not a mistake. If the <b>facts</b> are different, though, that is a sign to check them.' },
-        { q: 'What is in the context window?', options: ['Everything that the model read during its training', 'The instructions, the conversation, your files and the answer so far', 'Only your last message'], a: 1,
+        { q: 'What is in the context window?', options: ['Everything that the model read during its training', 'The instructions, the conversation, your files and the answer so far', 'Only your last message: the model reads one message at a time, then forgets it'], a: 1,
           why: 'It is the working memory of this conversation. The training is not in it: that is inside the network.' },
         { q: 'The model suggests an npm package you have never heard of. What do you do first?', options: ['Install it and try it: a model only names packages it has seen', 'Ask the model whether it is sure', 'Look it up on npm: does it exist, who publishes it, is it used?'], a: 2,
           why: 'The name may be invented. Worse, somebody may have registered an invented name and put harmful code there.' },
-        { q: 'Your framework had a big new version last week. Why may the model’s code not work?', options: ['The change came after its knowledge cutoff', 'Models cannot write framework code', 'Your prompt was too short'], a: 0,
+        { q: 'Your framework had a big new version last week. Why may the model’s code not work?', options: ['The change came after its knowledge cutoff', 'Models cannot write code for a framework, only plain code', 'Your prompt was too short'], a: 0,
           why: 'Give it the new documentation or the upgrade guide, and it can use that.' },
         { q: 'You have a new, unrelated task. What usually gives a better answer?', options: ['Going on in the same long chat, because it knows you', 'A new conversation with only the files that matter'], a: 1,
           why: 'Old drafts and old decisions stay in the context and can mislead the model.' },
@@ -20061,9 +20061,9 @@ age: 37` },
           why: 'A few good examples show a format better than a description does. For a simple question you need none.' },
         { q: 'You have told the model twice to keep the navigation as it was, and it changed it again. What now?', options: ['Say it a third time, in capitals, so that the model takes it seriously', 'Start a new conversation with a prompt that says it from the beginning', 'Give up'], a: 1,
           why: 'The failed attempts are part of the context. A clean start with a better prompt often works better.' },
-        { q: 'Your prompt says “answer only with JSON”. What must your code still do?', options: ['Nothing: a clear instruction is always followed exactly', 'Check that the answer is valid JSON with the fields you expect', 'Remove all quotes'], a: 1,
+        { q: 'Your prompt says “answer only with JSON”. What must your code still do?', options: ['Nothing: a clear instruction in the prompt is always followed exactly', 'Check that the answer is valid JSON with the fields you expect', 'Remove all quotes'], a: 1,
           why: 'A prompt makes a form likely, not certain. Your code decides what enters your app.' },
-        { q: 'A customer’s order fails, and you want help with the bug. What do you paste?', options: ['The whole order, with name, address and card', 'The code, the error message, and an order with invented data', 'The password of the database, so that it can look'], a: 1,
+        { q: 'A customer’s order fails, and you want help with the bug. What do you paste?', options: ['The whole order, with name, address and card', 'The code, the error message, and an order with invented data', 'The password of the database, so that the model can look up the order itself'], a: 1,
           why: 'The bug shows itself with test data too. Real people’s data and passwords stay out of prompts.' },
       ] },
       { type: 'takeaways', items: [
@@ -20191,7 +20191,7 @@ Find the cause and fix only that. Do not change the colours or the HTML.` },
           why: 'It has a number and a clear yes or no. The other two depend on who is looking.' },
         { q: 'What is the line “Not now” in a spec for?', options: ['It lists the bugs', 'It says what is left out on purpose, so that nobody adds it', 'It gives the date on which the next version must be ready'], a: 1,
           why: 'Without it, a model often adds things that such pages usually have, for example a booking button.' },
-        { q: 'You interviewed yourself with the model and have a good SPEC.md. Why build in a new conversation?', options: ['The spec holds the decisions; the long discussion before them would only fill the context', 'A model cannot write any code in a conversation in which it has asked questions', 'It is cheaper to buy'], a: 0,
+        { q: 'You interviewed yourself with the model and have a good SPEC.md. Why build in a new conversation?', options: ['The spec holds the decisions; the old discussion only fills the context', 'A model cannot write any code in a conversation in which it has asked questions', 'It is cheaper to buy'], a: 0,
           why: 'Ideas that you rejected are still in the old conversation. The spec has only what you decided.' },
         { q: 'The generated page says “Trusted by 10,000 travellers”. You never gave that number. What do you do?', options: ['Keep it: it is only marketing', 'Remove it, and look for other invented facts', 'Change it to 5,000, so that it is easier to believe'], a: 1,
           why: 'It is a false statement about a real business. Where there is one invented fact, look for more.' },
@@ -20322,13 +20322,13 @@ for (const [age, price] of cases) {
           why: 'If the tests were made from the code, they contain the same misunderstanding.' },
         { q: '“People from 65 pay half.” Which two ages test this border?', options: ['64 and 65', '30 and 80', '65 and 66'], a: 0,
           why: 'One on each side: the last age that pays the full price, and the first that pays half. With 65 and 66 you would not see a border that starts too early.' },
-        { q: 'The model suggests a package that you do not know. What comes first?', options: ['Run <code>npm install</code> and see whether the code works with it', 'Look it up on npmjs.com: does it exist, who makes it, who uses it?', 'Ask the model if it is sure'], a: 1,
+        { q: 'The model suggests a package that you do not know. What comes first?', options: ['Run <code>npm install</code> and see whether the code works with it', 'Look it up on npmjs.com: does it exist, who makes it, who uses it?', 'Ask the model if it is sure: it corrects itself when it made a mistake'], a: 1,
           why: 'Installing can already run code. And a model that invented the name may well say that it is sure.' },
         { q: 'You ask a model to review the code. It reports a bug for an empty list. What do you do?', options: ['Try the code with an empty list', 'Believe it: a review is a review', 'Ignore it: the code works'], a: 0,
           why: 'It gave you an input, so you can see for yourself in a few seconds.' },
-        { q: 'You understand every line except one, and the page works. What now?', options: ['Publish it: when the page works, a line that looks strange does no harm', 'Ask what the line does, check the answer, and remove the line if it is not needed', 'Hide the line in another file'], a: 1,
+        { q: 'You understand every line except one, and the page works. What now?', options: ['Publish it: when the page works, a line that looks strange does no harm', 'Ask what it does, check the answer, and remove it if you do not need it', 'Hide the line in another file'], a: 1,
           why: 'The line that nobody can explain is often the one that causes trouble later.' },
-        { q: 'A friend hands in AI code as their own, and the course rules forbid it. What is the problem?', options: ['None, if the code works', 'Only that the teacher may notice it and give a lower mark', 'It is dishonest, and the friend has not learned what the course is for'], a: 2,
+        { q: 'A friend hands in AI code as their own, and the course rules forbid it. What is the problem?', options: ['None, if the code works', 'Only that the teacher may notice the style of the code and give a lower mark', 'It is dishonest, and the friend has not learned what the course is for'], a: 2,
           why: 'Rules differ from course to course, so read them and ask. Where help is allowed, say how you used it.' },
       ] },
       { type: 'takeaways', items: [
@@ -20457,11 +20457,11 @@ $ claude
       { type: 'quiz', questions: [
         { q: 'What makes an agent out of a language model?', options: ['A bigger model that was trained to finish long tasks on its own, without any other program', 'A program that carries out the actions the model asks for, and gives it the results, in a loop', 'A longer prompt'], a: 1,
           why: 'The model only writes text. The program around it reads the files and runs the commands.' },
-        { q: 'Why does an agent work better in a project with tests?', options: ['It can see for itself whether its change works', 'Tests make the model smarter', 'It is not allowed to start without them'], a: 0,
+        { q: 'Why does an agent work better in a project with tests?', options: ['It can see for itself whether its change works', 'Tests make the model smarter each time that they run', 'It is not allowed to start without them'], a: 0,
           why: 'Without a check to run, it stops when the work looks done.' },
-        { q: 'Which line belongs in CLAUDE.md?', options: ['Always write clean, modern and correct code', 'Run one test file with: node --test feature.test.js', 'API_KEY=…'], a: 1,
+        { q: 'Which line belongs in CLAUDE.md?', options: ['Always write clean, modern, readable and correct code', 'Run one test file with: node --test feature.test.js', 'API_KEY=…'], a: 1,
           why: 'It is exact and useful in every session. “Always write clean, modern and correct code” cannot be checked, and a key never belongs in the repository.' },
-        { q: 'Something must never happen in your project, without exception. Where do you write it?', options: ['In CLAUDE.md, in capitals', 'In every prompt', 'In a deny rule in the settings'], a: 2,
+        { q: 'Something must never happen in your project, without exception. Where do you write it?', options: ['In CLAUDE.md, in capitals, at the top', 'In every prompt', 'In a deny rule in the settings'], a: 2,
           why: 'The model reads CLAUDE.md and usually follows it. A deny rule is enforced by the program, whatever the model decides.' },
         { q: 'What do you do before you give an agent a task that changes files?', options: ['Commit what you have, and make a branch', 'Close the editor', 'Delete the old tests, so they do not fail'], a: 0,
           why: 'Then the diff shows only the agent’s work, and you can take all of it back.' },
@@ -20573,7 +20573,7 @@ $ git add -p             # look at each part again before it is committed` },
         explain: 'If you used an agent, ask yourself which of its lines you would have written differently, and why. If you worked alone, you now know this code better than anybody who only read it. Both are worth something.' },
 
       { type: 'quiz', questions: [
-        { q: 'Why do you ask for a plan first?', options: ['A wrong idea is easy to correct before there is code', 'The agent cannot write code without a plan', 'The plan replaces the tests'], a: 0,
+        { q: 'Why do you ask for a plan first?', options: ['A wrong idea is easy to correct before there is code', 'The agent cannot write code without a plan', 'The plan replaces the tests, so the work is finished sooner'], a: 0,
           why: 'One sentence changes a plan. A finished wrong solution has to be found, understood and taken back.' },
         { q: 'The new tests are green before the feature exists. What does it mean?', options: ['The feature was easy', 'The tests do not test the new feature', 'The agent finished the feature early'], a: 1,
           why: 'A test for something new must fail first. If it does not, it checks something else, or nothing. (A test for “everything else works as before” may be green from the start.)' },
@@ -20770,9 +20770,9 @@ data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"outpu
           why: 'The request worked, but the model had no more room. Do not show the half as if it were the whole.' },
         { q: 'Which status is worth a second try after a pause?', options: ['400', '401', '529'], a: 2,
           why: '529 means that the service is overloaded for the moment. With 400 and 401 the same request fails again.' },
-        { q: 'How do you get short answers?', options: ['Ask for them in the prompt', 'Set <code>max_tokens</code> to 20', 'Use a new key'], a: 0,
+        { q: 'How do you get short answers?', options: ['Ask for them in the prompt', 'Set <code>max_tokens</code> to a small number, such as 20', 'Use a new key'], a: 0,
           why: '<code>max_tokens</code> does not tell the model to be brief. It only cuts.' },
-        { q: 'Why does <code>content[0].text</code> sometimes give <code>undefined</code>?', options: ['The network is slow', 'The first block can be a <code>thinking</code> block', 'Lists in JSON start at 1, not at 0'], a: 1,
+        { q: 'Why does <code>content[0].text</code> sometimes give <code>undefined</code>?', options: ['The network is slow, so the text has not arrived yet', 'The first block can be a <code>thinking</code> block', 'Lists in JSON start at 1, not at 0'], a: 1,
           why: 'Look for the blocks of type <code>text</code>, wherever they are.' },
       ] },
       { type: 'takeaways', items: [
@@ -20905,7 +20905,7 @@ data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"outpu
           why: 'It works most of the time. Few rights and a check of the answer are for the other times.' },
         { q: 'The answer fits the JSON schema. What do you know?', options: ['Its form is right', 'Its content is true', 'It is safe to show as HTML'], a: 0,
           why: 'An id that does not exist is still a whole number. Compare it with your data.' },
-        { q: 'Where should the price in the answer come from?', options: ['From the model, with two decimals', 'From your own timetable, found by the id', 'From the visitor'], a: 1,
+        { q: 'Where should the price in the answer come from?', options: ['From the model, with two decimals', 'From your own timetable, found by the id', 'From the visitor, who writes it in the question'], a: 1,
           why: 'The model chooses the ferry. The facts come from the place where they are right.' },
         { q: 'Which check is best for “When is the ferry to Aegina?”', options: ["answer === 'The ferry leaves at 13:15.'", "answer.includes('13:15')", 'answer.length > 10'], a: 1,
           why: 'The fact must be there. The sentence may change.' },
@@ -21115,6 +21115,22 @@ function levelProgress(lv) {
   return { done, total: all.length, pct: Math.round((done / all.length) * 100) };
 }
 
+/* The chapter to do next: the first open one after the chapter marked as done last.
+   So a learner who starts at a later level is not sent back to chapter 1. */
+function nextItem() {
+  const isOpen = (i) => i.ready && !state.done[i.id];
+  let last = -1;
+  ITEMS.forEach((it, k) => {
+    if (state.done[it.id] && (last < 0 || state.done[it.id] >= state.done[ITEMS[last].id])) last = k;
+  });
+  return ITEMS.slice(last + 1).find(isOpen) || ITEMS.find(isOpen) || ITEMS[0];
+}
+
+/* The time of a level: the minutes of its chapters, in hours */
+function levelHours(lv) {
+  return Math.round(lv.parts.reduce((sum, p) => sum + p.items.reduce((a, i) => a + (i.min || 0), 0), 0) / 60);
+}
+
 /* ============================================================
    5. Sidebar
    ============================================================ */
@@ -21149,7 +21165,7 @@ function renderSidebar(active) {
 /* Navigation rail: the main places, one tap away (wide screens) */
 function renderRail(active) {
   const inCourse = !!findItem(active);
-  const next = ITEMS.find((i) => i.ready && !state.done[i.id]) || ITEMS[0];
+  const next = nextItem();
   const dests = [
     { id: 'overview', href: '#overview', label: 'Home', on: active === 'overview' },
     { id: 'learn', href: `#${inCourse ? active : next.id}`, label: 'Learn', on: inCourse },
@@ -21257,8 +21273,10 @@ sidebar.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(fa
    6. Pages
    ============================================================ */
 function renderOverview() {
-  const firstOpen = ITEMS.find((i) => i.ready && !state.done[i.id]) || ITEMS[0];
+  const next = nextItem();
   const started = Object.keys(state.done).length > 0;
+  const hours = Math.round(COURSE.reduce((sum, lv) => sum + levelHours(lv), 0) / 10) * 10;
+  const num = (id) => findItem(id).n;
   const levels = COURSE.map((lv) => {
     const pr = levelProgress(lv);
     const first = lv.parts[0].items[0];
@@ -21267,7 +21285,7 @@ function renderOverview() {
       <h3>${esc(lv.name.split('· ')[1])}</h3>
       <p>${esc(lv.goal)}</p>
       <div class="bar" role="progressbar" aria-valuenow="${pr.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(lv.name)} progress"><span style="width:${pr.pct}%"></span></div>
-      <div class="bar-label">${pr.done} of ${pr.total} done</div>
+      <div class="bar-label">${pr.done} of ${pr.total} done · about ${levelHours(lv)} hours</div>
       <a class="btn ghost" href="#${first.id}">Start ${esc(lv.name.split(' · ')[0])}</a>
     </div>`;
   }).join('');
@@ -21278,14 +21296,28 @@ function renderOverview() {
     <h1>Learn to build web pages that work on every screen</h1>
     <p class="sub">Web School teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, one small step at a time, and then Node.js, to build the server your pages talk to. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
     <div class="hero-actions">
-      <a class="btn" href="#${firstOpen.id}">${started ? 'Continue' : 'Start'}: ${esc(firstOpen.title)}</a>
+      <a class="btn" href="#${next.id}">${started ? 'Continue' : 'Start'}: ${esc(next.title)}</a>
       <a class="btn ghost" href="#ch26">Jump to responsive design</a>
+      <button type="button" class="btn ghost" data-jump="#know-basics">I know the basics</button>
     </div>
   </section>
 
   <h2>Six levels</h2>
   <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Levels 1 to 3 begin with HTML, move on to CSS, then add JavaScript, and end with a project; Level 3 also teaches TypeScript. Level 4 leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>). Level 5 goes under the hood: how the internet really carries your pages, from layers and IP addresses to TCP packets and encryption, with live 3D models you can turn and step through. Level 6 is about building with AI: how models such as Claude work, how to write a good prompt, how to turn an idea into a spec, how to check the code you get, how to build a feature with an agent such as Claude Code, and how to build an AI assistant into your own app, safely. Its first two chapters need only a little JavaScript for the exercises; the others use what you learn in Levels 1 to 4.</p>
   <div class="levels">${levels}</div>
+
+  <h2 id="know-basics">Already know the basics?</h2>
+  <p>The whole course takes about ${hours} hours, but you do not need all of it. Nothing is locked: open any chapter, in any order. To find out quickly whether you know a chapter, press <b>✅ Quiz</b> under its title, then try its last exercise. If both go well, mark it as done and move on.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">You already know…</th><th scope="col">Start at</th><th scope="col">Check yourself first</th></tr></thead>
+    <tbody>
+      <tr><td>Some HTML and CSS</td><td><a href="#js01">Chapter ${num('js01')}, JavaScript first steps</a>, then <a href="#ch12">Level 2</a></td><td><a href="#p1">Project 1</a>, the end of Level 1</td></tr>
+      <tr><td>HTML, CSS and layout, but little JavaScript</td><td><a href="#js01">Chapter ${num('js01')}</a>, then <a href="#js06">chapter ${num('js06')}</a></td><td>The quiz of <a href="#ch26">chapter ${num('ch26')}</a></td></tr>
+      <tr><td>JavaScript for pages</td><td><a href="#js21">Chapter ${num('js21')}, JavaScript in depth</a></td><td>The quiz of <a href="#js23">chapter ${num('js23')}, closures</a></td></tr>
+      <tr><td>Front-end work</td><td><a href="#ts01">TypeScript</a> or <a href="#nd01">Node.js</a></td><td><a href="#p3">Project 3</a>, the Kaiki landing page</td></tr>
+      <tr><td>How to build web apps</td><td><a href="#net01">Level 5</a> or <a href="#ai01">Level 6</a></td><td>Nothing: read them in any order</td></tr>
+    </tbody>
+  </table></div>
 
   <h2>Start here: how a chapter works</h2>
   <p>Most chapters are built from the parts below. Not every chapter has all of them: some need no build along, and in Level 4 the code runs on your own computer instead of in a playground.</p>
@@ -25218,6 +25250,7 @@ function route() {
     title = x.title;
   } else {
     page.innerHTML = renderOverview();
+    mountJumps(page);
   }
   // Code boxes can scroll sideways: let keyboard users reach them
   page.querySelectorAll('pre').forEach((pre) => { if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0; });
