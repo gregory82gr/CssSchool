@@ -16,10 +16,14 @@ Write `askClaude(question, options)` in **`claude.js`**:
 
 Check with `node --test`.
 
-**Optional, with a real key** (it costs a small part of a cent): make a key in the Claude Console, set a spend limit there, put `ANTHROPIC_API_KEY=…` into a file `.env` in this folder, and run
+## With the real Claude (optional)
 
-```
-node --env-file=.env try.js "What is a ferry?"
-```
+Everybody uses **their own key**. It costs money, but very little: one question is a small part of a cent.
 
-The file `.gitignore` keeps `.env` out of Git. Do not send the key to anybody.
+1. Open the [Claude Console](https://platform.claude.com/) and make an account. You pay in advance: buy a small credit under *Billing*. A chat plan such as Claude Pro does not pay for the API.
+2. Set a **monthly spend limit** under *Spend limits*.
+3. Make a key under [API keys](https://platform.claude.com/keys/api-keys). The Console shows it only once.
+4. Copy `.env.example`, name the copy `.env`, and write your key after `ANTHROPIC_API_KEY=`. Windows sometimes adds `.txt` to the name: remove it.
+5. Run `node try.js "What is a ferry?"`
+
+The key stays on your computer: the program sends it only to the Claude API. `.gitignore` keeps `.env` out of Git. Never send the key to anybody, and never type it into a website. When you no longer need it, delete it in the Console.

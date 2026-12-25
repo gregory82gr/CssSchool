@@ -1,8 +1,9 @@
 // Runs your cases through the whole app and prints a report.
 //   npm run evals        with the pretend Claude
-//   npm run evals:real   with the real Claude (needs a key, costs a little)
+//   npm run evals:real   with the real Claude (needs your own key, costs a little)
 import { cases } from './cases.js';
 import { createApp } from '../server.js';
+import { needOwnKey } from '../own-key.js';
 
 // A case passes if everything that it names is true of the answer
 export function problems(c, result) {
@@ -34,6 +35,8 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
   if (process.argv.includes('--pretend')) {
     mock = await (await import('../mock-claude.js')).startMock();
     options.claude = { url: mock.url, apiKey: 'pretend-key' };
+  } else {
+    needOwnKey('Without a key, use the pretend Claude: npm run evals');
   }
   const server = await createApp(options);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

@@ -26,10 +26,14 @@ The details of every step are in Web School, Project 8, and in the comments of e
 
 ## With the real Claude (optional)
 
-This costs money, but very little: one question is a small part of a cent.
+Everybody uses **their own key**. It costs money, but very little: one question is a small part of a cent.
 
-1. Make a key in the Claude Console, and set a **spend limit** there.
-2. Copy `.env.example` to `.env`, and put the key into it. Never commit `.env`, and never send the key to anybody.
-3. `npm start` runs the page, and `npm run evals:real` runs your cases, both with the real model.
+1. Open the [Claude Console](https://platform.claude.com/) and make an account. You pay in advance: buy a small credit under *Billing*. A chat plan such as Claude Pro does not pay for the API.
+2. Set a **monthly spend limit** under *Spend limits*.
+3. Make a key under [API keys](https://platform.claude.com/keys/api-keys). The Console shows it only once.
+4. Copy `.env.example`, name the copy `.env`, and write your key after `ANTHROPIC_API_KEY=`. Windows sometimes adds `.txt` to the name: remove it.
+5. `npm start` runs the page, and `npm run evals:real` runs your cases, both with the real model.
+
+The key stays on your computer: the program sends it only to the Claude API. `.gitignore` keeps `.env` out of Git. Never send the key to anybody, and never type it into a website. When you no longer need it, delete it in the Console.
 
 Before you put it online: a host such as Render stands between the visitor and your server, so `req.socket.remoteAddress` is the address of the host for everybody. Read in its documentation which header holds the address of the visitor.
