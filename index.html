@@ -24518,7 +24518,7 @@ function gitRun(st, line) {
   }
   // restore
   if (!names.length) return 'fatal: you must specify path(s) to restore\n';
-  if (staged && !st.commits.length) return 'fatal: could not resolve HEAD\n';
+  if (staged && !st.commits.length) return "fatal: could not resolve 'HEAD'\n";
   const known = staged ? { ...gitHead(st), ...st.index } : st.index;
   const wrong = names.find((f) => (f === '.' ? !Object.keys(known).length : !(f in known)));
   if (wrong) return `error: pathspec '${wrong}' did not match any file(s) known to git\n`;

@@ -31,6 +31,7 @@ const same = (text) => text
   .replace(/^index [0-9a-f]+\.\.[0-9a-f]+.*\n/gm, '')
   .replace(/\b[0-9a-f]{40}\b/g, 'ID').replace(/\b[0-9a-f]{7}\b/g, 'ID').replace(/^Date: .*$/gm, 'Date')
   .replace(/in .*\/\.git\/$/m, 'in DIR')
+  .replace('could not resolve HEAD', "could not resolve 'HEAD'") // older versions of git have no quotes here
   .replace(/^hint: .*\n/gm, '').replace(/^\(.*\)\n/gm, '').trimEnd();
 // Two shortest descriptions of one change can differ in which equal line they keep. The sum must not.
 const loose = (text) => text.split('\n').filter((l) => !/^@@/.test(l)).sort().join('\n');
