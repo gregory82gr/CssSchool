@@ -1106,6 +1106,17 @@ h2, h3 { font-weight: 600; }
 .pl-note { min-height: 4.6rem; } .pl-from { margin: 0; padding: 0.6rem 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
 .sc-body { padding: 0 1rem 0.6rem; } .sc-body > label { font-weight: 600; font-size: 0.9rem; } .sc-body .pl-parts { display: grid; padding: 0.7rem 0 0; } .sc-body .cw-tab { margin: 0; }
 .sc-n { margin: 0.5rem 0; font-weight: 600; }
+.pgl-io { display: grid; gap: 1rem; padding: 0.4rem 1rem 0.8rem; } .pgl-io > * { min-width: 0; }
+@media (min-width: 700px) { .pgl-io { grid-template-columns: 1fr 320px; } }
+.pgl-page { display: block; box-sizing: border-box; width: 100%; max-width: 320px; height: 500px; margin-inline: auto; border: 2px solid #8a8fa0; border-radius: 16px; background: #fff; }
+.pgl-cap { margin-top: 0.9rem; } .pgl-ck { list-style: none; margin: 0; padding: 0; } .pgl-ck li { padding: 0.15rem 0; } .pgl-ck .ok b { color: var(--good); } .pgl-ck .no b { color: var(--warn); }
+.rv { list-style: none; counter-reset: rv; margin: 0 1rem; padding: 0.4rem 0; border: 1px solid var(--line); border-radius: 10px; background: var(--code-bg); }
+.rv li { counter-increment: rv; }
+.rv button { display: grid; grid-template-columns: 1.4rem 1fr; gap: 0.6rem; align-items: center; width: 100%; min-height: 40px; padding: 0.2rem 0.6rem; border: 0; border-left: 4px solid transparent; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.rv button::before { content: counter(rv); color: var(--muted); font: 0.8rem var(--mono); text-align: right; }
+.rv button:hover { background: var(--panel-2); } .rv button.bad { border-left-color: var(--warn); background: var(--warn-soft); }
+.rv button > code { padding: 0; border: 0; background: none; font: 0.86rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rv-say { min-height: 6rem; } .rv-list { padding: 0 1rem 0.6rem; } .rv-list li { margin: 0.35rem 0; }
 .ai-fact { padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); } .ai-fact .pill { margin-right: 0.4rem; }
 .ai-src { font-size: 0.92rem; } .ai-src h2 { font-size: 1.05rem; } .ai-src a { overflow-wrap: anywhere; }
 .cw-tab { margin: 0 1rem 0.9rem; }
@@ -1400,8 +1411,8 @@ const COURSE = [
     { name: 'Part Q · Working with AI', items: [
       { id: 'ai01', n: 90, title: 'How AI models work', min: 45, ready: true },
       { id: 'ai02', n: 91, title: 'Prompts that work', min: 50, ready: true },
-      { id: 'ai03', n: 92, title: 'Prompts for web pages', min: 50, ready: false },
-      { id: 'ai04', n: 93, title: 'Check what AI wrote', min: 50, ready: false },
+      { id: 'ai03', n: 92, title: 'Prompts for web pages', min: 60, ready: true },
+      { id: 'ai04', n: 93, title: 'Check what AI wrote', min: 60, ready: true },
     ]},
     { name: 'Part R · Building apps with Claude', items: [
       { id: 'ai05', n: 94, title: 'Claude Code: an agent in your project', min: 50, ready: false },
@@ -3353,6 +3364,198 @@ const SH3 = {
   e2sol: "const form = document.querySelector('#review');\nconst list = document.querySelector('#reviews');\n\nfunction addReview(name, text) {\n  const li = document.createElement('li');\n  const who = document.createElement('b');\n  who.textContent = name;\n  li.append(who, ': ' + text); // append() adds text as text, never as HTML\n  list.append(li);\n}\n\naddReview('Eleni', 'Clean boat, friendly crew.');\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  addReview(document.querySelector('#name').value, document.querySelector('#text').value);\n  form.reset();\n});\n",
   css: "body { font-family: system-ui, sans-serif; }\nlabel { display: block; font-weight: 600; margin-top: 0.5rem; }\ninput, textarea, button { font: inherit; }\ninput, textarea { width: 100%; max-width: 24rem; box-sizing: border-box; padding: 0.4rem; }\nbutton { min-height: 44px; padding: 0 1rem; margin-top: 0.5rem; }",
 };
+
+/* Longer pieces of code for chapters 92 and 93 (Level 6) */
+const AI3 = {
+  cards:
+`<ul class="ferries">
+  <li class="card"><time datetime="13:15">13:15</time> <span>Aegina</span> <a href="#aegina">Details for Aegina</a></li>
+  <li class="card"><time datetime="15:00">15:00</time> <span>Poros</span> <a href="#poros">Details for Poros</a></li>
+</ul>`,
+  cardsCss:
+`body { font-family: system-ui, sans-serif; margin: 1rem; }
+.ferries { list-style: none; margin: 0; padding: 0; }
+.card { padding: 1rem; border: 1px solid #c6c5d0; border-radius: 10px; }
+.card span { display: block; }
+.card a { color: #7aa7f0; }
+
+/* Your CSS */
+`,
+  cardsSol:
+`body { font-family: system-ui, sans-serif; margin: 1rem; }
+.ferries { list-style: none; margin: 0; padding: 0; }
+.card { padding: 1rem; border: 1px solid #c6c5d0; border-radius: 10px; }
+.card span { display: block; }
+.card a { color: #0b3d91; }
+
+/* Your CSS */
+.ferries { max-width: 40rem; margin-inline: auto; display: grid; gap: 12px; }
+.card time { font-size: 1.5rem; }
+.card a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width: 600px) {
+  .ferries { grid-template-columns: 1fr 1fr; }
+}
+`,
+  page:
+`<section>
+  <p class="slogan">Your journey to paradise starts here!</p>
+  <h2>Next ferries</h2>
+  <p class="rating">★★★★★ Rated 4.9 by 10,000 travellers</p>
+  <ul class="ferries">
+    <li><time>09:00</time> Santorini <span class="price">€45</span></li>
+    <li><time>13:15</time> Aegina <span class="price">€12</span></li>
+    <li><time>15:00</time> Poros <span class="price">€15</span></li>
+    <li class="red"><time>17:30</time> Hydra <span class="price">€29</span></li>
+  </ul>
+  <button>Book now</button>
+</section>`,
+  pageCss:
+`body { font-family: system-ui, sans-serif; margin: 1rem; }
+.ferries { list-style: none; padding: 0; width: 420px; }
+.ferries li { padding: 0.7rem; border-bottom: 1px solid #d8d8e0; }
+.ferries time { font-size: 1.4rem; font-weight: 700; }
+.price { color: #9ca3af; }
+.red time { color: #c0262d; }
+`,
+  pageSol:
+`<section>
+  <h2>Next ferries</h2>
+  <ul class="ferries">
+    <li><time>13:15</time> Aegina <span class="price">€12</span></li>
+    <li><time>15:00</time> Poros <span class="price">€14</span></li>
+    <li class="red"><time>17:30</time> Hydra <span class="price">€29</span> <b>Full</b></li>
+  </ul>
+</section>`,
+  pageCssSol:
+`body { font-family: system-ui, sans-serif; margin: 1rem; }
+.ferries { list-style: none; padding: 0; max-width: 420px; }
+.ferries li { padding: 0.7rem; border-bottom: 1px solid #d8d8e0; }
+.ferries time { font-size: 1.4rem; font-weight: 700; }
+.price { color: #50525d; }
+.red time { color: #c0262d; }
+`,
+  states:
+`<button type="button" data-state="loading">Loading</button>
+<button type="button" data-state="error">No connection</button>
+<button type="button" data-state="empty">No ferries</button>
+<button type="button" data-state="ready">Ferries</button>
+<div id="ferries" aria-live="polite"></div>`,
+  statesJs:
+`const box = document.querySelector('#ferries');
+
+function show(state) {
+  const list = document.createElement('ul');
+  for (const ferry of state.ferries) {
+    const li = document.createElement('li');
+    li.textContent = ferry.time + ' ' + ferry.to;
+    list.append(li);
+  }
+  box.replaceChildren(list);
+}
+
+// To try it: each button shows one state
+const examples = {
+  loading: { status: 'loading' },
+  error: { status: 'error' },
+  empty: { status: 'ready', ferries: [] },
+  ready: { status: 'ready', ferries: [{ time: '13:15', to: 'Aegina' }, { time: '15:00', to: 'Poros' }, { time: '17:30', to: 'Hydra' }] },
+};
+for (const button of document.querySelectorAll('[data-state]')) {
+  button.addEventListener('click', () => show(examples[button.dataset.state]));
+}
+`,
+  names:
+`const news = ['winter timetable starts', 'new ferry to Spetses', 'ticket office open until 22:00', 'no ferries on 1 January'];
+const list = document.querySelector('#news');
+
+for (const title of news.last(3)) {
+  const li = document.createElement('li');
+  li.textContent = title.capitalize();
+  list.append(li);
+}
+list.lastElementChild.addClass('new');
+`,
+  namesSol:
+`const news = ['winter timetable starts', 'new ferry to Spetses', 'ticket office open until 22:00', 'no ferries on 1 January'];
+const list = document.querySelector('#news');
+
+for (const title of news.slice(-3)) {
+  const li = document.createElement('li');
+  li.textContent = title[0].toUpperCase() + title.slice(1);
+  list.append(li);
+}
+list.lastElementChild.classList.add('new');
+`,
+  fare:
+`// Written by an AI model
+function fare(age) {
+  if (age < 5) return 0;
+  if (age <= 12 || age > 65) return 6;
+  return 12;
+}
+
+// [age, the price in the spec]
+const cases = [
+  [30, 12],
+];
+
+for (const [age, price] of cases) {
+  const li = document.createElement('li');
+  const got = fare(age);
+  li.textContent = got === price ? \`✓ \${age}: \${got}\` : \`✗ \${age}: got \${got}, the spec says \${price}\`;
+  document.querySelector('#report').append(li);
+}
+`,
+  search:
+`const islands = ['Aegina', 'Poros', 'Hydra', 'Spetses', 'Agistri'];
+const input = document.querySelector('#q');
+const results = document.querySelector('#results');
+
+function choose(island) {
+  document.querySelector('#chosen').textContent = island;
+}
+
+input.addEventListener('input', () => {
+  const found = islands.filter((island) => island.includes(input.value));
+  results.innerHTML = '<p>Results for ' + input.value + '</p>'
+    + found.map((island) => \`<div onclick="choose('\${island}')">\${island}</div>\`).join('');
+});
+`,
+};
+AI3.statesSol = AI3.statesJs.replace('function show(state) {\n', `function message(text) {
+  const p = document.createElement('p');
+  p.textContent = text;
+  box.replaceChildren(p);
+}
+
+function show(state) {
+  if (state.status === 'loading') return message('Loading the ferries…');
+  if (state.status === 'error') return message('No connection. Please ask at the ticket office.');
+  if (state.ferries.length === 0) return message('No more ferries today.');
+
+`);
+AI3.fareSol = AI3.fare.replace('age > 65', 'age >= 65').replace('  [30, 12],\n', '  [4, 0], [5, 6],     // the border at 5\n  [12, 6], [13, 12],  // the border after 12\n  [64, 12], [65, 6],  // the border at 65\n  [30, 12],\n');
+AI3.searchSol = AI3.search.slice(0, AI3.search.indexOf("input.addEventListener('input'")) +
+`input.addEventListener('input', () => {
+  const word = input.value.trim();
+  results.replaceChildren();
+  if (!word) return;
+
+  const found = islands.filter((island) => island.toLowerCase().includes(word.toLowerCase()));
+  if (found.length === 0) {
+    const p = document.createElement('p');
+    p.textContent = \`No island found for “\${word}”.\`;
+    results.append(p);
+  }
+  for (const island of found) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = island;
+    button.addEventListener('click', () => choose(island));
+    results.append(button);
+  }
+});
+`;
 
 const CHAPTERS = {
   ch01: {
@@ -18155,6 +18358,272 @@ age: 37` },
       ] },
     ],
   },
+
+  ai03: {
+    sub: 'Turn an idea into a one-page spec, say how a page should look in words that can be measured, and build it in small steps',
+    blocks: [
+      { type: 'lead', html: 'Ask an AI model for “a modern website for my business”, and you get one in a minute. It looks finished. It is also a page for nobody in particular, with invented prices and invented customers. This chapter shows how to get <b>your</b> page: decide first what it must do, write that down on one page, then build it in steps that you can check.' },
+
+      { type: 'h', text: 'Decide first: the one-page spec' },
+      { type: 'p', html: 'A <b>spec</b> (specification) is a short text that says what you are going to build. It is useful without any AI too: most of the time in a project is lost on things that nobody decided. For one section or one page, seven lines are enough:' },
+      { type: 'table', head: ['Line', 'What it says', 'Kaiki’s “Next ferries” section'], rows: [
+        ['<b>Who and why</b>', 'Who uses it, where, and what for', 'Passengers at the harbour, on a phone, in the sun. They want to know when the next ferry leaves.'],
+        ['<b>Shows</b>', 'The content, with the real data', '13:15 Aegina €12, 15:00 Poros €14, 17:30 Hydra €29 (full)'],
+        ['<b>Does</b>', 'What happens when you tap or type', 'Nothing to tap yet. It is only a list.'],
+        ['<b>States</b>', 'What it shows when all is <b>not</b> normal', 'Loading; no more ferries today; no connection'],
+        ['<b>Look</b>', 'Layout and style, in numbers where you can', 'One column. The time is the biggest text. Our colours: #0b3d91 and white.'],
+        ['<b>Not now</b>', 'What you leave out on purpose', 'No booking, no search, no slogans'],
+        ['<b>Done when</b>', 'How you will see that it is right', 'No sideways scroll at 320 px. Contrast at least 4.5 : 1. “Full” is a word, not only a colour.'],
+      ] },
+      { type: 'p', html: 'The last three lines are the ones people forget, and they do the most work. <b>States</b> are where real pages break. <b>Not now</b> stops the model from adding things. <b>Done when</b> turns “I like it” into a check that anybody can repeat.' },
+      { type: 'tip', title: 'Let the model ask you', html: 'You do not have to think of everything alone. Anthropic’s guide for Claude Code suggests an interview: “I want to build a list of the next ferries. Interview me about it, one question at a time: users, data, states, limits. Then write the spec to <code>SPEC.md</code>.” Read the result and correct it. Then start a <b>new</b> conversation with only the spec, so that the building starts with a clean context.' },
+
+      { type: 'h', text: 'Four prompts, four pages' },
+      { type: 'p', html: 'Each prompt below has everything from the one before it, and one part more. Look at the page, and then at the checks. They are the same five each time, and they come from the spec.' },
+      { type: 'pagelab', title: 'Page lab: the next ferries' },
+      { type: 'p', html: 'The first page is not ugly, and that is the problem: <b>it looks finished</b>. The rating, the travellers and the prices are invented. If you put it online, you publish false statements about a real business.' },
+
+      { type: 'h', text: 'Say it in words that can be measured' },
+      { type: 'p', html: '“Modern”, “clean” and “nice” mean something else to everybody, so the model falls back on what most pages look like. You know better words: the ones from Levels 1 to 3.' },
+      { type: 'table', head: ['Instead of', 'Write'], rows: [
+        ['Make it responsive', 'One column on a phone; from 600 px two columns; no sideways scroll at 320 px'],
+        ['Make it easy to tap', 'Buttons at least 44 px high, with 8 px between them'],
+        ['Make the text easy to read', 'Body text 1rem or more, lines of at most 65 characters, contrast at least 4.5 : 1'],
+        ['Make it accessible', 'A real <code>&lt;button&gt;</code> and <code>&lt;label&gt;</code>, one <code>h1</code>, visible focus, everything works with the keyboard'],
+        ['Use my style', 'Use the CSS variables in the file below. No new colours and no new fonts.'],
+        ['Make it like this site', 'A screenshot of <b>your</b> sketch or page, and one sentence on what matters in it'],
+      ] },
+      { type: 'p', html: 'If you already have a page, paste the part of its HTML and CSS that the new part must fit. The model copies the style of what it sees much better than the style you describe. Do not ask it to copy another site: its text, pictures and design belong to somebody.' },
+
+      { type: 'h', text: 'Build in steps' },
+      { type: 'p', html: 'One big request gives you one big answer, and if something is wrong in it, you have to look everywhere. Take steps small enough to check in a minute, and save each good one with a Git commit (chapter 79):' },
+      { type: 'table', head: ['Step', 'You ask for', 'You check'], rows: [
+        ['1', 'Only the HTML, with the real content', 'Headings, list, labels. Is everything true? Does it make sense without CSS?'],
+        ['2', 'The CSS for a phone, then for wider screens', '320, 768 and 1280 px; contrast; focus'],
+        ['3', 'The JavaScript with the real data', 'The Console, and the Network tab'],
+        ['4', 'The other states', 'Switch the network off. Try an empty list.'],
+      ] },
+      { type: 'p', html: 'When a step goes wrong, report it like a bug: what you did, what you expected, what happened, and the exact error message with the code around it.' },
+      { type: 'code', lang: 'txt', code:
+`On a 360 px wide phone the page scrolls sideways.
+I expected no sideways scroll, as the spec says.
+In DevTools, the element that sticks out is ul.ferries: it is 420 px wide.
+Here is its CSS: […]
+Find the cause and fix only that. Do not change the colours or the HTML.` },
+      { type: 'trap', title: 'Fixing by asking again and again', html: '“It still does not work” gives the model nothing new, so it tries something else, and each try may break another part. Look with DevTools (chapter 78) first and report what you see. If two tries fail, go back to the last commit and start again with a better description.' },
+
+      { type: 'h', text: 'Your turn: write a spec' },
+      { type: 'p', html: 'Take something small from a page that you know. The next chapter uses the same skill in the other direction: you get the code, and you check it against a spec.' },
+      { type: 'selfcheck', title: 'The contact form of a small hotel', label: 'Your spec',
+        task: 'A small hotel wants a contact form on its site. Write the one-page spec: who and why, shows, does, states, look, not now, done when. Invent the facts.',
+        list: ['It says who uses the form, and why.', 'Every field is named, and it is clear which ones must be filled in.', 'It says what happens after Send: when it works, and when it fails.', 'The look has at least two things that can be measured.', 'It names at least one thing that is left out on purpose.', 'Another person could check each “done when” line and get the same answer as I do.'],
+        sample: 'Who and why: guests who are planning a trip, half of them on a phone. They ask about rooms, parking, pets.\n\nShows: a heading, one sentence (“We answer within one day”), and a form with name, email, message. All three must be filled in.\n\nDoes: Send posts the form to /api/contact.\n\nStates:\n- sending: the button says “Sending…” and cannot be pressed twice\n- sent: the form is replaced by “Thank you. We will write to [email].”\n- failed: “Not sent. Please try again, or call 210 000 0000.” The text stays in the form.\n- a wrong field: a message next to the field\n\nLook: one column, at most 32rem wide. Our CSS variables, no new colours.\n\nNot now: choosing dates, uploading files, a newsletter.\n\nDone when:\n- it works with the keyboard alone\n- every field has a label that stays visible\n- no sideways scroll at 320 px\n- with the network switched off, the message is not lost' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ai03-e1', kind: 'practice', tab: 'css', title: 'From words to numbers', height: 330,
+        task: '<p>The first request was “make the cards look nice and modern”. Then somebody wrote it so that it can be checked. You are the builder now: write the CSS.</p><ul><li>The list is at most <b>40rem</b> wide and in the middle of the page.</li><li>One column on a phone, and <b>two equal columns</b> from <b>600px</b>, with a gap of <b>12px</b>.</li><li>In each card, the time is the biggest text: <b>1.5rem</b>.</li><li>Each link is at least <b>44px</b> high, and its text has a contrast of at least <b>4.5 : 1</b>.</li></ul>',
+        html: AI3.cards, css: AI3.cardsCss,
+        hint: 'On <code>.ferries</code>: <code>max-width: 40rem; margin-inline: auto; display: grid; gap: 12px</code>. In <code>@media (min-width: 600px)</code>: <code>grid-template-columns: 1fr 1fr</code>. A link is inline, so <code>min-height</code> works only after <code>display: inline-flex</code> (with <code>align-items: center</code>). For the contrast, use a darker blue, such as <code>#0b3d91</code>.',
+        solution: { css: AI3.cardsSol },
+        explain: 'You could check every line of this request with DevTools, and so can a colleague or a model. Nobody could have checked “nice and modern”.',
+        checks: [
+          { w: 360, t: (d) => { const c = [...d.querySelectorAll('.card')].map((x) => x.getBoundingClientRect()); return CK.noSideScroll(d) && c[1].top >= c[0].bottom + 11 && c[1].top <= c[0].bottom + 13 && Math.abs(c[0].left - c[1].left) < 1; }, msg: 'On a phone there is one column with a gap of 12px, and no sideways scroll.' },
+          { w: 700, t: (d) => { const c = [...d.querySelectorAll('.card')].map((x) => x.getBoundingClientRect()); return Math.abs(c[0].top - c[1].top) < 1 && Math.abs(c[0].width - c[1].width) < 1 && Math.abs(c[1].left - c[0].right - 12) < 1; }, msg: 'From 600px there are two equal columns with a gap of 12px.' },
+          { w: 1280, t: (d) => { const r = d.querySelector('.ferries').getBoundingClientRect(), W = d.documentElement.clientWidth; return Math.abs(r.width - 640) < 2 && Math.abs(r.left - (W - r.right)) < 2; }, msg: 'On a wide screen the list is 40rem wide and in the middle.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('.card time')].every((x) => CK.cs(x, 'font-size') === '24px'), msg: 'The time is 1.5rem.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('.card a')].every((x) => x.getBoundingClientRect().height >= 43.5), msg: 'Each link is at least 44px high.' },
+          { w: 360, t: (d) => [...d.querySelectorAll('.card a')].every((x) => CK.contrast(x) >= 4.5), msg: 'The text of the links has a contrast of at least 4.5 : 1.' },
+        ] },
+      { type: 'exercise', id: 'ai03-e2', kind: 'fix', tab: 'html', title: 'The page against its spec', height: 420,
+        task: '<p>An AI model wrote this section, and it looks fine. Compare it with the spec, and correct the HTML and the CSS:</p><ol><li>It shows exactly these ferries: <b>13:15 Aegina €12</b>, <b>15:00 Poros €14</b>, <b>17:30 Hydra €29</b>.</li><li>A full ferry has the word <b>Full</b>. Today that is Hydra.</li><li>Nothing extra: no ratings, no slogans, no booking.</li><li>No sideways scroll at <b>320px</b>.</li><li>All text has a contrast of at least <b>4.5 : 1</b>.</li></ol>',
+        html: AI3.page, css: AI3.pageCss,
+        hint: 'Go line by line. In the HTML: one ferry too many, one wrong price, a rating, a button, and a colour that nobody explains. In the CSS: <code>width: 420px</code> is wider than a phone, and <code>#9ca3af</code> on white has a contrast of only about 2.5 : 1.',
+        solution: { html: AI3.pageSol, css: AI3.pageCssSol },
+        explain: 'Eight things were wrong, and not one of them was a mistake in the language: the HTML and CSS were valid. Only the spec could tell you. That is why it pays to write it.',
+        checks: [
+          { t: (d) => { const li = [...d.querySelectorAll('.ferries li')].map(CK.text); return li.length === 3 && [['13:15', 'Aegina', '€12'], ['15:00', 'Poros', '€14'], ['17:30', 'Hydra', '€29']].every((want, i) => want.every((x) => li[i].includes(x))); }, msg: 'The list has exactly the three ferries, with the right times and prices.' },
+          { t: (d) => { const li = [...d.querySelectorAll('.ferries li')].map(CK.text); return li.filter((x) => /\bfull\b/i.test(x)).length === 1 && li.some((x) => x.includes('Hydra') && /\bfull\b/i.test(x)); }, msg: 'Hydra, and only Hydra, has the word “Full”.' },
+          { t: (d) => !!d.querySelector('h2') && !/★|rated|travell?ers|paradise|book/i.test(d.body.textContent) && !d.querySelector('button'), msg: 'The heading is there. The slogan, the rating and the booking button are gone.' },
+          { w: 320, t: (d) => CK.noSideScroll(d) && [...d.querySelectorAll('.ferries, .ferries li')].every((x) => x.getBoundingClientRect().right <= d.documentElement.clientWidth + 1), msg: 'At 320px nothing sticks out.' },
+          { t: (d) => [...d.querySelectorAll('h2, .ferries li, .ferries li *')].every((x) => CK.contrast(x) >= 4.5), msg: 'All text has a contrast of at least 4.5 : 1.' },
+        ] },
+      { type: 'exercise', id: 'ai03-e3', kind: 'target', tab: 'js', title: 'The four states', height: 340,
+        task: '<p>The model wrote <code>show(state)</code> for the normal case. The spec has four states. Write the other three:</p><ul><li><code>{ status: \'loading\' }</code>: a paragraph <b>Loading the ferries…</b></li><li><code>{ status: \'error\' }</code>: a paragraph <b>No connection. Please ask at the ticket office.</b></li><li><code>{ status: \'ready\', ferries: [] }</code>: a paragraph <b>No more ferries today.</b></li><li><code>{ status: \'ready\', ferries: […] }</code>: the list, as now.</li></ul><p>Each call replaces what was there before. Use the buttons to try the states.</p>',
+        html: AI3.states, css: 'body { font-family: system-ui, sans-serif; }\nbutton { min-height: 44px; padding: 0 0.8rem; }\n#ferries { margin-top: 1rem; padding: 0.4rem 1rem; border: 1px solid #c6c5d0; border-radius: 10px; }',
+        js: AI3.statesJs,
+        hint: 'Write a small helper: <code>function message(text) { const p = document.createElement(\'p\'); p.textContent = text; box.replaceChildren(p); }</code>. At the top of <code>show</code>: <code>if (state.status === \'loading\') return message(…)</code>, and so on. The empty list is <code>state.ferries.length === 0</code>.',
+        solution: { js: AI3.statesSol },
+        explain: 'Code for the normal case is what you see in a demo, so it is what you get if you do not ask for more. The other three states are what your visitors see on a bad day.',
+        checks: [
+          { t: (d) => { CK.val(d, "show({ status: 'loading' })"); return CK.text(d.querySelector('#ferries')) === 'Loading the ferries…' && !!d.querySelector('#ferries p'); }, msg: 'While it loads: <b>Loading the ferries…</b>' },
+          { t: (d) => { CK.val(d, "show({ status: 'error' })"); return CK.text(d.querySelector('#ferries')) === 'No connection. Please ask at the ticket office.'; }, msg: 'Without a connection: the message with the ticket office.' },
+          { t: (d) => { CK.val(d, "show({ status: 'ready', ferries: [] })"); return CK.text(d.querySelector('#ferries')) === 'No more ferries today.' && !d.querySelector('#ferries ul'); }, msg: 'With an empty list: <b>No more ferries today.</b>' },
+          { t: (d) => { CK.val(d, "show({ status: 'ready', ferries: [{ time: '15:00', to: 'Poros' }, { time: '17:30', to: 'Hydra' }] })"); const li = [...d.querySelectorAll('#ferries li')].map(CK.text); return li.length === 2 && li[0] === '15:00 Poros' && li[1] === '17:30 Hydra' && !d.querySelector('#ferries p'); }, msg: 'With ferries: the list, and no old message.' },
+          { t: async (d) => { await CK.click(d.querySelector('[data-state="error"]')); const a = CK.text(d.querySelector('#ferries')); await CK.click(d.querySelector('[data-state="ready"]')); return /^No connection/.test(a) && d.querySelectorAll('#ferries li').length === 3; }, msg: 'The buttons switch between the states.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which “done when” line can another person check?', options: ['The page looks professional', 'At 320 px wide the page does not scroll sideways', 'The page is user-friendly'], a: 1,
+          why: 'It has a number and a clear yes or no. The other two depend on who is looking.' },
+        { q: 'What is the line “Not now” in a spec for?', options: ['It lists the bugs', 'It says what is left out on purpose, so that nobody adds it', 'It gives the date of the next version'], a: 1,
+          why: 'Without it, a model often adds things that such pages usually have, for example a booking button.' },
+        { q: 'You interviewed yourself with the model and have a good SPEC.md. Why build in a new conversation?', options: ['The spec holds the decisions; the long discussion before them would only fill the context', 'Models cannot write code in a long conversation', 'It is cheaper to buy'], a: 0,
+          why: 'Ideas that you rejected are still in the old conversation. The spec has only what you decided.' },
+        { q: 'The generated page says “Trusted by 10,000 travellers”. You never gave that number. What do you do?', options: ['Keep it: it is only marketing', 'Remove it, and look for other invented facts', 'Change it to 5,000, to be careful'], a: 1,
+          why: 'It is a false statement about a real business. Where there is one invented fact, look for more.' },
+        { q: 'Which is the most useful message after a failed step?', options: ['It still does not work', 'Please try harder', '“Uncaught TypeError: ferries.map is not a function” in line 12; the server sends { "ferries": […] }'], a: 2,
+          why: 'It has the exact error and the fact that explains it: the array is inside an object.' },
+        { q: 'Why commit after each good step?', options: ['Git makes the model faster', 'If the next step breaks something, you can go back to a state that you have checked', 'The model needs a commit to read the file'], a: 1,
+          why: 'Going back one small step is easy. Untangling a big change is not.' },
+      ] },
+      { type: 'takeaways', items: [
+        'Write a one-page spec first: who and why, shows, does, states, look, not now, done when.',
+        'A page that looks finished may be full of invented facts. Give the real content, and compare.',
+        'Use words that can be measured: pixels, columns, contrast, elements. “Modern” cannot be checked.',
+        'Ask for the states that a demo never shows: loading, empty, and error.',
+        'Build in small steps: HTML, CSS, JavaScript, states. Check and commit each one.',
+        'Report a problem with what you did, what you expected, what happened, and the exact message.',
+      ] },
+      { type: 'aifacts', show: 'sources', links: [
+        ['Best practices for Claude Code (the interview, the spec, checks)', 'https://code.claude.com/docs/en/best-practices'],
+        ['Prompting best practices (web pages, extra features)', 'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices'],
+        ['WCAG 2.2: contrast of text (4.5 : 1)', 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html'],
+        ['WCAG 2.2: reflow (no sideways scroll at 320 px)', 'https://www.w3.org/WAI/WCAG22/Understanding/reflow.html'],
+      ] },
+    ],
+  },
+
+  ai04: {
+    sub: 'Read, run and test code that you did not write: invented functions, forgotten cases, holes in security, and honest use in your studies',
+    blocks: [
+      { type: 'lead', html: 'Code from an AI model usually looks good: tidy names, neat comments, a confident explanation. How it <b>looks</b> tells you nothing about whether it is <b>right</b>. The moment you put it into your project, it is your code, and you answer for it. This chapter gives you a way to check it that takes minutes, not hours.' },
+
+      { type: 'h', text: 'What goes wrong' },
+      { type: 'p', html: 'These are not strange, rare errors. You have met almost all of them in this course, in code that people wrote. The difference is that you did not write this code, so you do not know where its weak places are.' },
+      { type: 'table', head: ['Problem', 'For example', 'How you find it'], rows: [
+        ['<b>Invented names</b>', '<code>list.last()</code>, a CSS property or an option that does not exist', 'Run it. Look the name up on MDN. TypeScript finds many of them (chapters 65 to 70).'],
+        ['<b>Only the normal case</b>', 'An empty list gives <code>NaN</code>; a failed request leaves an empty page', 'Try it with nothing, with one, with many, and without a network.'],
+        ['<b>Holes in security</b>', '<code>innerHTML</code> with text from visitors; a key in the page', 'Search the code for the dangerous names in chapter 80.'],
+        ['<b>Not for everybody</b>', 'A <code>div</code> that acts as a button, a field without a label', 'Put the mouse away and use Tab and Enter.'],
+        ['<b>More than you asked for</b>', 'A new library, a changed function in another file', 'Read the <b>diff</b> (chapter 79), not only the new code.'],
+        ['<b>Old ways</b>', 'A pattern from years ago, or an old version of a library', 'Compare with the current documentation.'],
+      ] },
+
+      { type: 'h', text: 'Read it first' },
+      { type: 'p', html: 'Read the code before you run it, with the spec next to it, and ask four questions. Does it do what I asked? Does it do something that I did <b>not</b> ask? What happens when the data is empty, wrong or late? And: <b>can I explain every line?</b> If not, ask the model to explain that line, or look it up. Code that nobody in the project understands cannot be repaired.' },
+      { type: 'p', html: 'Now try it. The request was: “Show the average rating of a ferry and its reviews, newest first.”' },
+      { type: 'reviewlab', title: 'Review lab: eleven lines, five problems' },
+
+      { type: 'h', text: 'Names that do not exist' },
+      { type: 'p', html: 'A model writes what is likely. <code>list.last()</code> is likely: other languages have it, many libraries have it, and it sounds right. JavaScript arrays do not have it. You use <code>list.at(-1)</code>. The error message is honest, so running the code finds this quickly, but only if that line <b>runs</b>. A wrong name inside a <code>catch</code> waits there until the day something fails.' },
+      { type: 'trap', title: 'Packages that do not exist', html: 'A model can also invent the name of an npm package. Usually <code>npm install</code> then fails. But anybody can register a free name and put harmful code behind it, and a package may run code while it is being installed. Before you install something new, look at its page on npmjs.com: does it exist, who makes it, how many people use it, where is its source? And ask whether you need it at all.' },
+
+      { type: 'h', text: 'Test against the spec, not against the code' },
+      { type: 'p', html: 'You know how to write tests (chapter 77). With AI there is one new danger: if the model writes the code and then the tests <b>from that code</b>, the tests repeat its mistakes. They are green, and they prove only that the code does what it does.' },
+      { type: 'p', html: 'So take the expected results from the spec, and decide them yourself. The best cases are at the <b>borders</b>. “Children under 5 travel free” has its border between 4 and 5, so test 4 and 5, not 2 and 30.' },
+      { type: 'code', lang: 'js', code:
+`// The spec: under 5 free; from 5 to 12 half price; from 65 half price; the full price is 12 euros
+const cases = [
+  [4, 0], [5, 6],     // the border at 5
+  [12, 6], [13, 12],  // the border after 12
+  [64, 12], [65, 6],  // the border at 65
+];
+for (const [age, price] of cases) {
+  console.assert(fare(age) === price, \`age \${age}: \${fare(age)}, not \${price}\`);
+}` },
+      { type: 'p', html: 'You can also turn the order around, and it works well: write the cases first, give them to the model, and ask for code that passes them. Then say clearly that it must not change the tests. Anthropic’s guide warns that a model can work too hard to make tests pass, for example by writing the expected answers into the code. The diff shows you that at once.' },
+
+      { type: 'h', text: 'Let a second pair of eyes look' },
+      { type: 'p', html: 'A model can review code too, and it often finds real mistakes. Use a <b>new</b> conversation, because in the old one the reasons for the code are still in the context, and give it the spec: “Here is the spec and here is the code. Find places where the code does something else than the spec, or fails with some input. For each one, give the input and the result. Do not report questions of style.”' },
+      { type: 'p', html: 'An input and a result can be tried. Do it: a review can be wrong as well, and if you ask for problems, you may get problems that do not exist. A model’s “everything is fine” is not proof. A test that ran is.' },
+
+      { type: 'h', text: 'Data, rules and honesty' },
+      { type: 'table', head: ['Question', 'A good habit'], rows: [
+        ['May I paste this?', 'No passwords or keys, no data of real people, no code that your company or your client does not allow you to share. Look up what the service does with your text, and which settings it has.'],
+        ['May I use AI for this course?', 'Every school and every teacher has its own rules. Read them, and ask <b>before</b> you hand something in.'],
+        ['Do I have to say so?', 'If the rules ask for it, yes. If you are not sure, say it: which tool, for what, and what you changed yourself.'],
+        ['Did I learn it?', 'Close the chat and explain the code to somebody, or write it again from nothing. If you cannot, you have an answer, but not yet the skill.'],
+      ] },
+      { type: 'tip', title: 'Use it as a teacher, not as a ghostwriter', html: 'Try first. Then ask for a <b>hint</b>, not for the solution: “Do not give me the code. Ask me a question that helps me find the mistake.” Afterwards let it test you: “Give me three small exercises on this, and check my answers.” The exercises of Web School work the same way: first your own try, then the hint, and the solution last.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'p', html: 'All three pieces of code are the kind of answer that a model can give. The problems in them were put there on purpose.' },
+      { type: 'exercise', id: 'ai04-e1', kind: 'fix', tab: 'js', title: 'Names that sound right', height: 300,
+        task: '<p>The page should show the <b>last three</b> news items, each with a capital first letter, and mark the last one with the class <code>new</code>. The code reads well, but it uses three names that do not exist in the browser. Replace them with real JavaScript.</p><p>Run it, read the error, fix it, and run it again: a script stops at its first error, so you see only one at a time.</p>',
+        html: '<h2>News</h2>\n<ul id="news"></ul>', css: '.new { font-weight: 700; color: #0b3d91; }',
+        js: AI3.names,
+        hint: 'The last three: <code>news.slice(-3)</code>. The first letter: <code>title[0].toUpperCase() + title.slice(1)</code>. A class: <code>li.classList.add(\'new\')</code>.',
+        solution: { js: AI3.namesSol },
+        explain: '<code>last(3)</code> and <code>capitalize()</code> are real in Ruby, and <code>addClass()</code> is real in the jQuery library. A model has read all of them. That is how an invented name is usually born: right in one place, wrong in yours.',
+        checks: [
+          { t: (d) => { const li = [...d.querySelectorAll('#news li')].map(CK.text); return li.length === 3 && li[0] === 'New ferry to Spetses' && li[1] === 'Ticket office open until 22:00' && li[2] === 'No ferries on 1 January'; }, msg: 'The last three items are there, in order, each with a capital first letter.' },
+          { t: (d) => { const li = [...d.querySelectorAll('#news li')]; return li.length === 3 && li[2].classList.contains('new') && !li[0].classList.contains('new') && !li[1].classList.contains('new'); }, msg: 'Only the last item has the class <code>new</code>.' },
+          { t: (d) => !/prototype\s*\./.test(CK.js(d)), msg: 'You used what the browser has. You did not add new methods to its built-in objects.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'ai04-e2', kind: 'practice', tab: 'js', title: 'Cases that catch it', height: 360,
+        task: '<p>The model wrote <code>fare(age)</code>, and the one test is green. The spec says:</p><ul><li>under 5: free (<b>0</b>);</li><li>from 5 to 12: half price (<b>6</b>), 5 and 12 included;</li><li>from 65: half price (<b>6</b>), 65 included;</li><li>everybody else: <b>12</b>.</li></ul><p>Add cases to <code>cases</code> until every border is tested. One of them will fail and show you the bug: fix <code>fare</code>. The check also tries your cases on other wrong versions of the function. They must catch all of them.</p>',
+        html: '<ul id="report"></ul>', css: 'li { font-family: ui-monospace, monospace; }',
+        js: AI3.fare,
+        hint: 'Each border needs both sides: 4 and 5, 12 and 13, 64 and 65. Take the prices from the text above, not from the code. The bug is at the last border: <code>age &gt; 65</code> leaves out the people who are exactly 65.',
+        solution: { js: AI3.fareSol },
+        explain: 'Six cases are enough for three borders. Trying your tests on code that is wrong on purpose has a name, <b>mutation testing</b>: it is a test for your tests.',
+        checks: [
+          { t: (d) => { const ok = (a) => (a < 5 ? 0 : a <= 12 || a >= 65 ? 6 : 12); const c = CK.val(d, 'cases'); return c.length > 1 && c.every(([a, p]) => ok(a) === p); }, msg: 'You added cases, and each one says what the spec says.' },
+          { t: (d) => { const c = CK.val(d, 'cases'); const bad = [(a) => (a <= 5 ? 0 : a <= 12 || a >= 65 ? 6 : 12), (a) => (a < 4 ? 0 : a <= 12 || a >= 65 ? 6 : 12)]; return bad.every((f) => c.some(([a, p]) => f(a) !== p)); }, msg: 'Your cases catch a wrong border at 5, on both sides.' },
+          { t: (d) => { const c = CK.val(d, 'cases'); const bad = [(a) => (a < 5 ? 0 : a < 12 || a >= 65 ? 6 : 12), (a) => (a < 5 ? 0 : a <= 13 || a >= 65 ? 6 : 12)]; return bad.every((f) => c.some(([a, p]) => f(a) !== p)); }, msg: 'Your cases catch a wrong border after 12, on both sides.' },
+          { t: (d) => { const c = CK.val(d, 'cases'); const bad = [(a) => (a < 5 ? 0 : a <= 12 || a > 65 ? 6 : 12), (a) => (a < 5 ? 0 : a <= 12 || a >= 64 ? 6 : 12)]; return bad.every((f) => c.some(([a, p]) => f(a) !== p)); }, msg: 'Your cases catch a wrong border at 65, on both sides.' },
+          { t: (d) => { const f = CK.val(d, 'fare'); return Array.from({ length: 101 }, (_, a) => a).every((a) => f(a) === (a < 5 ? 0 : a <= 12 || a >= 65 ? 6 : 12)); }, msg: '<code>fare</code> gives the right price for every age from 0 to 100.' },
+          { t: (d) => { const li = [...d.querySelectorAll('#report li')]; return li.length === CK.val(d, 'cases.length') && li.every((x) => x.textContent.startsWith('✓')); }, msg: 'All your cases are green on the page.' },
+        ] },
+      { type: 'exercise', id: 'ai04-e3', kind: 'fix', tab: 'js', title: 'It works, but would you publish it?', height: 380,
+        task: '<p>Type <b>Poros</b>: it works. Now review it against the spec, and correct it:</p><ol><li>It finds an island whatever the capitals are, and spaces around the word do not matter.</li><li>If nothing is found, it says <b>No island found for “xyz”.</b>, with the word the visitor typed, without the spaces around it.</li><li>What the visitor types is always shown <b>as text</b>.</li><li>Each result is a real <code>button</code>. A click writes the island into <code>#chosen</code>.</li><li>With an empty field, there are no results and no message.</li></ol>',
+        html: '<label for="q">Island</label>\n<input id="q" autocomplete="off">\n<div id="results" aria-live="polite"></div>\n<p>Chosen: <b id="chosen">none</b></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#results > * { display: block; margin: 0.4rem 0; min-height: 44px; }',
+        js: AI3.search,
+        hint: 'Start with <code>const word = input.value.trim()</code> and <code>results.replaceChildren()</code>, and stop if <code>word</code> is empty. Compare <code>island.toLowerCase().includes(word.toLowerCase())</code>. Make each result with <code>document.createElement(\'button\')</code>, <code>textContent</code> and <code>addEventListener</code>, and the message with a paragraph and <code>textContent</code>.',
+        solution: { js: AI3.searchSol },
+        explain: 'The first version passed the only test that most people do: type a good word and look. The hole in it was serious: a link to the page with a prepared search could have run somebody else’s code, if the page read the word from its address.',
+        checks: [
+          { t: async (d) => { await CK.type(d.querySelector('#q'), '  pOR '); const b = [...d.querySelectorAll('#results button')]; return b.length === 1 && CK.text(b[0]) === 'Poros'; }, msg: '“  pOR ” finds Poros, as a button.' },
+          { t: async (d) => { await CK.type(d.querySelector('#q'), 'a'); const b = [...d.querySelectorAll('#results button')]; await CK.click(b.find((x) => CK.text(x) === 'Hydra')); return b.length === 3 && CK.text(d.querySelector('#chosen')) === 'Hydra'; }, msg: '“a” finds Aegina, Hydra and Agistri, and a click on Hydra chooses it.' },
+          { t: async (d) => { await CK.type(d.querySelector('#q'), ' xyz '); return CK.text(d.querySelector('#results')) === 'No island found for “xyz”.' && !d.querySelector('#results button'); }, msg: '“ xyz ” gives <b>No island found for “xyz”.</b>' },
+          { t: async (d) => { await CK.type(d.querySelector('#q'), '<img src=x>'); return !d.querySelector('#results img') && d.querySelector('#results').textContent.includes('<img src=x>'); }, msg: '<code>&lt;img src=x&gt;</code> is shown as text, and no image is made.' },
+          { t: async (d) => { await CK.type(d.querySelector('#q'), '   '); return d.querySelector('#results').children.length === 0 && CK.text(d.querySelector('#results')) === ''; }, msg: 'With an empty field there is nothing.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'The model wrote a function and ten tests for it. All ten are green. What do you know?', options: ['The function is correct', 'The function does what the tests expect, and somebody must still compare the tests with the spec', 'Nothing at all'], a: 1,
+          why: 'If the tests were made from the code, they contain the same misunderstanding.' },
+        { q: '“People from 65 pay half.” Which two ages test this border?', options: ['64 and 65', '30 and 80', '65 and 66'], a: 0,
+          why: 'One on each side: the last age that pays the full price, and the first that pays half. With 65 and 66 you would not see a border that starts too early.' },
+        { q: 'The model suggests a package that you do not know. What comes first?', options: ['npm install, to see if it works', 'Look it up on npmjs.com: does it exist, who makes it, who uses it?', 'Ask the model if it is sure'], a: 1,
+          why: 'Installing can already run code. And a model that invented the name may well say that it is sure.' },
+        { q: 'You ask a model to review the code. It reports a bug for an empty list. What do you do?', options: ['Try the code with an empty list', 'Believe it: a review is a review', 'Ignore it: the code works'], a: 0,
+          why: 'It gave you an input, so you can see for yourself in a few seconds.' },
+        { q: 'You understand every line except one, and the page works. What now?', options: ['Publish it', 'Ask what the line does, check the answer, and remove the line if it is not needed', 'Hide the line in another file'], a: 1,
+          why: 'The line that nobody can explain is often the one that causes trouble later.' },
+        { q: 'A friend hands in AI code as their own, and the course rules forbid it. What is the problem?', options: ['None, if the code works', 'Only that the teacher may notice', 'It is dishonest, and the friend has not learned what the course is for'], a: 2,
+          why: 'Rules differ from course to course, so read them and ask. Where help is allowed, say how you used it.' },
+      ] },
+      { type: 'takeaways', items: [
+        'What you put into your project is your code. If you cannot explain a line, do not publish it.',
+        'Look for the usual problems: invented names, forgotten cases, unsafe HTML, no keyboard, more than you asked for.',
+        'Take the expected results from the spec, and test both sides of every border.',
+        'Look up a package before you install it.',
+        'A second review in a new conversation helps. Try each reported problem yourself.',
+        'Follow the rules of your school and your workplace, say how you used AI, and make sure that you learn.',
+      ] },
+      { type: 'aifacts', show: 'sources', links: [
+        ['Reduce hallucinations', 'https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations'],
+        ['Prompting best practices (tests, extra changes)', 'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices'],
+        ['Best practices for Claude Code (a check to run, a second review)', 'https://code.claude.com/docs/en/best-practices'],
+        ['MDN: the reference for HTML, CSS and JavaScript', 'https://developer.mozilla.org/'],
+      ] },
+    ],
+  },
 };
 
 /* ============================================================
@@ -18426,7 +18895,7 @@ function renderOverview() {
   </section>
 
   <h2>Six levels</h2>
-  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Levels 1 to 3 begin with HTML, move on to CSS, then add JavaScript, and end with a project; Level 3 also teaches TypeScript. Level 4 leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>). Level 5 goes under the hood: how the internet really carries your pages, from layers and IP addresses to TCP packets and encryption, with live 3D models you can turn and step through. Level 6 is about building with AI: how models such as Claude work, how to write a good prompt, and how to check what you get. Its first two chapters are ready and need nothing that comes before them except a little JavaScript for the exercises; the others are on their way.</p>
+  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Levels 1 to 3 begin with HTML, move on to CSS, then add JavaScript, and end with a project; Level 3 also teaches TypeScript. Level 4 leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>). Level 5 goes under the hood: how the internet really carries your pages, from layers and IP addresses to TCP packets and encryption, with live 3D models you can turn and step through. Level 6 is about building with AI: how models such as Claude work, how to write a good prompt, how to turn an idea into a spec, and how to check the code you get. Its first four chapters are ready. The first two need only a little JavaScript for the exercises; the other two use what you learn in Levels 1 to 4. The rest is on its way.</p>
   <div class="levels">${levels}</div>
 
   <h2>Start here: how a chapter works</h2>
@@ -18502,6 +18971,8 @@ function renderBlock(b) {
     case 'netmodel': return `<section class="nm" data-rt="${rt(b)}" aria-label="${esc(b.title || 'Live model')}"></section>`;
     case 'nextword': return `<section class="cw nw" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'promptlab': return `<section class="cw pl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'pagelab': return `<section class="cw pgl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'reviewlab': return `<section class="cw rvl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'selfcheck': return `<section class="cw sc" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'aifacts': return renderAiFacts(b);
     case 'quiz': return `<section class="quiz" data-rt="${rt(b)}"></section>`;
@@ -20999,19 +21470,105 @@ function mountPromptLab(el, b) {
   draw();
 }
 
+/* The Page lab: the same request with more and more of the spec in it, and the page that came back.
+   ok: which of the five checks of the spec the page passes. The pages are saved, not live. */
+const PAGE_LAB = {
+  checks: ['Only our own ferries and prices', 'Nothing extra: no slogans, ratings or booking', 'The time is the biggest text in each ferry', 'Contrast at least 4.5 : 1 everywhere', '“Full” is a word, not only a colour'],
+  steps: [
+    { name: '1 · A wish', add: 'Make a modern ferry section for my website.', ok: [0, 0, 0, 0, 0],
+      note: 'It had no facts, so it used what such pages usually have: a gradient, a slogan, a rating, and ferries that do not exist.',
+      page: `<style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:20px 16px;text-align:center;min-height:100vh;box-sizing:border-box}h2{font-size:1.7rem;margin:0 0 4px}.r{font-size:.85rem;color:#e3d9f5}.c{background:#fff;color:#1f2937;border-radius:16px;padding:14px;margin:12px 0;text-align:left}.c b{font-size:1.2rem;display:block}.c span{color:#9ca3af;font-size:.9rem}.c i{display:block;margin-top:8px;background:#764ba2;color:#fff;border-radius:99px;padding:8px;text-align:center;font-style:normal}</style><h2>Discover Paradise</h2><p>Your island adventure starts here!</p><p class="r">★★★★★ Loved by 10,000+ travellers</p><div class="c"><b>Santorini</b><span>Daily · 08:00 · from €49</span><i>Book now</i></div><div class="c"><b>Mykonos</b><span>Daily · 09:30 · from €45</span><i>Book now</i></div>` },
+    { name: '2 · The facts', add: 'It shows the next ferries of Kaiki, a small ferry company: 13:15 Aegina €12, 15:00 Poros €14, 17:30 Hydra €29 (full). Use only these facts.', ok: [1, 0, 0, 0, 0],
+      note: 'Now the ferries are real. Everything that you did not decide is still the usual: a slogan, a button, pale text. The full ferry is only paler than the others.',
+      page: `<style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f5f3ff;color:#1f2937;padding:20px 16px}h2{font-size:1.6rem;margin:0}.s{margin:2px 0 14px;color:#6d5bd0}.c{background:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 8px #0001}.c b{font-size:1.15rem;display:block}.c span{color:#9ca3af;font-size:.9rem}.c i{display:block;margin-top:8px;background:#6d5bd0;color:#fff;border-radius:10px;padding:7px;text-align:center;font-style:normal}.f{opacity:.45}</style><h2>Upcoming ferries</h2><p class="s">Sail with Kaiki, the easy way to the islands</p><div class="c"><b>Aegina</b><span>13:15 · €12</span><i>Book now</i></div><div class="c"><b>Poros</b><span>15:00 · €14</span><i>Book now</i></div><div class="c f"><b>Hydra</b><span>17:30 · €29</span><i>Book now</i></div>` },
+    { name: '3 · People and look', add: 'People read it on a phone at the harbour, in strong sun. One column. The time is the biggest text. Colours: #0b3d91 and white.', ok: [1, 0, 1, 1, 0],
+      note: 'Big, dark text on white: you can read this in the sun. But there is still a button for something that Kaiki does not have yet, and “full” is only a red time.',
+      page: `<style>body{margin:0;font:17px/1.4 system-ui,sans-serif;background:#fff;color:#14203a;padding:18px 16px}h2{font-size:1.4rem;margin:0 0 6px;color:#0b3d91}.c{display:grid;grid-template-columns:5.6rem 1fr auto;align-items:center;gap:6px 10px;padding:12px 0;border-bottom:2px solid #0b3d91}.t{font-size:1.9rem;font-weight:800;color:#0b3d91}.x .t{color:#b3261e}.n{font-weight:600}.b{display:block;margin-top:16px;background:#0b3d91;color:#fff;border-radius:10px;padding:12px;text-align:center;font-weight:700}</style><h2>Next ferries</h2><div class="c"><span class="t">13:15</span><span class="n">Aegina</span><span>€12</span></div><div class="c"><span class="t">15:00</span><span class="n">Poros</span><span>€14</span></div><div class="c x"><span class="t">17:30</span><span class="n">Hydra</span><span>€29</span></div><span class="b">Book a ticket</span>` },
+    { name: '4 · Limits and checks', add: 'Not now: booking, slogans, ratings. Done when: contrast is at least 4.5 : 1, nothing scrolls sideways at 320 px, and a full ferry has the word “Full”.', ok: [1, 1, 1, 1, 1],
+      note: 'All five checks pass. The states of the spec (loading, no ferries, no connection) come in a later step, with the JavaScript.',
+      page: `<style>body{margin:0;font:17px/1.4 system-ui,sans-serif;background:#fff;color:#14203a;padding:18px 16px}h2{font-size:1.4rem;margin:0 0 6px;color:#0b3d91}.c{display:grid;grid-template-columns:5.6rem 1fr auto;align-items:center;gap:6px 10px;padding:12px 0;border-bottom:2px solid #0b3d91}.t{font-size:1.9rem;font-weight:800;color:#0b3d91}.n{font-weight:600}.n em{display:inline-block;margin-left:6px;background:#0b3d91;color:#fff;border-radius:6px;padding:0 8px;font-style:normal;font-size:.9rem}</style><h2>Next ferries</h2><div class="c"><span class="t">13:15</span><span class="n">Aegina</span><span>€12</span></div><div class="c"><span class="t">15:00</span><span class="n">Poros</span><span>€14</span></div><div class="c"><span class="t">17:30</span><span class="n">Hydra <em>Full</em></span><span>€29</span></div>` },
+  ],
+};
+function mountPageLab(el, b) {
+  const L = PAGE_LAB;
+  el.innerHTML = `<div class="cw-head"><span class="hd-title">🖼️ ${esc(b.title)}</span></div>
+    <fieldset class="pl-parts"><legend>How much of the spec is in the prompt?</legend>${L.steps.map((s, i) => `<label><input type="radio" name="pgl" value="${i}"${i ? '' : ' checked'}> ${esc(s.name)}</label>`).join('')}</fieldset>
+    <div class="pgl-io">
+      <div><p class="pl-lab">The prompt</p><pre class="rh-res pl-q" tabindex="0" aria-label="The prompt"></pre>
+        <p class="pl-lab pgl-cap">Checked against the spec</p><ul class="pgl-ck" aria-live="polite"></ul></div>
+      <div><p class="pl-lab">The page, on a phone</p><iframe class="pgl-page" sandbox="" title="The page that came back"></iframe></div>
+    </div>
+    <p class="rh-note pl-note"></p>
+    <p class="pl-from">Saved pages, not live ones. Claude Opus 5.6 wrote them on 25 December 2026 to show typical answers for this chapter. Your own answers will be different.</p>`;
+  const draw = (n) => {
+    const s = L.steps[n];
+    $('.pl-q', el).innerHTML = L.steps.slice(0, n + 1).map((x, i) => `<span${i === n && n ? ' class="pl-new"' : ''}>${esc(x.add)}</span>`).join('\n\n');
+    $('.pgl-ck', el).innerHTML = L.checks.map((c, i) => `<li class="${s.ok[i] ? 'ok' : 'no'}"><b aria-hidden="true">${s.ok[i] ? '✓' : '✗'}</b> ${esc(c)}<span class="sr-only">: ${s.ok[i] ? 'yes' : 'no'}</span></li>`).join('');
+    $('.pgl-page', el).srcdoc = `<!DOCTYPE html><html lang="en"><meta name="viewport" content="width=device-width">${s.page}</html>`;
+    $('.pl-note', el).textContent = s.note;
+  };
+  el.addEventListener('change', (e) => draw(+e.target.value));
+  draw(0);
+}
+
+/* The Review lab: tap the lines of a piece of code that you would not publish. bad: the name of the problem. */
+const REVIEW_LAB = [
+  ["const KEY = 'kaiki-secret-4711';", 'A secret in the page', 'Everything in the page is public: anybody can read this key in DevTools. It belongs on the server (chapter 80).'],
+  ['async function showReviews(ferryId) {', '', 'This is fine: a clear name, and one parameter.'],
+  ["  const box = document.querySelector('#reviews');", '', 'This is fine, if the page has an element with this id. Check that it does.'],
+  ['  const res = await fetch(`/api/reviews/${ferryId}?key=${KEY}`);', '', 'The way fetch is used here is fine. The key in the address is the problem that starts in line 1.'],
+  ['  const reviews = await res.json();', 'Nobody asks whether the request worked', 'fetch does not fail for a 404 or a 500. Without a look at res.ok, an error page is treated as data. And there is no message for the visitor when the network is down.'],
+  ['  const sum = reviews.reduce((n, r) => n + r.stars, 0);', '', 'This is fine: it starts at 0, so it works for an empty list too.'],
+  ['  box.innerHTML = `<h3>${(sum / reviews.length).toFixed(1)} stars</h3>`;', 'An empty list gives “NaN stars”', 'A new ferry has no reviews yet. Then this is 0 / 0, and the page says “NaN stars”. The innerHTML is safe in this line, because a number goes in.'],
+  ["  for (const r of reviews.sortBy('date').reverse()) {", 'sortBy does not exist', 'JavaScript arrays have sort and toSorted. sortBy is from libraries such as Lodash. This line stops the script with a TypeError.'],
+  ['    box.innerHTML += `<p>${r.text}</p>`;', 'Text from visitors becomes HTML', 'Somebody can write a review with a tag in it that runs code on your page: XSS (chapter 80). Use textContent.'],
+  ['  }', '', 'Only the end of the loop.'],
+  ['}', '', 'Only the end of the function.'],
+];
+function mountReviewLab(el, b) {
+  const all = REVIEW_LAB.filter((x) => x[1]).length, found = new Set();
+  el.innerHTML = `<div class="cw-head"><span class="hd-title">🔍 ${esc(b.title)}</span></div>
+    <p class="cw-read">Tap each line that you would not publish.</p>
+    <ol class="rv">${REVIEW_LAB.map(([code], i) => `<li><button type="button" data-i="${i}"><code>${hl(code, 'js')}</code></button></li>`).join('')}</ol>
+    <p class="cw-read rv-say" aria-live="polite"></p>
+    <div class="cw-bar"><b class="rv-n"></b><button type="button" class="small-btn rv-show">Show all</button><button type="button" class="small-btn rv-new">Start again</button></div>
+    <div class="rv-list" hidden></div>
+    <p class="pl-from">This code was written for the chapter, with the problems in it on purpose.</p>`;
+  const say = $('.rv-say', el), btns = [...el.querySelectorAll('.rv button')], list = $('.rv-list', el);
+  const count = () => {
+    $('.rv-n', el).textContent = `${found.size} of ${all} found`;
+    $('.rv-show', el).disabled = found.size === all;
+    list.hidden = found.size < all;
+    if (found.size === all) list.innerHTML = `<p class="pl-lab">What you would write in the review</p><ul>${REVIEW_LAB.map(([, bad, why], i) => (bad ? `<li><b>Line ${i + 1}: ${esc(bad)}.</b> ${esc(why)}</li>` : '')).join('')}</ul>`;
+  };
+  const mark = (i) => { found.add(i); btns[i].classList.add('bad'); btns[i].setAttribute('aria-label', `Line ${i + 1}, problem found: ${REVIEW_LAB[i][1]}`); };
+  $('.rv', el).addEventListener('click', (e) => {
+    const x = e.target.closest('button');
+    if (!x) return;
+    const i = +x.dataset.i, [, bad, why] = REVIEW_LAB[i];
+    if (bad) mark(i);
+    say.className = 'cw-read rv-say ' + (bad ? 'ok' : 'no');
+    say.innerHTML = `<b>Line ${i + 1}${bad ? ': ' + esc(bad) : ''}.</b> ${esc(why)}`;
+    count();
+  });
+  $('.rv-show', el).addEventListener('click', () => { REVIEW_LAB.forEach((x, i) => { if (x[1]) mark(i); }); say.textContent = ''; count(); });
+  $('.rv-new', el).addEventListener('click', () => { found.clear(); btns.forEach((x) => { x.classList.remove('bad'); x.removeAttribute('aria-label'); }); say.textContent = ''; count(); });
+  count();
+}
+
 /* Free writing with a list to judge it yourself. Nothing is saved or sent. */
 function mountSelfCheck(el, b) {
   const id = 'sc' + Math.random().toString(36).slice(2, 7);
   el.innerHTML = `<div class="cw-head"><span class="hd-title">📝 ${esc(b.title)}</span></div>
     <p class="cw-read" id="${id}-t">${esc(b.task)}</p>
-    <div class="sc-body"><label for="${id}">Your prompt</label><textarea id="${id}" class="rh-req" aria-describedby="${id}-t"></textarea>
+    <div class="sc-body"><label for="${id}">${esc(b.label || 'Your prompt')}</label><textarea id="${id}" class="rh-req" aria-describedby="${id}-t"></textarea>
     <fieldset class="pl-parts"><legend>Read it again, and tick what is true</legend>${b.list.map((x) => `<label><input type="checkbox"> ${esc(x)}</label>`).join('')}</fieldset>
     <p class="sc-n" aria-live="polite"></p>
-    <details class="cw-tab"><summary>Compare with one possible prompt</summary><pre class="rh-res" tabindex="0">${esc(b.sample)}</pre></details></div>`;
+    <details class="cw-tab"><summary>Compare with one possible answer</summary><pre class="rh-res" tabindex="0">${esc(b.sample)}</pre></details></div>`;
   const boxes = [...el.querySelectorAll('input')];
   const count = () => {
     const n = boxes.filter((x) => x.checked).length;
-    $('.sc-n', el).textContent = n === boxes.length ? 'All of them. A colleague could start with this.' : `${n} of ${boxes.length}. What is missing in your prompt?`;
+    $('.sc-n', el).textContent = n === boxes.length ? 'All of them. A colleague could start with this.' : `${n} of ${boxes.length}. What is still missing?`;
   };
   el.addEventListener('change', (e) => { if (e.target.type === 'checkbox') count(); });
   count();
@@ -21265,6 +21822,8 @@ function mountAll(root) {
     else if (b.type === 'rawhttp') mountRawHttp(el, b);
     else if (b.type === 'nextword') mountNextWord(el, b);
     else if (b.type === 'promptlab') mountPromptLab(el, b);
+    else if (b.type === 'pagelab') mountPageLab(el, b);
+    else if (b.type === 'reviewlab') mountReviewLab(el, b);
     else if (b.type === 'selfcheck') mountSelfCheck(el, b);
   });
 }
@@ -21779,6 +22338,8 @@ const GLOSSARY = [
   ['pretraining', 'The first training of a language model: predicting the next token of an enormous amount of text.', 'ai01'],
   ['prompt', 'The text you give to an AI model: a question, a task, the facts and the form of the answer.', 'ai02'],
   ['few-shot prompting', 'Putting a few examples of good answers into a prompt, to show the form you want.', 'ai02'],
+  ['spec', 'Specification: a short text that says what you are going to build, for whom, what is left out, and how to see that it is right.', 'ai03'],
+  ['code review', 'Reading a change before it becomes part of the project, to find mistakes and parts that nobody understands.', 'ai04'],
   ['Markdown', 'A simple way to write formatted text with plain characters: **bold**, # heading, - list.', 'ai02'],
   ['path.join', 'Builds a file path from parts, with the right separator: / on macOS and Linux, \\ on Windows.', 'nd03'],
 ].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
@@ -21984,7 +22545,7 @@ function renderAbout() {
     <li><b>HTML first, then CSS, then JavaScript</b> (and TypeScript at the end of Level 3) in each level, so you always style something that is well built, and add behaviour to a page that already works without it.</li>
     <li><b>Then the other side.</b> Level 4 uses Node.js to build the server and the REST API that the pages of Levels 1 to 3 talk to, with real tests run on your computer, and ends by shipping it: developer tools, Git, security and going online.</li>
     <li><b>Then under the hood.</b> Level 5 explains how the internet carries all of it, with live 3D models of real packets and real headers, byte by byte, true to the standards (the RFCs).</li>
-    <li><b>And with AI, without giving up control.</b> Level 6 shows how language models work and how to use them well. It needs no account and no payment: the answers in the Prompt lab are saved examples, and nothing you write there is sent anywhere.</li>
+    <li><b>And with AI, without giving up control.</b> Level 6 shows how language models work and how to use them well. It needs no account and no payment: the answers and pages in its labs are saved examples, and nothing you write there is sent anywhere.</li>
     <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
   </ul>
 

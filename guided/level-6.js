@@ -72,4 +72,76 @@ Object.assign(window.GUIDED, {
         hints: ['Why is the visitor on this page?', 'What do people want from a ferry company’s site?', 'How long is the text, and which parts does it have?', 'Which kind of language?', 'What is better than an invented fact?'] },
     ],
   },
+
+  ai03: {
+    motion: {
+      title: 'One small step at a time', before: 'Build in steps',
+      html: `<div class="path7"><span class="p1">1 HTML</span><span class="p2">2 CSS</span><span class="p3">3 Data</span><span class="p4">4 States</span></div>
+        <div class="mv-page site7"><b class="ttl">Next ferries</b><div class="row7 r1"><span class="tm">13:15</span> <span>Aegina</span></div><div class="row7 r2"><span class="tm">15:00</span> <span>Poros</span></div><p class="msg7">No connection. Please ask at the ticket office.</p></div>
+        <div class="mv-out chk7">Nothing yet</div>`,
+      css: `.path7 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; } .path7 span { padding: .35rem .2rem; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); text-align: center; font-size: .82rem; font-weight: 700; }
+        .site7 { position: relative; width: min(15rem, 100%); box-sizing: border-box; min-height: 9rem; margin: 1rem auto; } .ttl, .row7 { opacity: 0; } .row7 { padding: .2rem 0; } .msg7 { position: absolute; inset: 3rem .9rem auto; margin: 0; opacity: 0; color: #8a1c14; font-weight: 600; } .chk7 { text-align: center; }`,
+      steps: [
+        { say: 'Step 1: only the **HTML**, with the real content. It is plain, and that makes it easy to see whether everything is true.', set: { '.ttl': 'opacity:1', '.r1': 'opacity:1', '.r2': 'opacity:1' }, text: { '.chk7': 'Check: are the facts right?' }, on: ['.p1'] },
+        { say: 'It is right, so you commit. From here you can always come back.', set: { '.p1': 'background:var(--good-soft);border-color:var(--good)' }, text: { '.p1': '✓ HTML', '.chk7': 'Committed' }, on: ['.p1'] },
+        { say: 'Step 2: the **CSS**. The times are big now, but on a phone one line sticks out.', set: { '.tm': 'font-size:1.5rem;font-weight:800;color:#0b3d91', '.ttl': 'color:#0b3d91;font-size:1.15rem', '.r2': 'width:118%;background:#fde7e4' }, text: { '.chk7': 'Check: it scrolls sideways at 320 px' }, on: ['.r2', '.chk7'] },
+        { say: 'Only the CSS is new, so the mistake can only be there. You report it, it is fixed, and you commit.', set: { '.r2': 'width:auto;background:none', '.p2': 'background:var(--good-soft);border-color:var(--good)' }, text: { '.p2': '✓ CSS', '.chk7': 'Check: no sideways scroll. Committed' }, on: ['.p2'] },
+        { say: 'Step 3: JavaScript brings the **data** from the server. The Console is clean, and the list is the same as before.', set: { '.p3': 'background:var(--good-soft);border-color:var(--good)' }, text: { '.p3': '✓ Data', '.chk7': 'Check: no errors. Committed' }, on: ['.p3', '.row7'] },
+        { say: 'Step 4: the other **states**. You switch the network off, and the page says what to do.', set: { '.r1': 'opacity:0', '.r2': 'opacity:0', '.msg7': 'opacity:1', '.p4': 'background:var(--good-soft);border-color:var(--good)' }, text: { '.p4': '✓ States', '.chk7': 'Check: offline works too. Committed' }, on: ['.p4', '.msg7'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Can you check it?', task: 'Which lines can go under “Done when”?',
+        groups: [['yes', 'Can be checked'], ['no', 'Only an opinion']],
+        items: [
+          ['At 320 px nothing scrolls sideways', 'yes', 'Set the width and look.'],
+          ['The design is modern', 'no', 'Two people will not agree.'],
+          ['Every field has a label that stays visible', 'yes', 'Go through the fields one by one.'],
+          ['The page feels fast', 'no', 'For whom? “The list is there within 2 seconds on Slow 4G” could be checked.'],
+          ['With an empty list it says “No more ferries today.”', 'yes', 'Give it an empty list and read.'],
+          ['The text is friendly', 'no', 'Better: give an example of the tone that you want.'],
+        ] },
+      { kind: 'order', title: 'From idea to page', task: 'Tap the steps in a good order.',
+        items: [
+          ['Let the model interview you about the idea', 'You have an idea, but many things are not decided. What helps?'],
+          ['Read the spec and correct it', 'The answers are now in a text. Is it what you meant?'],
+          ['Start a new conversation with the spec', 'The decisions are made. What should the context hold now?'],
+          ['Ask for the HTML only, and check the facts', 'Building begins. Which layer is first?'],
+          ['Ask for the CSS, and check it at three widths', 'The content is right. What comes on top?'],
+          ['Ask for the JavaScript and the other states', 'It looks right. Now it has to work, on bad days too.'],
+        ] },
+    ],
+  },
+
+  ai04: {
+    motion: {
+      title: 'Green, but wrong', before: 'Test against the spec, not against the code',
+      html: `<div class="card8 spec8"><small>The spec</small><code>from 65: half price, 6</code></div>
+        <div class="card8 code8"><small>The code</small><code class="ln8">if (age > 65) return 6;</code></div>
+        <div class="card8 test8"><small class="who8">The test</small><code class="tl8">&nbsp;</code><b class="res8">&nbsp;</b></div>`,
+      css: `.card8 { display: grid; gap: .25rem; width: min(22rem, 100%); box-sizing: border-box; margin: 0 auto .7rem; padding: .6rem .9rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); } .card8 code { font: 600 .95rem var(--mono); background: none; border: 0; padding: 0; } .code8, .test8 { opacity: 0; } .res8 { min-height: 1.5em; }`,
+      steps: [
+        { say: 'The spec says it clearly: people **from 65** pay half.', on: ['.spec8'] },
+        { say: 'The model writes the code. It looks right, but `>` leaves out the people who are exactly 65.', set: { '.code8': 'opacity:1' }, on: ['.code8'] },
+        { say: 'Now it writes a test **from its own code**. The code gives 12 for 65, so the test expects 12.', set: { '.test8': 'opacity:1' }, text: { '.who8': 'The test, made from the code', '.tl8': 'fare(65) should be 12' }, on: ['.code8', '.test8'] },
+        { say: 'The test is green. It proves only that the code does what the code does.', set: { '.res8': 'color:var(--good)' }, text: { '.res8': '✓ passed' }, on: ['.res8'] },
+        { say: 'You take the expected price **from the spec**: at 65 it is 6. Now the test is red, and it is right to be red.', set: { '.res8': 'color:var(--warn)' }, text: { '.who8': 'The test, made from the spec', '.tl8': 'fare(65) should be 6', '.res8': '✗ got 12' }, on: ['.spec8', '.test8'] },
+        { say: 'One character is fixed, and the same test is green. This time the green means something.', set: { '.res8': 'color:var(--good)' }, text: { '.ln8': 'if (age >= 65) return 6;', '.res8': '✓ passed' }, on: ['.code8', '.res8'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'How would you find it?', task: 'Each of these problems is in code that looks fine. What finds it fastest?',
+        groups: [['run', 'Run it once'], ['edge', 'Try unusual input'], ['read', 'Read the code']],
+        items: [
+          ['The first line calls `list.last()`', 'run', 'The Console shows a TypeError at once.'],
+          ['An API key is in the script of the page', 'read', 'The page works perfectly. Only a look at the code shows it.'],
+          ['The average of an empty list is `NaN`', 'edge', 'With normal data you never see it.'],
+          ['It also changed a file that you did not mention', 'read', 'You see it in the diff.'],
+          ['A name with a `<` in it breaks the page', 'edge', 'Type one, and look at what happens.'],
+        ] },
+      { kind: 'gaps', title: 'Both sides of each border', task: 'The spec: under 5 free (0), from 5 to 12 half price (6), everybody else 12. Complete the cases.', lang: 'js',
+        code: 'const cases = [\n  [4, [[0]]],\n  [5, [[6]]],\n  [[[12]], 6],\n  [[[13]], 12],\n];', extra: ['30', '3'],
+        hints: ['A child of 4 is under 5. What is the price?', 'The spec says “from 5”, so 5 is included.', 'Which age is the last one with the half price?', 'Which age is the first one with the full price?'] },
+    ],
+  },
 });

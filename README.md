@@ -2,7 +2,7 @@
 
 A free course in clear, simple English that teaches HTML, CSS, JavaScript, TypeScript and Node.js, with responsive design in every chapter.
 
-- **Six levels**, from first web page to modern, accessible, type-safe apps, then the server side with Node.js and a REST API, shipping it (DevTools, Git, security, going online), and finally **under the hood**: how the internet carries it all, with live 3D packet models (three.js) and real headers decoded byte by byte. Level 6, **Build with AI**, is being written: its first chapters explain how language models work and how to write good prompts.
+- **Six levels**, from first web page to modern, accessible, type-safe apps, then the server side with Node.js and a REST API, shipping it (DevTools, Git, security, going online), and finally **under the hood**: how the internet carries it all, with live 3D packet models (three.js) and real headers decoded byte by byte. Level 6, **Build with AI**, is being written: its first chapters explain how language models work, how to write good prompts and specs, and how to check the code that comes back.
 - Most chapters have a build-along, a live playground with phone, tablet and desktop previews, three automatically checked exercises, a quiz and takeaways.
 - Every chapter also has an animation in steps (“See it move”) and a warm-up that is solved with taps, before the exercises.
 - Seven projects, from a personal profile page to a ferry timetable app that works offline and is written in TypeScript, the Node.js REST API behind it, the whole app in Git, made safe and put online, and finally a trace of its real packets, layer by layer.
@@ -39,7 +39,7 @@ The files `guided/level-1.js` to `guided/level-6.js` hold one animation and one 
 
 ## Facts about AI products
 
-Models, sizes and prices change often. The ones that Level 6 mentions are in `AI_FACTS` in `index.html`, with the date on which they were checked against the official documentation. The answers in the Prompt lab (`PROMPT_LABS`) are saved text: the site never calls an AI service.
+Models, sizes and prices change often. The ones that Level 6 mentions are in `AI_FACTS` in `index.html`, with the date on which they were checked against the official documentation. The answers in the labs (`PROMPT_LABS`, `PAGE_LAB`) are saved text: the site never calls an AI service.
 
 ## Third-party code
 
