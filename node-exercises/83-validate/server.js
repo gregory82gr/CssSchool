@@ -12,6 +12,7 @@ export function createApp() {
     };
 
     if (req.method === 'POST' && pathname === '/bookings') {
+      req.setEncoding('utf8'); // never cut a letter in two
       let text = '';
       for await (const chunk of req) text += chunk;
       let body;

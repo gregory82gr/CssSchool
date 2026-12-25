@@ -15,11 +15,11 @@ function send(res, status, data) {
 //   error.status = 413;
 //   throw error;
 async function readJson(req) {
-  let text = '';
+  const chunks = [];
   for await (const chunk of req) {
-    text += chunk;
+    chunks.push(chunk);
   }
-  return JSON.parse(text || '{}');
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
 export function createApp() {

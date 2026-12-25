@@ -27,7 +27,7 @@ function send(res, status, data, headers = {}) {
 // Reads the JSON body of a request. Bad JSON throws a SyntaxError.
 // Step 2: stop at 10 000 bytes with an error of status 413 (chapter 87)
 async function readJson(req) {
-  let text = '';
+  const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
@@ -36,9 +36,9 @@ async function readJson(req) {
       error.status = 413;
       throw error;
     }
-    text += chunk;
+    chunks.push(chunk);
   }
-  return JSON.parse(text || '{}');
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
 // Step 5: sends a file from public/, or a 404
@@ -144,7 +144,7 @@ export async function createApp({ dataDir = process.env.DATA_DIR || join(import.
           await saveBookings(bookingsFile, bookings);
           return send(res, 204);
         }
-        return send(res, 405, { error: 'Use GET, PATCH or DELETE here.' });
+        return send(res, 405, { error: 'Use GET, PATCH or DELETE here.' }, { Allow: 'GET, PATCH, DELETE' });
       }
 
       if (pathname.startsWith('/api/')) return send(res, 404, { error: 'Not found' });

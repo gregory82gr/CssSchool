@@ -12,7 +12,7 @@ function send(res, status, data) {
 // Reads the body and parses it. Bad JSON throws a SyntaxError.
 // Step 1: count the bytes, and stop as soon as there are more than LIMIT
 async function readJson(req) {
-  let text = '';
+  const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
@@ -21,9 +21,9 @@ async function readJson(req) {
       error.status = 413;
       throw error;
     }
-    text += chunk;
+    chunks.push(chunk);
   }
-  return JSON.parse(text || '{}');
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
 export function createApp() {
