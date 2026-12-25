@@ -3,7 +3,7 @@
 window.GUIDED = window.GUIDED || {};
 Object.assign(window.GUIDED, {
 
-  /* ---------- Part N · Node.js ---------- */
+  /* ---------- Part O · Node.js ---------- */
   nd01: {
     motion: {
       title: 'One language, two surroundings', before: 'The terminal',
@@ -221,7 +221,7 @@ Object.assign(window.GUIDED, {
     ],
   },
 
-  /* ---------- Part O · Ship it ---------- */
+  /* ---------- Part P · Ship it ---------- */
   sh01: {
     motion: {
       title: 'An empty list: where is the bug?', before: 'Which tool for which question',

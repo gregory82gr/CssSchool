@@ -7,7 +7,7 @@ const list = $('#routes');
 const bookForm = $('#book');
 const money = (n) => '€' + n.toFixed(2);
 
-// One function for every call (chapter 76)
+// One function for every call (chapter 83)
 async function api(path, { method = 'GET', body } = {}) {
   const response = await fetch(path, {
     method,

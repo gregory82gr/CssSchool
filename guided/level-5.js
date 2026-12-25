@@ -4,7 +4,7 @@
 window.GUIDED = window.GUIDED || {};
 Object.assign(window.GUIDED, {
 
-  /* ---------- Part P · The network, layer by layer ---------- */
+  /* ---------- Part Q · The network, layer by layer ---------- */
   net01: {
     motion: {
       title: 'Where the waiting comes from', before: 'The internet and the web',

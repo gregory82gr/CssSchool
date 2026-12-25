@@ -27,7 +27,7 @@ Levels 4 and 5 have exercises that run on the learner's computer with Node.js (2
 - `node-exercises/`: the starter kit that learners download, one folder per exercise (each with a README, a starter file and `.test.js` files), `p5-ferry-api/` for Project 5, `p6-kaiki-live/` for Project 6, `p7-kaiki-packets/` for Project 7 and `p8-ask-kaiki/` for Project 8.
 - `node-exercises-solutions/`: the solution files, laid over the starter files.
 - `downloads/web-school-node-exercises.zip`: the download, built with `python3 tools/build-node-zip.py`.
-- `node tools/check-node-exercises.mjs` checks that every starter fails its tests and every solution passes. For the Git exercises of chapter 79, the solution is a `solve.mjs` script that types the learner's git commands; they need `git` on the PATH. The Level 5 folders (`84-…` to `89-…` and `p7-kaiki-packets/`) speak DNS and ping over UDP, raw TCP/HTTP, TLS and HTTP caching against small servers that the tests start on 127.0.0.1, so they need no internet. `test-cert.pem` and `test-key.pem` in `88-tls-check/` and `p7-kaiki-packets/` are a self-signed certificate for `localhost` made only for those tests: the key is public on purpose and protects nothing. GitHub Actions runs it with Node 22 and 26, and checks that the zip is up to date.
+- `node tools/check-node-exercises.mjs` checks that every starter fails its tests and every solution passes. For the Git exercises of chapter 86, the solution is a `solve.mjs` script that types the learner's git commands; they need `git` on the PATH. The Level 5 folders (`84-…` to `89-…` and `p7-kaiki-packets/`) speak DNS and ping over UDP, raw TCP/HTTP, TLS and HTTP caching against small servers that the tests start on 127.0.0.1, so they need no internet. `test-cert.pem` and `test-key.pem` in `95-tls-check/` and `p7-kaiki-packets/` are a self-signed certificate for `localhost` made only for those tests: the key is public on purpose and protects nothing. GitHub Actions runs it with Node 22 and 26, and checks that the zip is up to date.
 
 ## Checking the in-page exercises
 
@@ -39,7 +39,7 @@ The files `guided/level-1.js` to `guided/level-6.js` hold one animation and one 
 
 ## Facts about AI products
 
-Models, sizes and prices change often. The ones that Level 6 mentions are in `AI_FACTS` in `index.html`, with the date on which they were checked against the official documentation. The answers in the labs (`PROMPT_LABS`, `PAGE_LAB`) are saved text: the site never calls an AI service. The exercises `96-ask` and `p8-ask-kaiki` bring a pretend Claude API (`mock-claude.js`), so all tests run offline.
+Models, sizes and prices change often. The ones that Level 6 mentions are in `AI_FACTS` in `index.html`, with the date on which they were checked against the official documentation. The answers in the labs (`PROMPT_LABS`, `PAGE_LAB`) are saved text: the site never calls an AI service. The exercises `103-ask` and `p8-ask-kaiki` bring a pretend Claude API (`mock-claude.js`), so all tests run offline.
 
 ## Third-party code
 

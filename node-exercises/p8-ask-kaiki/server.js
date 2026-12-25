@@ -16,7 +16,7 @@ function send(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-// Reads a JSON body of at most 10 000 bytes (chapter 80)
+// Reads a JSON body of at most 10 000 bytes (chapter 87)
 async function readJson(req) {
   const chunks = [];
   let size = 0;
