@@ -1,4 +1,4 @@
-# 79 · Fix it: a secret in the repository
+# 87 · Fix it: a secret in the repository
 
 Someone committed the `.env` file, with the API key of the ferry company, into the repository. Before this goes to GitHub, take it out.
 

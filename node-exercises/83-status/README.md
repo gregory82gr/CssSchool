@@ -1,4 +1,4 @@
-# 75 · Fix it: the right status codes
+# 83 · Fix it: the right status codes
 
 **server.js** is a complete bookings API: list, read, create, change (PATCH) and delete. It works, but it gives the wrong answers in three places, so the programs that use it are misled:
 

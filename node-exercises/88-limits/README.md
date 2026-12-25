@@ -1,4 +1,4 @@
-# 80 · Practice: limits and quiet errors
+# 88 · Practice: limits and quiet errors
 
 **server.js** takes reviews of the ferry trips: `GET /reviews` and `POST /reviews` with `{ "name", "text" }`. It works, but it trusts every client too much. Follow the three steps in the comments:
 

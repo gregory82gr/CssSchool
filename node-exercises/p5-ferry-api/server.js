@@ -23,7 +23,7 @@ async function readJson(req) {
   req.setEncoding('utf8'); // never cut a letter in two
   let text = '';
   for await (const chunk of req) text += chunk;
-  return JSON.parse(text || '{}');
+  return JSON.parse(text || '{}') ?? {}; // null is valid JSON too: treat it as an empty body
 }
 
 // Step 5: sends a file from public/ and gives back true, or gives back false if there is none

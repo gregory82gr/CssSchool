@@ -23,7 +23,7 @@ async function readJson(req) {
     }
     chunks.push(chunk);
   }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') ?? {}; // null is valid JSON too: treat it as an empty body
 }
 
 export function createApp() {

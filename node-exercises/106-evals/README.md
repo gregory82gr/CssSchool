@@ -1,4 +1,4 @@
-# 97 · Practice: test an assistant that never says the same thing twice
+# 106 · Practice: test an assistant that never says the same thing twice
 
 A normal test compares with one exact text. An AI model says the same thing in many ways, so you check what **must** be in the answer, and what must **not**. A set of such checks is called an **eval**.
 

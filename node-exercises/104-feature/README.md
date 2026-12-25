@@ -1,4 +1,4 @@
-# 95 · Practice: a feature, from the spec to the diff
+# 104 · Practice: a feature, from the spec to the diff
 
 Kaiki's API can already list the ferries to one island. Now passengers want to see only what they can afford. `SPEC.md` says exactly what to build.
 

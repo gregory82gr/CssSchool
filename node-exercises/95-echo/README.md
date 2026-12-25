@@ -1,4 +1,4 @@
-# 86 · Fix it: an echo server that trusts the chunks
+# 95 · Fix it: an echo server that trusts the chunks
 
 **server.js** is a TCP server, with no HTTP at all: a client sends lines of text, and the server answers each line with `echo: ` and the line. `bye` ends the conversation.
 

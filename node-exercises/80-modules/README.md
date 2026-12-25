@@ -1,4 +1,4 @@
-# 72 · Fix it: a receipt in two files
+# 80 · Fix it: a receipt in two files
 
 **receipt.js** adds up the prices given in the terminal and prints them with and without VAT (24%). The helpers live in **prices.js**:
 

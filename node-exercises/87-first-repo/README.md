@@ -1,4 +1,4 @@
-# 79 · Practice: your first repository
+# 87 · Practice: your first repository
 
 This folder is a small website: `index.html` and `style.css`. It also has two things that must **not** go into Git:
 

@@ -16,7 +16,7 @@ async function readJson(req) {
   req.setEncoding('utf8'); // never cut a letter in two
   let text = '';
   for await (const chunk of req) text += chunk;
-  return JSON.parse(text);
+  return JSON.parse(text) ?? {}; // null is valid JSON too: treat it as an empty body
 }
 
 // A booking needs a name and 1 to 9 seats
@@ -54,8 +54,8 @@ export function createApp() {
         if (req.method === 'GET') return send(res, 200, booking);
 
         if (req.method === 'PATCH') {
-          const changes = await readJson(req);
-          const updated = { ...booking, ...changes, id };
+          const { name = booking.name, seats = booking.seats } = await readJson(req); // only these two
+          const updated = { id, name, seats };
           if (!isValid(updated)) return send(res, 400, { error: 'A booking needs a name and 1 to 9 seats.' });
           Object.assign(booking, updated);
           return send(res, 200, booking);

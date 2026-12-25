@@ -1,4 +1,4 @@
-# 87 · Practice: a UDP ping
+# 96 · Practice: a UDP ping
 
 UDP sends a datagram and forgets it. If you want to know whether it arrived, and how long the trip took, you must do it yourself: number your messages, wait, and decide when to give up. That is what you build here, with `node:dgram`.
 

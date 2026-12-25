@@ -27,7 +27,13 @@ export function createApp() {
       req.setEncoding('utf8'); // never cut a letter in two
       let text = '';
       for await (const chunk of req) text += chunk;
-      const booking = { id: bookings.length + 1, ...JSON.parse(text) };
+      let data;
+      try { data = JSON.parse(text); } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'The body is not valid JSON.' }));
+        return;
+      }
+      const booking = { ...data, id: bookings.length + 1 };
       bookings.push(booking);
       res.writeHead(201, { 'Content-Type': 'application/json', Location: '/bookings/' + booking.id });
       res.end(JSON.stringify(booking));

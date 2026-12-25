@@ -1,4 +1,4 @@
-# 76 · Practice: the server checks the form again
+# 84 · Practice: the server checks the form again
 
 Anyone can skip the checks of a web page, so the server checks every booking again, with **the same rules and the same messages** as the page. `validate()` from chapter 72 is in **validate.js**, and the rules are in **check.js**.
 
