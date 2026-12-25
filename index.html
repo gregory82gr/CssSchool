@@ -1127,7 +1127,8 @@ h2, h3 { font-weight: 600; }
 .cl-out { margin: 0; padding: 0 1rem 0.8rem; display: grid; gap: 0.5rem; } .cl-out > div { padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-radius: 10px; } .cl-out dt { font-size: 0.92rem; } .cl-out dd { margin: 0; } .cl-out b { font-size: 1.25rem; margin-right: 0.5rem; } .cl-out small { color: var(--muted); }
 .dl-body { padding: 0.8rem 1rem 0; } .dl-body .rh-res { min-height: 0; margin: 0; } .dl-l { display: grid; } .dl-res { list-style: none; margin: 0.4rem 1rem 0; padding: 0; display: grid; gap: 0.4rem; } .dl-res li { padding: 0.5rem 0.8rem; border: 1px solid var(--line); border-left: 4px solid var(--good); border-radius: 10px; } .dl-res .dl-bad { border-left-color: var(--bad, #d0393c); font-weight: 600; }
 .ai-fact { padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); } .ai-fact .pill { margin-right: 0.4rem; }
-.ai-src { font-size: 0.92rem; } .ai-src h2 { font-size: 1.05rem; } .ai-src a { overflow-wrap: anywhere; }
+.ai-src, .sources { font-size: 0.92rem; } .ai-src h2, .sources h2 { font-size: 1.05rem; } .ai-src a, .sources a { overflow-wrap: anywhere; } .sources li { margin: 0.35rem 0; }
+.rfc { white-space: nowrap; }
 .cw-tab { margin: 0 1rem 0.9rem; }
 .cw-tab summary { cursor: pointer; color: var(--accent); min-height: 36px; display: flex; align-items: center; }
 /* ============================================================
@@ -1255,6 +1256,7 @@ h2, h3 { font-weight: 600; }
 <script src="guided/level-4.js"></script>
 <script src="guided/level-5.js"></script>
 <script src="guided/level-6.js"></script>
+<script src="study/sources.js"></script>
 <a class="sr-only" href="#main">Skip to content</a>
 
 <header class="topbar">
@@ -19090,7 +19092,7 @@ $ node ask.js gregory82gr.github.io 1.1.1.1
       { type: 'p', html: 'After the third segment, a plain ACK from the client with ack = server ISN + 1, both sides are <b>ESTABLISHED</b>. Tools such as Wireshark show <b>relative</b> numbers, counted from each ISN, so the handshake reads “seq 0, seq 0 ack 1, seq 1 ack 1”. The real numbers on the wire are the ones in the diagrams.' },
 
       { type: 'h', text: 'Why the first number is random' },
-      { type: 'p', html: 'A receiver accepts a segment only if its sequence number falls inside the expected window. If an attacker could <b>guess</b> the numbers, they could send fake segments into someone else’s connection without seeing any of its packets. In 1994 exactly that was used to break into a computer that trusted the address of another one. So the ISN is made unpredictable (RFC 6528): a clock that ticks every 4 microseconds, plus a secret hash of the four-tuple. Each connection starts somewhere different, and its numbers grow so slowly that old packets from a previous connection on the same ports cannot be mistaken for new ones.' },
+      { type: 'p', html: 'A receiver accepts a segment only if its sequence number falls inside the expected window. If an attacker could <b>guess</b> the numbers, they could send fake segments into someone else’s connection without seeing any of its packets. In 1994 exactly that was used to break into a computer that trusted the address of another one. So the ISN is made unpredictable (RFC 9293): a clock that ticks every 4 microseconds, plus a secret hash of the four-tuple. Each connection starts somewhere different, and its numbers grow so slowly that old packets from a previous connection on the same ports cannot be mistaken for new ones.' },
 
       { type: 'h', text: 'Options: agreed in the handshake' },
       { type: 'p', html: 'Options are written as kind, length, value. Most are only allowed in the SYN and SYN-ACK: each side says what it can do, and a feature is used only if <b>both</b> say so.' },
@@ -19169,7 +19171,7 @@ $ node ask.js gregory82gr.github.io 1.1.1.1
         { q: 'A TCP header has data offset 8. How long is it, and how many option bytes does it have?', options: ['8 bytes, no options', '32 bytes, 12 of options', '40 bytes, 20 of options'], a: 1,
           why: 'The offset counts 32-bit words: 8 × 4 = 32 bytes, of which 20 are the fixed part.' },
         { q: 'Why is the initial sequence number random?', options: ['To save memory', 'So that an attacker cannot guess it and slip fake segments into a connection', 'So that the receiver can work out how far away the sender’s computer is'], a: 1,
-          why: 'A segment is only accepted with a sequence number in the expected window. Unpredictable ISNs (RFC 6528) stop blind spoofing.' },
+          why: 'A segment is only accepted with a sequence number in the expected window. Unpredictable ISNs (RFC 9293) stop blind spoofing.' },
         { q: 'Your laptop sends MSS 1460 and both sides use timestamps. How many data bytes fit in a full segment?', options: ['1460', '1448', '1500'], a: 1,
           why: 'The timestamp option takes 12 bytes (with 2 NOPs) in every segment, so 1460 − 12 = 1448.' },
         { q: 'What does the TCP checksum cover, besides the TCP header and data?', options: ['Nothing else: the addresses are the job of IP, which has its own checksum', 'A pseudo-header: both IP addresses, the protocol and the TCP length', 'The Ethernet header: both MAC addresses and the type'], a: 1,
@@ -19469,7 +19471,7 @@ ping 2: 0.2 ms
       { type: 'header', sample: 'hello', show: 'tls', title: 'The ClientHello, the first TLS message' },
 
       { type: 'h', text: 'The TLS 1.3 handshake' },
-      { type: 'p', html: 'TLS 1.3 (RFC 8446, 2018) needs <b>one</b> round trip, because the client guesses the key-exchange method and sends its <b>key share</b> in the first message. Step through it below. The packet panel shows what is in the clear and what is encrypted.' },
+      { type: 'p', html: 'TLS 1.3 (2018; today in RFC 9846) needs <b>one</b> round trip, because the client guesses the key-exchange method and sends its <b>key share</b> in the first message. Step through it below. The packet panel shows what is in the clear and what is encrypted.' },
       { type: 'netmodel', scenario: 'tls', title: 'TCP, then a TLS 1.3 handshake, then the request' },
       { type: 'p', html: 'How can two computers agree on a secret while everyone listens? With <b>Diffie-Hellman key exchange</b>. Each side picks a random private number and sends only a public value made from it (here, a point on the X25519 curve). Each combines <b>its own private number</b> with <b>the other’s public value</b>, and both get the same secret. A listener has both public values but neither private number, and computing the secret from public values alone is believed to be infeasible. From that secret, both sides derive the keys for each direction (HKDF).' },
       { type: 'tip', title: 'What the certificate is for', html: 'Diffie-Hellman alone would happily make a secret with an attacker in the middle. The certificate and the <b>CertificateVerify</b> signature close that gap: only the holder of the private key for <code>*.github.io</code> can sign this exact handshake. Then the <b>Finished</b> messages check that both sides saw the same handshake, byte for byte.' },
@@ -21330,6 +21332,7 @@ function renderOverview() {
     <li><span class="ico">👆</span><div><h3>Warm-up</h3><p>In every chapter: two short tasks that you solve with taps, before you write any code.</p></div></li>
     <li><span class="ico">🎯</span><div><h3>Exercises</h3><p>Usually three: Practice, Match the target, and Fix it. The page checks your answer for you. In Level 4, the 💻 exercises run on your computer, checked by tests with <code>node --test</code>.</p></div></li>
     <li><span class="ico">✅</span><div><h3>Takeaways and quiz</h3><p>What to remember, and a short quiz that explains every answer.</p></div></li>
+    <li><span class="ico">🔎</span><div><h3>Sources</h3><p>At the end of every chapter: links to the official documentation and standards (MDN, WHATWG, W3C, the RFCs of the internet), to check a fact or read more.</p></div></li>
   </ul>
 
   <h2>Words you will meet</h2>
@@ -21437,6 +21440,7 @@ function renderChapter(it) {
   <div class="meta"><span class="pill">⏱ ${it.min} min</span>${done ? '<span class="pill good">✓ Done</span>' : ''}</div>
   ${renderJumps(blocks)}
   ${blocks.map(renderBlock).join('\n')}
+  ${renderSources(it.id)}
   <div class="chapter-foot">
     <button class="btn ${done ? 'done' : ''}" id="doneBtn" aria-pressed="${done}">${done ? '✓ Marked as done' : 'Mark this chapter as done'}</button>
   </div>
@@ -22367,7 +22371,7 @@ const NET = (() => {
   const fake = (seed, n) => { const out = []; let v = seed; for (let i = 0; i < n; i++) { v = (v * 1103515245 + 12345) >>> 0; out.push((v >>> 16) & 255); } return out; };
   const str = (t) => [...t].map((c) => c.charCodeAt(0));
   const ext = (type, data) => [...u16(type), ...u16(data.length), ...data];
-  /* A TLS 1.3 ClientHello in a TLS record (RFC 8446), as a browser sends it, a little shorter */
+  /* A TLS 1.3 ClientHello in a TLS record (RFC 9846), as a browser sends it, a little shorter */
   function clientHello(host) {
     const sni = [0, ...u16(host.length), ...str(host)];
     const alpn = [2, ...str('h2'), 8, ...str('http/1.1')];
@@ -22487,7 +22491,7 @@ const HD_FIELDS = {
   tcp: { name: 'TCP header (RFC 9293)', short: 'TCP', fields: [
     { k: 'sport', s: 'Source port', n: 'Source port', bits: 16, d: 'The port of the program that sent the segment.', why: (v) => `${v} is ${portText(v)}.` },
     { k: 'dport', s: 'Destination port', n: 'Destination port', bits: 16, d: 'The port of the program that must receive it. Together, the two addresses and the two ports name exactly one connection.', why: (v) => `${v} is ${portText(v)}.` },
-    { k: 'seq', s: 'Sequence number', n: 'Sequence number', bits: 32, d: 'The number of the first data byte in this segment. TCP counts every byte it sends, so the receiver can put segments in order and find gaps.', why: (v, x) => (x.flag('SYN') && x.flag('ACK') ? 'The <b>server’s own</b> initial sequence number, also random. Each direction of a connection counts its bytes separately.' : x.flag('SYN') ? 'In a SYN this is the <b>initial sequence number</b> (ISN). It is picked at random (RFC 6528), so attackers cannot guess it. The SYN itself counts as one byte.' : 'Wireshark shows it as a small relative number counted from the ISN.') },
+    { k: 'seq', s: 'Sequence number', n: 'Sequence number', bits: 32, d: 'The number of the first data byte in this segment. TCP counts every byte it sends, so the receiver can put segments in order and find gaps.', why: (v, x) => (x.flag('SYN') && x.flag('ACK') ? 'The <b>server’s own</b> initial sequence number, also random. Each direction of a connection counts its bytes separately.' : x.flag('SYN') ? 'In a SYN this is the <b>initial sequence number</b> (ISN). It is picked at random (RFC 9293), so attackers cannot guess it. The SYN itself counts as one byte.' : 'Wireshark shows it as a small relative number counted from the ISN.') },
     { k: 'ack', s: 'Acknowledgment number', n: 'Acknowledgment number', bits: 32, d: 'When ACK is on: the next byte the sender expects to receive. It confirms every byte before it.', why: (v, x) => (!x.flag('ACK') ? 'ACK is off, so this field means nothing here and is 0.' : x.flag('SYN') ? `= the client’s ISN + 1 (0x${(v - 1 >>> 0).toString(16)} + 1): the SYN used up one sequence number, so the next byte expected is this one.` : '') },
     { k: 'off', s: 'Offset', n: 'Data offset', bits: 4, d: 'The length of the TCP header in 32-bit words, so the receiver knows where the data starts. From 5 (20 bytes) to 15 (60 bytes).', why: (v) => `${v} × 4 = ${v * 4} bytes: 20 fixed + ${v * 4 - 20} of options.` },
     { k: 'rsv', s: 'Rsv', n: 'Reserved', bits: 4, d: 'Kept for the future; must be 0.' },
@@ -22530,7 +22534,7 @@ const HD_FIELDS = {
     { k: 'qtype', s: 'Type', n: 'Question type', bits: 16, d: '1 = A (IPv4 address), 28 = AAAA (IPv6), 5 = CNAME, 15 = MX, 65 = HTTPS.', why: (v) => (v === 1 ? '1: an A record, an IPv4 address.' : '') },
     { k: 'qclass', s: 'Class', n: 'Question class', bits: 16, d: '1 = IN, the internet. The other classes are history.' },
   ] },
-  tls: { name: 'TLS record and ClientHello (RFC 8446)', short: 'TLS', fields: [
+  tls: { name: 'TLS record and ClientHello (RFC 9846)', short: 'TLS', fields: [
     { k: 'ctype', s: 'Content type', n: 'Record content type', bits: 8, d: 'What the record carries: 22 handshake, 23 application data, 21 alert, 20 change cipher spec.', why: (v) => (v === 22 ? '22: a handshake message, in the clear.' : '') },
     { k: 'rver', s: 'Version', n: 'Record version', bits: 16, fmt: 'hex', d: 'A frozen “legacy” value. 0x0301 (TLS 1.0) in the first record, so old middleboxes do not choke. The real version is agreed in an extension.' },
     { k: 'rlen', s: 'Length', n: 'Record length', bits: 16, d: 'The bytes that follow in this record. At most 2<sup>14</sup> = 16,384 (plus a little for encryption).' },
@@ -24212,6 +24216,34 @@ function chapterBlocks(id) {
   return blocks;
 }
 
+/* The official pages behind a chapter, from study/sources.js */
+function renderSources(id) {
+  const list = (window.SOURCES || {})[id];
+  if (!list) return '';
+  return `<section class="sources"><h2>Sources and further reading</h2>
+    <ul>${list.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>
+    <p>Links checked on ${window.SOURCES.CHECKED}.</p></section>`;
+}
+
+/* Every “RFC 9293” in a text becomes a link to the official document. Some texts appear only after
+   a click (a field of a packet, the reason in a quiz), so what is added to the page later is checked too. */
+const RFC_SKIP = 'a, button, label, summary, code, pre, svg, textarea, select, option, h1, h2, h3, h4, [contenteditable]';
+function linkRFCs(root) {
+  if (!root.textContent.includes('RFC ')) return;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), found = [];
+  while (walk.nextNode()) if (/RFC \d/.test(walk.currentNode.data) && !walk.currentNode.parentElement.closest(RFC_SKIP)) found.push(walk.currentNode);
+  found.forEach((node) => {
+    const parts = node.data.split(/(RFC \d{3,5})/).map((t, i) => {
+      if (i % 2 === 0) return t;
+      const a = document.createElement('a');
+      a.className = 'rfc'; a.href = 'https://www.rfc-editor.org/rfc/rfc' + t.slice(4); a.target = '_blank'; a.rel = 'noopener'; a.textContent = t;
+      return a;
+    });
+    node.replaceWith(...parts);
+  });
+}
+new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1 && n.isConnected) linkRFCs(n); else if (n.nodeType === 3 && n.isConnected) linkRFCs(n.parentElement); }))).observe($('#page'), { childList: true, subtree: true });
+
 /* Buttons at the top of a chapter that jump to its interactive parts */
 const JUMPS = [['motion', '▶ See it move', '.mv'], ['buildalong', '🧱 Build along', '.ba'], ['playground', '🧪 Playground', '.pg'], ['warmup', '👆 Warm-up', '.wu'],
   ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['quiz', '✅ Quiz', '.quiz']];
@@ -24947,7 +24979,7 @@ const GLOSSARY = [
   ['traceroute', 'A tool that finds every router on a path by sending probes with TTL 1, 2, 3 and reading the Time Exceeded answers.', 'net03'],
   ['sequence number', 'The number of the first data byte in a TCP segment. TCP counts every byte it sends.', 'net04'],
   ['acknowledgment number', 'The next byte a TCP receiver expects; it confirms every byte before it.', 'net04'],
-  ['ISN', 'Initial sequence number: the random number a TCP side starts counting from (RFC 6528).', 'net04'],
+  ['ISN', 'Initial sequence number: the random number a TCP side starts counting from (RFC 9293).', 'net04'],
   ['TCP flags', 'The 8 control bits of the TCP header: CWR, ECE, URG, ACK, PSH, RST, SYN, FIN.', 'net04'],
   ['MSS', 'Maximum segment size: the largest data part a side can take in one TCP segment, usually 1460 bytes.', 'net04'],
   ['window scale', 'A TCP option that multiplies the 16-bit window by a power of 2, for windows larger than 64 KiB.', 'net04'],
@@ -25049,6 +25081,12 @@ function renderHelp() {
     <li>The buttons under the title of a chapter jump to its interactive parts.</li>
     <li>A <b>▶ See it move</b> animation plays once when you reach it. Use <b>Pause</b>, <b>Back</b> and <b>Next</b> to go at your own speed. If your device asks for less motion, it does not start by itself, and the steps change without moving.</li>
     <li>A <b>👆 Warm-up</b> comes before the exercises and needs no typing: sort things into groups, put steps in order, or tap the missing words. A wrong tap gives a hint, and <b>Show me</b> does the next step for you. Animations and warm-ups are in every chapter; the projects have neither, because there you build on your own.</li>
+  </ul>
+
+  <h2>Sources</h2>
+  <ul>
+    <li>Every chapter ends with links to the official documentation and standards behind it: <b>MDN</b> explains, the standards of <b>WHATWG</b>, <b>W3C</b> and <b>ECMAScript</b> give the exact rules, and the <b>RFCs</b> are the documents that define the internet. Each RFC in a text is a link too.</li>
+    <li>These pages open in a new tab and need the internet. Some are long and written for experts: you do not need them to follow the course.</li>
   </ul>
 
   <h2>Playgrounds and previews</h2>
