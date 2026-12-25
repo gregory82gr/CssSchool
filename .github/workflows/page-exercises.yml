@@ -55,5 +55,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Searches find the right place, and every result exists
         run: node tools/check-search.cjs
-      - name: Every chapter has its goals and sources, and every RFC is a link
+      - name: Goals, sources, RFC links and the tests of the levels
         run: node tools/check-study.cjs

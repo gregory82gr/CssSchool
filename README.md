@@ -41,6 +41,10 @@ The files `guided/level-1.js` to `guided/level-6.js` hold one animation and one 
 
 `study/goals.js` holds, for every chapter and project, what the student can do afterwards and which chapters to know first. `renderGoals()` shows them at the top of the chapter, and the page “For teachers” (`#teachers`) all together, to copy or print. Every goal starts with a verb that can be seen and tested. A new chapter needs an entry; `tools/check-study.cjs` finds a missing one, and a prerequisite that comes later in the course.
 
+## Tests
+
+`study/tests.js` holds one review test per level, about 20 questions each (“What does this code print?”). The format is described at the top of the file: the right answer stands first, and the page mixes them. `tools/check-study.cjs` runs the code of every question marked `prints` and compares the output with the right answer, and goes through a whole test as a student would.
+
 ## Sources
 
 `study/sources.js` lists the official pages behind every chapter (MDN, WHATWG, W3C, ECMAScript, Node.js, RFCs…), shown at its end by `renderSources()`. A new chapter needs an entry there; the chapters of Level 6 keep their sources in their own `aifacts` block. `linkRFCs()` turns every “RFC 9293” in a text into a link. `node tools/check-study.cjs` checks in Chromium that no chapter is without sources and that no RFC is left without a link. GitHub Actions runs it too.

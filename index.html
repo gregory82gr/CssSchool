@@ -1129,6 +1129,10 @@ h2, h3 { font-weight: 600; }
 .ai-fact { padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); } .ai-fact .pill { margin-right: 0.4rem; }
 .ai-src, .sources { font-size: 0.92rem; } .ai-src h2, .sources h2 { font-size: 1.05rem; } .ai-src a, .sources a { overflow-wrap: anywhere; } .sources li { margin: 0.35rem 0; }
 .rfc { white-space: nowrap; }
+.level-card h2 { margin: 0.2rem 0 0.4rem; font-size: 1.25rem; } fieldset.q { min-width: 0; } fieldset.q legend { float: left; width: 100%; padding: 0; } fieldset.q legend + * { clear: both; } .tst-opts { display: grid; gap: 0.4rem; } .tst-opts label { display: flex; gap: 0.6rem; align-items: flex-start; min-height: 44px; padding: 0.55rem 0.8rem; border: 1px solid var(--m3-outline-variant); border-radius: 12px; cursor: pointer; } .tst-opts label:hover { border-color: var(--accent); } .tst-opts label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); } .tst-opts label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; } .tst-opts input { width: 1.15rem; height: 1.15rem; margin: 0.2rem 0 0; flex: none; accent-color: var(--accent); } .tst-opts span { min-width: 0; overflow-wrap: anywhere; }
+.tst-ans { list-style: none; margin: 0.6rem 0; padding: 0; display: grid; gap: 0.4rem; } .tst-ans li { padding: 0.5rem 0.8rem; border: 1px solid var(--good); border-radius: 12px; background: var(--good-soft); overflow-wrap: anywhere; } .tst-ans .wrong { border-color: var(--warn); background: var(--warn-soft); } .tst-from { display: block; margin-top: 0.3rem; }
+.tst-res { margin: 1.2rem 0 2rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); } .tst-res h2 { margin-top: 0; } .tst-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; } .tst-msg:empty { margin: 0; }
+.link-btn { min-width: 28px; min-height: 28px; padding: 0 0.3rem; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .goals { margin: 1rem 0 1.6rem; padding: 0.9rem 1.1rem; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); font-size: 0.95rem; } .goals h2 { margin: 0 0 0.4rem; font-size: 1.05rem; } .goals ul { margin: 0; padding-left: 1.2rem; } .goals li { margin: 0.2rem 0; } .goals p { margin: 0.7rem 0 0; } .goals .meta { margin: 0.7rem 0 0; }
 .syl { margin: 0.8rem 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); } .syl > summary { padding: 0.8rem 1rem; min-height: 44px; cursor: pointer; font-weight: 700; } .syl > div { padding: 0 1rem 1rem; } .syl h3 { margin: 1.3rem 0 0.2rem; font-size: 1.02rem; } .syl h4 { margin: 1rem 0 0.2rem; font-size: 0.98rem; } .syl h4 small { font-weight: 400; color: var(--muted); } .syl ul { margin: 0.2rem 0; } .syl p { margin: 0.2rem 0; }
 .syl-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.8rem 0; }
@@ -1262,6 +1266,7 @@ h2, h3 { font-weight: 600; }
 <script src="guided/level-6.js"></script>
 <script src="study/goals.js"></script>
 <script src="study/sources.js"></script>
+<script src="study/tests.js"></script>
 <a class="sr-only" href="#main">Skip to content</a>
 
 <header class="topbar">
@@ -1456,6 +1461,7 @@ const EXTRA = [
   { id: 'help', title: 'Help', icon: '❓', short: 'Help' },
   { id: 'about', title: 'About', icon: 'ℹ️', short: 'About' },
   { id: 'node-setup', title: 'Set up your computer', icon: '💻', short: 'Node', rail: false },
+  { id: 'tests', title: 'Tests', icon: '📝', short: 'Tests', rail: false },
   { id: 'teachers', title: 'For teachers', icon: '🎓', short: 'Teachers', rail: false },
 ];
 
@@ -1468,6 +1474,7 @@ const ICON_PATHS = {
   help: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8a4 4 0 0 1 8 0c0 .88-.36 1.68-.93 2.25z',
   about: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
   'node-setup': 'M20 4H4c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.89-2-2-2zm0 14H4V8h16v10zm-2-1h-6v-2h6v2zM7.5 17l-1.41-1.41L8.67 13l-2.59-2.59L7.5 9l4 4-4 4z',
+  tests: 'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM17.99 9l-1.41-1.42-6.59 6.59-2.58-2.57-1.42 1.41 4 3.99z',
   teachers: 'M20 3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h4l-1.5 3h2.2l1.5-3h3.6l1.5 3h2.2L16 18h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 13H4V5h16v11zM6 7.5h12v1.8H6zm0 4h8v1.8H6z',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON_PATHS[name]}"/></svg>`;
@@ -21149,7 +21156,7 @@ function renderSidebar(active) {
   let html = `<a class="nav-link ${active === 'overview' ? 'active' : ''}" href="#overview"><span class="num">${icon('overview')}</span><span class="label">Overview</span></a>`;
   COURSE.forEach((lv) => {
     const pr = levelProgress(lv);
-    const open = activeItem ? activeItem.level.id === lv.id : lv.id === 'L1';
+    const open = activeItem ? activeItem.level.id === lv.id : active.startsWith('test-') ? active === 'test-' + lv.id.slice(1) : lv.id === 'L1';
     html += `<details class="nav-level" ${open ? 'open' : ''}><summary>${esc(lv.name)}<span class="count">${pr.done}/${pr.total}</span></summary>`;
     lv.parts.forEach((pt) => {
       html += `<div class="nav-part">${esc(pt.name)}</div>`;
@@ -21160,6 +21167,8 @@ function renderSidebar(active) {
           <span class="num">${it.n}</span><span class="label">${esc(it.project ? it.title.replace(/^Project \d · /, '') : it.title)}</span>${st}</a>`;
       });
     });
+    const n = lv.id.slice(1), best = testBest(lv.id);
+    html += `<a class="nav-link ${active === 'test-' + n ? 'active' : ''}" href="#test-${n}" ${active === 'test-' + n ? 'aria-current="page"' : ''}><span class="num">✎</span><span class="label">Test of Level ${n}</span>${best ? `<span class="state">${best}</span>` : ''}</a>`;
     html += '</details>';
   });
   html += '<div class="nav-section">More</div>';
@@ -21294,7 +21303,7 @@ function renderOverview() {
       <h3>${esc(lv.name.split('· ')[1])}</h3>
       <p>${esc(lv.goal)}</p>
       <div class="bar" role="progressbar" aria-valuenow="${pr.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(lv.name)} progress"><span style="width:${pr.pct}%"></span></div>
-      <div class="bar-label">${pr.done} of ${pr.total} done · about ${levelHours(lv)} hours</div>
+      <div class="bar-label">${pr.done} of ${pr.total} done · about ${levelHours(lv)} hours${testBest(lv.id) ? ` · test ${testBest(lv.id)}` : ''}</div>
       <a class="btn ghost" href="#${first.id}">Start ${esc(lv.name.split(' · ')[0])}</a>
     </div>`;
   }).join('');
@@ -21316,13 +21325,13 @@ function renderOverview() {
   <div class="levels">${levels}</div>
 
   <h2 id="know-basics">Already know the basics?</h2>
-  <p>The whole course takes about ${hours} hours, but you do not need all of it. Nothing is locked: open any chapter, in any order. To find out quickly whether you know a chapter, press <b>✅ Quiz</b> under its title, then try its last exercise. If both go well, mark it as done and move on.</p>
+  <p>The whole course takes about ${hours} hours, but you do not need all of it. Nothing is locked: open any chapter, in any order. Not sure where to start? Take the <a href="#tests">test of a level</a>: about 20 minutes, and at the end you see which chapters to read and which to skip. For a single chapter, press <b>✅ Quiz</b> under its title, then try its last exercise. If both go well, mark it as done and move on.</p>
   <div class="table-wrap"><table>
     <thead><tr><th scope="col">You already know…</th><th scope="col">Start at</th><th scope="col">Check yourself first</th></tr></thead>
     <tbody>
-      <tr><td>Some HTML and CSS</td><td><a href="#js01">Chapter ${num('js01')}, JavaScript first steps</a>, then <a href="#ch12">Level 2</a></td><td><a href="#p1">Project 1</a>, the end of Level 1</td></tr>
-      <tr><td>HTML, CSS and layout, but little JavaScript</td><td><a href="#js01">Chapter ${num('js01')}</a>, then <a href="#js06">chapter ${num('js06')}</a></td><td>The quiz of <a href="#ch26">chapter ${num('ch26')}</a></td></tr>
-      <tr><td>JavaScript for pages</td><td><a href="#js21">Chapter ${num('js21')}, JavaScript in depth</a></td><td>The quiz of <a href="#js23">chapter ${num('js23')}, closures</a></td></tr>
+      <tr><td>Some HTML and CSS</td><td><a href="#js01">Chapter ${num('js01')}, JavaScript first steps</a>, then <a href="#ch12">Level 2</a></td><td>The <a href="#test-1">test of Level 1</a></td></tr>
+      <tr><td>HTML, CSS and layout, but little JavaScript</td><td><a href="#js01">Chapter ${num('js01')}</a>, then <a href="#js06">chapter ${num('js06')}</a></td><td>The <a href="#test-2">test of Level 2</a></td></tr>
+      <tr><td>JavaScript for pages</td><td><a href="#js21">Chapter ${num('js21')}, JavaScript in depth</a></td><td>The <a href="#test-3">test of Level 3</a></td></tr>
       <tr><td>Front-end work</td><td><a href="#ts01">TypeScript</a> or <a href="#nd01">Node.js</a></td><td><a href="#p3">Project 3</a>, the Kaiki landing page</td></tr>
       <tr><td>How to build web apps</td><td><a href="#net01">Level 5</a> or <a href="#ai01">Level 6</a></td><td>Nothing: read them in any order</td></tr>
     </tbody>
@@ -21452,6 +21461,7 @@ function renderChapter(it) {
   <div class="chapter-foot">
     <button class="btn ${done ? 'done' : ''}" id="doneBtn" aria-pressed="${done}">${done ? '✓ Marked as done' : 'Mark this chapter as done'}</button>
   </div>
+  ${!next || next.level.id !== it.level.id ? `<a class="card next-card" href="#test-${it.level.id.slice(1)}"><div class="eyebrow">The end of ${esc(it.level.name.split(' · ')[0])}</div><b>Test yourself: what do you remember?</b></a>` : ''}
   ${next ? `<a class="card next-card" href="#${next.id}"><div class="eyebrow">Next${next.ready ? '' : ' · coming soon'}</div><b>${next.project ? '' : `Chapter ${next.n}, `}${esc(next.title)}</b></a>` : `<a class="card next-card" href="#overview"><div class="eyebrow">🎓 The end of the course</div><b>Back to the overview: see your progress</b></a>`}
   <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
 }
@@ -25081,6 +25091,104 @@ function mountGlossary(page) {
   }));
 }
 
+/* ---------- Review tests, one per level (questions in study/tests.js) ----------
+   state.tests[level] = { given: { question: answer }, n: questions, done, best }.
+   An answer is the place in q.o (0 is the right one), or -1 for “I do not know”. */
+const testOf = (id) => (window.TESTS || {})[id] || [];
+function testBest(id) {
+  const t = (state.tests || {})[id];
+  return t && t.best !== undefined ? `${t.best}/${t.n}` : '';
+}
+function testState(id) {
+  const all = state.tests || (state.tests = {}), n = testOf(id).length;
+  if (!all[id] || all[id].n !== n) all[id] = { given: {}, n }; // new questions: the old answers do not fit
+  return all[id];
+}
+function renderTests() {
+  return `
+  <div class="eyebrow">More</div>
+  <h1>Tests</h1>
+  <p class="sub">One test for every level: to look back at what you have learned, or to find out where to start.</p>
+  <p>The questions show code or a situation and ask what happens. You need no computer besides this page, and nothing to type. A test takes about 20 minutes. At the end you see your result, a reason for every answer, and the chapters that are worth reading (again).</p>
+  <ul>
+    <li><b>You are new here and know something already?</b> Take the test of the level that you think you know. From 80% you can go on to the next one.</li>
+    <li><b>You have finished a level?</b> Take its test a few days later. What you can still answer then, you have really learned.</li>
+  </ul>
+  <div class="levels">${COURSE.map((lv) => { const n = lv.id.slice(1), best = testBest(lv.id), t = (state.tests || {})[lv.id], open = t && !t.done && Object.keys(t.given).length; return `<div class="card level-card">
+      <div class="eyebrow">Level ${n}</div><h2>${esc(lv.name.split('· ')[1])}</h2>
+      <p>${testOf(lv.id).length} questions${best ? ` · your best result: <b>${best}</b>` : ''}</p>
+      <a class="btn ghost" href="#test-${n}">${open ? 'Go on with' : t && t.done ? 'See' : 'Start'} the test of Level ${n}</a></div>`; }).join('')}</div>
+  <p>The results are saved only in this browser. They are for you: anybody can look up the answers, so they are not a certificate.</p>
+  <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
+}
+function renderTest(lv) {
+  const n = lv.id.slice(1), list = testOf(lv.id), t = testState(lv.id);
+  const code = (q) => (q.code ? `<pre class="code"><code>${hl(q.code, q.lang)}</code></pre>` : '');
+  const head = `<div class="eyebrow">${esc(lv.name)}</div><h1>Test of Level ${n}</h1>`;
+  const foot = '<footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>';
+  if (!t.done) {
+    return `${head}
+    <p class="sub">${list.length} questions, about 20 minutes. The answers come at the end.</p>
+    <p>If you do not know an answer, choose “I do not know”: a lucky guess hides a chapter that you should read. Your answers are saved while you work.</p>
+    <form class="tst" novalidate>${list.map((q, i) => `<fieldset class="q" data-n="${i}"><legend class="q-text"><span class="qn">${i + 1}.</span>${q.q}</legend>${code(q)}
+      <div class="tst-opts">${[...quizOrder(q.o), -1].map((k) => `<label><input type="radio" name="q${i}" value="${k}" ${t.given[i] === k ? 'checked' : ''}><span>${k < 0 ? 'I do not know' : q.o[k]}</span></label>`).join('')}</div></fieldset>`).join('')}
+      <p class="tst-msg" role="status"></p>
+      <button class="btn" type="submit">Check my answers</button>
+    </form>${foot}`;
+  }
+  const right = list.filter((q, i) => t.given[i] === 0).length, pct = Math.round((right / list.length) * 100);
+  const weak = [...new Set(list.filter((q, i) => t.given[i] !== 0).map((q) => q.from))].sort((a, b) => ITEMS.findIndex((x) => x.id === a) - ITEMS.findIndex((x) => x.id === b));
+  const next = COURSE[COURSE.indexOf(lv) + 1], first = lv.parts[0].items[0];
+  const open = levelItems(lv).filter((i) => !i.project && !state.done[i.id]).length;
+  return `${head}
+  <section class="tst-res" aria-labelledby="tstScore"><h2 id="tstScore" tabindex="-1">${right} of ${list.length} right (${pct}%)</h2>
+    <div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
+    <p>${pct >= 80 ? `<b>You know this level.</b> ${next ? `Go on with <a href="#${next.parts[0].items[0].id}">${esc(next.name)}</a>${weak.length ? ', and read the chapters below when you have time' : ''}.` : 'That was the last one of the course.'}`
+    : pct >= 50 ? `<b>You know a good part of this level.</b> Read the chapters below, do their exercises, and take the test again.`
+    : `<b>This level has a lot for you.</b> Start with <a href="#${first.id}">chapter ${first.n}, ${esc(first.title)}</a>, and take the test again at the end.`}</p>
+    ${weak.length ? `<h3>Worth reading</h3><ul>${weak.map((id) => `<li>${needLink(id)}</li>`).join('')}</ul>` : ''}
+    <p class="tst-bar"><button type="button" class="btn ghost" id="tstAgain">Take the test again</button>${pct >= 80 && open ? ` <button type="button" class="btn ghost" id="tstDone">Mark the chapters of Level ${n} as done</button>` : ''}</p>
+    <p class="tst-msg" role="status"></p>
+    <p>${list.length} questions cannot cover a whole level. The best proof is still a <a href="#${levelItems(lv).findLast((i) => i.project).id}">project</a>.</p>
+  </section>
+  <h2>Your answers</h2>
+  ${list.map((q, i) => { const g = t.given[i] ?? -1; return `<div class="q"><p class="q-text"><span class="qn">${i + 1}.</span>${q.q}</p>${code(q)}
+    <ul class="tst-ans">${q.o.map((o, k) => (k === 0 || k === g ? `<li class="${k ? 'wrong' : 'right'}"><b>${k ? '✗ Your answer:' : g === 0 ? '✓ Your answer is right:' : '✓ The right answer:'}</b> ${o}</li>` : '')).join('')}</ul>
+    <div class="q-why">${g < 0 ? '<b>You did not know this one.</b> ' : ''}${q.why} <span class="tst-from">Chapter ${needLink(q.from)}</span></div></div>`; }).join('')}
+  ${foot}`;
+}
+function mountTest(page, lv) {
+  const t = testState(lv.id), msg = $('.tst-msg', page), form = $('.tst', page);
+  const again = () => { page.innerHTML = renderTest(lv); finishPage(page); mountTest(page, lv); renderSidebar('test-' + lv.id.slice(1)); window.scrollTo(0, 0); };
+  if (form) {
+    let asked = false;
+    form.addEventListener('change', (e) => { t.given[e.target.name.slice(1)] = +e.target.value; save(); asked = false; msg.textContent = ''; });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const open = testOf(lv.id).map((q, i) => i).filter((i) => t.given[i] === undefined);
+      if (open.length && !asked) {
+        asked = true;
+        msg.innerHTML = `${open.length === 1 ? 'One question is' : `${open.length} questions are`} still open: ${open.map((i) => `<button type="button" class="link-btn" data-q="${i}">${i + 1}</button>`).join(' ')}. Answer ${open.length === 1 ? 'it' : 'them'}, or press the button again to count ${open.length === 1 ? 'it' : 'them'} as “I do not know”.`;
+        msg.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => $(`input[name="q${b.dataset.q}"]`, form).focus()));
+        return;
+      }
+      const right = testOf(lv.id).filter((q, i) => t.given[i] === 0).length;
+      t.done = true; t.best = Math.max(t.best ?? 0, right); save();
+      again(); $('#tstScore').focus({ preventScroll: true });
+    });
+    return;
+  }
+  $('#tstAgain', page).addEventListener('click', () => { t.given = {}; t.done = false; save(); again(); $('#main').focus({ preventScroll: true }); });
+  const mark = $('#tstDone', page);
+  if (mark) mark.addEventListener('click', () => {
+    const now = Date.now(), ids = levelItems(lv).filter((i) => !i.project && !state.done[i.id]).map((i) => i.id);
+    ids.forEach((id) => { state.done[id] = now; }); save(); renderSidebar('test-' + lv.id.slice(1));
+    msg.innerHTML = `${ids.length} chapters are marked as done. The project stays open. <button type="button" class="link-btn">Undo</button>`;
+    mark.hidden = true;
+    $('.link-btn', msg).addEventListener('click', () => { ids.forEach((id) => { delete state.done[id]; }); save(); renderSidebar('test-' + lv.id.slice(1)); msg.textContent = 'The marks are removed.'; mark.hidden = false; mark.focus(); });
+  });
+}
+
 /* The page for teachers: the goals of the whole course, ready for a syllabus. Everything is worked out
    from COURSE, CHAPTERS, GOALS and SOURCES, so a new chapter needs no change here. */
 const levelItems = (lv) => ITEMS.filter((i) => i.level.id === lv.id);
@@ -25117,6 +25225,7 @@ function renderTeachers() {
   <ul>
     <li><b>Take what fits.</b> Levels 1 and 2 together are a first course in web pages, Level 3 a second one, and Level 4 a course on the server side. Level 5 also works as practice next to a lecture on computer networks: it can be read at any time, and only its exercises need the JavaScript and Node.js of Levels 3 and 4. The last column of the table and the line “Know first” of every chapter show what your students need before.</li>
     <li><b>In class or at home.</b> Every chapter has an animation for the explanation, a short warm-up, exercises and a quiz with reasons. The projects take several hours, and suit a week of homework or a small team.</li>
+    <li><b>At the start and at the end.</b> Every level has a <a href="#tests">test</a> with about 20 questions that ask for thinking: what does this code print, and why? Use it to find out what a new class knows already, or as revision. The questions work well for a discussion in class, too.</li>
     <li><b>Link to a chapter.</b> Every chapter has its own address, for example <code>#net04</code>. Copy it from the address bar.</li>
     <li><b>Sources.</b> Every chapter ends with the official documentation and standards behind it.</li>
     <li><b>Devices.</b> Levels 1 to 3 need only a browser. The exercises of Levels 4 to 6 that are marked 💻 need a computer with <a href="#node-setup">Node.js</a>. There is no account, and an AI account is not needed either.</li>
@@ -25124,7 +25233,7 @@ function renderTeachers() {
 
   <h2>What it is not</h2>
   <ul>
-    <li><b>Not an exam.</b> Hints, solutions and answers are open to everyone, and progress is kept only in the student’s own browser: you cannot see it, and a student can change it. Use the exercises and quizzes for practice, and the projects as a base for work that you grade yourself.</li>
+    <li><b>Not an exam.</b> Hints, solutions and the answers of the tests are open to everyone who looks for them, and progress is kept only in the student’s own browser: you cannot see it, and a student can change it. Use the exercises and quizzes for practice, and the projects as a base for work that you grade yourself.</li>
     <li><b>Not a complete degree course.</b> Databases, sign-in systems and frameworks such as React are not taught.</li>
   </ul>
 
@@ -25208,6 +25317,14 @@ function renderHelp() {
     <li>Exercises you solved are marked ✓ and remembered.</li>
   </ul>
 
+  <h2>Tests</h2>
+  <ul>
+    <li>Every level has a <a href="#tests">test</a> with about 20 questions: what does this code print, how wide is this box, what happens now? Take it at the end of a level, or before it, to see whether you can skip it.</li>
+    <li>You see the right answers only at the end. For every question that went wrong, there is a reason and a link to its chapter. Your answers are saved while you work, so you can stop and go on later.</li>
+    <li>If you do not know an answer, say so: a lucky guess hides a chapter that you should read.</li>
+    <li>Your best result is saved in this browser. It is for you, not a certificate.</li>
+  </ul>
+
   <h2>Node.js exercises (Levels 4 and 5)</h2>
   <ul>
     <li>Exercises marked <b>💻 On your computer</b> are done in a folder you download, with Node.js installed on your computer. The <a href="#node-setup">Set up your computer</a> page shows how, for Windows, macOS and Linux.</li>
@@ -25231,7 +25348,7 @@ function renderHelp() {
   <p>The <a href="#lab">Responsive Lab</a> is a free workbench for HTML, CSS and JavaScript. It shows your code at three widths at once, checks for sideways scrolling, small text and small tap targets, and saves your work in this browser. You can download the result as an <code>.html</code> file.</p>
 
   <h2>Your progress</h2>
-  <p>Chapters you marked as done, solved exercises, your Lab code, your theme and anything your own scripts save with <code>localStorage</code> are kept <b>in this browser only</b>. Nothing is sent anywhere and there is no account. Another browser or device starts fresh, and clearing your browser data removes it.</p>
+  <p>Chapters you marked as done, solved exercises, your test results, your Lab code, your theme and anything your own scripts save with <code>localStorage</code> are kept <b>in this browser only</b>. Nothing is sent anywhere and there is no account. Another browser or device starts fresh, and clearing your browser data removes it.</p>
   <p><button type="button" class="btn ghost" id="resetProgress">Reset all my progress</button> <span class="reset-msg" role="status"></span></p>
 
   <h2>Something does not work?</h2>
@@ -25249,7 +25366,7 @@ function mountHelp(page) {
   let armed = false;
   btn.addEventListener('click', () => {
     if (!armed) { armed = true; btn.textContent = 'Click again to delete all progress'; $('.reset-msg', page).textContent = 'This cannot be undone.'; return; }
-    ['done', 'ex', 'warm', 'lab'].forEach((k) => delete state[k]);
+    ['done', 'ex', 'warm', 'tests', 'lab'].forEach((k) => delete state[k]);
     /* what the learner's own scripts saved in previews */
     Object.keys(localStorage).filter((k) => k.startsWith('cs-play:')).forEach((k) => localStorage.removeItem(k));
     state.done = {};
@@ -25348,6 +25465,13 @@ function renderSoon(title, extra) {
 /* ============================================================
    7. Router: the part after # in the address picks the page
    ============================================================ */
+/* What every page needs once it is drawn */
+function finishPage(page) {
+  // Code boxes can scroll sideways: let keyboard users reach them
+  page.querySelectorAll('pre').forEach((pre) => { if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0; });
+  // Wide tables that scroll sideways on a phone: let keyboard users reach them too
+  page.querySelectorAll('.table-wrap').forEach((t) => { if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Table, scrolls sideways'); } });
+}
 function route() {
   const id = (location.hash || '#overview').slice(1) || 'overview';
   const page = $('#page');
@@ -25373,9 +25497,14 @@ function route() {
   } else if (it) {
     page.innerHTML = renderSoon(`${it.project ? '' : `${it.n}. `}${it.title}`, `${esc(it.level.name)} · ${esc(it.part)}`);
     title = it.title;
+  } else if (/^test-[1-6]$/.test(id) && testOf('L' + id.slice(5)).length) {
+    const lv = COURSE.find((l) => l.id === 'L' + id.slice(5));
+    page.innerHTML = renderTest(lv);
+    mountTest(page, lv);
+    title = `Test of Level ${id.slice(5)}`;
   } else if (EXTRA.find((x) => x.id === id)) {
     const x = EXTRA.find((e) => e.id === id);
-    const pages = { lab: [renderLab, mountLab], glossary: [renderGlossary, mountGlossary], help: [renderHelp, mountHelp], about: [renderAbout, null], 'node-setup': [renderNodeSetup, null], teachers: [renderTeachers, mountTeachers] };
+    const pages = { lab: [renderLab, mountLab], glossary: [renderGlossary, mountGlossary], help: [renderHelp, mountHelp], about: [renderAbout, null], 'node-setup': [renderNodeSetup, null], teachers: [renderTeachers, mountTeachers], tests: [renderTests, null] };
     page.innerHTML = pages[id][0]();
     if (pages[id][1]) pages[id][1](page);
     title = x.title;
@@ -25383,11 +25512,8 @@ function route() {
     page.innerHTML = renderOverview();
     mountJumps(page);
   }
-  // Code boxes can scroll sideways: let keyboard users reach them
-  page.querySelectorAll('pre').forEach((pre) => { if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0; });
-  // Wide tables that scroll sideways on a phone: let keyboard users reach them too
-  page.querySelectorAll('.table-wrap').forEach((t) => { if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Table, scrolls sideways'); } });
-  renderSidebar(it || EXTRA.find((x) => x.id === id) ? id : 'overview');
+  finishPage(page);
+  renderSidebar(it || /^test-[1-6]$/.test(id) || EXTRA.find((x) => x.id === id) ? id : 'overview');
   document.title = `${title} · Web School`;
   window.scrollTo(0, 0);
   $('#main').focus({ preventScroll: true });
