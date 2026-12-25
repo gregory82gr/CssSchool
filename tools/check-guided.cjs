@@ -25,8 +25,7 @@ const bad = (id, text) => { problems.push(`${id}: ${text}`); };
 function content(id) {
   const out = [], g = GUIDED[id], ch = CHAPTERS[id];
   if (!ch) return ['there is no such chapter'];
-  const m = g.motion;
-  if (m) {
+  for (const m of [].concat(g.motion || [])) {
     if (!ch.blocks.some((b) => (m.before[0] === '@' ? b.type === m.before.slice(1) : b.type === 'h' && b.text === m.before))) out.push(`motion.before does not exist: ${m.before}`);
     const stage = document.createElement('div');
     stage.innerHTML = m.html;
@@ -89,8 +88,7 @@ function content(id) {
         await page.waitForSelector(`.page h1`);
         if (width === 360) (await page.evaluate(content, id)).forEach((t) => bad(id, t));
 
-        const mv = page.locator('.mv');
-        if (await mv.count()) {
+        for (const mv of await page.locator('.mv').all()) {
           const look = () => mv.locator('.mv-stage').evaluate((s) => s.innerHTML.replace(/ (class|style)=""/g, ''));
           // Nothing may stick out of the stage, except what a step makes invisible
           const wide = () => mv.locator('.mv-stage').evaluate((s) => { const r = s.getBoundingClientRect(); return [...s.querySelectorAll('div, span, b')].filter((x) => { const q = x.getBoundingClientRect(); return q.width && getComputedStyle(x).opacity !== '0' && (q.right > r.right + 1 || q.left < r.left - 1); }).map((x) => x.className); });

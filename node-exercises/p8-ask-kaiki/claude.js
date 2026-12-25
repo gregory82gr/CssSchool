@@ -3,7 +3,7 @@
 //   askClaude({ system, message, schema }, { apiKey, url, model, timeout, wait })
 //
 // 1. No apiKey: throw an error whose message contains "API key". Send nothing.
-// 2. POST to url + '/v1/messages', with the three headers of chapter 96. The body has
+// 2. POST to url + '/v1/messages', with the three headers of chapter 103. The body has
 //    model, max_tokens (2000), system, messages (one user message) and
 //    output_config: { effort: 'low', format: { type: 'json_schema', schema } }
 // 3. Give up after `timeout` ms: AbortSignal.timeout(timeout)
