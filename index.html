@@ -317,8 +317,40 @@ pre.code {
 .hero { padding: 0.5rem 0 0.5rem; }
 .hero .sub { max-width: 38rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; }
+.page:has(> .home-hero) { max-width: 62rem; }
+.page:has(> .home-hero) > p { max-width: 46rem; }
+.home-hero { display: grid; gap: 1.5rem; }
+.home-hero > * { min-width: 0; }
+@media (min-width: 960px) { .home-hero { grid-template-columns: 1fr 1fr; align-items: center; gap: 2rem; } }
+.try { border: 1px solid var(--m3-outline-variant); border-radius: 16px; overflow: hidden; background: var(--panel); box-shadow: var(--elev-2); }
+.try-view { display: block; width: 100%; height: 12.5rem; border: 0; background: #9fd3f5; }
+.try-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.6rem 0.8rem; font-size: 0.9rem; }
+.try-chips .small-btn { padding-inline: 0.7rem; }
+.try-reset { margin-left: auto; }
+.try-code { position: relative; background: var(--code-bg); border-block: 1px solid var(--line); }
+.try-code :is(pre, textarea) {
+  box-sizing: border-box; width: 100%; margin: 0; padding: 0.7rem 1rem; border: 0; border-radius: 0; background: transparent;
+  font: 16px/1.5 var(--mono); letter-spacing: normal; tab-size: 2; white-space: pre; overflow: auto; resize: none;
+}
+.try-code pre { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--text); }
+.try-code textarea { position: relative; display: block; color: transparent; caret-color: var(--text); }
+.try-code textarea::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); color: transparent; }
+.try-mark { position: absolute; left: 0; right: 0; top: calc(0.7rem + var(--n) * 24px); height: 24px; background: var(--accent); opacity: 0; animation: try-mark 1.2s ease-out; }
+@keyframes try-mark { from { opacity: 0.35; } to { opacity: 0; } }
+.try-note { margin: 0; padding: 0.55rem 1rem; font-size: 0.88rem; color: var(--muted); }
+.shots { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 1rem; }
+@media (min-width: 720px) { .shots { grid-template-columns: repeat(3, 1fr); } }
+.shots a { display: flex; flex-direction: column; gap: 0.2rem; height: 100%; padding-bottom: 0.9rem; border-radius: 16px; overflow: hidden; background: var(--panel); box-shadow: var(--elev-1); color: var(--text); text-decoration: none; transition: box-shadow 0.2s; }
+.shots a:hover { box-shadow: var(--elev-2); }
+.shots img { display: block; width: 100%; height: auto; margin-bottom: 0.5rem; }
+.shots span, .shots b { padding: 0 1rem; }
+.shots span:last-child { color: var(--muted); font-size: 0.93rem; }
 .levels { display: grid; gap: 0.9rem; margin: 1rem 0; }
 @media (min-width: 720px) { .levels { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1240px) { .levels { grid-template-columns: repeat(3, 1fr); } }
+.more-levels summary { min-height: 44px; display: list-item; padding: 0.6rem 0; color: var(--accent); font-weight: 600; cursor: pointer; }
+.more-levels ul { margin-top: 0; max-width: 46rem; }
+.more-levels li { margin-bottom: 0.5rem; }
 .level-card { display: flex; flex-direction: column; gap: 0.4rem; }
 .level-card h3 { margin: 0; }
 .level-card p { margin: 0; color: var(--muted); font-size: 0.93rem; flex: 1; }
@@ -21309,7 +21341,8 @@ function renderOverview() {
   }).join('');
 
   return `
-  <section class="hero">
+  <section class="hero home-hero">
+    <div>
     <div class="eyebrow">Free course · HTML, CSS, JavaScript, TypeScript and Node.js</div>
     <h1>Learn to build web pages that work on every screen</h1>
     <p class="sub">Web School teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, one small step at a time, and then Node.js, to build the server your pages talk to. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
@@ -21318,11 +21351,38 @@ function renderOverview() {
       <a class="btn ghost" href="#ch26">Jump to responsive design</a>
       <button type="button" class="btn ghost" data-jump="#know-basics">I know the basics</button>
     </div>
+    </div>
+    <div class="try" role="group" aria-label="Try it: change the CSS and see the result">
+      <iframe class="try-view" sandbox="allow-same-origin" title="Result: a ferry ticket" tabindex="-1"></iframe>
+      <div class="try-chips"><span>Change the</span>
+        <button type="button" class="small-btn" data-prop="background" aria-label="Change the colour">colour</button>
+        <button type="button" class="small-btn" data-prop="border-radius" aria-label="Change the corners">corners</button>
+        <button type="button" class="small-btn" data-prop="rotate" aria-label="Change the angle">angle</button>
+        <button type="button" class="small-btn try-reset" aria-label="Reset the code">↺</button></div>
+      <div class="try-code"><pre aria-hidden="true" tabindex="-1"></pre><textarea rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="CSS code of the ticket"></textarea></div>
+      <p class="try-note" role="status">This is real CSS. Press a button, or type your own values.</p>
+    </div>
   </section>
 
+  <h2>What you will build and explore</h2>
+  <ul class="shots">
+    <li><a href="#p3"><img src="images/home-kaiki.jpg" width="960" height="600" alt="The Kaiki page: the words Ferry tickets in your pocket, next to a small boat on a blue sea"><span class="eyebrow">You build it · Project 3</span><b>A page for Kaiki, a ferry app</b><span>Responsive, with light and dark mode and a live search.</span></a></li>
+    <li><a href="#net05"><img src="images/home-tcp.jpg" width="960" height="600" alt="3D model: a packet travels from a laptop to a server through three routers, each drawn as a stack of layers"><span class="eyebrow">You explore it · Level 5</span><b>The internet in 3D</b><span>Follow every packet between your laptop and a server.</span></a></li>
+    <li><a href="#p8"><img src="images/home-ask.jpg" width="960" height="600" alt="The Ask Kaiki page: a question about the cheapest ferry to Naxos, and the answer with time and price"><span class="eyebrow">You build it · Project 8</span><b>An AI assistant</b><span>It answers questions about ferries, from your own data.</span></a></li>
+  </ul>
+
   <h2>Six levels</h2>
-  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Levels 1 to 3 begin with HTML, move on to CSS, then add JavaScript, and end with a project; Level 3 also teaches TypeScript. Level 4 leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>). Level 5 goes under the hood: how the internet really carries your pages, from layers and IP addresses to TCP packets and encryption, with live 3D models you can turn and step through. Level 6 is about building with AI: how models such as Claude work, how to write a good prompt, how to turn an idea into a spec, how to check the code you get, how to build a feature with an agent such as Claude Code, and how to build an AI assistant into your own app, safely. Its first two chapters need only a little JavaScript for the exercises; the others use what you learn in Levels 1 to 4.</p>
+  <p>Never written HTML? Start at Level 1; otherwise, start where you feel comfortable.</p>
   <div class="levels">${levels}</div>
+  <details class="more-levels">
+    <summary>What is inside each level</summary>
+    <ul>
+      <li><b>Levels 1 to 3</b> begin with HTML, move on to CSS, then add JavaScript, and end with a project. Level 3 also teaches TypeScript.</li>
+      <li><b>Level 4</b> leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>).</li>
+      <li><b>Level 5</b> goes under the hood: how the internet really carries your pages, from layers and IP addresses to TCP packets and encryption, with live 3D models you can turn and step through.</li>
+      <li><b>Level 6</b> is about building with AI: how models such as Claude work, how to write a good prompt, how to turn an idea into a spec, how to check the code you get, how to build a feature with an agent such as Claude Code, and how to build an AI assistant into your own app, safely. Its first two chapters need only a little JavaScript for the exercises; the others use what you learn in Levels 1 to 4.</li>
+    </ul>
+  </details>
 
   <h2 id="know-basics">Already know the basics?</h2>
   <p>The whole course takes about ${hours} hours, but you do not need all of it. Nothing is locked: open any chapter, in any order. Not sure where to start? Take the <a href="#tests">test of a level</a>: about 20 minutes, and at the end you see which chapters to read and which to skip. For a single chapter, press <b>✅ Quiz</b> under its title, then try its last exercise. If both go well, mark it as done and move on.</p>
@@ -21371,6 +21431,47 @@ function renderOverview() {
   <h2>Your progress</h2>
   <p>Your progress is saved in this browser only. Nothing is sent anywhere, and you do not need an account. Mark a chapter as done at the end of it, and a ✓ appears in the menu.</p>
   <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
+}
+
+/* The live example in the first screen of the home page: a ferry ticket and the CSS that draws it.
+   Only the <style> of the preview changes, so every change moves smoothly. */
+const TRY_CSS = '.ticket {\n  background: #0b3954;\n  color: white;\n  border-radius: 8px;\n  rotate: 0deg;\n}';
+const TRY_VALUES = { background: ['#b5402a', '#0f766e', '#6d3fc4', '#0b3954'], 'border-radius': ['32px', '32px 0', '0', '8px'], rotate: ['-4deg', '5deg', '0deg'] };
+const TRY_PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>
+  body { margin: 0; height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; background: #9fd3f5 url("images/sea.svg") center / cover; }
+  .ticket { box-sizing: border-box; width: min(17rem, 84vw); padding: 0.9rem 1.2rem; box-shadow: 0 10px 28px rgb(0 0 0 / 0.35); }
+  p { margin: 0; } .route { font-size: 1.3rem; font-weight: 700; } .row { display: flex; justify-content: space-between; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 2px dashed; }
+  @media (prefers-reduced-motion: no-preference) { .ticket { transition: all 0.45s cubic-bezier(0.3, 1.5, 0.6, 1); } }
+</style><style id="learner"></style></head><body><div class="ticket"><p>⛴ Kaiki ferry ticket</p><p class="route">Piraeus → Naxos</p><p class="row"><span>07:25</span><b>€39</b></p></div></body></html>`;
+function mountHome(page) {
+  const box = $('.try', page), frame = $('iframe', box), ta = $('textarea', box), pre = $('pre', box), note = $('.try-note', box);
+  const paint = () => {
+    pre.innerHTML = highlightCSS(ta.value) + '\n';
+    const style = frame.contentDocument && frame.contentDocument.getElementById('learner');
+    if (style) style.textContent = ta.value;
+  };
+  const changed = () => { paint(); note.textContent = 'You changed real CSS. Most chapters have a playground like this one.'; };
+  const sync = () => { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; };
+  frame.addEventListener('load', paint);
+  frame.srcdoc = TRY_PAGE;
+  ta.value = TRY_CSS;
+  ta.addEventListener('input', () => { changed(); sync(); });
+  ta.addEventListener('scroll', sync);
+  box.querySelectorAll('[data-prop]').forEach((b) => b.addEventListener('click', () => {
+    const prop = b.dataset.prop, values = TRY_VALUES[prop];
+    const line = new RegExp('(^|[\\s;{])(' + prop + '\\s*:\\s*)([^;}\\n]*)');
+    const now = ta.value.match(line);
+    const value = values[(values.indexOf(now ? now[3].trim() : '') + 1) % values.length];
+    if (now) ta.value = ta.value.replace(line, (m, a, p) => a + p + value);
+    else if (/\.ticket\s*\{[^}]*\}/.test(ta.value)) ta.value = ta.value.replace(/(\.ticket\s*\{[^}]*?);?\s*\}/, (m, a) => `${a}${/\{\s*$/.test(a) ? '' : ';'}\n  ${prop}: ${value};\n}`);
+    else ta.value = TRY_CSS.replace(line, (m, a, p) => a + p + value);
+    changed();
+    /* show which line the button changed */
+    const n = ta.value.slice(0, ta.value.search(line) + 1).split('\n').length - 1;
+    pre.insertAdjacentHTML('beforeend', `<span class="try-mark" style="--n:${n}"></span>`);
+  }));
+  $('.try-reset', box).addEventListener('click', () => { ta.value = TRY_CSS; paint(); note.textContent = 'Back to the first version.'; });
+  paint();
 }
 
 function renderBlock(b) {
@@ -25510,6 +25611,7 @@ function route() {
     title = x.title;
   } else {
     page.innerHTML = renderOverview();
+    mountHome(page);
     mountJumps(page);
   }
   finishPage(page);
