@@ -1,4 +1,4 @@
-# 74 · Fix it: ferry routes as JSON
+# 82 · Fix it: ferry routes as JSON
 
 **server.js** should answer `GET /routes` with the ferry routes as JSON, and `GET /routes?to=Naxos` with only the routes to Naxos. Every other address should get a 404 with `{ "error": "Not found" }`.
 

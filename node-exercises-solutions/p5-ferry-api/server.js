@@ -28,7 +28,7 @@ async function readJson(req) {
   req.setEncoding('utf8'); // never cut a letter in two
   let text = '';
   for await (const chunk of req) text += chunk;
-  return JSON.parse(text || '{}');
+  return JSON.parse(text || '{}') ?? {}; // null is valid JSON too: treat it as an empty body
 }
 
 // Step 5: sends a file from public/, or a 404
@@ -96,7 +96,7 @@ export async function createApp({ dataDir = join(import.meta.dirname, 'data') } 
         const left = seatsLeft(route);
         if (seats > left) return send(res, 409, { error: 'Only ' + left + ' seats are left on this ferry.' });
         const id = bookings.reduce((max, b) => Math.max(max, b.id), 0) + 1;
-        const booking = { id, routeId: route.id, name: body.name.trim(), email: body.email.trim(), seats };
+        const booking = { id, routeId: route.id, name: String(body.name).trim(), email: String(body.email).trim(), seats };
         bookings.push(booking);
         await saveBookings(bookingsFile, bookings);
         return send(res, 201, booking, { Location: '/api/bookings/' + id });
@@ -118,7 +118,7 @@ export async function createApp({ dataDir = join(import.meta.dirname, 'data') } 
           const seats = Number(updated.seats);
           const left = seatsLeft(routes.find((r) => r.id === booking.routeId)) + booking.seats;
           if (seats > left) return send(res, 409, { error: 'Only ' + left + ' seats are left on this ferry.' });
-          Object.assign(booking, { name: updated.name.trim(), email: updated.email.trim(), seats });
+          Object.assign(booking, { name: String(updated.name).trim(), email: String(updated.email).trim(), seats });
           await saveBookings(bookingsFile, bookings);
           return send(res, 200, booking);
         }

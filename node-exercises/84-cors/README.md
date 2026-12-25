@@ -1,4 +1,4 @@
-# 76 · Fix it: let the page call the API
+# 84 · Fix it: let the page call the API
 
 The page of the ferry app runs at `http://localhost:5500` (for example with Live Server), and this API at `http://localhost:3000`. That is another **origin**, so the browser only lets the page read the answers if the API allows it with **CORS** headers. Loading the routes works, but booking fails in the browser with *“blocked by CORS policy”*. There are three bugs:
 

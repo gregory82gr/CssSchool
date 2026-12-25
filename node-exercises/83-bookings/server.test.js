@@ -57,3 +57,8 @@ test('POST with a body that is not JSON answers 400', async () => {
   const res = await post('{ name: Nikos }');
   assert.equal(res.status, 400);
 });
+
+test('POST with null, which is valid JSON, answers 400 and not 500', async () => {
+  const res = await post('null');
+  assert.equal(res.status, 400);
+});

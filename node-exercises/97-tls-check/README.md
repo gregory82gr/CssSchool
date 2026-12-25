@@ -1,4 +1,4 @@
-# 88 · Fix it: a TLS checker that trusts everyone
+# 97 · Fix it: a TLS checker that trusts everyone
 
 **check.js** connects to a server with TLS and reports what it found: is the certificate trusted, for which name, which TLS version and cipher. It is meant for a monitoring page that warns you when a site’s certificate is wrong.
 

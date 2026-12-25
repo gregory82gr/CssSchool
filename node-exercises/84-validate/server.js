@@ -16,13 +16,13 @@ export function createApp() {
       let text = '';
       for await (const chunk of req) text += chunk;
       let body;
-      try { body = JSON.parse(text); } catch { return send(400, { error: 'The body is not valid JSON.' }); }
+      try { body = JSON.parse(text) ?? {}; } catch { return send(400, { error: 'The body is not valid JSON.' }); }
 
       // The server always checks again: the page's checks can be skipped
       const errors = checkBooking(body);
       if (Object.keys(errors).length > 0) return send(400, { error: 'Please check the form.', errors });
 
-      const booking = { id: bookings.length + 1, name: body.name.trim(), email: body.email.trim(), seats: Number(body.seats) };
+      const booking = { id: bookings.length + 1, name: String(body.name).trim(), email: String(body.email).trim(), seats: Number(body.seats) };
       bookings.push(booking);
       return send(201, booking);
     }

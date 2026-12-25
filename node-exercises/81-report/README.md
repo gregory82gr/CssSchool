@@ -1,4 +1,4 @@
-# 73 · Fix it: count the booked seats
+# 81 · Fix it: count the booked seats
 
 The folder **bookings** holds one JSON file per booking, like `{ "name": "Eleni", "seats": 2 }`, and a text file with notes. `summarise(folder)` in **report.js** should read every `.json` file there and add up the seats:
 

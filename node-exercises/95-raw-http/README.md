@@ -1,4 +1,4 @@
-# 86 · Practice: speak HTTP yourself
+# 95 · Practice: speak HTTP yourself
 
 `fetch()` hides a lot. Under it there is only a TCP connection and some lines of text. In **raw.js** you write `rawGet(url)` with **no HTTP library at all**, only `node:net`:
 

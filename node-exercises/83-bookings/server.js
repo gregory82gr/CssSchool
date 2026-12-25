@@ -16,7 +16,7 @@ async function readJson(req) {
   req.setEncoding('utf8'); // never cut a letter in two
   let text = '';
   for await (const chunk of req) text += chunk;
-  return JSON.parse(text);
+  return JSON.parse(text) ?? {}; // null is valid JSON too: treat it as an empty body
 }
 
 // A booking needs a name and 1 to 9 seats

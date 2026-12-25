@@ -1,4 +1,4 @@
-# 89 · Practice: a server that says “nothing changed”
+# 98 · Practice: a server that says “nothing changed”
 
 **server.js** serves the files in a folder, like GitHub Pages does (with the path check of chapter 88). Every visit downloads every file again. Teach it HTTP caching (RFC 9111):
 

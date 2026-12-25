@@ -1,4 +1,4 @@
-# 96 · Practice: call Claude from Node
+# 105 · Practice: call Claude from Node
 
 Write the function that every AI feature needs: it sends a question to the Claude API and gives back the text of the answer, or a clear error.
 

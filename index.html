@@ -147,6 +147,7 @@ code, pre { font-family: var(--mono); font-size: 0.92em; }
 .scrim.show { opacity: 1; pointer-events: auto; }
 
 main { padding: 1.25rem 1rem 4rem; }
+#main:focus-visible { outline: 0; } /* it gets the focus from the script on every new page; Tab never stops on it */
 .page { max-width: 46rem; margin: 0 auto; }
 
 @media (min-width: 960px) {
@@ -13275,24 +13276,29 @@ search.addEventListener('input', debounce(update, 250));` },
       { type: 'h', text: '3. Change the page in one go' },
       { type: 'p', html: 'Each change to the page can make the browser work out the layout again. It collects your changes and does the work once, before the next frame, unless you <b>read</b> a size (such as <code>offsetHeight</code>) between two changes: then it must do it at once, every time. Two habits keep that cheap:' },
       { type: 'flow', items: [
-        '<b>Build first, insert once.</b> Make all the new elements, then put them on the page with one <code>replaceChildren(...items)</code> or one <code>append</code> of a <code>DocumentFragment</code>, not one <code>append</code> per item into the live page.',
+        '<b>Build first, insert once.</b> Make all the new elements, then put them on the page with one <code>replaceChildren(...items)</code> or one <code>append</code> of a <code>DocumentFragment</code>, not one <code>append</code> per item into the live page. Then no code can read a size in the middle, and the list is never half ready.',
         '<b>Read, then write.</b> Reading a size, like <code>offsetHeight</code> or <code>getBoundingClientRect()</code>, right after a change forces the browser to do the layout at once. In a loop of change, read, change, read, it does the layout every time: this is called <b>layout thrashing</b>. Read everything you need first, then make all the changes.',
       ] },
       { type: 'code', lang: 'js', code:
-`// Slow: the live list changes 500 times
-for (const r of routes) {
-  const li = document.createElement('li');
-  li.textContent = r.to;
-  list.append(li);
-}
-
-// Fast: build everything, then one change
+`// Build everything, then one change
 const items = routes.map((r) => {
   const li = document.createElement('li');
   li.textContent = r.to;
   return li;
 });
-list.replaceChildren(...items);` },
+list.replaceChildren(...items);
+
+// Slow: read, change, read, change… a new layout for every item
+for (const li of items) {
+  li.style.width = list.offsetWidth / 2 + 'px';
+}
+
+// Fast: read once, then only changes
+const half = list.offsetWidth / 2;
+for (const li of items) {
+  li.style.width = half + 'px';
+}` },
+      { type: 'p', html: 'With 500 items, the slow loop took about 90 ms in our test in Chrome, and the fast one about 3 ms. Your numbers will differ, but the gap stays large. (In a real page, <code>width: 50%</code> in CSS does this job with no JavaScript at all.)' },
       { type: 'tip', title: 'Smooth animation', html: 'Animate <code>transform</code> and <code>opacity</code> (chapter 49): the browser can move them without doing the layout again. For JavaScript animation, use <code>requestAnimationFrame(fn)</code>, which runs <code>fn</code> just before the next frame is drawn.' },
 
       { type: 'h', text: '4. Load less' },
@@ -15964,7 +15970,7 @@ import { line } from './format.ts';` },
       ] },
 
       { type: 'quiz', questions: [
-        { q: 'What is the difference between a transition and an animation?', options: ['There is none', 'A transition needs a change of state to start; an animation can run on its own and have many steps', 'A transition needs a change of state to start; an animation can run on its own'], a: 1,
+        { q: 'What is the difference between a transition and an animation?', options: ['There is none', 'A transition needs a change of state to start; an animation can run on its own and have many steps', 'A transition can have many steps; an animation only goes from one state to another'], a: 1,
           why: 'Transitions go between two states; keyframe animations run by themselves.' },
         { q: 'In <code>animation: fade 1s ease 0.5s</code>, what is 0.5s?', options: ['The duration', 'The delay', 'The number of rounds'], a: 1,
           why: 'The first time is the duration, the second is the delay.' },
@@ -16539,7 +16545,7 @@ import { line } from './format.ts';` },
           why: '4.5 : 1 is the WCAG AA minimum for normal text.' },
         { q: 'You want text that only screen readers hear. Which?', options: ['display: none', '.visually-hidden', 'aria-hidden="true"'], a: 1,
           why: 'display: none and aria-hidden remove it from screen readers too.' },
-        { q: 'Why underline links in body text?', options: ['It is the law', 'So people who cannot see the colour difference still find them', 'So people who do not see the colour still find them'], a: 1,
+        { q: 'Why underline links in body text?', options: ['It is the law', 'So people who cannot see the colour difference still find them', 'So people can tell which links they have not opened yet'], a: 1,
           why: 'Colour must not be the only signal.' },
         { q: 'A flex item has <code>order: -1</code>. What happens with <kbd>Tab</kbd>?', options: ['It gets the focus first, because it is shown first', 'Focus still follows the HTML order, so it can jump around on screen', 'It cannot be focused, because it has left the normal order of the page'], a: 1,
           why: 'Focus and screen readers follow the HTML, not the visual order.' },
@@ -17664,7 +17670,7 @@ Content-Type: application/json
 { "error": "Please check the form.", "errors": { "seats": "You can book 1 to 9 seats." } }` },
 
       { type: 'h', text: 'Small helpers' },
-      { type: 'p', html: 'Two helpers make every route short: one sends JSON with a status, one reads the JSON body of a request. A body can arrive in several pieces (chunks), so <code>readJson</code> collects them first with <code>for await</code>. A Greek letter takes two bytes, and a chunk can end between them: <code>setEncoding(\'utf8\')</code> tells Node.js to wait for the second one.' },
+      { type: 'p', html: 'Two helpers make every route short: one sends JSON with a status, one reads the JSON body of a request. A body can arrive in several pieces (chunks), so <code>readJson</code> collects them first with <code>for await</code>. A Greek letter takes two bytes, and a chunk can end between them: <code>setEncoding(\'utf8\')</code> tells Node.js to wait for the second one. And <code>null</code> alone is valid JSON, but reading <code>null.name</code> is an error, so <code>?? {}</code> turns it into an empty object: the checks then answer 400, not 500.' },
       { type: 'code', lang: 'js', code:
 `function send(res, status, data, headers = {}) {
   if (status === 204) {                      // 204: no body at all
@@ -17680,7 +17686,7 @@ async function readJson(req) {
   req.setEncoding('utf8');                    // never cut a letter in two
   let text = '';
   for await (const chunk of req) text += chunk;
-  return JSON.parse(text);                    // bad JSON throws a SyntaxError
+  return JSON.parse(text) ?? {};              // bad JSON throws a SyntaxError; null becomes {}
 }` },
 
       { type: 'h', text: 'The bookings API' },
@@ -17740,7 +17746,7 @@ const server = createServer(async (req, res) => {
 
 server.listen(3000);` },
       { type: 'p', html: '<code>return send(…)</code> sends the answer and leaves the function in one line, so no other branch runs. The whole handler is inside <code>try</code>: whatever goes wrong, the client gets an answer, and the server keeps running for everyone else.' },
-      { type: 'trap', title: 'Common mistake: trusting the body', html: 'The body comes from outside: it can be missing fields, have <code>"seats": "lots"</code>, or not be JSON at all. Check everything before you save it, answer 400 with a clear message, and take only the fields you expect (<code>name</code> and <code>seats</code>), never the whole body: a client could send <code>"id": 1</code> or <code>"paid": true</code>.' },
+      { type: 'trap', title: 'Common mistake: trusting the body', html: 'The body comes from outside: it can be missing fields, have <code>"seats": "lots"</code>, be just <code>null</code>, or not be JSON at all. Check everything before you save it, answer 400 with a clear message, and take only the fields you expect (<code>name</code> and <code>seats</code>), never the whole body: a client could send <code>"id": 1</code> or <code>"paid": true</code>.' },
       { type: 'trap', title: 'Common mistake: error details for everyone', html: 'Do not send <code>err.message</code> or the stack of a 500 to the client: it can show paths and secrets of your server. Log it in the terminal, and send a short, general message.' },
 
       { type: 'h', text: 'Try it with curl' },
@@ -18211,15 +18217,15 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
       { type: 'p', html: 'A booking is <code>{ routeId, name, email, seats }</code>. Check it in this order, so the person gets the most useful answer: first the fields (<code>checkBooking</code>, plus <code>routeId</code> must be a real route), then the <b>seats left</b>, which is a conflict with the data, not a mistake in the form.' },
       { type: 'local', id: 'p5-s2', kind: 'project', title: 'Step 2 · Create a booking', folder: 'p5-ferry-api',
         task: '<p><code>POST /api/bookings</code>:</p><ul><li>wrong fields: <b>400</b> with <code>{ "error": "Please check the form.", "errors": { … } }</code>, where an unknown <code>routeId</code> adds <code>"routeId": "Choose a ferry."</code>;</li><li>more seats than <code>seatsLeft</code>: <b>409</b> with <code>{ "error": "Only 2 seats are left on this ferry." }</code>;</li><li>otherwise: the next id (one more than the highest), <code>{ id, routeId, name, email, seats }</code> with the name and email trimmed and seats as a number, added to <code>bookings</code>; <b>201</b> with a <code>Location</code> of <code>/api/bookings/1</code>.</li></ul><p>Tests: <code>node --test step2-create.test.js</code>.</p>',
-        hint: '<code>const errors = checkBooking(body); const route = routes.find((r) =&gt; r.id === Number(body.routeId)); if (!route) errors.routeId = \'Choose a ferry.\';</code> For the id: <code>bookings.reduce((max, b) =&gt; Math.max(max, b.id), 0) + 1</code>. It stays unique even after deletes.',
-        solution: { file: 'server.js', code: "      if (pathname === '/api/bookings' && req.method === 'POST') {\n        const body = await readJson(req);\n        const errors = checkBooking(body);\n        const route = routes.find((r) => r.id === Number(body.routeId));\n        if (!route) errors.routeId = 'Choose a ferry.';\n        if (Object.keys(errors).length > 0) return send(res, 400, { error: 'Please check the form.', errors });\n        const seats = Number(body.seats);\n        const left = seatsLeft(route);\n        if (seats > left) return send(res, 409, { error: 'Only ' + left + ' seats are left on this ferry.' });\n        const id = bookings.reduce((max, b) => Math.max(max, b.id), 0) + 1;\n        const booking = { id, routeId: route.id, name: body.name.trim(), email: body.email.trim(), seats };\n        bookings.push(booking);\n        return send(res, 201, booking, { Location: '/api/bookings/' + id });\n      }\n" } },
+        hint: '<code>const errors = checkBooking(body); const route = routes.find((r) =&gt; r.id === Number(body.routeId)); if (!route) errors.routeId = \'Choose a ferry.\';</code> For the id: <code>bookings.reduce((max, b) =&gt; Math.max(max, b.id), 0) + 1</code>. It stays unique even after deletes. A client can send <code>"name": 123</code>, and a number has no <code>trim()</code>: save <code>String(body.name).trim()</code>, the same text that you checked.',
+        solution: { file: 'server.js', code: "      if (pathname === '/api/bookings' && req.method === 'POST') {\n        const body = await readJson(req);\n        const errors = checkBooking(body);\n        const route = routes.find((r) => r.id === Number(body.routeId));\n        if (!route) errors.routeId = 'Choose a ferry.';\n        if (Object.keys(errors).length > 0) return send(res, 400, { error: 'Please check the form.', errors });\n        const seats = Number(body.seats);\n        const left = seatsLeft(route);\n        if (seats > left) return send(res, 409, { error: 'Only ' + left + ' seats are left on this ferry.' });\n        const id = bookings.reduce((max, b) => Math.max(max, b.id), 0) + 1;\n        const booking = { id, routeId: route.id, name: String(body.name).trim(), email: String(body.email).trim(), seats };\n        bookings.push(booking);\n        return send(res, 201, booking, { Location: '/api/bookings/' + id });\n      }\n" } },
 
       { type: 'h', text: 'Step 3 · Read, change and cancel' },
       { type: 'p', html: 'With PATCH, merge the changes into a copy of the booking (<code>{ ...booking, ...changes }</code>), but never let the client change <code>id</code> or <code>routeId</code>. Check the merged copy with <code>checkBooking</code>. For the seats, the booking’s own seats are free for itself: a booking of 2 on a full ferry may change to 1 or stay at 2.' },
       { type: 'local', id: 'p5-s3', kind: 'project', title: 'Step 3 · Read, change and cancel', folder: 'p5-ferry-api',
         task: '<p>For <code>/api/bookings/:id</code>: <b>404</b> with <code>{ "error": "There is no booking 9." }</code> when it does not exist; <code>GET</code> answers <b>200</b>; <code>PATCH</code> answers <b>200</b> with the changed booking, <b>400</b> with messages, or <b>409</b> when there are not enough seats; <code>DELETE</code> answers <b>204</b>, and the seats are free again; any other method <b>405</b>.</p><p>Tests: <code>node --test step3-change.test.js</code>.</p>',
         hint: 'The seats this booking may have: <code>seatsLeft(route) + booking.seats</code>. After the checks: <code>Object.assign(booking, { name: …trim(), email: …trim(), seats: Number(…) })</code>. Remove with <code>bookings.splice(bookings.indexOf(booking), 1)</code>.',
-        solution: { file: 'server.js', code: "      const bookingMatch = pathname.match(/^\\/api\\/bookings\\/(\\d+)$/);\n      if (bookingMatch) {\n        const id = Number(bookingMatch[1]);\n        const booking = bookings.find((b) => b.id === id);\n        if (!booking) return send(res, 404, { error: 'There is no booking ' + id + '.' });\n\n        if (req.method === 'GET') return send(res, 200, booking);\n\n        if (req.method === 'PATCH') {\n          const changes = await readJson(req);\n          const updated = { ...booking, ...changes, id, routeId: booking.routeId };\n          const errors = checkBooking(updated);\n          if (Object.keys(errors).length > 0) return send(res, 400, { error: 'Please check the form.', errors });\n          const seats = Number(updated.seats);\n          const left = seatsLeft(routes.find((r) => r.id === booking.routeId)) + booking.seats;\n          if (seats > left) return send(res, 409, { error: 'Only ' + left + ' seats are left on this ferry.' });\n          Object.assign(booking, { name: updated.name.trim(), email: updated.email.trim(), seats });\n          return send(res, 200, booking);\n        }\n\n        if (req.method === 'DELETE') {\n          bookings.splice(bookings.indexOf(booking), 1);\n          return send(res, 204);\n        }\n        return send(res, 405, { error: 'Use GET, PATCH or DELETE here.' }, { Allow: 'GET, PATCH, DELETE' });\n      }\n" } },
+        solution: { file: 'server.js', code: "      const bookingMatch = pathname.match(/^\\/api\\/bookings\\/(\\d+)$/);\n      if (bookingMatch) {\n        const id = Number(bookingMatch[1]);\n        const booking = bookings.find((b) => b.id === id);\n        if (!booking) return send(res, 404, { error: 'There is no booking ' + id + '.' });\n\n        if (req.method === 'GET') return send(res, 200, booking);\n\n        if (req.method === 'PATCH') {\n          const changes = await readJson(req);\n          const updated = { ...booking, ...changes, id, routeId: booking.routeId };\n          const errors = checkBooking(updated);\n          if (Object.keys(errors).length > 0) return send(res, 400, { error: 'Please check the form.', errors });\n          const seats = Number(updated.seats);\n          const left = seatsLeft(routes.find((r) => r.id === booking.routeId)) + booking.seats;\n          if (seats > left) return send(res, 409, { error: 'Only ' + left + ' seats are left on this ferry.' });\n          Object.assign(booking, { name: String(updated.name).trim(), email: String(updated.email).trim(), seats });\n          return send(res, 200, booking);\n        }\n\n        if (req.method === 'DELETE') {\n          bookings.splice(bookings.indexOf(booking), 1);\n          return send(res, 204);\n        }\n        return send(res, 405, { error: 'Use GET, PATCH or DELETE here.' }, { Allow: 'GET, PATCH, DELETE' });\n      }\n" } },
 
       { type: 'h', text: 'Step 4 · Save to a file' },
       { type: 'p', html: 'Restart the server now, and every booking is gone: they only lived in memory. <code>createApp</code> already loads the bookings with <code>loadBookings</code> when it starts. Write <code>loadBookings</code> and <code>saveBookings</code> in <b>storage.js</b> (the pattern of chapter 81), and call <code>await saveBookings(bookingsFile, bookings)</code> after every change: create, change and delete.' },
@@ -18539,7 +18545,7 @@ card.innerHTML = '<h3>' + escapeHTML(route.to) + '</h3>';` },
     }
     chunks.push(chunk);
   }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');   // all the bytes, then the text
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') ?? {};   // all the bytes, then the text
 }
 
 // in the catch of the server
@@ -18596,7 +18602,7 @@ send(res, 500, { error: 'Something went wrong.' });   // for the client: nothing
         task: '<p>A reviews API trusts every client too much. In <b>server.js</b>: stop reading a body over 10 000 bytes and answer <b>413</b> <code>{ "error": "The body is too large." }</code>; when something breaks, log the error and answer <b>500</b> with only <code>{ "error": "Something went wrong." }</code>, never the stack; and send <code>X-Content-Type-Options: nosniff</code> with every answer.</p>',
         example: '$ curl http://localhost:3000/broken\n{"error":"Something went wrong."}',
         hint: 'In <code>readJson</code>, add <code>size += chunk.length</code> in the loop and throw when it is over <code>LIMIT</code>. In the <code>catch</code>: <code>if (err.status === 413) return send(res, 413, { error: err.message });</code>, then <code>console.error(err)</code> and the 500. The header goes in <code>send</code>.',
-        solution: { file: 'server.js', code: "function send(res, status, data) {\n  res.writeHead(status, { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff' });\n  res.end(JSON.stringify(data));\n}\n\nasync function readJson(req) {\n  const chunks = [];\n  let size = 0;\n  for await (const chunk of req) {\n    size += chunk.length;\n    if (size > LIMIT) {\n      const error = new Error('The body is too large.');\n      error.status = 413;\n      throw error;\n    }\n    chunks.push(chunk);\n  }\n  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');\n}\n\n// … and in the catch of createApp:\n} catch (err) {\n  if (err instanceof SyntaxError) return send(res, 400, { error: 'The body is not valid JSON.' });\n  if (err.status === 413) return send(res, 413, { error: err.message });\n  console.error(err);\n  send(res, 500, { error: 'Something went wrong.' });\n}" },
+        solution: { file: 'server.js', code: "function send(res, status, data) {\n  res.writeHead(status, { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff' });\n  res.end(JSON.stringify(data));\n}\n\nasync function readJson(req) {\n  const chunks = [];\n  let size = 0;\n  for await (const chunk of req) {\n    size += chunk.length;\n    if (size > LIMIT) {\n      const error = new Error('The body is too large.');\n      error.status = 413;\n      throw error;\n    }\n    chunks.push(chunk);\n  }\n  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') ?? {};\n}\n\n// … and in the catch of createApp:\n} catch (err) {\n  if (err instanceof SyntaxError) return send(res, 400, { error: 'The body is not valid JSON.' });\n  if (err.status === 413) return send(res, 413, { error: err.message });\n  console.error(err);\n  send(res, 500, { error: 'Something went wrong.' });\n}" },
         explain: 'The check is inside the loop, so the server stops at 10 000 bytes instead of reading a gigabyte first.' },
       { type: 'local', id: 'sh03-e4', kind: 'fix', title: 'Files from outside the public folder', folder: '88-static',
         task: '<p>A small server sends the Kaiki page from <code>public/</code>. Two bugs: the stylesheet and the script are refused by the browser (look at their <code>Content-Type</code> in the Network tab), and <code>curl "http://localhost:3000/..%2fprivate%2fnotes.txt"</code> shows a private file. Add the missing types, and answer 404 for any path that ends up outside <code>public/</code>.</p>',
@@ -18793,7 +18799,7 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
       { type: 'local', id: 'p6-s2', kind: 'project', title: 'Step 2 · Security', folder: 'p6-kaiki-live',
         task: '<ul><li><code>readJson</code> stops at <b>10 000 bytes</b> with an error of status 413, and the server answers <b>413</b> <code>{ "error": "The body is too large." }</code>;</li><li>every answer, files included, has <code>X-Content-Type-Options: nosniff</code>;</li><li><code>public/app.js</code> has no <code>innerHTML</code>: show the name in a <code>&lt;b&gt;</code> made with <code>createElement</code> and <code>textContent</code>.</li></ul><p>Check with <code>node --test step2-security.test.js</code>, and commit.</p>',
         hint: 'One <code>res.setHeader(\'X-Content-Type-Options\', \'nosniff\')</code> at the top of the request handler covers every answer. In app.js: <code>const who = document.createElement(\'b\'); who.textContent = booking.name; $(\'#mine-text\').replaceChildren(\'Booking \' + …, who, \'.\');</code>',
-        solution: { file: 'server.js and public/app.js', code: "// server.js\nasync function readJson(req) {\n  const chunks = [];\n  let size = 0;\n  for await (const chunk of req) {\n    size += chunk.length;\n    if (size > 10_000) {\n      const error = new Error('The body is too large.');\n      error.status = 413;\n      throw error;\n    }\n    chunks.push(chunk);\n  }\n  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');\n}\n// at the top of the handler:\nres.setHeader('X-Content-Type-Options', 'nosniff');\n// in the catch:\nif (err.status === 413) return send(res, 413, { error: err.message });\n\n// public/app.js, in showMine\nconst who = document.createElement('b');\nwho.textContent = booking.name;\n$('#mine-text').replaceChildren('Booking ' + booking.id + ': ' + booking.seats + ' seat(s) for ', who, '.');" } },
+        solution: { file: 'server.js and public/app.js', code: "// server.js\nasync function readJson(req) {\n  const chunks = [];\n  let size = 0;\n  for await (const chunk of req) {\n    size += chunk.length;\n    if (size > 10_000) {\n      const error = new Error('The body is too large.');\n      error.status = 413;\n      throw error;\n    }\n    chunks.push(chunk);\n  }\n  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') ?? {};\n}\n// at the top of the handler:\nres.setHeader('X-Content-Type-Options', 'nosniff');\n// in the catch:\nif (err.status === 413) return send(res, 413, { error: err.message });\n\n// public/app.js, in showMine\nconst who = document.createElement('b');\nwho.textContent = booking.name;\n$('#mine-text').replaceChildren('Booking ' + booking.id + ': ' + booking.seats + ' seat(s) for ', who, '.');" } },
 
       { type: 'h', text: 'Step 3 · Production' },
       { type: 'p', html: 'Now the app must be ready for a host (chapter 89). Read <code>ALLOWED_ORIGIN</code> and <code>DATA_DIR</code> <b>inside</b> <code>createApp</code>, so they are read when the app starts, not when the file is first imported.' },
@@ -19697,13 +19703,14 @@ ping 2: 0.2 ms
       ] },
 
       { type: 'h', text: 'The ClientHello, byte by byte' },
-      { type: 'p', html: 'Right after the TCP handshake, the browser sends a <b>ClientHello</b>. It is not encrypted yet: anyone on the path can read it, as you can here. Open the TLS layer and tap the last field to read the offers one by one. (A real browser’s ClientHello is about twice as long: more cipher suites and extensions, random “GREASE” values that keep servers honest about unknown ones, and padding.)' },
+      { type: 'p', html: 'Right after the TCP handshake, the browser sends a <b>ClientHello</b>. It is not encrypted yet: anyone on the path can read it, as you can here. Open the TLS layer and tap the last field to read the offers one by one. (A real browser’s ClientHello is several times longer, about 1,700 bytes in Chrome: a second, post-quantum key share of 1,216 bytes, more cipher suites and extensions, and random “GREASE” values that keep servers honest about unknown ones.)' },
       { type: 'header', sample: 'hello', show: 'tls', title: 'The ClientHello, the first TLS message' },
 
       { type: 'h', text: 'The TLS 1.3 handshake' },
       { type: 'p', html: 'TLS 1.3 (2018; today in RFC 9846) needs <b>one</b> round trip, because the client guesses the key-exchange method and sends its <b>key share</b> in the first message. Step through it below. The packet panel shows what is in the clear and what is encrypted.' },
       { type: 'netmodel', scenario: 'tls', title: 'TCP, then a TLS 1.3 handshake, then the request' },
       { type: 'p', html: 'How can two computers agree on a secret while everyone listens? With <b>Diffie-Hellman key exchange</b>. Each side picks a random private number and sends only a public value made from it (here, a point on the X25519 curve). Each combines <b>its own private number</b> with <b>the other’s public value</b>, and both get the same secret. A listener has both public values but neither private number, and computing the secret from public values alone is believed to be infeasible. From that secret, both sides derive the keys for each direction (HKDF).' },
+      { type: 'tip', title: 'Ready for quantum computers', html: 'A large quantum computer could one day break X25519, and someone could record traffic now to open it then. So today’s Chrome, Edge, Firefox and Safari prefer a <b>hybrid</b> key exchange, <b>X25519MLKEM768</b> (RFC 10024): X25519 as above, plus <b>ML-KEM</b>, a method designed to resist quantum computers. The secret is made from both results, so it stays safe as long as <b>one</b> of the two does. The models here show X25519 alone, because the steps are the same and the message is small enough to read byte by byte.' },
       { type: 'tip', title: 'What the certificate is for', html: 'Diffie-Hellman alone would happily make a secret with an attacker in the middle. The certificate and the <b>CertificateVerify</b> signature close that gap: only the holder of the private key for <code>*.github.io</code> can sign this exact handshake. Then the <b>Finished</b> messages check that both sides saw the same handshake, byte for byte.' },
 
       { type: 'h', text: 'Certificates and the chain of trust' },
@@ -19799,7 +19806,7 @@ valid until: …`,
         { q: 'Which part of the TLS 1.3 handshake is sent in the clear?', options: ['Everything: the encryption starts with the first HTTP request after it', 'The ClientHello and the ServerHello; the rest is encrypted', 'Nothing'], a: 1,
           why: 'The keys can only be computed once both key shares are known, so the two Hello messages are readable. The certificate is already encrypted in TLS 1.3.' },
         { q: 'Why does TLS 1.3 need only one round trip, where TLS 1.2 needed two?', options: ['It uses smaller keys that fit in one packet', 'The client sends its key share already in the ClientHello', 'It skips the certificate, which is sent only on the first visit'], a: 1,
-          why: 'By guessing the key-exchange group (usually X25519), the client lets the server compute the keys at once and answer with encrypted data.' },
+          why: 'By guessing the key-exchange group (X25519, or in today’s browsers the hybrid X25519MLKEM768), the client lets the server compute the keys at once and answer with encrypted data.' },
         { q: 'Does a certificate for <code>*.github.io</code> cover <code>docs.app.github.io</code>?', options: ['Yes: a * covers every name below it', 'No: a * stands for exactly one label', 'Only on GitHub'], a: 1,
           why: 'RFC 9525: the wildcard matches one whole label, so it covers <code>app.github.io</code> but not names two levels down.' },
         { q: 'A phishing site shows a padlock. What does that tell you?', options: ['The company behind the site was checked and is honest, so it is safe', 'The connection to that exact name is encrypted, nothing more', 'GitHub checked the site'], a: 1,

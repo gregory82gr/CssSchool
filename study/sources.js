@@ -516,6 +516,7 @@ window.SOURCES = {
   net07: [
     ["MDN: Transport Layer Security (TLS)", "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security"],
     ["RFC 9846: The Transport Layer Security (TLS) Protocol Version 1.3", "https://www.rfc-editor.org/rfc/rfc9846"],
+    ["RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3", "https://www.rfc-editor.org/rfc/rfc10024"],
     ["RFC 9525: Service Identity in TLS", "https://www.rfc-editor.org/rfc/rfc9525"],
     ["RFC 8555: Automatic Certificate Management Environment (ACME)", "https://www.rfc-editor.org/rfc/rfc8555"],
   ],

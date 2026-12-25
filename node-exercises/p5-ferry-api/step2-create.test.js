@@ -43,3 +43,10 @@ test('the next booking gets id 2', async () => {
   assert.equal(res.status, 201);
   assert.equal((await res.json()).id, 2);
 });
+
+test('a body of null, or a name that is a number, never gets a 500', async () => {
+  const empty = await app.call('/api/bookings', { method: 'POST', body: 'null' });
+  assert.equal(empty.status, 400);
+  const number = await app.call('/api/bookings', { method: 'POST', body: { ...eleni, name: 123, seats: 1 } });
+  assert.ok(number.status < 500, 'a name of 123 got ' + number.status + ': use String(body.name) before trim()');
+});

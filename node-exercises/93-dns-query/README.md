@@ -1,4 +1,4 @@
-# 84 · Practice: a DNS question in bytes
+# 93 · Practice: a DNS question in bytes
 
 DNS is a binary protocol (RFC 1035). In **dns.js** you write the two functions that turn a name into the bytes of a DNS question, and the bytes of an answer back into addresses.
 
