@@ -53,7 +53,7 @@ function content(id) {
     } else if (t.kind === 'order') {
       if (t.items.some((x) => !x[1])) out.push(`${t.title}: an item has no hint`);
     } else if (t.kind === 'gaps') {
-      const answers = [...t.code.matchAll(/\[\[(.*?)\]\]/g)].map((x) => x[1]);
+      const answers = [...t.code.matchAll(/\[\[(.*?)\]\](?!\])/g)].map((x) => x[1]);
       if (answers.length !== t.hints.length) out.push(`${t.title}: ${answers.length} gaps, ${t.hints.length} hints`);
       if ((t.extra || []).some((w) => answers.includes(w))) out.push(`${t.title}: a wrong word is also an answer`);
     } else out.push(`unknown kind ${t.kind}`);
