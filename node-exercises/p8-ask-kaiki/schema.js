@@ -1,4 +1,4 @@
-// The form of every answer: structured output, chapter 97.
+// The form of every answer: structured output, chapter 104.
 // The API makes sure of the form. It cannot make sure that the content is true.
 export const ANSWER_SCHEMA = {
   type: 'object',

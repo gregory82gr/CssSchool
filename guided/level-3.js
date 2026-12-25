@@ -283,7 +283,304 @@ Object.assign(window.GUIDED, {
     ],
   },
 
-  /* ---------- Part K · JavaScript like a professional ---------- */
+  /* ---------- Part L · JavaScript in depth ---------- */
+  js21: {
+    motion: {
+      title: 'The round trip of a for loop', before: 'Walking through an array by index',
+      html: `<div class="lpv">i = <b class="lpi">–</b></div><div class="lpq">i &lt;= 3 ?</div><div class="mv-out lpo">console:</div>`,
+      css: `& { text-align: center; } .lpv { font: 700 1.5rem var(--mono); margin-bottom: .7rem; } .lpi { display: inline-block; min-width: 1.4em; border: 2px solid var(--accent); border-radius: 8px; padding: .1rem .3rem; }
+        .lpq { display: inline-block; font-family: var(--mono); border: 2px solid var(--line); border-radius: 999px; padding: .35rem .9rem; margin-bottom: .9rem; background: var(--panel); } .lpo { white-space: pre-line; text-align: left; }`,
+      lang: 'js', code: "for (let i = 1; i <= 3; i++) {\n  console.log('Deck ' + i);\n}\nconsole.log('Done');",
+      steps: [
+        { say: '**Start.** `let i = 1` runs once, and never again.', lines: [1], text: { '.lpi': '1' }, on: ['.lpi'] },
+        { say: '**Condition.** Is 1 at most 3? Yes, so the block may run.', lines: [1], text: { '.lpq': '1 <= 3 ? yes' }, set: { '.lpq': 'border-color:var(--good)' }, on: ['.lpq'] },
+        { say: 'The block runs with `i` at 1.', lines: [2], text: { '.lpo': 'Deck 1' }, on: ['.lpo'] },
+        { say: '**Step.** `i++` makes `i` 2. Then the condition is checked again: 2 is at most 3.', lines: [1], text: { '.lpi': '2', '.lpq': '2 <= 3 ? yes' }, on: ['.lpi', '.lpq'] },
+        { say: 'The second round. After it, the step makes `i` 3, which is still allowed.', lines: [2], text: { '.lpo': 'Deck 1\nDeck 2' }, on: ['.lpo'] },
+        { say: 'The third round prints Deck 3.', lines: [2], text: { '.lpi': '3', '.lpq': '3 <= 3 ? yes', '.lpo': 'Deck 1\nDeck 2\nDeck 3' }, on: ['.lpo'] },
+        { say: 'The step runs once more: `i` is 4. Now the condition is false. The loop ends, and the code after it goes on.', lines: [1, 4], text: { '.lpi': '4', '.lpq': '4 <= 3 ? no', '.lpo': 'Deck 1\nDeck 2\nDeck 3\nDone' }, set: { '.lpq': 'border-color:var(--warn)' }, on: ['.lpi', '.lpq'] },
+      ],
+    },
+    warmup: [
+      { kind: 'order', title: 'Two rounds, step by step', task: 'The loop is `for (let i = 0; i < 2; i++) { … }`. Tap what happens, in order.',
+        items: [
+          ['`i` starts at 0', 'The start part runs first, once.'],
+          ['Is 0 < 2? Yes', 'Before any round, the condition is checked.'],
+          ['The block runs with `i` = 0', 'The condition was true.'],
+          ['`i` becomes 1, and 1 < 2 is true', 'After a round comes the step, then the condition.'],
+          ['The block runs with `i` = 1', 'One more round is allowed.'],
+          ['`i` becomes 2, and 2 < 2 is false', 'The step, then the condition: this time it says no.'],
+          ['The loop is over', 'Nothing is left to do.'],
+        ] },
+      { kind: 'sort', title: 'Which loop?', task: 'Choose the loop that fits best.',
+        groups: [['of', 'for…of'], ['for', 'classic for'], ['while', 'while']],
+        items: [
+          ['Show every dish of a menu', 'of', 'Every item, no index needed.'],
+          ['Print the numbers from 1 to 12', 'for', 'You are counting, and you know the end.'],
+          ['Throw dice until you get a six', 'while', 'Nobody knows how many throws it takes.'],
+          ['Compare each stop with the next one', 'for', 'You need the index to reach the neighbour.'],
+          ['Add up all the prices', 'of', 'Every item once.'],
+        ] },
+      { kind: 'gaps', title: 'No round too many', task: 'Complete the loop, so that it visits every item of the array.', lang: 'js',
+        code: "for (let i = [[0]]; i [[<]] stops.[[length]]; [[i++]]) {\n  console.log(stops[i]);\n}", extra: ['1', '<=', 'size'],
+        hints: ['The first index of an array.', 'The last index is one less than the length.', 'How many items there are.', 'Go to the next index.'] },
+    ],
+  },
+
+  js22: {
+    motion: {
+      title: 'Two names, one object', before: 'const protects the name, not the object',
+      html: `<div class="rfg"><div class="rfn n1">trip</div><div class="rfa a1x">→</div><div class="rfb b1">{ to: 'Naxos', price: <b class="rp">39</b> }</div>
+        <div class="rfn n2">other</div><div class="rfa a2x">↗</div><div class="rfb b2">{ to: 'Naxos', price: <b class="rp2">30</b> }</div></div><div class="mv-out rfo">trip.price is 39</div>`,
+      css: `.rfg { display: grid; grid-template-columns: auto auto 1fr; gap: 1.1rem .5rem; align-items: center; max-width: 25rem; margin: 0 auto 1rem; } .rfn { font: 700 1rem var(--mono); border: 2px solid var(--accent); border-radius: 8px; padding: .3rem .5rem; text-align: center; } .rfa { font-size: 1.3rem; }
+        .rfb { font: .88rem var(--mono); border: 2px solid var(--line); border-radius: 10px; padding: .6rem .5rem; background: var(--panel); } .n2, .a2x, .b2 { opacity: 0; } .rfo { text-align: center; }`,
+      lang: 'js', code: "const trip = { to: 'Naxos', price: 39 };\nlet other = trip;\nother.price = 45;\nother = { ...trip, price: 30 };",
+      steps: [
+        { say: 'The object is somewhere in memory. The name `trip` leads to it: it holds a **reference**, like an address.', lines: [1], on: ['.n1', '.b1'] },
+        { say: '`other = trip` copies the address, not the object. Now two names lead to the same place.', lines: [2], set: { '.n2': 'opacity:1', '.a2x': 'opacity:1' }, on: ['.n2', '.a2x', '.b1'] },
+        { say: 'We change the price through the name `other`…', lines: [3], text: { '.rp': '45' }, on: ['.n2', '.b1'] },
+        { say: '…and `trip.price` is 45 as well. Nobody “updated” `trip`: there was only ever one object.', lines: [3], text: { '.rfo': 'trip.price is 45' }, on: ['.n1', '.rfo'] },
+        { say: 'The three dots make a **new** object, and now `other` leads there. From here on, the two are separate.', lines: [4], set: { '.b2': 'opacity:1' }, text: { '.a2x': '→', '.rfo': 'trip.price is still 45' }, on: ['.n2', '.b2'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Same object or a new one?', task: 'There is an array `list`. What does each line give you?',
+        groups: [['same', 'The same array'], ['new', 'A new array']],
+        items: [
+          ['`const a = list`', 'same', 'Only the reference is copied.'],
+          ['`const b = [...list]`', 'new', 'The square brackets make a new array.'],
+          ['`const c = list.sort()`', 'same', 'sort changes the array itself, and gives it back.'],
+          ['`const d = list.filter((x) => true)`', 'new', 'filter always makes a new array, also when everything stays.'],
+          ['`const e = structuredClone(list)`', 'new', 'A new array, and new objects inside it too.'],
+          ['`const f = list.map((x) => x)`', 'new', 'map always makes a new array.'],
+        ] },
+      { kind: 'gaps', title: 'Change a copy', task: 'Make a new trip with another price. The old one stays as it is.', lang: 'js',
+        code: "const trip = { to: 'Naxos', price: 39 };\nconst offer = { [[...]][[trip]], [[price]]: 30 };\nconsole.log(trip.price);   // [[39]]", extra: ['offer', '45', '&&'],
+        hints: ['Three characters that copy all the keys.', 'What do you copy from?', 'The key that gets a new value.', 'Did the original change?'] },
+    ],
+  },
+
+  js23: {
+    motion: [
+      {
+        title: 'Looking for a name, from the inside out', before: 'The place where a function is written decides',
+        html: `<div class="scA"><small>the outermost scope</small><span class="scv v1">island = 'Naxos'</span><div class="scB"><small>show()</small><span class="scv v2">price = 39</span><div class="scC"><small>if { }</small><span class="scv v3">note = 'not cheap'</span><div class="scq">?</div></div></div></div>`,
+        css: `.scA, .scB, .scC { border: 2px solid var(--line); border-radius: 12px; padding: .55rem .7rem .7rem; } .scA { max-width: 22rem; margin: 0 auto; background: var(--panel); } .scB { margin-top: .6rem; } .scC { margin-top: .6rem; } small { display: block; color: var(--muted); }
+          .scv { display: inline-block; font: .92rem var(--mono); padding: .15rem .45rem; border-radius: 6px; border: 1px solid var(--line); } .scq { margin-top: .6rem; font: 700 .98rem var(--mono); }`,
+        lang: 'js', code: "const island = 'Naxos';\nfunction show() {\n  const price = 39;\n  if (price > 30) {\n    const note = 'not cheap';\n    console.log(note, island);\n  }\n  console.log(note);\n}",
+        steps: [
+          { say: 'Three scopes, one inside the other. Each has its own variables.', lines: [1, 3, 5] },
+          { say: 'Line 6 needs `note`. JavaScript looks **here** first, inside the `if`. Found at once.', lines: [6], text: { '.scq': 'note? → here' }, set: { '.v3': 'background:var(--accent-soft)' }, on: ['.scC'] },
+          { say: 'It also needs `island`. It is not here…', lines: [6], text: { '.scq': 'island? → not here' }, on: ['.scC'] },
+          { say: '…so JavaScript goes one step **out**, to the function. Not there either.', lines: [6], text: { '.scq': 'island? → not in show()' }, on: ['.scB'] },
+          { say: 'One more step out: there it is. Looking outwards always works like this.', lines: [1, 6], text: { '.scq': 'island? → found outside' }, set: { '.v1': 'background:var(--accent-soft)' }, on: ['.scA'] },
+          { say: 'Line 8 is **outside** the `if` and needs `note`. JavaScript looks here and further out, but never into an inner box. So this is a `ReferenceError`.', lines: [8], text: { '.scq': 'note, from line 8? → ReferenceError' }, set: { '.scC': 'border-style:dashed' }, on: ['.scB'] },
+        ],
+      },
+      {
+        title: 'The function that leaves home with a backpack', before: 'What a closure is',
+        html: `<div class="bkh"><small>makeCounter()</small><span class="bkv kv0">count = 0</span><span class="bkf kf0">next</span></div><div class="bkw"><small>your script</small><div class="bkf2"><b>counter</b><span class="bkp">🎒 count = <b class="bkn">0</b></span></div></div><div class="mv-out bko">console:</div>`,
+        css: `.bkh, .bkw { border: 2px solid var(--line); border-radius: 12px; padding: .5rem .7rem .7rem; max-width: 20rem; margin: 0 auto .8rem; min-height: 4.6rem; } .bkw { background: var(--panel); } small { display: block; color: var(--muted); margin-bottom: .3rem; }
+          .bkh { opacity: .25; } .bkv, .bkf { display: inline-block; font: .95rem var(--mono); border-radius: 6px; padding: .2rem .5rem; margin-right: .5rem; border: 2px solid var(--line); opacity: 0; } .bkf { border-color: var(--accent); }
+          .bkf2 { display: flex; flex-wrap: wrap; gap: .3rem .7rem; align-items: center; font: .95rem var(--mono); opacity: 0; } .bkp { border: 2px solid var(--accent); border-radius: 10px; padding: .2rem .5rem; background: var(--accent-soft); } .bko { white-space: pre-line; }`,
+        lang: 'js', code: "function makeCounter() {\n  let count = 0;\n  function next() {\n    count = count + 1;\n    return count;\n  }\n  return next;\n}\nconst counter = makeCounter();\nconsole.log(counter());\nconsole.log(counter());",
+        steps: [
+          { say: 'Line 9 calls `makeCounter`. A room opens for this call, with its own variables.', lines: [9], set: { '.bkh': 'opacity:1' }, on: ['.bkh'] },
+          { say: 'In the room there is a new variable, `count`, with 0 in it.', lines: [2], set: { '.kv0': 'opacity:1' }, on: ['.kv0'] },
+          { say: 'And a new function, `next`. It is only **made** here; it does not run yet. It was written next to `count`, so it can use it.', lines: [3, 4, 5, 6], set: { '.kf0': 'opacity:1' }, on: ['.kf0'] },
+          { say: '`return next` hands the function out, and `makeCounter` ends. But `next` still needs `count`, so it takes the variable along, as if in a backpack.', lines: [7, 9], set: { '.kf0': 'opacity:.2', '.kv0': 'opacity:.2', '.bkh': 'opacity:.45;border-style:dashed', '.bkf2': 'opacity:1' }, on: ['.bkf2'] },
+          { say: 'Line 10 calls `counter()`. The function needs `count`, finds it in the backpack, and makes it 1.', lines: [10, 4], text: { '.bkn': '1', '.bko': '1' }, on: ['.bkp', '.bko'] },
+          { say: 'Line 11 calls it again. The variable is still there, with 1 in it, so now it becomes 2. `let count = 0` did **not** run again.', lines: [11, 4], text: { '.bkn': '2', '.bko': '1\n2' }, on: ['.bkp', '.bko'] },
+        ],
+      },
+      {
+        title: 'Two calls, two backpacks', before: 'It keeps the variable, not a copy of the value',
+        html: `<div class="twg"><div class="twb t1"><b>adults</b><span class="twp p1x">🎒 count = <b class="tn1">0</b></span></div><div class="twb t2"><b>children</b><span class="twp p2x">🎒 count = <b class="tn2">0</b></span></div></div><div class="mv-out two">Nothing called yet</div>`,
+        css: `.twg { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; max-width: 22rem; margin: 0 auto .9rem; } .twb { opacity: 0; display: grid; gap: .4rem; justify-items: center; border: 2px solid var(--line); border-radius: 12px; padding: .7rem .3rem; font: .95rem var(--mono); background: var(--panel); } .twp { border: 2px solid var(--accent); border-radius: 10px; padding: .2rem .4rem; background: var(--accent-soft); } .p2x { border-color: var(--warn); } .two { text-align: center; }`,
+        lang: 'js', code: "const adults = makeCounter();\nconst children = makeCounter();\nadults();\nadults();\nchildren();\nadults();",
+        steps: [
+          { say: 'The first call of `makeCounter` makes a variable `count` and a function that keeps it.', lines: [1], set: { '.t1': 'opacity:1' }, on: ['.t1'] },
+          { say: 'The second call runs the same code again. It makes **another** `count` and another function.', lines: [2], set: { '.t2': 'opacity:1' }, on: ['.t2'] },
+          { say: '`adults()` twice: only the first backpack changes.', lines: [3, 4], text: { '.tn1': '2', '.two': 'adults() gives 1, then 2' }, on: ['.p1x'] },
+          { say: '`children()` finds its own `count`, which is still 0, and makes it 1.', lines: [5], text: { '.tn2': '1', '.two': 'children() gives 1' }, on: ['.p2x'] },
+          { say: '`adults()` goes on from 2. One code, two calls, two variables.', lines: [6], text: { '.tn1': '3', '.two': 'adults() gives 3' }, on: ['.p1x'] },
+        ],
+      },
+    ],
+    warmup: [
+      { kind: 'sort', title: 'Can this line see it?', task: '`const a` is at the top of the script. `const b` is inside `function f() { }`. `const c` is inside an `if` in `f`.',
+        groups: [['yes', 'Works'], ['no', 'ReferenceError']],
+        items: [
+          ['Using `a` inside `f`', 'yes', 'From inside, you can look out.'],
+          ['Using `b` at the top of the script', 'no', 'From outside, you cannot look into a function.'],
+          ['Using `b` inside the `if`', 'yes', 'The function is around the if.'],
+          ['Using `c` after the `if`, still in `f`', 'no', 'The variable belongs to the block of the if.'],
+          ['Using `a` inside the `if`', 'yes', 'Two steps out: from the if to the function, then to the script.'],
+        ] },
+      { kind: 'gaps', title: 'Build a counter', task: 'Complete the function, so that it returns a function that counts.', lang: 'js',
+        code: "function makeCounter() {\n  [[let]] count = 0;\n  [[return]] () => {\n    count[[++]];\n    return [[count]];\n  };\n}\nconst next = makeCounter[[()]];", extra: ['const', 'next', 'break'],
+        hints: ['The value will change.', 'Hand the inner function out.', 'One more.', 'What should each call give?', 'Call it once, to get the counter.'] },
+      { kind: 'order', title: 'The life of a counter', task: 'Tap what happens, in order.',
+        items: [
+          ['`makeCounter()` is called', 'Nothing exists before the first call.'],
+          ['A new variable `count` is made', 'The first line inside the function.'],
+          ['The inner function is made next to it', 'It has to exist before it can be returned.'],
+          ['`makeCounter` ends and returns the inner function', 'The outer function has done its job.'],
+          ['You call the inner function', 'Now you have it, and can use it.'],
+          ['It finds `count` where it was written, and adds 1', 'The last thing: the variable is still alive.'],
+        ] },
+    ],
+  },
+
+  js24: {
+    motion: [
+      {
+        title: 'once(): a function with a memory', before: 'Closures in loops',
+        html: `<div class="ong"><div class="onc"><b>pay()</b></div><div class="onw"><small>the wrapper’s backpack</small><span class="onv">done = <b class="ond">false</b></span><span class="onv">result = <b class="onr">undefined</b></span></div><div class="onf"><b>fn</b>: really pays</div></div><div class="mv-out ono">Payments: 0</div>`,
+        css: `.ong { display: grid; gap: .6rem; max-width: 19rem; margin: 0 auto .9rem; } .onc, .onw, .onf { border: 2px solid var(--line); border-radius: 12px; padding: .5rem .7rem; font: .95rem var(--mono); background: var(--panel); } .onc, .onf { text-align: center; } .onw { border-color: var(--accent); background: var(--accent-soft); } small { display: block; font-family: var(--sans, inherit); color: var(--muted); } .onv { display: block; } .ono { text-align: center; }`,
+        lang: 'js', code: "return (...args) => {\n  if (!done) {\n    done = true;\n    result = fn(...args);\n  }\n  return result;\n};",
+        steps: [
+          { say: 'Somebody presses Pay. The page calls the **wrapper**, not the original function.', lines: [1], on: ['.onc'] },
+          { say: 'The wrapper looks at what it remembers: `done` is false, so this is the first time.', lines: [2], on: ['.onw'] },
+          { say: 'It notes that it is done, and calls the original function. This one really pays.', lines: [3, 4], text: { '.ond': 'true', '.ono': 'Payments: 1' }, on: ['.onf', '.ono'] },
+          { say: 'It keeps the result, and gives it back.', lines: [4, 6], text: { '.onr': "'Ticket KA-7'" }, on: ['.onw'] },
+          { say: 'The person presses again. Now `done` is true, so the original function is not called.', lines: [2], set: { '.onf': 'opacity:.35' }, on: ['.onc', '.onw'] },
+          { say: 'The answer is the remembered result. Still only one payment.', lines: [6], on: ['.onw', '.ono'] },
+        ],
+      },
+      {
+        title: 'One i for all, or one for each round', before: 'Old values: when a copy was made',
+        html: `<div class="vlh vh1">var</div><div class="vlr"><span class="vlf f1x">fn 1</span><span class="vlf f2x">fn 2</span><span class="vlf f3x">fn 3</span></div><div class="vls">i = <b class="vli">1</b></div>
+          <div class="vlh">let</div><div class="vlr"><span class="vlf g1x">fn 1<br>🎒 i = 1</span><span class="vlf g2x">fn 2<br>🎒 i = 2</span><span class="vlf g3x">fn 3<br>🎒 i = 3</span></div><div class="mv-out vlo">The loops start</div>`,
+        css: `.vlh { font: 700 1rem var(--mono); margin: .2rem 0; } .vlr { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; } .vlf { border: 2px solid var(--accent); border-radius: 8px; padding: .3rem .1rem; text-align: center; font: .88rem var(--mono); opacity: 0; background: var(--panel); } .vls { margin: .5rem 0 .9rem; border: 2px solid var(--warn); border-radius: 8px; padding: .3rem; text-align: center; font-family: var(--mono); } .vlo { margin-top: .8rem; text-align: center; }`,
+        lang: 'js', code: "for (var i = 1; i <= 3; i++) {\n  setTimeout(() => console.log(i), 100);\n}\nfor (let i = 1; i <= 3; i++) {\n  setTimeout(() => console.log(i), 100);\n}",
+        steps: [
+          { say: 'With `var`, there is one variable `i` for all the rounds. The first round makes a function that will run later.', lines: [1, 2], set: { '.f1x': 'opacity:1' }, on: ['.f1x', '.vls'] },
+          { say: 'The next rounds make two more functions. All three look at the **same** `i`.', lines: [1, 2], set: { '.f2x': 'opacity:1', '.f3x': 'opacity:1' }, text: { '.vli': '3' }, on: ['.f2x', '.f3x', '.vls'] },
+          { say: 'The loop ends when `i <= 3` is false. So now `i` is 4. No function has run yet.', lines: [1], text: { '.vli': '4', '.vlo': 'The first loop is over' }, on: ['.vls'] },
+          { say: 'With `let`, every round has its **own** `i`, and the function of that round keeps it.', lines: [4, 5], set: { '.g1x': 'opacity:1', '.g2x': 'opacity:1;transition-delay:.3s', '.g3x': 'opacity:1;transition-delay:.6s' }, on: ['.g1x', '.g2x', '.g3x'] },
+          { say: 'The timers fire. The functions of the first loop all read the one shared `i`, which is 4.', lines: [2], text: { '.vlo': '4 4 4' }, on: ['.f1x', '.f2x', '.f3x', '.vls'] },
+          { say: 'The functions of the second loop each read their own `i`.', lines: [5], text: { '.vlo': '4 4 4, then 1 2 3' }, on: ['.g1x', '.g2x', '.g3x'] },
+        ],
+      },
+    ],
+    warmup: [
+      { kind: 'sort', title: 'Old or present value?', task: '`let seats = 4;` then a function is made, then `seats = 1;`. What does the function see?',
+        groups: [['old', '4'], ['now', '1']],
+        items: [
+          ['`const f = () => seats;`', 'now', 'It reads the variable itself.'],
+          ['`const copy = seats; const f = () => copy;`', 'old', 'A new variable got a copy, and the function reads that one.'],
+          ['`const make = (n) => () => n; const f = make(seats);`', 'old', 'A parameter is a new variable with a copy of the value.'],
+          ['`function f() { return seats; }`', 'now', 'It makes no difference how the function is written.'],
+        ] },
+      { kind: 'gaps', title: 'Write once()', task: 'The function may run only the first time.', lang: 'js',
+        code: "function once(fn) {\n  let done = [[false]];\n  let result;\n  return (...args) => {\n    if (![[done]]) {\n      done = [[true]];\n      result = [[fn]](...args);\n    }\n    return [[result]];\n  };\n}", extra: ['once', 'null', 'args'],
+        hints: ['It has not run yet.', 'Has it run before?', 'Remember it.', 'Now call the original function.', 'Always give this back, new or remembered.'] },
+    ],
+  },
+
+  js25: {
+    motion: {
+      title: 'Who is in front of the dot?', before: 'How a method loses its object',
+      html: `<div class="dtg"><div class="dto o1x"><b>naxos</b><span>to: 'Naxos'</span></div><div class="dto o2x"><b>milos</b><span>to: 'Milos'</span></div></div><div class="dtf">label() { return <b class="dtt">this</b>.to }</div><div class="mv-out dtr">Nobody has called it yet</div>`,
+      css: `.dtg { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; max-width: 20rem; margin: 0 auto .8rem; } .dto { display: grid; justify-items: center; border: 2px solid var(--line); border-radius: 12px; padding: .6rem .3rem; font: .95rem var(--mono); background: var(--panel); }
+        .dtf { max-width: 20rem; margin: 0 auto .9rem; text-align: center; border: 2px solid var(--accent); border-radius: 12px; padding: .6rem .3rem; font: .92rem var(--mono); } .dtt { margin: 0 .3rem; padding: .05rem .3rem; border-radius: 5px; background: var(--accent-soft); } .dtr { text-align: center; }`,
+      lang: 'js', code: "naxos.label();\nmilos.label();\nconst fn = naxos.label;\nfn();\nsetTimeout(() => naxos.label(), 1000);",
+      steps: [
+        { say: 'Two objects share one function. Before a call, `this` has no value at all.', on: ['.dtf'] },
+        { say: '`naxos.label()`: the object in front of the dot is `naxos`, so for this call `this` is `naxos`.', lines: [1], text: { '.dtt': 'naxos', '.dtr': "'Naxos'" }, on: ['.o1x', '.dtt'] },
+        { say: '`milos.label()`: the same function, another object in front of the dot.', lines: [2], text: { '.dtt': 'milos', '.dtr': "'Milos'" }, on: ['.o2x', '.dtt'] },
+        { say: 'Line 3 does not call anything. It takes only the function, without its object.', lines: [3], text: { '.dtt': 'this', '.dtr': 'no call, no this' }, on: ['.dtf'] },
+        { say: '`fn()` has no dot. Nobody is in front of it, so `this` is lost: in a module it is `undefined`.', lines: [4], text: { '.dtt': 'undefined', '.dtr': 'TypeError' }, set: { '.dtt': 'background:var(--warn-soft)' }, on: ['.dtt', '.dtr'] },
+        { say: 'The repair: hand over an arrow function that makes the call **with** the dot. When the timer fires, `naxos` is in front again.', lines: [5], text: { '.dtt': 'naxos', '.dtr': "after 1 s: 'Naxos'" }, set: { '.dtt': 'background:var(--accent-soft)' }, on: ['.o1x', '.dtt'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Kept or lost?', task: '`box.more` is a normal method that uses `this`. Is `this` the box?',
+        groups: [['ok', 'this is box'], ['lost', 'this is lost']],
+        items: [
+          ['`box.more()`', 'ok', 'The box is in front of the dot.'],
+          ['`const f = box.more; f()`', 'lost', 'There is nothing in front of f.'],
+          ["`button.addEventListener('click', box.more)`", 'lost', 'The browser calls it with the button as this.'],
+          ["`button.addEventListener('click', () => box.more())`", 'ok', 'The arrow function makes the call with the dot.'],
+          ['`box.more.bind(box)()`', 'ok', 'bind fixes this for ever.'],
+          ['`setTimeout(box.more, 100)`', 'lost', 'The timer gets only the function.'],
+        ] },
+      { kind: 'gaps', title: 'A method and a getter', task: 'Complete the object.', lang: 'js',
+        code: "const order = {\n  price: 39,\n  count: 1,\n  add(n) { [[this]].count += n; },\n  [[get]] total() { [[return]] this.price * this.count; },\n};\norder.[[add]](2);\nconsole.log(order.total);   // [[117]]", extra: ['order()', 'set', '78'],
+        hints: ['The object in front of the dot.', 'It is read without brackets.', 'It has to give a value back.', 'Which method changes the count?', 'Three tickets at 39.'] },
+    ],
+  },
+
+  js26: {
+    motion: {
+      title: 'What happens at new', before: 'Fields: the list at the top',
+      html: `<div class="nwc"><b>class Ferry</b><small>constructor · sell()</small></div><div class="nwa">↓ new</div><div class="nwg"><div class="nwo q1"><b>naxos</b><span class="nk k1">to: 'Naxos'</span><span class="nk k2">seats: 300</span><span class="nk k3">sold: <b class="ns">0</b></span></div><div class="nwo q2"><b>milos</b><span>to: 'Milos'</span><span>seats: 120</span><span>sold: 0</span></div></div>`,
+      css: `.nwc { max-width: 15rem; margin: 0 auto; text-align: center; border: 2px dashed var(--accent); border-radius: 12px; padding: .5rem; font-family: var(--mono); } small { display: block; color: var(--muted); } .nwa { text-align: center; margin: .35rem 0; font-weight: 700; }
+        .nwg { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; max-width: 20rem; margin: 0 auto; } .nwo { display: grid; justify-items: center; gap: .15rem; border: 2px solid var(--line); border-radius: 12px; padding: .6rem .3rem; font: .9rem var(--mono); background: var(--panel); opacity: 0; } .nk { opacity: 0; }`,
+      lang: 'js', code: "class Ferry {\n  constructor(to, seats) {\n    this.to = to;\n    this.seats = seats;\n    this.sold = 0;\n  }\n  sell(n) { this.sold += n; }\n}\nconst naxos = new Ferry('Naxos', 300);\nconst milos = new Ferry('Milos', 120);\nnaxos.sell(2);",
+      steps: [
+        { say: 'The class is only a plan. There is no ferry yet.', lines: [1], on: ['.nwc'] },
+        { say: '`new` makes an empty object and links it to the methods of the class.', lines: [9], set: { '.q1': 'opacity:1' }, on: ['.q1'] },
+        { say: 'Then the constructor runs. `this` is the new object, so the three lines fill it.', lines: [3, 4, 5], set: { '.k1': 'opacity:1', '.k2': 'opacity:1;transition-delay:.3s', '.k3': 'opacity:1;transition-delay:.6s' }, on: ['.q1'] },
+        { say: 'Another `new`, another object from the same plan, with its own data.', lines: [10], set: { '.q2': 'opacity:1' }, on: ['.q2'] },
+        { say: '`naxos.sell(2)`: the method is written once, in the class. `this` is `naxos`, so only that ferry changes.', lines: [11, 7], text: { '.ns': '2' }, on: ['.k3', '.nwc'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Plan or object?', task: 'Does it belong to the class, or to one instance?',
+        groups: [['cls', 'The class'], ['one', 'One instance']],
+        items: [
+          ['`static fromText()`', 'cls', 'static means: called on the class.'],
+          ['`this.seats`', 'one', 'Each object has its own data.'],
+          ['`Ferry.companies`', 'cls', 'The name of the class is in front of the dot.'],
+          ['`#sold = 0;`', 'one', 'A field is made anew for every object. Private does not mean shared.'],
+          ['`naxos.free`', 'one', 'It is worked out from the data of one ferry.'],
+        ] },
+      { kind: 'gaps', title: 'Write the plan', task: 'Complete the class and make one object.', lang: 'js',
+        code: "[[class]] Cabin {\n  #free = 4;\n  [[constructor]](number) {\n    [[this]].number = number;\n  }\n  book(n) { this.[[#free]] -= n; }\n}\nconst c = [[new]] Cabin(12);", extra: ['function', 'free', 'static'],
+        hints: ['The word for a plan.', 'It runs once for each new object.', 'The new object.', 'The private field, with its full name.', 'Make an instance.'] },
+      { kind: 'order', title: 'What new does', task: '`new Ferry(\'Naxos\', 300)`: tap the steps in order.',
+        items: [
+          ['An empty object is made', 'Something has to exist first.'],
+          ['It is linked to the methods of the class', 'Before the constructor runs, so that it can already use them.'],
+          ['The constructor fills it, with `this` as the new object', 'Now the data goes in.'],
+          ['The object is given back to you', 'The last step: you can keep it in a variable.'],
+        ] },
+    ],
+  },
+
+  js27: {
+    motion: {
+      title: 'Looking for a method along the chain', before: 'Your own errors',
+      html: `<div class="pch"><div class="pco c1x"><b>f</b><small>to, seats, cars</small></div><div class="pcl">↓ link</div><div class="pco c2x"><b>CarFerry.prototype</b><small>describe()</small></div><div class="pcl">↓ link</div><div class="pco c3x"><b>Ferry.prototype</b><small>describe(), sell()</small></div><div class="pcl">↓ link</div><div class="pco c4x"><b>Object.prototype</b><small>toString(), …</small></div></div><div class="mv-out pcr">?</div>`,
+      css: `.pch { max-width: 17rem; margin: 0 auto .8rem; } .pco { border: 2px solid var(--line); border-radius: 10px; padding: .35rem .5rem; text-align: center; font: .92rem var(--mono); background: var(--panel); } small { display: block; color: var(--muted); } .pcl { text-align: center; font-size: .85rem; line-height: 1.5; } .pcr { text-align: center; }`,
+      lang: 'js', code: "class Ferry {\n  sell() { … }\n  describe() { … }\n}\nclass CarFerry extends Ferry {\n  describe() { … }\n}\nconst f = new CarFerry('Naxos', 300, 50);\nf.cars;\nf.describe();\nf.sell();\nf.fly;",
+      steps: [
+        { say: 'The object `f` holds only its data. Each box has a link to the next one: this is the prototype chain.', lines: [8], on: ['.c1x'] },
+        { say: '`f.cars` is in the object itself. Found at once.', lines: [9], text: { '.pcr': 'cars → in f' }, on: ['.c1x'] },
+        { say: '`f.describe()` is not in `f`, so JavaScript follows the link. It is in the first box after it, and the search **stops** there. The one in `Ferry` is hidden: it is overridden.', lines: [10, 6], text: { '.pcr': 'describe → CarFerry' }, on: ['.c2x'] },
+        { say: '`f.sell()` is not in `f` and not in `CarFerry`. One more link: here it is. This is how a class inherits.', lines: [11, 2], text: { '.pcr': 'sell → Ferry' }, on: ['.c3x'] },
+        { say: '`f.fly` is nowhere. After `Object.prototype` the chain ends, and the result is `undefined`.', lines: [12], text: { '.pcr': 'fly → undefined' }, on: ['.c4x', '.pcr'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Is a, or has a?', task: 'Inheritance only fits when you can say “is a”.',
+        groups: [['is', 'is a: extends'], ['has', 'has a: a key']],
+        items: [
+          ['Night ferry and ferry', 'is', 'A night ferry is a ferry.'],
+          ['Ferry and captain', 'has', 'A ferry has a captain.'],
+          ['Trip and bookings', 'has', 'A trip has many bookings.'],
+          ['BookingError and Error', 'is', 'It is a special kind of error.'],
+          ['Page and search box', 'has', 'The search box is a part of the page.'],
+        ] },
+      { kind: 'gaps', title: 'Build on Ferry', task: 'Complete the class that adds cabins.', lang: 'js',
+        code: "class NightFerry [[extends]] Ferry {\n  constructor(to, cabins) {\n    [[super]](to);\n    [[this]].cabins = cabins;\n  }\n  describe() {\n    return [[super.describe()]] + ', ' + this.cabins + ' cabins';\n  }\n}", extra: ['static', 'new', 'this.describe()'],
+        hints: ['The word for “builds on”.', 'First the constructor of the class above.', 'Now you may use the new object.', 'The text of the class above, not of this one.'] },
+    ],
+  },
+
+  /* ---------- Part M · Modern JavaScript ---------- */
   js13: {
     motion: {
       title: 'The browser follows the imports', before: 'Habits of tidy code',
@@ -542,7 +839,7 @@ Object.assign(window.GUIDED, {
     ],
   },
 
-  /* ---------- Part M · TypeScript ---------- */
+  /* ---------- Part N · TypeScript ---------- */
   ts01: {
     motion: {
       title: 'From .ts to the browser', before: 'Reading a type error',

@@ -2,7 +2,7 @@
 window.GUIDED = window.GUIDED || {};
 Object.assign(window.GUIDED, {
 
-  /* ---------- Part Q · Working with AI ---------- */
+  /* ---------- Part R · Working with AI ---------- */
   ai01: {
     motion: {
       title: 'One token at a time', before: 'Text becomes tokens',
