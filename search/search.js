@@ -115,6 +115,7 @@
     page('glossary', 'Glossary', '<p class="sub">Every important word of the course, with a short meaning.</p>', 'dictionary words terms');
     page('help', 'Help', renderHelp(), 'faq support');
     page('node-setup', 'Set up your computer', renderNodeSetup(), 'install node git vs code terminal');
+    page('teachers', 'For teachers', renderTeachers().replace(/<details[^]*<\/details>/, ''), 'syllabus curriculum learning goals outcomes professor lecture class ects');
     page('about', 'About', renderAbout(), 'author creator books license');
     return index;
   }
