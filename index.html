@@ -1367,9 +1367,9 @@ const COURSE = [
       { id: 'js22', n: 58, title: 'Values and references', min: 35, ready: true },
       { id: 'js23', n: 59, title: 'Closures I: functions that remember', min: 50, ready: true },
       { id: 'js24', n: 60, title: 'Closures II: closures at work', min: 50, ready: true },
-      { id: 'js25', n: 61, title: 'Methods and this', min: 35, ready: false },
-      { id: 'js26', n: 62, title: 'Classes I: making many objects', min: 45, ready: false },
-      { id: 'js27', n: 63, title: 'Classes II: inheritance and prototypes', min: 45, ready: false },
+      { id: 'js25', n: 61, title: 'Methods and this', min: 35, ready: true },
+      { id: 'js26', n: 62, title: 'Classes I: making many objects', min: 45, ready: true },
+      { id: 'js27', n: 63, title: 'Classes II: inheritance and prototypes', min: 45, ready: true },
     ]},
     { name: 'Part M · Modern JavaScript', items: [
       { id: 'js13', n: 64, title: 'Modules and tidy code', min: 30, ready: true },
@@ -12078,6 +12078,574 @@ closeMap();   // now nothing holds bigData, and it can be thrown away` },
         'Declare with <code>const</code> <b>inside</b> the loop what each function has to remember. Do not use <code>var</code>.',
         'If a function works with an old value, look for the place where a copy was made.',
         'What a living function remembers stays in memory: give back a function that tidies up.',
+      ] },
+    ],
+  },
+  js25: {
+    sub: 'Put functions into objects, find out what this is in any call, and keep it when a method travels',
+    blocks: [
+      { type: 'lead', html: 'In the last chapter, an object with functions kept its data in a closure. There is a second way: the data are keys of the object, and the functions reach them with the word <code>this</code>. You need it to understand classes, and to read most JavaScript in the world. <code>this</code> has a bad name, but it follows one simple question: <b>how was the function called?</b>' },
+
+      { type: 'h', text: 'A method: a function that belongs to an object' },
+      { type: 'code', lang: 'js', code:
+`const trip = {
+  to: 'Naxos',
+  price: 39,
+  people: 2,
+
+  total() {                       // a method
+    return this.price * this.people;
+  },
+  add(n) {
+    this.people += n;
+  },
+};
+
+trip.total()      // 78
+trip.add(1);
+trip.total()      // 117` },
+      { type: 'p', html: '<code>total() { … }</code> inside an object is a short way to write <code>total: function () { … }</code>. You have used methods since the beginning: <code>list.push(…)</code>, <code>text.trim()</code>, <code>button.addEventListener(…)</code>.' },
+
+      { type: 'h', text: 'What this is: look at the dot' },
+      { type: 'p', html: 'In a method call, <code>this</code> is the object <b>in front of the dot</b>. The function itself does not belong to anybody for ever. The same function can work for two objects:' },
+      { type: 'code', lang: 'js', code:
+`function label() {
+  return this.to + ' €' + this.price;
+}
+
+const naxos = { to: 'Naxos', price: 39, label: label };
+const milos = { to: 'Milos', price: 45, label: label };
+
+naxos.label()     // 'Naxos €39'    this is naxos
+milos.label()     // 'Milos €45'    this is milos` },
+      { type: 'p', html: 'Compare this with the closures of chapter 59. A closure finds its variables by the place where the function is <b>written</b>. <code>this</code> is set again at <b>every call</b>, by the way the function is <b>called</b>.' },
+
+      { type: 'h', text: 'How a method loses its object' },
+      { type: 'p', html: 'If you take the function out of the object and call it without a dot, there is nothing in front of it, so <code>this</code> is not your object any more:' },
+      { type: 'code', lang: 'js', code:
+`const fn = naxos.label;     // only the function, no object
+fn();                       // no dot: this is lost
+
+setTimeout(naxos.label, 1000);                    // lost too
+button.addEventListener('click', trip.total);     // lost: this is the button` },
+      { type: 'p', html: 'In the last two lines you do not call the method. You <b>hand it over</b>, and somebody else calls it later, without your object. What you get then depends on the kind of script. In a module and in a class, <code>this</code> is <code>undefined</code>, and you see <code>TypeError: Cannot read properties of undefined</code>. In an old-style script, <code>this</code> is the whole window, so <code>this.to</code> is just <code>undefined</code>, without any error.' },
+      { type: 'p', html: 'There are two good repairs:' },
+      { type: 'code', lang: 'js', code:
+`// 1. Hand over a small function that makes the call, with the dot
+setTimeout(() => console.log(naxos.label()), 1000);
+
+// 2. bind: a new function whose this is fixed for ever
+const bound = naxos.label.bind(naxos);
+bound()          // 'Naxos €39'` },
+      { type: 'tip', title: 'Prefer the first one', html: 'The arrow function is easy to read, and you can add arguments. You will meet <code>bind</code> in older code. (<code>fn.call(obj, a, b)</code> and <code>fn.apply(obj, [a, b])</code> call a function once with the <code>this</code> that you choose.)' },
+
+      { type: 'h', text: 'Arrow functions have no this of their own' },
+      { type: 'p', html: 'For an arrow function, <code>this</code> is an ordinary outer name: it looks for it around the place where it is written, like a closure. That makes it perfect <b>inside</b> a method:' },
+      { type: 'code', lang: 'js', code:
+`const boat = {
+  seats: 3,
+  startCountdown() {
+    const id = setInterval(() => {
+      this.seats--;                      // this of startCountdown: boat
+      if (this.seats === 0) clearInterval(id);
+    }, 1000);
+  },
+};
+boat.startCountdown();` },
+      { type: 'p', html: 'And it is wrong <b>as</b> a method, for the same reason:' },
+      { type: 'code', lang: 'js', code:
+`const wrong = {
+  to: 'Naxos',
+  label: () => this.to,     // this is NOT wrong: there is no function around
+};
+wrong.label()               // not 'Naxos'` },
+      { type: 'table', head: ['How it is called', 'What <code>this</code> is'], rows: [
+        ['<code>obj.method()</code>', '<code>obj</code>, the part before the last dot'],
+        ['<code>fn()</code>', '<code>undefined</code> in modules and classes, the window in old-style scripts'],
+        ['<code>new Ferry()</code>', 'The new object (next chapter)'],
+        ['An arrow function, however you call it', 'The <code>this</code> of the place where it was written'],
+        ['<code>fn.bind(obj)</code>, then called', '<code>obj</code>'],
+        ['A normal function as an event listener', 'The element that has the listener. <code>event.currentTarget</code> says the same more clearly'],
+      ] },
+
+      { type: 'h', text: 'Getters: a method that looks like a value' },
+      { type: 'p', html: 'Put <code>get</code> in front of a method without parameters, and people read it without brackets. It is worked out again every time, so it is never out of date. A <code>set</code> function runs when somebody gives it a value, and can check it:' },
+      { type: 'code', lang: 'js', code:
+`const order = {
+  price: 39,
+  count: 2,
+
+  get total() { return this.price * this.count; },
+
+  set people(n) {
+    if (n < 1) throw new Error('At least one person');
+    this.count = n;
+  },
+};
+
+order.total         // 78: no brackets
+order.people = 3;   // runs the setter
+order.total         // 117` },
+      { type: 'trap', title: 'Common mistake: a setter that calls itself', html: 'Inside <code>set people(n)</code>, do not write <code>this.people = n</code>. That runs the setter again, and again, until you see <code>Maximum call stack size exceeded</code>. Store the value under another name, as <code>count</code> above.' },
+
+      { type: 'buildalong', title: 'A ticket box that keeps its this', jsMode: true, height: 250,
+        html: '<h2>Tickets to Naxos</h2>\n<p><button type="button" id="less" aria-label="One less">−</button> <output id="count">1</output> <button type="button" id="more" aria-label="One more">+</button></p>\n<p id="total"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\nbutton { width: 44px; height: 44px; font-size: 1.3rem; border: 2px solid #0b5563; border-radius: 50%; background: white; color: #0b5563; }\noutput { display: inline-block; min-width: 2rem; text-align: center; font-weight: 700; font-size: 1.2rem; }',
+        steps: [
+          { title: 'Data and methods in one object', text: 'The object knows its price and its number of tickets. <code>show</code> writes both on the page. The call <code>box.show()</code> has a dot, so <code>this</code> is <code>box</code>.', js: "const box = {\n  price: 39,\n  count: 1,\n  get total() { return this.price * this.count; },\n  show() {\n    document.querySelector('#count').textContent = this.count;\n    document.querySelector('#total').textContent = 'Total: €' + this.total;\n  },\n};\n\nbox.show();\n" },
+          { title: 'A method lost in a listener', text: 'Press + and look at the console: <code>this.show is not a function</code>. We handed over <code>box.more</code>, so the browser calls it with <code>this</code> set to the button. A button has no <code>count</code>, and no <code>show</code>.', js: "const box = {\n  price: 39,\n  count: 1,\n  get total() { return this.price * this.count; },\n  show() {\n    document.querySelector('#count').textContent = this.count;\n    document.querySelector('#total').textContent = 'Total: €' + this.total;\n  },\n  more() {\n    this.count++;\n    this.show();\n  },\n};\n\nbox.show();\ndocument.querySelector('#more').addEventListener('click', box.more);\n" },
+          { title: 'Call it with the dot', text: 'An arrow function makes the call <code>box.more()</code> when the click comes. Now <code>this</code> is <code>box</code> again. <code>less</code> stops at one ticket.', js: "const box = {\n  price: 39,\n  count: 1,\n  get total() { return this.price * this.count; },\n  show() {\n    document.querySelector('#count').textContent = this.count;\n    document.querySelector('#total').textContent = 'Total: €' + this.total;\n  },\n  more() {\n    this.count++;\n    this.show();\n  },\n  less() {\n    if (this.count === 1) return;\n    this.count--;\n    this.show();\n  },\n};\n\nbox.show();\ndocument.querySelector('#more').addEventListener('click', () => box.more());\ndocument.querySelector('#less').addEventListener('click', () => box.less());\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'For each line, ask: is there a dot in front of the call? Then make <code>who</code> an arrow function and see what changes.' },
+      { type: 'playground', tab: 'js', height: 80,
+        html: '<p>Look at the console.</p>',
+        js: "'use strict';   // as in a module: a lost this is undefined\n\nfunction who() {\n  return this ? 'this is ' + this.to : 'this is lost';\n}\n\nconst a = { to: 'Naxos', who };\nconst b = { to: 'Milos', who };\n\nconsole.log(a.who());\nconsole.log(b.who());\nconst f = a.who;\nconsole.log(f());\nconsole.log(a.who.bind(b)());\nconsole.log([a, b].map((x) => x.who()));\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js25-e1', kind: 'practice', tab: 'js', title: 'A cabin with methods', height: 130,
+        task: '<p>Give the object <code>cabin</code> two more things: a method <code>book(n)</code> that takes <code>n</code> beds away from <code>free</code>, and a <b>getter</b> <code>full</code> that is <code>true</code> when no bed is free. The page should say <b>Free: 1 · Full: false</b>.</p>',
+        html: '<p id="out"></p>',
+        js: "const cabin = {\n  free: 4,\n  // Your method and your getter here\n};\n\ncabin.book(3);\ndocument.querySelector('#out').textContent = 'Free: ' + cabin.free + ' · Full: ' + cabin.full;\n",
+        hint: '<code>book(n) { this.free -= n; },</code> and <code>get full() { return this.free === 0; },</code>',
+        solution: { js: "const cabin = {\n  free: 4,\n  book(n) { this.free -= n; },\n  get full() { return this.free === 0; },\n};\n\ncabin.book(3);\ndocument.querySelector('#out').textContent = 'Free: ' + cabin.free + ' · Full: ' + cabin.full;\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#out')) === 'Free: 1 · Full: false', msg: 'The page says “Free: 1 · Full: false”.' },
+          { t: (d) => CK.val(d, "(() => { cabin.free = 2; cabin.book(2); return cabin.full === true && cabin.free === 0; })()"), msg: '<code>full</code> becomes <code>true</code> when the last bed goes, without anybody setting it.' },
+          { t: (d) => CK.val(d, "(() => { const other = Object.create(cabin); other.free = 9; other.book(1); return other.free === 8; })()"), msg: 'The method uses <code>this</code>, not the name <code>cabin</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js25-e2', kind: 'fix', tab: 'js', title: 'The method that forgot', height: 170,
+        task: '<p>Each click should add a like: <b>Naxos: 1</b>, <b>Naxos: 2</b>… Instead, the page shows <b>undefined: NaN</b>. Two calls lose <code>this</code>: the listener, and the timer that shows the thank-you line. Fix both, and leave the object’s data as it is.</p>',
+        html: '<button type="button" id="like">Like</button>\n<p id="likes"></p>\n<p id="thanks"></p>',
+        css: 'button { min-height: 44px; padding: 0 1.2rem; font: inherit; }',
+        js: "const photo = {\n  place: 'Naxos',\n  likes: 0,\n  like() {\n    this.likes++;\n    document.querySelector('#likes').textContent = this.place + ': ' + this.likes;\n    setTimeout(function () {\n      document.querySelector('#thanks').textContent = 'Thank you for liking ' + this.place;\n    }, 10);\n  },\n};\n\ndocument.querySelector('#like').addEventListener('click', photo.like);\n",
+        hint: 'The listener: <code>() =&gt; photo.like()</code>. The timer: an arrow function instead of <code>function ()</code>, so that it uses the <code>this</code> of <code>like</code>.',
+        solution: { js: "const photo = {\n  place: 'Naxos',\n  likes: 0,\n  like() {\n    this.likes++;\n    document.querySelector('#likes').textContent = this.place + ': ' + this.likes;\n    setTimeout(() => {\n      document.querySelector('#thanks').textContent = 'Thank you for liking ' + this.place;\n    }, 10);\n  },\n};\n\ndocument.querySelector('#like').addEventListener('click', () => photo.like());\n" },
+        checks: [
+          { t: async (d) => { const n = CK.val(d, 'photo.likes'); const b = d.querySelector('#like'); await CK.click(b); await CK.click(b); return CK.val(d, 'photo.likes') === n + 2 && CK.text(d.querySelector('#likes')) === 'Naxos: ' + (n + 2); }, msg: 'Two clicks add two likes to the photo, and the page shows them.' },
+          { t: async (d) => { await CK.click(d.querySelector('#like')); await CK.wait(60); return CK.text(d.querySelector('#thanks')) === 'Thank you for liking Naxos'; }, msg: 'The thank-you line names the photo.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js25-e3', kind: 'target', tab: 'js', title: 'Metres and kilometres', height: 130,
+        task: '<p>The object <code>walk</code> stores metres. Add a getter <code>km</code> that gives kilometres, and a setter <code>km</code> that changes the metres. A negative number must not be accepted: throw an <code>Error</code> and leave the metres as they are. The page should say <b>2.5 km</b> and then <b>4000 m</b>.</p>',
+        html: '<p id="a"></p>\n<p id="b"></p>',
+        js: "const walk = {\n  metres: 2500,\n  // Your getter and setter here\n};\n\ndocument.querySelector('#a').textContent = walk.km + ' km';\nwalk.km = 4;\ndocument.querySelector('#b').textContent = walk.metres + ' m';\n",
+        hint: '<code>get km() { return this.metres / 1000; },</code> and <code>set km(value) { if (value &lt; 0) throw new Error(\'…\'); this.metres = value * 1000; },</code>',
+        solution: { js: "const walk = {\n  metres: 2500,\n  get km() { return this.metres / 1000; },\n  set km(value) {\n    if (value < 0) throw new Error('A walk cannot be shorter than 0 km');\n    this.metres = value * 1000;\n  },\n};\n\ndocument.querySelector('#a').textContent = walk.km + ' km';\nwalk.km = 4;\ndocument.querySelector('#b').textContent = walk.metres + ' m';\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#a')) === '2.5 km', msg: 'The first line says “2.5 km”.' },
+          { t: (d) => CK.text(d.querySelector('#b')) === '4000 m', msg: 'After <code>walk.km = 4</code>, the second line says “4000 m”.' },
+          { t: (d) => CK.val(d, "(() => { walk.metres = 1500; let threw = false; try { walk.km = -1; } catch (e) { threw = true; } return threw && walk.metres === 1500 && walk.km === 1.5; })()"), msg: 'A negative number throws an error, and the metres stay as they were.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What decides the value of <code>this</code> in a normal function?', options: ['The file in which the function is written', 'How the function is called', 'The object in which it was written first, for ever'], a: 1,
+          why: 'With <code>a.fn()</code> it is <code>a</code>, with <code>b.fn()</code> it is <code>b</code>, even for the same function.' },
+        { q: '<code>const f = trip.total; f();</code> Why does this go wrong?', options: ['<code>f</code> is a copy of the object without its data', 'The call has no object in front of it, so <code>this</code> is not <code>trip</code>', 'A method can be called only once'], a: 1,
+          why: 'You took only the function. Call <code>trip.total()</code>, or hand over <code>() =&gt; trip.total()</code>.' },
+        { q: 'Which <code>this</code> does an arrow function use?', options: ['The one of the place where it was written', 'The object in front of the dot when it is called', 'Always the window'], a: 0,
+          why: 'It has none of its own, so it uses the one around it. That is why it is good inside a method, and bad as a method.' },
+        { q: 'How do you read the getter <code>get total()</code> of <code>order</code>?', options: ['<code>order.total()</code>', '<code>order.get(\'total\')</code>', '<code>order.total</code>'], a: 2,
+          why: 'It looks like a value, and it is worked out each time you read it.' },
+        { q: 'What is the simplest safe way to use the method <code>box.more</code> as a click listener?', options: ['<code>addEventListener(\'click\', box.more)</code>', '<code>addEventListener(\'click\', () =&gt; box.more())</code>', '<code>addEventListener(\'click\', box.more())</code>'], a: 1,
+          why: 'The first loses <code>this</code>. The third calls the method at once and hands over its result.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'A method is a function in an object. It reaches the object’s data with <code>this</code>.',
+        '<code>this</code> is the object in front of the dot, at the moment of the call.',
+        'If you hand over a method, it loses its object. Hand over <code>() =&gt; obj.method()</code>.',
+        'Arrow functions take <code>this</code> from the place where they are written: good inside methods, wrong as methods.',
+        'A getter is read like a value and is always up to date; a setter can check what is stored.',
+      ] },
+    ],
+  },
+
+  js26: {
+    sub: 'Write one plan and make as many objects from it as you need, with a constructor, methods, private data and static helpers',
+    blocks: [
+      { type: 'lead', html: 'An app has many ferries, many bookings, many visitors. Each has the same kind of data and the same methods. A <b>class</b> is the plan from which you make such objects. If you know objects, <code>this</code> and getters from chapter 61, there is little new here: mostly a clear place for things that you already use.' },
+
+      { type: 'h', text: 'From one object to a plan' },
+      { type: 'code', lang: 'js', code:
+`class Ferry {
+  constructor(to, seats) {
+    this.to = to;
+    this.seats = seats;
+    this.sold = 0;
+  }
+
+  sell(n) {
+    if (this.sold + n > this.seats) return false;
+    this.sold += n;
+    return true;
+  }
+
+  get free() {
+    return this.seats - this.sold;
+  }
+}
+
+const naxos = new Ferry('Naxos', 300);
+const milos = new Ferry('Milos', 120);
+
+naxos.sell(2);
+naxos.free        // 298
+milos.free        // 120: another object, its own data` },
+      { type: 'table', head: ['Word', 'Meaning'], rows: [
+        ['<b>class</b>', 'The plan. Its name starts with a capital letter, by habit.'],
+        ['<b>instance</b>', 'An object made from the plan: <code>naxos</code>, <code>milos</code>.'],
+        ['<b>constructor</b>', 'The method that runs once for every new object and gives it its first data.'],
+        ['<b>new</b>', 'Makes the object and runs the constructor.'],
+      ] },
+      { type: 'p', html: 'Between the methods of a class there are <b>no commas</b>. You do not write <code>function</code> either.' },
+
+      { type: 'h', text: 'What new does' },
+      { type: 'p', html: '<code>new Ferry(\'Naxos\', 300)</code> does four things, always in this order:' },
+      { type: 'table', head: ['', 'Step'], rows: [
+        ['1', 'It makes a new, empty object.'],
+        ['2', 'It connects the object to the methods of the class (chapter 63 shows how).'],
+        ['3', 'It runs the constructor, with <code>this</code> set to the new object.'],
+        ['4', 'It gives back the object. You do not write <code>return</code>.'],
+      ] },
+      { type: 'trap', title: 'Common mistake: forgetting new', html: '<code>const f = Ferry(\'Naxos\', 300)</code> throws <code>TypeError: Class constructor Ferry cannot be invoked without \'new\'</code>. That is helpful: you see the mistake at once.' },
+      { type: 'trap', title: 'Common mistake: forgetting this', html: 'Inside a class, <code>sold += n</code> is an error, because there is no variable <code>sold</code>. The data belongs to the object, so it is always <code>this.sold</code>. Calling another method needs it too: <code>this.sell(1)</code>.' },
+
+      { type: 'h', text: 'Fields: the list at the top' },
+      { type: 'p', html: 'Data that starts with the same value in every object can be written as a <b>field</b>, above the constructor. A reader sees at once what an object has:' },
+      { type: 'code', lang: 'js', code:
+`class Booking {
+  status = 'open';          // a field: every new object starts with it
+  seats = [];               // a NEW array for every object
+
+  constructor(name) {
+    this.name = name;
+  }
+}` },
+
+      { type: 'h', text: 'Private fields: #' },
+      { type: 'p', html: 'With a normal key, any code can write <code>naxos.sold = -50</code>. A name that starts with <code>#</code> is <b>private</b>: only code inside the class can use it. You must list it as a field:' },
+      { type: 'code', lang: 'js', code:
+`class Ferry {
+  #sold = 0;                       // private, and part of the name
+
+  constructor(to, seats) {
+    this.to = to;
+    this.seats = seats;
+  }
+
+  sell(n) {
+    if (n < 1 || this.#sold + n > this.seats) return false;
+    this.#sold += n;
+    return true;
+  }
+
+  get free() { return this.seats - this.#sold; }
+}
+
+const naxos = new Ferry('Naxos', 300);
+naxos.sell(2);
+naxos.free            // 298
+naxos.#sold           // SyntaxError: the language itself says no
+naxos.free = 1000;    // no setter: nothing changes (an error in a module)` },
+      { type: 'p', html: 'You know this idea from <code>createCabin</code> in chapter 60. There, a closure kept the data private; here, the class does. Both give you the same promise: the rules in <code>sell</code> cannot be skipped. In older code you will see <code>_sold</code>. The line in front is only a polite request, and stops nobody.' },
+
+      { type: 'h', text: 'static: things that belong to the class' },
+      { type: 'p', html: 'A <code>static</code> method belongs to the class itself, not to one object. You call it on the class. A very common use is a second way to make an object:' },
+      { type: 'code', lang: 'js', code:
+`class Ferry {
+  static companies = ['Kaiki', 'Blue Line'];
+
+  constructor(to, seats) {
+    this.to = to;
+    this.seats = seats;
+  }
+
+  static fromText(text) {               // 'Naxos:300'
+    const [to, seats] = text.split(':');
+    return new Ferry(to, Number(seats));
+  }
+}
+
+const f = Ferry.fromText('Naxos:300');
+f.seats                   // 300
+Ferry.companies.length    // 2` },
+      { type: 'p', html: 'You have used static methods already: <code>Object.entries()</code>, <code>Array.from()</code>, <code>Number.isInteger()</code>.' },
+
+      { type: 'h', text: 'Classes and JSON' },
+      { type: 'p', html: 'Data from a server or from <code>localStorage</code> is plain text turned into plain objects. They have the keys, but <b>not the methods</b> of your class. Make real instances from them:' },
+      { type: 'code', lang: 'js', code:
+`const data = JSON.parse('[{"to":"Naxos","seats":300}]');
+data[0].free                 // undefined: a plain object
+
+const ferries = data.map((d) => new Ferry(d.to, d.seats));
+ferries[0] instanceof Ferry  // true` },
+      { type: 'p', html: '<code>JSON.stringify(ferry)</code> writes the normal keys, but no methods, no getters and no private fields. If a class has a method <code>toJSON()</code>, what it returns is written instead.' },
+
+      { type: 'h', text: 'When is a class a good idea?' },
+      { type: 'table', head: ['Situation', 'Good choice'], rows: [
+        ['Only data, no rules: a list from an API', 'Plain objects, and functions that work on them'],
+        ['Many objects with the same data, methods and rules', 'A class'],
+        ['One object with private state', 'A closure such as <code>createCart()</code>, or a class'],
+        ['A group of helpers without data', 'A module with functions (chapter 64)'],
+      ] },
+      { type: 'tip', title: 'No need to overdo it', html: 'Much good JavaScript has few classes. A class with only a constructor is usually better as a plain object, and a class with only static methods as a module.' },
+
+      { type: 'buildalong', title: 'A timer that you can use twice', jsMode: true, height: 280,
+        html: '<h2>Boarding closes in</h2>\n<p>Naxos: <b id="naxos">–</b></p>\n<p>Milos: <b id="milos">–</b></p>\n<button type="button" id="stop">Stop Naxos</button>',
+        css: 'body { font-family: system-ui, sans-serif; }\nb { font-size: 1.4rem; }\nbutton { min-height: 44px; padding: 0 1rem; font: inherit; }',
+        steps: [
+          { title: 'The plan', text: 'A countdown has an element and a number of seconds. <code>show</code> writes the number. Two instances, two elements.', js: "class Countdown {\n  constructor(element, seconds) {\n    this.element = element;\n    this.seconds = seconds;\n    this.show();\n  }\n\n  show() {\n    this.element.textContent = this.seconds + ' s';\n  }\n}\n\nconst naxos = new Countdown(document.querySelector('#naxos'), 10);\nconst milos = new Countdown(document.querySelector('#milos'), 25);\n" },
+          { title: 'Let it run', text: '<code>start</code> uses an arrow function for the timer. It has no <code>this</code> of its own, so it uses the one of <code>start</code>: the right countdown.', js: "class Countdown {\n  constructor(element, seconds) {\n    this.element = element;\n    this.seconds = seconds;\n    this.show();\n  }\n\n  show() {\n    this.element.textContent = this.seconds > 0 ? this.seconds + ' s' : 'closed';\n  }\n\n  start() {\n    this.id = setInterval(() => {\n      this.seconds--;\n      this.show();\n      if (this.seconds === 0) clearInterval(this.id);\n    }, 1000);\n  }\n}\n\nconst naxos = new Countdown(document.querySelector('#naxos'), 10);\nconst milos = new Countdown(document.querySelector('#milos'), 25);\nnaxos.start();\nmilos.start();\n" },
+          { title: 'Hide the machinery, add stop', text: 'The timer’s id is nobody’s business, so it becomes private: <code>#id</code>. <code>stop</code> is a new door. It stops one countdown, and the other goes on. A second <code>start</code> first stops the old timer, so that two never run at once.', js: "class Countdown {\n  #id = null;\n\n  constructor(element, seconds) {\n    this.element = element;\n    this.seconds = seconds;\n    this.show();\n  }\n\n  show() {\n    this.element.textContent = this.seconds > 0 ? this.seconds + ' s' : 'closed';\n  }\n\n  start() {\n    this.stop();\n    this.#id = setInterval(() => {\n      this.seconds--;\n      this.show();\n      if (this.seconds === 0) this.stop();\n    }, 1000);\n  }\n\n  stop() {\n    clearInterval(this.#id);\n  }\n}\n\nconst naxos = new Countdown(document.querySelector('#naxos'), 10);\nconst milos = new Countdown(document.querySelector('#milos'), 25);\nnaxos.start();\nmilos.start();\ndocument.querySelector('#stop').addEventListener('click', () => naxos.stop());\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Add a method <code>cancel(n)</code> that gives seats back, but never more than were sold. Then try <code>console.log(naxos.#sold)</code> and read the error.' },
+      { type: 'playground', tab: 'js', height: 80,
+        html: '<p>Look at the console.</p>',
+        js: "class Ferry {\n  #sold = 0;\n\n  constructor(to, seats) {\n    this.to = to;\n    this.seats = seats;\n  }\n\n  sell(n) {\n    if (n < 1 || this.#sold + n > this.seats) return false;\n    this.#sold += n;\n    return true;\n  }\n\n  get free() { return this.seats - this.#sold; }\n}\n\nconst naxos = new Ferry('Naxos', 5);\nconsole.log(naxos.sell(3), naxos.free);\nconsole.log(naxos.sell(3), naxos.free);\nconsole.log(naxos);                    // the private field is not shown here\nconsole.log(naxos instanceof Ferry);\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js26-e1', kind: 'practice', tab: 'js', title: 'Your first class', height: 130,
+        task: '<p>Write a class <code>Ticket</code>. Its constructor takes a <code>name</code> and a <code>price</code>. A method <code>discount(percent)</code> makes the price lower, and a method <code>label()</code> returns text like <b>Maria: €20.00</b>.</p>',
+        html: '<p id="a"></p>\n<p id="b"></p>',
+        js: "// Your class here\n\nconst maria = new Ticket('Maria', 40);\nconst nikos = new Ticket('Nikos', 39);\nmaria.discount(50);\n\ndocument.querySelector('#a').textContent = maria.label();\ndocument.querySelector('#b').textContent = nikos.label();\n",
+        hint: 'In the constructor: <code>this.name = name; this.price = price;</code>. 50 percent less is <code>this.price * (1 - percent / 100)</code>. For two decimals, use <code>toFixed(2)</code>.',
+        solution: { js: "class Ticket {\n  constructor(name, price) {\n    this.name = name;\n    this.price = price;\n  }\n\n  discount(percent) {\n    this.price = this.price * (1 - percent / 100);\n  }\n\n  label() {\n    return this.name + ': €' + this.price.toFixed(2);\n  }\n}\n\nconst maria = new Ticket('Maria', 40);\nconst nikos = new Ticket('Nikos', 39);\nmaria.discount(50);\n\ndocument.querySelector('#a').textContent = maria.label();\ndocument.querySelector('#b').textContent = nikos.label();\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#a')) === 'Maria: €20.00', msg: 'The first line says “Maria: €20.00”.' },
+          { t: (d) => CK.text(d.querySelector('#b')) === 'Nikos: €39.00', msg: 'The ticket of Nikos keeps its price: “Nikos: €39.00”.' },
+          { t: (d) => CK.val(d, "(() => { const t = new Ticket('X', 100); t.discount(10); t.discount(10); return t.label() === 'X: €81.00'; })()"), msg: 'Two discounts of 10% make 81 out of 100.' },
+          { t: (d) => /class\s+Ticket/.test(CK.js(d)) && CK.errors(d).length === 0, msg: '<code>Ticket</code> is a class, and there are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js26-e2', kind: 'target', tab: 'js', title: 'A counter with a private number', height: 130,
+        task: '<p>Write a class <code>Counter</code> with a <b>private</b> field for its number. The constructor takes a <code>max</code>. <code>up()</code> adds one, but never goes over <code>max</code>. The getter <code>value</code> reads the number. Nobody can change it from outside. The page should say <b>3 of 3</b>.</p>',
+        html: '<p id="out"></p>',
+        js: "// Your class here\n\nconst people = new Counter(3);\npeople.up();\npeople.up();\npeople.up();\npeople.up();\ndocument.querySelector('#out').textContent = people.value + ' of ' + people.max;\n",
+        hint: 'List the field first: <code>#n = 0;</code>. In <code>up()</code>: <code>if (this.#n &lt; this.max) this.#n++;</code>. The getter: <code>get value() { return this.#n; }</code>.',
+        solution: { js: "class Counter {\n  #n = 0;\n\n  constructor(max) {\n    this.max = max;\n  }\n\n  up() {\n    if (this.#n < this.max) this.#n++;\n  }\n\n  get value() { return this.#n; }\n}\n\nconst people = new Counter(3);\npeople.up();\npeople.up();\npeople.up();\npeople.up();\ndocument.querySelector('#out').textContent = people.value + ' of ' + people.max;\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#out')) === '3 of 3', msg: 'The page says “3 of 3”, although <code>up()</code> was called four times.' },
+          { t: (d) => /#\w+/.test(CK.js(d)) && CK.val(d, "(() => { const c = new Counter(9); c.up(); try { c.value = 7; } catch (e) { /* fine */ } return c.value === 1 && !Object.values(c).includes(1); })()"), msg: 'The number is in a private field: it cannot be set from outside, and it is not a normal key.' },
+          { t: (d) => CK.val(d, "(() => { const a = new Counter(5), b = new Counter(5); a.up(); a.up(); b.up(); return a.value === 2 && b.value === 1; })()"), msg: 'Two counters do not mix.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js26-e3', kind: 'fix', tab: 'js', title: 'Saved bookings without methods', height: 180,
+        task: '<p>The bookings come from saved JSON. The page should list <b>Maria: €78</b> and <b>Nikos: €39</b>. There are two mistakes: the class forgets one <code>this</code>, and the plain objects from the JSON never become bookings. Fix them. Write the static method <code>Booking.from(data)</code>, which makes a real booking from a plain object, and use it.</p>',
+        html: '<ul id="list"></ul>',
+        js: "const saved = '[{\"name\":\"Maria\",\"people\":2},{\"name\":\"Nikos\",\"people\":1}]';\n\nclass Booking {\n  constructor(name, people) {\n    this.name = name;\n    this.people = people;\n  }\n\n  get total() { return people * 39; }\n}\n\nconst bookings = JSON.parse(saved);\n\nfor (const booking of bookings) {\n  const li = document.createElement('li');\n  li.textContent = booking.name + ': €' + booking.total;\n  document.querySelector('#list').append(li);\n}\n",
+        hint: '<code>get total() { return this.people * 39; }</code>, then <code>static from(data) { return new Booking(data.name, data.people); }</code>, and <code>JSON.parse(saved).map((d) =&gt; Booking.from(d))</code>.',
+        solution: { js: "const saved = '[{\"name\":\"Maria\",\"people\":2},{\"name\":\"Nikos\",\"people\":1}]';\n\nclass Booking {\n  constructor(name, people) {\n    this.name = name;\n    this.people = people;\n  }\n\n  static from(data) {\n    return new Booking(data.name, data.people);\n  }\n\n  get total() { return this.people * 39; }\n}\n\nconst bookings = JSON.parse(saved).map((d) => Booking.from(d));\n\nfor (const booking of bookings) {\n  const li = document.createElement('li');\n  li.textContent = booking.name + ': €' + booking.total;\n  document.querySelector('#list').append(li);\n}\n" },
+        checks: [
+          { t: (d) => [...d.querySelectorAll('#list li')].map(CK.text).join('|') === 'Maria: €78|Nikos: €39', msg: 'The list says “Maria: €78” and “Nikos: €39”.' },
+          { t: (d) => CK.val(d, "(() => { const b = Booking.from({ name: 'X', people: 3 }); return b instanceof Booking && b.total === 117; })()"), msg: '<code>Booking.from({ … })</code> gives a real <code>Booking</code>.' },
+          { t: (d) => CK.val(d, 'bookings.every((b) => b instanceof Booking)'), msg: 'All the bookings in the list are instances of the class.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'When does the constructor run?', options: ['Once, when the class is written', 'Once for every object that is made with <code>new</code>', 'Every time a method of the object is called'], a: 1,
+          why: 'It gives each new object its first data.' },
+        { q: 'What does <code>#</code> in <code>#sold</code> do?', options: ['It makes the field private: only code in the class can use it', 'It makes the field a comment, which JavaScript ignores', 'It makes the field a number that cannot change'], a: 0,
+          why: 'Outside the class, using it is an error. The # is part of the name.' },
+        { q: 'How do you call a <code>static fromText()</code> of the class <code>Ferry</code>?', options: ['<code>Ferry.fromText(\'Naxos:300\')</code>', '<code>new Ferry().fromText(\'Naxos:300\')</code>', '<code>fromText(\'Naxos:300\')</code>'], a: 0,
+          why: 'It belongs to the class, not to one ferry.' },
+        { q: 'You read a ferry back from <code>localStorage</code> with <code>JSON.parse</code>. Why does <code>ferry.sell(1)</code> fail?', options: ['Saved data cannot be changed any more', 'It is a plain object now, without the methods of the class', '<code>localStorage</code> makes methods private'], a: 1,
+          why: 'JSON holds only data. Make a new instance from it.' },
+        { q: 'In a method you want to call another method of the same object, <code>show</code>. What do you write?', options: ['<code>show()</code>', '<code>this.show()</code>', '<code>Ferry.show()</code>'], a: 1,
+          why: 'Without <code>this</code>, JavaScript looks for a variable <code>show</code>, and there is none.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        'A class is a plan; <code>new</code> makes an instance and runs the constructor.',
+        'Data goes on <code>this</code>, and each instance has its own. The methods are written once for all.',
+        'Fields list what an object starts with. <code>#names</code> are private.',
+        '<code>static</code> belongs to the class: <code>Ferry.fromText(…)</code>.',
+        'JSON loses the methods, so make instances again after loading.',
+        'Use a class for many objects with rules. For plain data, plain objects are enough.',
+      ] },
+    ],
+  },
+
+  js27: {
+    sub: 'Build a class on top of another one, see how JavaScript finds a method, and know when not to inherit',
+    blocks: [
+      { type: 'lead', html: 'A car ferry is a ferry with a garage. It needs everything that a ferry has, and a little more. <b>Inheritance</b> lets one class build on another. Behind it is a simple mechanism, the <b>prototype chain</b>, which also explains where <code>[1, 2].map</code> comes from. At the end you will see why many teams use inheritance only a little.' },
+
+      { type: 'h', text: 'extends and super' },
+      { type: 'code', lang: 'js', code:
+`class Ferry {
+  constructor(to, seats) {
+    this.to = to;
+    this.seats = seats;
+  }
+  describe() {
+    return this.to + ', ' + this.seats + ' seats';
+  }
+}
+
+class CarFerry extends Ferry {
+  constructor(to, seats, cars) {
+    super(to, seats);           // run the constructor of Ferry first
+    this.cars = cars;           // then add what is new
+  }
+  describe() {                  // the same name: this one is used
+    return super.describe() + ', ' + this.cars + ' cars';
+  }
+}
+
+const f = new CarFerry('Naxos', 300, 50);
+f.describe()               // 'Naxos, 300 seats, 50 cars'
+f instanceof CarFerry      // true
+f instanceof Ferry         // true: a car ferry is a ferry` },
+      { type: 'table', head: ['Word', 'Meaning'], rows: [
+        ['<code>extends Ferry</code>', '<code>CarFerry</code> gets everything that <code>Ferry</code> has.'],
+        ['<code>super(…)</code>', 'Runs the constructor of the class above.'],
+        ['<code>super.describe()</code>', 'Runs the method of the class above, also when this class has its own.'],
+        ['<b>overriding</b>', 'Writing a method with the same name again, to change what it does.'],
+      ] },
+      { type: 'trap', title: 'Common mistake: this before super', html: 'In a class with <code>extends</code>, the constructor must call <code>super(…)</code> <b>before</b> it uses <code>this</code>. Otherwise you get a <code>ReferenceError</code>. If you have nothing to add, leave the constructor out: the one from above is used.' },
+
+      { type: 'h', text: 'One loop, many kinds' },
+      { type: 'p', html: 'The strength of this is that other code does not have to know which kind it has. It calls <code>describe()</code>, and each object answers in its own way. This is called <b>polymorphism</b>, “many shapes”:' },
+      { type: 'code', lang: 'js', code:
+`const fleet = [new Ferry('Milos', 120), new CarFerry('Naxos', 300, 50)];
+
+for (const ship of fleet) {
+  console.log(ship.describe());   // no if about the kind of ship
+}` },
+
+      { type: 'h', text: 'Where a method is found: the prototype chain' },
+      { type: 'p', html: 'The object <code>f</code> has three keys of its own: <code>to</code>, <code>seats</code> and <code>cars</code>. The methods are not copied into it. They are in one shared object, <code>CarFerry.prototype</code>, and every car ferry has a hidden link to it. That object has a link to <code>Ferry.prototype</code>, and so on.' },
+      { type: 'p', html: 'When you write <code>f.something</code>, JavaScript looks in <code>f</code>. If it is not there, it follows the link to the next object, and the next, until it finds the name or the chain ends. If it finds nothing, the result is <code>undefined</code>.' },
+      { type: 'code', lang: 'js', code:
+`Object.keys(f)                                       // ['to', 'seats', 'cars']
+Object.hasOwn(f, 'describe')                         // false: not its own
+Object.getPrototypeOf(f) === CarFerry.prototype      // true
+
+const g = new CarFerry('Paros', 200, 30);
+f.describe === g.describe                            // true: one shared function` },
+      { type: 'p', html: 'With 10,000 ferries there are still only one <code>describe</code> for each class. And now you know where the methods of arrays come from: <code>[1, 2]</code> is linked to <code>Array.prototype</code>, where <code>map</code>, <code>filter</code> and <code>push</code> are. That one is linked to <code>Object.prototype</code>, the last object of almost every chain.' },
+      { type: 'tip', title: 'Under the hood: classes are a clear way to write this', html: 'JavaScript had prototypes from the beginning, and classes only since 2015. In old code you will see <code>function Ferry(to) { this.to = to; }</code> and <code>Ferry.prototype.describe = function () { … };</code>. It works with the same links. A class adds a clear form, checks such as “not without <code>new</code>”, and private fields.' },
+      { type: 'trap', title: 'Never change the prototypes of the language', html: 'You could write <code>Array.prototype.last = …</code>, and every array would have <code>last</code>. Do not do it. Another library may do the same in another way, or a future version of JavaScript may bring a real method with that name. Write a function instead.' },
+
+      { type: 'h', text: 'Your own errors' },
+      { type: 'p', html: 'A place where inheritance is really useful: errors that carry more information. Code that catches them can see which kind it is:' },
+      { type: 'code', lang: 'js', code:
+`class FullError extends Error {
+  constructor(to, left) {
+    super('Only ' + left + ' seats left to ' + to);   // the message
+    this.name = 'FullError';
+    this.left = left;
+  }
+}
+
+try {
+  throw new FullError('Naxos', 2);
+} catch (error) {
+  if (error instanceof FullError) {
+    show(error.message);        // a problem that we expected
+  } else {
+    throw error;                // a bug: do not hide it
+  }
+}` },
+      { type: 'p', html: 'The browser itself builds on classes: <code>class MyMap extends HTMLElement</code> is how you make your own HTML element (a <b>web component</b>).' },
+
+      { type: 'h', text: 'Is a, or has a?' },
+      { type: 'p', html: 'Before you write <code>extends</code>, say the sentence aloud. “A car ferry <b>is a</b> ferry”: inheritance fits. “A ferry <b>has a</b> captain” or “has a list of bookings”: then the other object belongs in a key. This is called <b>composition</b>:' },
+      { type: 'code', lang: 'js', code:
+`class Ferry {
+  constructor(to, garage = null) {
+    this.to = to;
+    this.garage = garage;       // a ferry HAS a garage, or none
+  }
+}
+
+const naxos = new Ferry('Naxos', new Garage(50));` },
+      { type: 'p', html: 'Think of a fast ferry, a night ferry, a car ferry, and then of a fast night ferry with cars. With inheritance, you need a class for every mix, and a class can extend only one other. With composition, you put the parts together as you like. That is why the usual advice is: <b>prefer composition, and keep inheritance to one level</b>.' },
+      { type: 'table', head: ['', 'Closure (chapter 60)', 'Class'], rows: [
+        ['Private data', 'Variables of the outer function', '<code>#fields</code>'],
+        ['Can <code>this</code> get lost?', 'No, there is no <code>this</code>', 'Yes, when you hand over a method'],
+        ['Methods', 'New functions for every object', 'Shared by all through the prototype'],
+        ['<code>instanceof</code>, <code>extends</code>', 'No', 'Yes'],
+        ['Good for', 'A few objects, small helpers, wrappers such as <code>once</code>', 'Many objects of one kind, or a library that asks for a class'],
+      ] },
+
+      { type: 'buildalong', title: 'Tickets of different kinds', jsMode: true, height: 300,
+        html: '<h2>Your tickets</h2>\n<ul id="list"></ul>\n<p id="total"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\n#total { font-weight: 700; }',
+        steps: [
+          { title: 'One kind, with an if for the others', text: 'It works, but every new kind makes this <code>if</code> longer, and soon there are more of them in other places.', js: "class Ticket {\n  constructor(name, price, kind) {\n    this.name = name;\n    this.price = price;\n    this.kind = kind;\n  }\n\n  cost() {\n    if (this.kind === 'child') return this.price / 2;\n    if (this.kind === 'car') return this.price + 40;\n    return this.price;\n  }\n}\n\nconst tickets = [\n  new Ticket('Maria', 39),\n  new Ticket('Eleni', 39, 'child'),\n  new Ticket('Nikos', 39, 'car'),\n];\n\nlet total = 0;\nfor (const t of tickets) {\n  const li = document.createElement('li');\n  li.textContent = t.name + ': €' + t.cost().toFixed(2);\n  document.querySelector('#list').append(li);\n  total += t.cost();\n}\ndocument.querySelector('#total').textContent = 'Total: €' + total.toFixed(2);\n" },
+          { title: 'Each kind knows its own price', text: 'The <code>if</code> is gone. <code>ChildTicket</code> and <code>CarTicket</code> override <code>cost</code>, and use <code>super.cost()</code> for the normal price. The loop below has not changed at all.', js: "class Ticket {\n  constructor(name, price) {\n    this.name = name;\n    this.price = price;\n  }\n\n  cost() { return this.price; }\n}\n\nclass ChildTicket extends Ticket {\n  cost() { return super.cost() / 2; }\n}\n\nclass CarTicket extends Ticket {\n  cost() { return super.cost() + 40; }\n}\n\nconst tickets = [\n  new Ticket('Maria', 39),\n  new ChildTicket('Eleni', 39),\n  new CarTicket('Nikos', 39),\n];\n\nlet total = 0;\nfor (const t of tickets) {\n  const li = document.createElement('li');\n  li.textContent = t.name + ': €' + t.cost().toFixed(2);\n  document.querySelector('#list').append(li);\n  total += t.cost();\n}\ndocument.querySelector('#total').textContent = 'Total: €' + total.toFixed(2);\n" },
+          { title: 'A child with a car? Composition', text: 'A student with a car, a child with a bicycle: a class for every mix would never end. Now a ticket <b>has</b> a list of price rules, small functions that you can combine freely. Three classes became one.', js: "const half = (euros) => euros / 2;\nconst withCar = (euros) => euros + 40;\nconst withBike = (euros) => euros + 5;\n\nclass Ticket {\n  constructor(name, price, rules = []) {\n    this.name = name;\n    this.price = price;\n    this.rules = rules;\n  }\n\n  cost() {\n    let euros = this.price;\n    for (const rule of this.rules) euros = rule(euros);\n    return euros;\n  }\n}\n\nconst tickets = [\n  new Ticket('Maria', 39),\n  new Ticket('Eleni', 39, [half, withBike]),\n  new Ticket('Nikos', 39, [withCar]),\n];\n\nlet total = 0;\nfor (const t of tickets) {\n  const li = document.createElement('li');\n  li.textContent = t.name + ': €' + t.cost().toFixed(2);\n  document.querySelector('#list').append(li);\n  total += t.cost();\n}\ndocument.querySelector('#total').textContent = 'Total: €' + total.toFixed(2);\n" },
+        ] },
+
+      { type: 'h', text: 'Your turn: the playground' },
+      { type: 'p', html: 'Follow the chain with your finger before you read the console. Then delete <code>speak</code> from <code>Cat</code>, and next from <code>Animal</code>.' },
+      { type: 'playground', tab: 'js', height: 80,
+        html: '<p>Look at the console.</p>',
+        js: "class Animal {\n  constructor(name) { this.name = name; }\n  speak() { return this.name + ' makes a sound'; }\n}\n\nclass Cat extends Animal {\n  speak() { return super.speak() + ': meow'; }\n}\n\nconst tom = new Cat('Tom');\nconsole.log(tom.speak());\n\n// Walk up the chain\nlet step = tom;\nwhile (step) {\n  console.log(Object.getOwnPropertyNames(step).join(', ').slice(0, 60));\n  step = Object.getPrototypeOf(step);\n}\n" },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'js27-e1', kind: 'practice', tab: 'js', title: 'A night ferry', height: 130,
+        task: '<p>Write <code>NightFerry</code>, which extends <code>Ferry</code>. Its constructor takes <code>to</code>, <code>price</code> and <code>cabins</code>. Its <code>describe()</code> uses the one of <code>Ferry</code> and adds the cabins: <b>Rhodes, €62, 40 cabins</b>.</p>',
+        html: '<p id="a"></p>\n<p id="b"></p>',
+        js: "class Ferry {\n  constructor(to, price) {\n    this.to = to;\n    this.price = price;\n  }\n  describe() { return this.to + ', €' + this.price; }\n}\n\n// Your class here\n\ndocument.querySelector('#a').textContent = new Ferry('Naxos', 39).describe();\ndocument.querySelector('#b').textContent = new NightFerry('Rhodes', 62, 40).describe();\n",
+        hint: 'In the constructor, first <code>super(to, price);</code> and then <code>this.cabins = cabins;</code>. In <code>describe()</code>: <code>return super.describe() + \', \' + this.cabins + \' cabins\';</code>',
+        solution: { js: "class Ferry {\n  constructor(to, price) {\n    this.to = to;\n    this.price = price;\n  }\n  describe() { return this.to + ', €' + this.price; }\n}\n\nclass NightFerry extends Ferry {\n  constructor(to, price, cabins) {\n    super(to, price);\n    this.cabins = cabins;\n  }\n  describe() { return super.describe() + ', ' + this.cabins + ' cabins'; }\n}\n\ndocument.querySelector('#a').textContent = new Ferry('Naxos', 39).describe();\ndocument.querySelector('#b').textContent = new NightFerry('Rhodes', 62, 40).describe();\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#b')) === 'Rhodes, €62, 40 cabins' && CK.text(d.querySelector('#a')) === 'Naxos, €39', msg: 'The page says “Naxos, €39” and “Rhodes, €62, 40 cabins”.' },
+          { t: (d) => CK.val(d, "new NightFerry('X', 1, 2) instanceof Ferry"), msg: 'A night ferry is a ferry: the class extends <code>Ferry</code>.' },
+          { t: (d) => CK.val(d, "(() => { const old = Ferry.prototype.describe; Ferry.prototype.describe = () => 'CHANGED'; const r = new NightFerry('X', 1, 2).describe(); Ferry.prototype.describe = old; return r === 'CHANGED, 2 cabins'; })()"), msg: '<code>describe()</code> uses the method of <code>Ferry</code> through <code>super</code>, and does not repeat its text.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js27-e2', kind: 'target', tab: 'js', title: 'Expected or not?', height: 190,
+        task: '<p>Write a class <code>BookingError</code> that extends <code>Error</code>. Its constructor takes a <code>message</code> and a <code>field</code>, and its <code>name</code> is <code>\'BookingError\'</code>. Then complete <code>tryBooking</code>: for a <code>BookingError</code>, return <b>field: message</b>. Any other error must be thrown again.</p>',
+        html: '<p id="a"></p>\n<p id="b"></p>',
+        js: "// Your class here\n\nfunction book(people) {\n  if (people < 1) throw new BookingError('Enter at least 1', 'people');\n  if (people > 8) throw new BookingError('At most 8 in one booking', 'people');\n  return 'Booked for ' + people;\n}\n\nfunction tryBooking(people, action = book) {\n  try {\n    return action(people);\n  } catch (error) {\n    // Your code here\n  }\n}\n\ndocument.querySelector('#a').textContent = tryBooking(3);\ndocument.querySelector('#b').textContent = tryBooking(12);\n",
+        hint: 'In the constructor: <code>super(message); this.name = \'BookingError\'; this.field = field;</code>. In the catch: <code>if (error instanceof BookingError) return error.field + \': \' + error.message;</code> and then <code>throw error;</code>.',
+        solution: { js: "class BookingError extends Error {\n  constructor(message, field) {\n    super(message);\n    this.name = 'BookingError';\n    this.field = field;\n  }\n}\n\nfunction book(people) {\n  if (people < 1) throw new BookingError('Enter at least 1', 'people');\n  if (people > 8) throw new BookingError('At most 8 in one booking', 'people');\n  return 'Booked for ' + people;\n}\n\nfunction tryBooking(people, action = book) {\n  try {\n    return action(people);\n  } catch (error) {\n    if (error instanceof BookingError) return error.field + ': ' + error.message;\n    throw error;\n  }\n}\n\ndocument.querySelector('#a').textContent = tryBooking(3);\ndocument.querySelector('#b').textContent = tryBooking(12);\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#a')) === 'Booked for 3' && CK.text(d.querySelector('#b')) === 'people: At most 8 in one booking', msg: 'The page says “Booked for 3” and “people: At most 8 in one booking”.' },
+          { t: (d) => CK.val(d, "(() => { const e = new BookingError('m', 'f'); return e instanceof Error && e.name === 'BookingError' && e.message === 'm' && e.field === 'f'; })()"), msg: 'A <code>BookingError</code> is an <code>Error</code> with a name, a message and a field.' },
+          { t: (d) => CK.val(d, "(() => { try { tryBooking(1, () => { throw new TypeError('bug'); }); return false; } catch (e) { return e.message === 'bug'; } })()"), msg: 'Another error is not hidden: it is thrown again.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'js27-e3', kind: 'fix', tab: 'js', title: 'super comes first', height: 130,
+        task: '<p>The page should say <b>Fast Naxos: €49, 90 min</b>. Now there is an error. Fix the three problems in <code>FastFerry</code>: the constructor uses <code>this</code> too early, it does not pass on the price, and <code>label()</code> calls itself for ever instead of using the one of <code>Ferry</code>.</p>',
+        html: '<p id="out"></p>',
+        js: "class Ferry {\n  constructor(to, price) {\n    this.to = to;\n    this.price = price;\n  }\n  label() { return this.to + ': €' + this.price; }\n}\n\nclass FastFerry extends Ferry {\n  constructor(to, price, minutes) {\n    this.minutes = minutes;\n    super(to);\n  }\n  label() { return 'Fast ' + this.label() + ', ' + this.minutes + ' min'; }\n}\n\nconst fast = new FastFerry('Naxos', 49, 90);\ndocument.querySelector('#out').textContent = fast.label();\n",
+        hint: 'Move <code>super(to, price);</code> to the first line of the constructor. In <code>label()</code>, <code>this.label()</code> finds the method of <code>FastFerry</code> again; write <code>super.label()</code>.',
+        solution: { js: "class Ferry {\n  constructor(to, price) {\n    this.to = to;\n    this.price = price;\n  }\n  label() { return this.to + ': €' + this.price; }\n}\n\nclass FastFerry extends Ferry {\n  constructor(to, price, minutes) {\n    super(to, price);\n    this.minutes = minutes;\n  }\n  label() { return 'Fast ' + super.label() + ', ' + this.minutes + ' min'; }\n}\n\nconst fast = new FastFerry('Naxos', 49, 90);\ndocument.querySelector('#out').textContent = fast.label();\n" },
+        checks: [
+          { t: (d) => CK.text(d.querySelector('#out')) === 'Fast Naxos: €49, 90 min', msg: 'The page says “Fast Naxos: €49, 90 min”.' },
+          { t: (d) => CK.val(d, "(() => { const f = new FastFerry('Ios', 55, 120); return f instanceof Ferry && f.price === 55 && f.label() === 'Fast Ios: €55, 120 min'; })()"), msg: 'It works for other ferries too, and <code>FastFerry</code> still extends <code>Ferry</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does <code>super(to, seats)</code> do in a constructor?', options: ['It runs the constructor of the class above', 'It makes the object faster to find in memory', 'It makes a second object of the class above, next to this one'], a: 0,
+          why: 'There is only one object. The class above sets up its part, and then your class adds the rest.' },
+        { q: 'Where are the methods of 100 instances of one class kept?', options: ['In every instance, 100 times', 'Once, in an object to which all the instances are linked', 'In the constructor, which makes them again for each call'], a: 1,
+          why: 'That object is the prototype of the class. Only the data is separate.' },
+        { q: '<code>f.speed</code> is not in <code>f</code>. What does JavaScript do?', options: ['It gives <code>undefined</code> at once, without looking any further', 'It follows the links of the prototype chain until it finds the name or the chain ends', 'It throws an error and stops the script'], a: 1,
+          why: 'Only if nothing in the whole chain has it, the result is <code>undefined</code>.' },
+        { q: 'A <code>Trip</code> has several <code>Booking</code>s. How do you write that?', options: ['<code>class Trip extends Booking</code>', '<code>class Booking extends Trip</code>', 'A key in <code>Trip</code> with an array of bookings'], a: 2,
+          why: 'A trip is not a kind of booking. “Has a” means composition.' },
+        { q: 'Why should you not add your own method to <code>Array.prototype</code>?', options: ['It changes every array of the page, also for other code', 'Arrays have no prototype, so nothing would happen', 'The browser removes it after a few seconds'], a: 0,
+          why: 'It can clash with libraries and with future methods of the language. A plain function is safe.' },
+      ] },
+
+      { type: 'takeaways', items: [
+        '<code>class B extends A</code>: B has everything of A, and can add or override.',
+        'Call <code>super(…)</code> before you use <code>this</code>, and <code>super.method()</code> for the version above.',
+        'An object looks for a name in itself, then along its prototype chain. Methods are shared, data is not.',
+        'Errors of your own class let you tell expected problems from bugs.',
+        '“Is a” means inheritance, “has a” means composition. If in doubt, choose composition.',
       ] },
     ],
   },
@@ -24036,6 +24604,16 @@ function mountLab(page) {
 }
 
 const GLOSSARY = [
+  ['method', 'A function that belongs to an object, called with a dot: trip.total().', 'js25'],
+  ['this', 'In a method, the object in front of the dot at the moment of the call. Arrow functions take it from the place where they are written.', 'js25'],
+  ['getter', 'A method that is read like a value, without brackets, and worked out each time.', 'js25'],
+  ['class (JavaScript)', 'A plan for objects of one kind, with a constructor and methods. new makes an object from it.', 'js26'],
+  ['instance', 'One object made from a class.', 'js26'],
+  ['constructor', 'The method of a class that runs once for every new object and gives it its first data.', 'js26'],
+  ['private field', 'A field whose name starts with #. Only code inside the class can use it.', 'js26'],
+  ['inheritance', 'One class builds on another with extends, and gets its data and methods.', 'js27'],
+  ['prototype', 'The object to which another one is linked. A name that is not found in an object is looked for there.', 'js27'],
+  ['composition', 'Building an object from other objects that it holds in its keys: “has a” instead of “is a”.', 'js27'],
   ['loop', 'Code that runs again and again: for…of for every item, a classic for with a counter, while until something changes.', 'js21'],
   ['infinite loop', 'A loop whose condition never becomes false. The page cannot react any more and freezes.', 'js21'],
   ['reference', 'What a variable holds for an object or array: the way to it, like an address. Copying it does not copy the object.', 'js22'],
