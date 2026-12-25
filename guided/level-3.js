@@ -479,6 +479,107 @@ Object.assign(window.GUIDED, {
     ],
   },
 
+  js25: {
+    motion: {
+      title: 'Who is in front of the dot?', before: 'How a method loses its object',
+      html: `<div class="dtg"><div class="dto o1x"><b>naxos</b><span>to: 'Naxos'</span></div><div class="dto o2x"><b>milos</b><span>to: 'Milos'</span></div></div><div class="dtf">label() { return <b class="dtt">this</b>.to }</div><div class="mv-out dtr">Nobody has called it yet</div>`,
+      css: `.dtg { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; max-width: 20rem; margin: 0 auto .8rem; } .dto { display: grid; justify-items: center; border: 2px solid var(--line); border-radius: 12px; padding: .6rem .3rem; font: .95rem var(--mono); background: var(--panel); }
+        .dtf { max-width: 20rem; margin: 0 auto .9rem; text-align: center; border: 2px solid var(--accent); border-radius: 12px; padding: .6rem .3rem; font: .92rem var(--mono); } .dtt { margin: 0 .3rem; padding: .05rem .3rem; border-radius: 5px; background: var(--accent-soft); } .dtr { text-align: center; }`,
+      lang: 'js', code: "naxos.label();\nmilos.label();\nconst fn = naxos.label;\nfn();\nsetTimeout(() => naxos.label(), 1000);",
+      steps: [
+        { say: 'Two objects share one function. Before a call, `this` has no value at all.', on: ['.dtf'] },
+        { say: '`naxos.label()`: the object in front of the dot is `naxos`, so for this call `this` is `naxos`.', lines: [1], text: { '.dtt': 'naxos', '.dtr': "'Naxos'" }, on: ['.o1x', '.dtt'] },
+        { say: '`milos.label()`: the same function, another object in front of the dot.', lines: [2], text: { '.dtt': 'milos', '.dtr': "'Milos'" }, on: ['.o2x', '.dtt'] },
+        { say: 'Line 3 does not call anything. It takes only the function, without its object.', lines: [3], text: { '.dtt': 'this', '.dtr': 'no call, no this' }, on: ['.dtf'] },
+        { say: '`fn()` has no dot. Nobody is in front of it, so `this` is lost: in a module it is `undefined`.', lines: [4], text: { '.dtt': 'undefined', '.dtr': 'TypeError' }, set: { '.dtt': 'background:var(--warn-soft)' }, on: ['.dtt', '.dtr'] },
+        { say: 'The repair: hand over an arrow function that makes the call **with** the dot. When the timer fires, `naxos` is in front again.', lines: [5], text: { '.dtt': 'naxos', '.dtr': "after 1 s: 'Naxos'" }, set: { '.dtt': 'background:var(--accent-soft)' }, on: ['.o1x', '.dtt'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Kept or lost?', task: '`box.more` is a normal method that uses `this`. Is `this` the box?',
+        groups: [['ok', 'this is box'], ['lost', 'this is lost']],
+        items: [
+          ['`box.more()`', 'ok', 'The box is in front of the dot.'],
+          ['`const f = box.more; f()`', 'lost', 'There is nothing in front of f.'],
+          ["`button.addEventListener('click', box.more)`", 'lost', 'The browser calls it with the button as this.'],
+          ["`button.addEventListener('click', () => box.more())`", 'ok', 'The arrow function makes the call with the dot.'],
+          ['`box.more.bind(box)()`', 'ok', 'bind fixes this for ever.'],
+          ['`setTimeout(box.more, 100)`', 'lost', 'The timer gets only the function.'],
+        ] },
+      { kind: 'gaps', title: 'A method and a getter', task: 'Complete the object.', lang: 'js',
+        code: "const order = {\n  price: 39,\n  count: 1,\n  add(n) { [[this]].count += n; },\n  [[get]] total() { [[return]] this.price * this.count; },\n};\norder.[[add]](2);\nconsole.log(order.total);   // [[117]]", extra: ['order()', 'set', '78'],
+        hints: ['The object in front of the dot.', 'It is read without brackets.', 'It has to give a value back.', 'Which method changes the count?', 'Three tickets at 39.'] },
+    ],
+  },
+
+  js26: {
+    motion: {
+      title: 'What happens at new', before: 'Fields: the list at the top',
+      html: `<div class="nwc"><b>class Ferry</b><small>constructor · sell()</small></div><div class="nwa">↓ new</div><div class="nwg"><div class="nwo q1"><b>naxos</b><span class="nk k1">to: 'Naxos'</span><span class="nk k2">seats: 300</span><span class="nk k3">sold: <b class="ns">0</b></span></div><div class="nwo q2"><b>milos</b><span>to: 'Milos'</span><span>seats: 120</span><span>sold: 0</span></div></div>`,
+      css: `.nwc { max-width: 15rem; margin: 0 auto; text-align: center; border: 2px dashed var(--accent); border-radius: 12px; padding: .5rem; font-family: var(--mono); } small { display: block; color: var(--muted); } .nwa { text-align: center; margin: .35rem 0; font-weight: 700; }
+        .nwg { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; max-width: 20rem; margin: 0 auto; } .nwo { display: grid; justify-items: center; gap: .15rem; border: 2px solid var(--line); border-radius: 12px; padding: .6rem .3rem; font: .9rem var(--mono); background: var(--panel); opacity: 0; } .nk { opacity: 0; }`,
+      lang: 'js', code: "class Ferry {\n  constructor(to, seats) {\n    this.to = to;\n    this.seats = seats;\n    this.sold = 0;\n  }\n  sell(n) { this.sold += n; }\n}\nconst naxos = new Ferry('Naxos', 300);\nconst milos = new Ferry('Milos', 120);\nnaxos.sell(2);",
+      steps: [
+        { say: 'The class is only a plan. There is no ferry yet.', lines: [1], on: ['.nwc'] },
+        { say: '`new` makes an empty object and links it to the methods of the class.', lines: [9], set: { '.q1': 'opacity:1' }, on: ['.q1'] },
+        { say: 'Then the constructor runs. `this` is the new object, so the three lines fill it.', lines: [3, 4, 5], set: { '.k1': 'opacity:1', '.k2': 'opacity:1;transition-delay:.3s', '.k3': 'opacity:1;transition-delay:.6s' }, on: ['.q1'] },
+        { say: 'Another `new`, another object from the same plan, with its own data.', lines: [10], set: { '.q2': 'opacity:1' }, on: ['.q2'] },
+        { say: '`naxos.sell(2)`: the method is written once, in the class. `this` is `naxos`, so only that ferry changes.', lines: [11, 7], text: { '.ns': '2' }, on: ['.k3', '.nwc'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Plan or object?', task: 'Does it belong to the class, or to one instance?',
+        groups: [['cls', 'The class'], ['one', 'One instance']],
+        items: [
+          ['`static fromText()`', 'cls', 'static means: called on the class.'],
+          ['`this.seats`', 'one', 'Each object has its own data.'],
+          ['`Ferry.companies`', 'cls', 'The name of the class is in front of the dot.'],
+          ['`#sold = 0;`', 'one', 'A field is made anew for every object. Private does not mean shared.'],
+          ['`naxos.free`', 'one', 'It is worked out from the data of one ferry.'],
+        ] },
+      { kind: 'gaps', title: 'Write the plan', task: 'Complete the class and make one object.', lang: 'js',
+        code: "[[class]] Cabin {\n  #free = 4;\n  [[constructor]](number) {\n    [[this]].number = number;\n  }\n  book(n) { this.[[#free]] -= n; }\n}\nconst c = [[new]] Cabin(12);", extra: ['function', 'free', 'static'],
+        hints: ['The word for a plan.', 'It runs once for each new object.', 'The new object.', 'The private field, with its full name.', 'Make an instance.'] },
+      { kind: 'order', title: 'What new does', task: '`new Ferry(\'Naxos\', 300)`: tap the steps in order.',
+        items: [
+          ['An empty object is made', 'Something has to exist first.'],
+          ['It is linked to the methods of the class', 'Before the constructor runs, so that it can already use them.'],
+          ['The constructor fills it, with `this` as the new object', 'Now the data goes in.'],
+          ['The object is given back to you', 'The last step: you can keep it in a variable.'],
+        ] },
+    ],
+  },
+
+  js27: {
+    motion: {
+      title: 'Looking for a method along the chain', before: 'Your own errors',
+      html: `<div class="pch"><div class="pco c1x"><b>f</b><small>to, seats, cars</small></div><div class="pcl">↓ link</div><div class="pco c2x"><b>CarFerry.prototype</b><small>describe()</small></div><div class="pcl">↓ link</div><div class="pco c3x"><b>Ferry.prototype</b><small>describe(), sell()</small></div><div class="pcl">↓ link</div><div class="pco c4x"><b>Object.prototype</b><small>toString(), …</small></div></div><div class="mv-out pcr">?</div>`,
+      css: `.pch { max-width: 17rem; margin: 0 auto .8rem; } .pco { border: 2px solid var(--line); border-radius: 10px; padding: .35rem .5rem; text-align: center; font: .92rem var(--mono); background: var(--panel); } small { display: block; color: var(--muted); } .pcl { text-align: center; font-size: .85rem; line-height: 1.5; } .pcr { text-align: center; }`,
+      lang: 'js', code: "class Ferry {\n  sell() { … }\n  describe() { … }\n}\nclass CarFerry extends Ferry {\n  describe() { … }\n}\nconst f = new CarFerry('Naxos', 300, 50);\nf.cars;\nf.describe();\nf.sell();\nf.fly;",
+      steps: [
+        { say: 'The object `f` holds only its data. Each box has a link to the next one: this is the prototype chain.', lines: [8], on: ['.c1x'] },
+        { say: '`f.cars` is in the object itself. Found at once.', lines: [9], text: { '.pcr': 'cars → in f' }, on: ['.c1x'] },
+        { say: '`f.describe()` is not in `f`, so JavaScript follows the link. It is in the first box after it, and the search **stops** there. The one in `Ferry` is hidden: it is overridden.', lines: [10, 6], text: { '.pcr': 'describe → CarFerry' }, on: ['.c2x'] },
+        { say: '`f.sell()` is not in `f` and not in `CarFerry`. One more link: here it is. This is how a class inherits.', lines: [11, 2], text: { '.pcr': 'sell → Ferry' }, on: ['.c3x'] },
+        { say: '`f.fly` is nowhere. After `Object.prototype` the chain ends, and the result is `undefined`.', lines: [12], text: { '.pcr': 'fly → undefined' }, on: ['.c4x', '.pcr'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Is a, or has a?', task: 'Inheritance only fits when you can say “is a”.',
+        groups: [['is', 'is a: extends'], ['has', 'has a: a key']],
+        items: [
+          ['Night ferry and ferry', 'is', 'A night ferry is a ferry.'],
+          ['Ferry and captain', 'has', 'A ferry has a captain.'],
+          ['Trip and bookings', 'has', 'A trip has many bookings.'],
+          ['BookingError and Error', 'is', 'It is a special kind of error.'],
+          ['Page and search box', 'has', 'The search box is a part of the page.'],
+        ] },
+      { kind: 'gaps', title: 'Build on Ferry', task: 'Complete the class that adds cabins.', lang: 'js',
+        code: "class NightFerry [[extends]] Ferry {\n  constructor(to, cabins) {\n    [[super]](to);\n    [[this]].cabins = cabins;\n  }\n  describe() {\n    return [[super.describe()]] + ', ' + this.cabins + ' cabins';\n  }\n}", extra: ['static', 'new', 'this.describe()'],
+        hints: ['The word for “builds on”.', 'First the constructor of the class above.', 'Now you may use the new object.', 'The text of the class above, not of this one.'] },
+    ],
+  },
+
   /* ---------- Part M · Modern JavaScript ---------- */
   js13: {
     motion: {
