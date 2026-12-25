@@ -1,12 +1,13 @@
 # Web School · Node.js exercises
 
-These are the exercises for **Level 4 · Server side (Node.js)** and **Level 5 · Under the hood** of Web School. Each folder is one exercise, named after its chapter (for example `71-hello` belongs to chapter 71, `84-dns-query` to chapter 84).
+These are the exercises for **Level 4 · Server side (Node.js)**, **Level 5 · Under the hood** and **Level 6 · Build with AI** of Web School. Each folder is one exercise, named after its chapter (for example `71-hello` belongs to chapter 71, `84-dns-query` to chapter 84).
 
 ## What you need
 
 - **Node.js 22 or newer** (Web School uses Node.js 26 LTS). See *Set up your computer* in Web School.
 - **Git**, for the exercises of chapter 79 (`79-…`). The same page shows how to install it.
 - A code editor, for example Visual Studio Code.
+- No AI account or key for the exercises of Level 6: you can do them alone, or with an agent if you have one.
 - No internet: nothing needs to be installed with npm, and the network exercises of Level 5 test against small servers that start on your own computer. The TLS exercise (`88-tls-check`) and Project 7 (`p7-kaiki-packets`) bring their own test certificate for `localhost`; its key is public and is used only by the tests.
 
 ## How to do an exercise
