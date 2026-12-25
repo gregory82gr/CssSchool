@@ -1,5 +1,6 @@
 // Checks what study/ adds to the course, in a real browser:
-// every chapter starts with its goals and ends with its sources, and every RFC in a text is a link to the official document.
+// every chapter starts with its goals and ends with its sources, every RFC in a text is a link to the
+// official document, and the tests of the levels are right: their code prints what the answer says.
 //
 //   npm install --no-save playwright && npx playwright install chromium
 //   node tools/check-study.cjs
@@ -49,7 +50,7 @@ const problems = [];
   }));
 
   // The pages
-  const ids = await page.evaluate(() => [...ITEMS.filter((i) => i.ready).map((i) => i.id), 'glossary', 'teachers', 'help', 'about', 'overview']);
+  const ids = await page.evaluate(() => [...ITEMS.filter((i) => i.ready).map((i) => i.id), 'glossary', 'teachers', 'help', 'about', 'overview', 'tests', ...COURSE.map((lv) => 'test-' + lv.id.slice(1))]);
   for (const id of ids) {
     problems.push(...await page.evaluate(async (to) => {
       const there = new Promise((ok) => addEventListener('hashchange', ok, { once: true }));
@@ -68,6 +69,52 @@ const problems = [];
       return out;
     }, id));
   }
+
+  // The tests: the questions
+  problems.push(...await page.evaluate(async () => {
+    const out = [];
+    for (const lv of COURSE) {
+      const list = testOf(lv.id);
+      if (list.length < 15) out.push(`${lv.id}: a test with only ${list.length} questions`);
+      for (const [i, q] of list.entries()) {
+        const at = `test ${lv.id}, question ${i + 1}`, from = findItem(q.from);
+        if (!from || from.level.id !== lv.id) out.push(`${at}: chapter ${q.from} is not in this level`);
+        if (q.o.length !== 4 || new Set(q.o).size !== 4 || !q.why) out.push(`${at}: needs four different answers and a reason`);
+        if (!q.prints) continue;
+        const said = [], real = console.log;
+        console.log = (...x) => said.push(x.map(String).join(' '));
+        try { new Function(q.code)(); await new Promise((ok) => setTimeout(ok, 5)); } catch (e) { said.push(String(e)); }
+        console.log = real;
+        if (said.join(', ') !== q.o[0]) out.push(`${at}: the code prints “${said.join(', ')}”, but the answer says “${q.o[0]}”`);
+      }
+    }
+    localStorage.removeItem('test-seats');
+    return out;
+  }));
+
+  // The tests: as a student takes them
+  const go = async (id) => { await page.evaluate(async (to) => { const there = new Promise((ok) => addEventListener('hashchange', ok, { once: true })); location.hash = to; await there; }, id); };
+  const say = (what, ok) => { if (!ok) problems.push(`the test of Level 1: ${what}`); };
+  await go('test-1');
+  const n = await page.locator('.tst fieldset').count();
+  for (let i = 0; i < n - 3; i++) await page.locator(`input[name="q${i}"][value="0"]`).check();
+  await page.locator(`input[name="q${n - 3}"][value="1"]`).check();
+  await page.reload();
+  say('the answers are not saved while working', await page.locator('.tst input:checked').count() === n - 2);
+  await page.locator('.tst .btn').click();
+  say('does not say which questions are open', (await page.locator('.tst-msg').innerText()).startsWith('2 questions'));
+  await page.locator('.tst .btn').click();
+  say('a wrong score', (await page.locator('#tstScore').innerText()).startsWith(`${n - 3} of ${n}`));
+  say('the result has no focus', await page.evaluate(() => document.activeElement.id === 'tstScore'));
+  say('one wrong and two open answers must send back to their chapters', await page.locator('.tst-res h3 + ul li').count() > 0 && await page.locator('.tst-ans .wrong').count() === 1);
+  await page.locator('#tstDone').click();
+  say('does not mark the chapters', await page.evaluate(() => levelItems(COURSE[0]).every((i) => !!state.done[i.id] === !i.project)));
+  await page.locator('.tst-msg .link-btn').click();
+  say('undo does not work', await page.evaluate(() => !Object.keys(state.done).length));
+  await page.locator('#tstAgain').click();
+  say('does not start again', await page.locator('.tst input:checked').count() === 0);
+  await go('tests');
+  say('the best result is not shown', (await page.locator('.levels').innerText()).includes(`${n - 3}/${n}`));
 
   await browser.close();
   server.close();
