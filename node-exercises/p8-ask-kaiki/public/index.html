@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask Kaiki</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <p class="logo">⛴ Kaiki</p>
+    <h1>Ask about our ferries</h1>
+    <form id="ask">
+      <label for="question">Your question</label>
+      <textarea id="question" name="question" rows="2" maxlength="300" required aria-describedby="note"></textarea>
+      <p id="note">An AI model answers, and it can make mistakes. Times and prices in the list come from our timetable. Please do not type personal data.</p>
+      <button>Ask</button>
+    </form>
+    <section aria-label="Answer">
+      <p id="answer" role="status"></p>
+      <ul id="ferries"></ul>
+    </section>
+  </main>
+</body>
+</html>

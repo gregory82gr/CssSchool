@@ -1,0 +1,15 @@
+{
+  "name": "ask-kaiki",
+  "version": "1.0.0",
+  "description": "Project 8 of Web School: a small assistant for the Kaiki ferry app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demo": "node start.js --pretend",
+    "start": "node --env-file=.env start.js",
+    "test": "node --test",
+    "evals": "node evals/run.js --pretend",
+    "evals:real": "node --env-file=.env evals/run.js"
+  },
+  "engines": { "node": ">=22" }
+}
