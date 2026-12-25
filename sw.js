@@ -13,6 +13,8 @@ const CORE = [
   './guided/level-4.js',
   './guided/level-5.js',
   './guided/level-6.js',
+  './search/search.js',
+  './search/search.css',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',

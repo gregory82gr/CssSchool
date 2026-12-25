@@ -37,6 +37,10 @@ Levels 4 and 5 have exercises that run on the learner's computer with Node.js (2
 
 The files `guided/level-1.js` to `guided/level-6.js` hold one animation and one warm-up per chapter; the format is described at the top of `level-1.js`. `chapterBlocks()` in `index.html` adds them when a chapter is drawn, so the chapters themselves stay as they are, and still work if the file does not load. A new file in `guided/` also needs a `<script>` in `index.html` and a line in `CORE` in `sw.js`. `node tools/check-guided.cjs` plays every animation and solves every warm-up in Chromium, on a phone and on a desktop. GitHub Actions runs it too.
 
+## Search
+
+`search/search.js` is the search of the whole site (Ctrl+K, `/` or the magnifying glass). It builds its index in the browser from the course data in `index.html` and `guided/`, so new chapters are found without any change to it. Only everyday words that a chapter does not use itself are listed by hand, in `ALIASES`. `node tools/check-search.cjs` checks in Chromium that typical searches find the right chapter and that every result leads to a place that exists. GitHub Actions runs it too.
+
 ## Facts about AI products
 
 Models, sizes and prices change often. The ones that Level 6 mentions are in `AI_FACTS` in `index.html`, with the date on which they were checked against the official documentation. The answers in the labs (`PROMPT_LABS`, `PAGE_LAB`) are saved text: the site never calls an AI service. The exercises `103-ask` and `p8-ask-kaiki` bring a pretend Claude API (`mock-claude.js`), so all tests run offline.
