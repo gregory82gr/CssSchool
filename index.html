@@ -693,6 +693,7 @@ h2, h3 { font-weight: 600; }
   background: transparent; color: var(--m3-on-surface-variant);
 }
 .icon-btn:hover { background-color: transparent; }
+.icon-btn[hidden] { display: none; }
 .icon-btn svg, .rail-ico svg, .nav-link .num svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .theme-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #themeBtn .sun { display: none; }
@@ -1218,6 +1219,7 @@ h2, h3 { font-weight: 600; }
 .wu-say.ok b:first-child { color: var(--good); } .wu-say.bad b:first-child { color: var(--warn); }
 @media (max-width: 959px) { .mv-bar .small-btn, .jump .small-btn { min-height: 44px; } }
 </style>
+<link rel="stylesheet" href="search/search.css">
 </head>
 <body>
 <!-- Opening animation, once per visit. The page loads behind it; a tap, a scroll or a key skips it. It leaves by itself in CSS. -->
@@ -1259,6 +1261,7 @@ h2, h3 { font-weight: 600; }
   <button class="icon-btn menu-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false" aria-label="Open the course menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
   <a class="brand" href="#overview"><span class="brand-mark">&lt;/&gt;</span><span>Web School</span></a>
   <span class="spacer"></span>
+  <button type="button" class="search-btn" id="searchBtn" hidden aria-label="Search" aria-haspopup="dialog" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg><span>Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
   <button class="icon-btn" id="installBtn" hidden aria-label="Install Web School as an app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></button>
   <button class="icon-btn" id="themeBtn" aria-label="Switch between light and dark theme"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.4 5.4 0 0 1-9.8-3.14c0-1.81.89-3.42 2.26-4.4A9.1 9.1 0 0 0 12 3z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg><span class="theme-label">Theme</span></button>
 </header>
@@ -23497,6 +23500,7 @@ function renderHelp() {
     <li>The menu lists every chapter, grouped in <b>six levels</b> and eighteen parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
     <li>The bar at the side (on a wide screen) or at the bottom (on a phone) takes you to <b>Home</b>, <b>Learn</b> (the chapter you are on, or the next one to do), the <b>Lab</b>, the <b>Glossary</b> and <b>Help</b>. On a phone it hides while you read down and comes back when you scroll up.</li>
     <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
+    <li><b>Search</b> looks through the whole course: chapters, their sections, exercises, the glossary and this Help. Press the magnifying glass at the top, or <kbd>Ctrl</kbd> + <kbd>K</kbd> (<kbd>⌘</kbd> + <kbd>K</kbd> on a Mac), or <kbd>/</kbd>. Code works too, for example <code>@media</code> or <code>&lt;nav&gt;</code>.</li>
     <li>The moon and sun button at the top switches between dark and light.</li>
   </ul>
 
@@ -23719,5 +23723,6 @@ function route() {
 window.addEventListener('hashchange', route);
 route();
 </script>
+<script src="search/search.js"></script>
 </body>
 </html>
