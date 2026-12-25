@@ -4,7 +4,7 @@ A free course in clear, simple English that teaches HTML, CSS, JavaScript, TypeS
 
 - **Five levels**, from first web page to modern, accessible, type-safe apps, then the server side with Node.js and a REST API, shipping it (DevTools, Git, security, going online), and finally **under the hood**: how the internet carries it all, with live 3D packet models (three.js) and real headers decoded byte by byte.
 - Most chapters have a build-along, a live playground with phone, tablet and desktop previews, three automatically checked exercises, a quiz and takeaways.
-- Every chapter of Levels 1 to 3 also has an animation in steps (“See it move”) and a warm-up that is solved with taps, before the exercises.
+- Every chapter of Levels 1 to 4 also has an animation in steps (“See it move”) and a warm-up that is solved with taps, before the exercises.
 - Seven projects, from a personal profile page to a ferry timetable app that works offline and is written in TypeScript, the Node.js REST API behind it, the whole app in Git, made safe and put online, and finally a trace of its real packets, layer by layer.
 - Extra pages: Responsive Lab, Glossary, Help, About, and Set up your computer (an install guide for Node.js and Git on Windows, macOS and Linux).
 
@@ -35,7 +35,7 @@ Levels 4 and 5 have exercises that run on the learner's computer with Node.js (2
 
 ## Animations and warm-ups
 
-The files `guided/level-1.js` to `guided/level-3.js` hold one animation and one warm-up per chapter; the format is described at the top of `level-1.js`. `chapterBlocks()` in `index.html` adds them when a chapter is drawn, so the chapters themselves stay as they are, and still work if the file does not load. A new file in `guided/` also needs a `<script>` in `index.html` and a line in `CORE` in `sw.js`. `node tools/check-guided.cjs` plays every animation and solves every warm-up in Chromium, on a phone and on a desktop. GitHub Actions runs it too.
+The files `guided/level-1.js` to `guided/level-4.js` hold one animation and one warm-up per chapter; the format is described at the top of `level-1.js`. `chapterBlocks()` in `index.html` adds them when a chapter is drawn, so the chapters themselves stay as they are, and still work if the file does not load. A new file in `guided/` also needs a `<script>` in `index.html` and a line in `CORE` in `sw.js`. `node tools/check-guided.cjs` plays every animation and solves every warm-up in Chromium, on a phone and on a desktop. GitHub Actions runs it too.
 
 ## Third-party code
 
