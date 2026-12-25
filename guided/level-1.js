@@ -7,7 +7,7 @@
    motion  An animation in steps.
      title    what it shows
      before   where it goes: the text of the heading it comes before, or '@type' for the first block of that type
-     html     the stage. Shared pieces: mv-row, mv-box, mv-page (always white, like a web page), mv-tag, mv-out
+     html     the stage. Shared pieces: mv-row, mv-box, mv-page (always white, like a web page), mv-screen (a small white screen that cuts off what sticks out), mv-tag, mv-out
      css      styles of this stage only (nested, so start selectors with & or a class)
      code     optional code beside the stage, with lang
      steps    [{ say, set, text, on, lines }]

@@ -1139,6 +1139,7 @@ h2, h3 { font-weight: 600; }
 .mv-stage small { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
 .mv-page { padding: 0.8rem 0.9rem; border-radius: 10px; background: #fff; color: #1b1f2a; box-shadow: var(--elev-1); line-height: 1.45; }
 .mv-page small { color: #50525d; }
+.mv-screen { box-sizing: border-box; overflow: hidden; border: 2px solid #8a8fa0; border-radius: 12px; background: #fff; color: #1b1f2a; line-height: 1.45; }
 .mv-tag { display: inline-block; justify-self: start; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--accent-soft); color: var(--m3-on-primary-container); font: 700 0.82rem var(--mono); white-space: nowrap; }
 .mv-out { padding: 0.45rem 0.7rem; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-weight: 600; overflow-wrap: anywhere; }
 
@@ -1204,6 +1205,7 @@ h2, h3 { font-weight: 600; }
 })();
 </script>
 <script src="guided/level-1.js"></script>
+<script src="guided/level-2.js"></script>
 <a class="sr-only" href="#main">Skip to content</a>
 
 <header class="topbar">
@@ -18096,11 +18098,11 @@ function renderOverview() {
   <p>Most chapters are built from the parts below. Not every chapter has all of them: some need no build along, and in Level 4 the code runs on your own computer instead of in a playground.</p>
   <ul class="tour">
     <li><span class="ico">💡</span><div><h3>The idea</h3><p>A short opening that says what the chapter is about, in a few sentences.</p></div></li>
-    <li><span class="ico">▶️</span><div><h3>See it move</h3><p>In every chapter of Level 1: a short animation that shows the main idea step by step. Play it, pause it, or go back and forth.</p></div></li>
+    <li><span class="ico">▶️</span><div><h3>See it move</h3><p>In every chapter of Levels 1 and 2: a short animation that shows the main idea step by step. Play it, pause it, or go back and forth.</p></div></li>
     <li><span class="ico">🧱</span><div><h3>Build along</h3><p>In many chapters: a real piece of a page, built step by step, with the result on a phone, a tablet and a desktop.</p></div></li>
     <li><span class="ico">🧪</span><div><h3>Playground</h3><p>Change the code and see the result at once. Switch the preview between Phone, Tablet and Desktop. With JavaScript, a Console shows messages and errors.</p></div></li>
     <li><span class="ico">⚠️</span><div><h3>Common mistakes</h3><p>The traps most beginners fall into, and how to avoid them.</p></div></li>
-    <li><span class="ico">👆</span><div><h3>Warm-up</h3><p>In every chapter of Level 1: two short tasks that you solve with taps, before you write any code.</p></div></li>
+    <li><span class="ico">👆</span><div><h3>Warm-up</h3><p>In every chapter of Levels 1 and 2: two short tasks that you solve with taps, before you write any code.</p></div></li>
     <li><span class="ico">🎯</span><div><h3>Exercises</h3><p>Usually three: Practice, Match the target, and Fix it. The page checks your answer for you. In Level 4, the 💻 exercises run on your computer, checked by tests with <code>node --test</code>.</p></div></li>
     <li><span class="ico">✅</span><div><h3>Takeaways and quiz</h3><p>What to remember, and a short quiz that explains every answer.</p></div></li>
   </ul>
@@ -20544,7 +20546,7 @@ function renderPhones(b) {
 
 /* ============================================================
    6c. Guided parts: an animation in steps and a warm-up per chapter.
-       The content and its format are in guided/level-1.js.
+       The content is in guided/level-N.js; the format is described in level-1.js.
    ============================================================ */
 /* The blocks of a chapter with its animation and warm-up added. The chapter's own list is not changed. */
 function chapterBlocks(id) {
@@ -21340,7 +21342,7 @@ function renderHelp() {
   <ul>
     <li>The buttons under the title of a chapter jump to its interactive parts.</li>
     <li>A <b>▶ See it move</b> animation plays once when you reach it. Use <b>Pause</b>, <b>Back</b> and <b>Next</b> to go at your own speed. If your device asks for less motion, it does not start by itself, and the steps change without moving.</li>
-    <li>A <b>👆 Warm-up</b> comes before the exercises and needs no typing: sort things into groups, put steps in order, or tap the missing words. A wrong tap gives a hint, and <b>Show me</b> does the next step for you. Animations and warm-ups are in Level 1 for now.</li>
+    <li>A <b>👆 Warm-up</b> comes before the exercises and needs no typing: sort things into groups, put steps in order, or tap the missing words. A wrong tap gives a hint, and <b>Show me</b> does the next step for you. Animations and warm-ups are in Levels 1 and 2 for now.</li>
   </ul>
 
   <h2>Playgrounds and previews</h2>
