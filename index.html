@@ -1084,6 +1084,30 @@ h2, h3 { font-weight: 600; }
 .rh-res .crlf, .hd-http .crlf { color: var(--muted); font-size: 0.75em; }
 .rh-st { font-weight: 700; } .rh-wait { color: var(--muted); font-style: italic; }
 .rh-note { margin: 0 1rem 1rem; }
+/* Level 6 · the tiny language model, the Prompt lab, the self-check */
+.nw-text { margin: 0.4rem 1rem; font: 600 1.15rem/1.7 var(--mono); overflow-wrap: anywhere; }
+.nw-text mark { background: var(--accent-soft); color: var(--m3-on-primary-container); border-radius: 5px; padding: 0.1rem 0.25rem; }
+.nw-back { min-height: 40px; }
+.nw-caret { color: var(--accent); }
+.nw-train { margin-top: 0.4rem; } .nw-train ul { margin: 0.2rem 0 0.6rem; font: 0.9rem/1.6 var(--mono); }
+.nw-list { padding: 0 1rem; display: grid; gap: 0.35rem; align-content: start; min-height: 13rem; }
+.nw-cap { margin: 0.2rem 0; color: var(--muted); font-size: 0.9rem; }
+.nw-row { display: grid; grid-template-columns: 5.5rem 1fr 4rem; align-items: center; gap: 0.6rem; min-height: 40px; padding: 0.2rem 0.6rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.nw-row:hover { border-color: var(--accent); }
+.nw-bar { height: 0.8rem; border-radius: 4px; background: var(--panel-2); overflow: hidden; } .nw-bar i { display: block; height: 100%; background: var(--accent); }
+.nw-acts { padding-top: 0.8rem; } .nw-acts button[disabled] { opacity: 0.45; cursor: default; }
+.pl-parts { border: 0; margin: 0; padding: 0.7rem 1rem 0.3rem; display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }
+.pl-parts legend { float: left; width: 100%; padding: 0; font-weight: 600; font-size: 0.9rem; }
+.pl-parts label { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }
+.pl-parts input { flex: none; width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+.pl-lab { margin: 0 0 0.3rem; font-weight: 600; font-size: 0.9rem; }
+.pl .rh-res { min-height: 8rem; white-space: pre-wrap; } .pl .pl-a { min-height: 15rem; }
+.pl-new { display: inline-block; margin: -0.1rem -0.3rem; padding: 0.1rem 0.3rem; border-radius: 6px; background: var(--good-soft); }
+.pl-note { min-height: 4.6rem; } .pl-from { margin: 0; padding: 0.6rem 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+.sc-body { padding: 0 1rem 0.6rem; } .sc-body > label { font-weight: 600; font-size: 0.9rem; } .sc-body .pl-parts { display: grid; padding: 0.7rem 0 0; } .sc-body .cw-tab { margin: 0; }
+.sc-n { margin: 0.5rem 0; font-weight: 600; }
+.ai-fact { padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); } .ai-fact .pill { margin-right: 0.4rem; }
+.ai-src { font-size: 0.92rem; } .ai-src h2 { font-size: 1.05rem; } .ai-src a { overflow-wrap: anywhere; }
 .cw-tab { margin: 0 1rem 0.9rem; }
 .cw-tab summary { cursor: pointer; color: var(--accent); min-height: 36px; display: flex; align-items: center; }
 /* ============================================================
@@ -1209,6 +1233,7 @@ h2, h3 { font-weight: 600; }
 <script src="guided/level-3.js"></script>
 <script src="guided/level-4.js"></script>
 <script src="guided/level-5.js"></script>
+<script src="guided/level-6.js"></script>
 <a class="sr-only" href="#main">Skip to content</a>
 
 <header class="topbar">
@@ -1369,6 +1394,21 @@ const COURSE = [
       { id: 'net07', n: 88, title: 'TLS and HTTPS', min: 45, ready: true },
       { id: 'net08', n: 89, title: 'HTTP on the wire', min: 45, ready: true },
       { id: 'p7', n: 'P7', title: 'Project 7 · Follow Kaiki’s packets', min: 150, project: true, ready: true },
+    ]},
+  ]},
+  { id: 'L6', name: 'Level 6 · Build with AI', goal: 'Work with an AI model such as Claude and stay in charge: write prompts that work, check the code you get, and build an AI feature into your own app.', parts: [
+    { name: 'Part Q · Working with AI', items: [
+      { id: 'ai01', n: 90, title: 'How AI models work', min: 45, ready: true },
+      { id: 'ai02', n: 91, title: 'Prompts that work', min: 50, ready: true },
+      { id: 'ai03', n: 92, title: 'Prompts for web pages', min: 50, ready: false },
+      { id: 'ai04', n: 93, title: 'Check what AI wrote', min: 50, ready: false },
+    ]},
+    { name: 'Part R · Building apps with Claude', items: [
+      { id: 'ai05', n: 94, title: 'Claude Code: an agent in your project', min: 50, ready: false },
+      { id: 'ai06', n: 95, title: 'Build a feature with an agent', min: 60, ready: false },
+      { id: 'ai07', n: 96, title: 'Call Claude from your server', min: 60, ready: false },
+      { id: 'ai08', n: 97, title: 'Make an AI feature safe and reliable', min: 60, ready: false },
+      { id: 'p8', n: 'P8', title: 'Project 8 · Ask Kaiki', min: 180, project: true, ready: false },
     ]},
   ]},
 ];
@@ -17763,7 +17803,7 @@ $ node start.js       # then reload http://localhost:3000 with DevTools open: 30
     ],
   },
   p7: {
-    sub: 'The last project: follow one load of a real page down every layer, write your own tracer and a chat over raw TCP, and write the trip report',
+    sub: 'Follow one load of a real page down every layer, write your own tracer and a chat over raw TCP, and write the trip report',
     blocks: [
       { type: 'lead', html: 'In Part P you followed packets in models. Now you follow the real ones. You read the timing of a real page load, write a program that loads a page by hand, layer by layer, with a stopwatch on every phase, build a chat that speaks raw TCP, and end with a one-page <b>trip report</b> of your own page. Plan about two and a half hours.' },
       { type: 'h', text: 'The plan' },
@@ -17850,7 +17890,7 @@ age: 37` },
 
       { type: 'h', text: 'You finished Web School' },
       { type: 'p', html: 'Look back at the whole road. You wrote your first tag, made pages that fit every screen, gave them behaviour in JavaScript and safety in TypeScript, built the Kaiki app and the server behind it, put it in Git, made it safe and put it online. And now you can follow one visit to it all the way down: the name, the road, the handshakes, the encryption, the bytes on the wire, and the caches that make the second visit free. Few people who build web pages can say that. <b>Congratulations, and thank you for learning with Web School!</b>' },
-      { type: 'p', html: 'Where to go next: keep the Kaiki bookings in a <b>database</b> (PostgreSQL or SQLite) instead of a file; try a server framework such as Express or Fastify, and a front-end framework such as React, Vue or Svelte: they will feel familiar, because they are built on everything you learnt here. To go deeper into networks, read the free book <i>High Performance Browser Networking</i> by Ilya Grigorik, capture your own traffic with Wireshark, and open the RFCs this part quoted: they are more readable than their reputation. And keep the <b>Responsive Lab</b> open while you build your own pages.' },
+      { type: 'p', html: 'Where to go next: keep the Kaiki bookings in a <b>database</b> (PostgreSQL or SQLite) instead of a file; try a server framework such as Express or Fastify, and a front-end framework such as React, Vue or Svelte: they will feel familiar, because they are built on everything you learnt here. To go deeper into networks, read the free book <i>High Performance Browser Networking</i> by Ilya Grigorik, capture your own traffic with Wireshark, and open the RFCs this part quoted: they are more readable than their reputation. <a href="#ai01">Level 6 · Build with AI</a> is new, and it is still growing: it shows how to use an AI model for this work without giving the decisions away. And keep the <b>Responsive Lab</b> open while you build your own pages.' },
       { type: 'takeaways', items: [
         'DevTools and Navigation Timing show where the time of a page load goes: DNS, TCP, TLS, waiting and download.',
         'For small pages, round trips cost more than bytes; caches, CDNs, TLS 1.3 and QUIC all save trips.',
@@ -17858,6 +17898,260 @@ age: 37` },
         'TCP carries a stream: every protocol on it must say where a message ends.',
         'Never turn off certificate checks; trust a test certificate with <code>ca</code> instead.',
         'Measure your own page: a trip report turns theory into numbers you can explain.',
+      ] },
+    ],
+  },
+
+  ai01: {
+    sub: 'Tokens, the context window, and why a model can be wrong and still sound sure: what happens when you press Send',
+    blocks: [
+      { type: 'lead', html: 'You can now build a web app and follow its packets across the internet. This level adds a new helper: an <b>AI model</b> such as Claude, which can write code, explain it and answer questions. To use it well, you need a picture of what it does. In this chapter you train a very small language model on the page, see where its mistakes come from, and learn what that means for the big ones.' },
+
+      { type: 'h', text: 'A program that continues text' },
+      { type: 'p', html: 'A <b>large language model</b> (LLM) does one thing again and again: it reads the text so far and works out how likely each possible next piece is. One piece is chosen, it is added to the text, and the model reads everything again. A whole answer, or a whole web page, is written that way, piece by piece.' },
+      { type: 'p', html: 'Here is the smallest model that works like this. It learned from eight short sentences, only by counting which word came after which. Draw words one at a time, or let it finish the sentence.' },
+      { type: 'nextword', title: 'A tiny language model' },
+      { type: 'p', html: 'Try it a few times while it looks back at <b>one</b> word. Sooner or later it writes something like “the bus to hydra is late”. That sentence is good English and it is not in the training text. Nobody checked whether there <i>is</i> a bus to Hydra. Then let it look back at <b>two</b> words: with more context, it makes fewer strange sentences.' },
+      { type: 'table', head: ['', 'The tiny model', 'A model such as Claude'], rows: [
+        ['Learned from', '8 sentences', 'A very large amount of text and code'],
+        ['Looks back at', '1 or 2 words', 'Everything in its context window'],
+        ['How it chooses', 'A table of counts', 'A neural network with a huge number of learned values'],
+        ['Can continue text it never saw', 'No: a new word stops it', 'Yes: it learned patterns, not a list of sentences'],
+      ] },
+      { type: 'p', html: 'The difference in size matters. To continue a program or a proof well, a large network has to pick up a lot about how programs and proofs work. So “it only predicts the next word” describes the <b>output step</b>, not everything that happens inside. How much such a model understands is still an open question in research.' },
+
+      { type: 'h', text: 'Text becomes tokens' },
+      { type: 'p', html: 'Models do not work with letters or with whole words, but with <b>tokens</b>. A common short word is often one token. A long or rare word is cut into several, and so are names, code and many languages other than English. Each model family has its own way of cutting.' },
+      { type: 'code', lang: 'txt', code: 'The ferry leaves at 17:30.\n\nOne possible way to cut it (every model has its own):\n[The][ ferry][ leaves][ at][ ][17][:][30][.]' },
+      { type: 'p', html: 'You meet tokens in two places. The size of the model’s memory is counted in tokens, and so is the price when your own server calls a model. They also explain some odd mistakes: a model that is asked to count the letters of a word sees tokens, not letters.' },
+
+      { type: 'h', text: 'Where its knowledge comes from' },
+      { type: 'flow', items: [
+        '<b>Pretraining.</b> The model learns to predict the next token of an enormous amount of text and code.',
+        '<b>Further training.</b> It learns to follow instructions, to be helpful and to avoid harm. People’s judgements of its answers are part of this.',
+        '<b>Your conversation.</b> What you write, and the files you give it. This is the only part that you control.',
+      ] },
+      { type: 'p', html: 'After training, the model’s own knowledge stops growing. The date up to which it is reliable is called its <b>knowledge cutoff</b>. A library that changed last month, or your own project, is not in there. Many AI apps can search the web or open your files, but then the answer comes from those pages and files, and it is as good as they are.' },
+      { type: 'p', html: 'A normal chat does not change the model itself: a new conversation starts without the last one, unless the app has a memory feature that puts notes from earlier chats into the context. Whether a company may use your chats to train <b>future</b> models is a different question. The answer is in the privacy settings of the app you use, so look there before you write anything private.' },
+
+      { type: 'h', text: 'The context window' },
+      { type: 'p', html: 'The <b>context window</b> is everything the model can look at while it writes: the instructions of the app, the whole conversation, your files, and its own answer so far. Think of it as a desk. What is on the desk can be used. What is not on the desk does not exist for the model.' },
+      { type: 'aifacts', show: 'context' },
+      { type: 'p', html: 'A bigger desk is not always better. When it is full of old drafts, the important page is harder to find, and answers get less accurate; Anthropic’s documentation calls this <b>context rot</b>. So start a new conversation for a new task, and give the model the files that matter, not all of them.' },
+
+      { type: 'h', text: 'Why it can be wrong and sound sure' },
+      { type: 'p', html: 'A model is trained to produce a likely, helpful continuation. A likely sentence is often a true one, but not always. When it is not true, we call it a <b>hallucination</b>. The sentence looks the same as a correct one: nothing in the text warns you.' },
+      { type: 'table', head: ['What can happen', 'Why', 'What you do'], rows: [
+        ['It uses a function or an npm package that does not exist', 'The name fits the pattern of real ones', 'Run the code. Look the name up on MDN or npm before you install it'],
+        ['It uses an old way of doing something', 'Older code is common in the training text, or the change came after the cutoff', 'Give it the current documentation, or the version you use'],
+        ['It invents a source, a quote or a number', 'It has the shape of a real one', 'Open the source yourself. If you cannot find it, do not use it'],
+        ['It guesses something about your project', 'You did not say it, and it did not see it', 'Give the facts, and say “if something is missing, ask me”'],
+      ] },
+      { type: 'trap', title: '“Are you sure?” is not a check', html: 'If you ask a model whether its answer is right, you get one more piece of generated text. It may find a real mistake, and it may also give up a correct answer because you sounded unhappy. A check is something outside the conversation: a test that passes, the page in the browser, the official documentation.' },
+      { type: 'tip', title: 'For your studies', html: 'The rules about AI are different in every university, and often in every course. Read them before you use it, and say openly how you used it when they ask for that. A reference that you did not open yourself should never be in your work.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'p', html: 'Now you write the parts of the tiny model yourself. No AI is needed for these exercises, only JavaScript.' },
+      { type: 'exercise', id: 'ai01-e1', kind: 'practice', tab: 'js', title: 'Train a tiny model', height: 170,
+        task: '<p>Training here means counting. Write <code>train(words)</code>, which returns an object: for each word, how many times each other word came <b>right after</b> it. For <code>[\'a\', \'b\', \'a\', \'c\', \'a\', \'b\']</code> it returns <code>{ a: { b: 2, c: 1 }, b: { a: 1 }, c: { a: 1 } }</code>.</p><p>Then show in <code>#out</code> what the model knows about the word <code>ferry</code>, as JSON.</p>',
+        html: '<p>After “ferry”: <code id="out"></code></p>',
+        css: 'code { font-size: 1.05rem; }',
+        js: "const text = 'the ferry is late . the ferry is full . the ferry leaves at nine .';\nconst words = text.split(' ');\n\n// For each word, how often each word came right after it\nfunction train(words) {\n}\n\n// Then show what comes after 'ferry' in #out, as JSON\n",
+        hint: 'Go from the first word to the one <b>before</b> the last. With <code>const word = words[i]</code> and <code>const next = words[i + 1]</code>, make the inner object if it is not there yet (<code>model[word] ??= {}</code>) and add one: <code>model[word][next] = (model[word][next] ?? 0) + 1</code>.',
+        solution: { js: "const text = 'the ferry is late . the ferry is full . the ferry leaves at nine .';\nconst words = text.split(' ');\n\n// For each word, how often each word came right after it\nfunction train(words) {\n  const model = {};\n  for (let i = 0; i < words.length - 1; i++) { // the last word has nothing after it\n    const word = words[i];\n    const next = words[i + 1];\n    model[word] ??= {};\n    model[word][next] = (model[word][next] ?? 0) + 1;\n  }\n  return model;\n}\n\n// Then show what comes after 'ferry' in #out, as JSON\nconst model = train(words);\ndocument.querySelector('#out').textContent = JSON.stringify(model.ferry);\n" },
+        checks: [
+          { t: (d) => typeof CK.val(d, 'train') === 'function', msg: 'There is a function called <code>train</code>.' },
+          { t: (d) => { const m = CK.val(d, "train(['a', 'b', 'a', 'c', 'a', 'b'])"); return !!m && !!m.a && !!m.b && !!m.c && m.a.b === 2 && m.a.c === 1 && m.b.a === 1 && m.c.a === 1; }, msg: 'The small example gives the right counts: after <code>a</code> came <code>b</code> twice and <code>c</code> once.' },
+          { t: (d) => { const m = CK.val(d, "train(['x', 'y'])"); return !!m && Object.keys(m).join() === 'x' && Object.keys(m.x).join() === 'y'; }, msg: 'The last word has nothing after it, so it adds nothing.' },
+          { t: (d) => { const m = CK.val(d, 'train(words)'); return !!m && !!m.the && m.the.ferry === 3 && m.ferry.is === 2 && m.ferry.leaves === 1; }, msg: 'In the ferry text, <code>ferry</code> came three times after <code>the</code>.' },
+          { t: (d) => CK.text(d.querySelector('#out')) === '{"is":2,"leaves":1}', msg: 'The page shows <code>{"is":2,"leaves":1}</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'ai01-e2', kind: 'fix', tab: 'js', title: 'The model always says the same', height: 200,
+        task: '<p><code>pick(counts, r)</code> should choose the next word by a fair draw: <code>r</code> is a random number from 0 up to 1, and a word that was seen 6 times out of 10 should win for 6 out of 10 values of <code>r</code>. But it always returns the first word. Find out why, and fix it.</p><p>The page tries 1,000 evenly spaced values of <code>r</code>. It should show 600, 300 and 100.</p>',
+        html: '<table>\n  <tbody id="rows"></tbody>\n</table>',
+        css: 'table { border-collapse: collapse; }\nth, td { border: 1px solid #c6c5d0; padding: 0.3rem 0.8rem; text-align: left; }',
+        js: "// After “leaves at”: how often each word came next\nconst counts = { nine: 6, ten: 3, noon: 1 };\n\n// Chooses a word. r is a random number: 0 <= r < 1\nfunction pick(counts, r) {\n  let left = r;\n  for (const [word, count] of Object.entries(counts)) {\n    left -= count;\n    if (left < 0) return word;\n  }\n}\n\n// Try 1,000 values of r and count the winners\nconst wins = {};\nfor (let i = 0; i < 1000; i++) {\n  const word = pick(counts, i / 1000);\n  wins[word] = (wins[word] ?? 0) + 1;\n}\ndocument.querySelector('#rows').innerHTML = Object.keys(counts)\n  .map((word) => `<tr><th>${word}</th><td>${wins[word] ?? 0}</td></tr>`)\n  .join('');\n",
+        hint: '<code>r</code> is smaller than 1, and the first count is 6, so <code>left</code> is negative at once. Imagine a row of 10 tickets: 6 say nine, 3 say ten, 1 says noon. <code>r</code> has to become a place in that row: multiply it by the <b>total</b> of the counts.',
+        solution: { js: "// After “leaves at”: how often each word came next\nconst counts = { nine: 6, ten: 3, noon: 1 };\n\n// Chooses a word. r is a random number: 0 <= r < 1\nfunction pick(counts, r) {\n  const total = Object.values(counts).reduce((sum, count) => sum + count, 0);\n  let left = r * total; // a place in a row of `total` tickets\n  for (const [word, count] of Object.entries(counts)) {\n    left -= count;\n    if (left < 0) return word;\n  }\n}\n\n// Try 1,000 values of r and count the winners\nconst wins = {};\nfor (let i = 0; i < 1000; i++) {\n  const word = pick(counts, i / 1000);\n  wins[word] = (wins[word] ?? 0) + 1;\n}\ndocument.querySelector('#rows').innerHTML = Object.keys(counts)\n  .map((word) => `<tr><th>${word}</th><td>${wins[word] ?? 0}</td></tr>`)\n  .join('');\n" },
+        explain: 'This draw is one reason why the same prompt can give different answers. The likely words win most of the time, but not always.',
+        checks: [
+          { t: (d) => CK.val(d, 'pick({ nine: 6, ten: 3, noon: 1 }, 0)') === 'nine' && CK.val(d, 'pick({ nine: 6, ten: 3, noon: 1 }, 0.59)') === 'nine', msg: 'For <code>r</code> from 0 to 0.59, the word is <code>nine</code>.' },
+          { t: (d) => CK.val(d, 'pick({ nine: 6, ten: 3, noon: 1 }, 0.65)') === 'ten' && CK.val(d, 'pick({ nine: 6, ten: 3, noon: 1 }, 0.95)') === 'noon', msg: 'For 0.65 it is <code>ten</code>, and for 0.95 it is <code>noon</code>.' },
+          { t: (d) => CK.val(d, 'pick({ yes: 1, no: 3 }, 0.2)') === 'yes' && CK.val(d, 'pick({ yes: 1, no: 3 }, 0.3)') === 'no', msg: 'It works for other counts too.' },
+          { t: (d) => [...d.querySelectorAll('#rows tr')].map((tr) => CK.text(tr.cells[0]) + CK.text(tr.cells[1])).join() === 'nine600,ten300,noon100', msg: 'The table shows 600, 300 and 100.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'ai01-e3', kind: 'target', tab: 'js', title: 'What still fits on the desk?', height: 260,
+        task: '<p>A long chat no longer fits in the context window. One simple way that apps deal with it: always keep the instructions, and keep the <b>newest</b> messages that fit.</p><p>Write <code>fit(messages, limit)</code>. The first message holds the instructions and always stays. Then go back from the newest message, and stop at the first one that does not fit any more. Return the kept messages <b>in their original order</b>. Then fill the list and the line under it as in the target.</p>',
+        html: '<ul id="kept"></ul>\n<p id="used"></p>',
+        css: 'body { font-family: system-ui, sans-serif; }\nli { margin: 0.3rem 0; }\n#used { font-weight: 700; }',
+        js: "const LIMIT = 1000; // tokens\n\nconst messages = [\n  { text: 'Instructions: you help with the Kaiki website', tokens: 200 },\n  { text: 'You: here is my first page', tokens: 500 },\n  { text: 'AI: a new version of the page', tokens: 450 },\n  { text: 'You: make the button bigger', tokens: 50 },\n  { text: 'AI: here is the new button', tokens: 250 },\n];\n\n// Keeps the first message and the newest others that fit in `limit` tokens\nfunction fit(messages, limit) {\n}\n\n// Then show the kept messages in #kept, one <li> each,\n// and in #used: 950 of 1000 tokens used\n",
+        hint: 'Take the first message out: <code>const [first, ...rest] = messages</code>. Keep a sum that starts at <code>first.tokens</code>. Loop over <code>rest</code> from the end; if <code>used + message.tokens &gt; limit</code>, <code>break</code>; if not, put it at the <b>front</b> of the kept ones with <code>unshift</code>.',
+        solution: { js: "const LIMIT = 1000; // tokens\n\nconst messages = [\n  { text: 'Instructions: you help with the Kaiki website', tokens: 200 },\n  { text: 'You: here is my first page', tokens: 500 },\n  { text: 'AI: a new version of the page', tokens: 450 },\n  { text: 'You: make the button bigger', tokens: 50 },\n  { text: 'AI: here is the new button', tokens: 250 },\n];\n\n// Keeps the first message and the newest others that fit in `limit` tokens\nfunction fit(messages, limit) {\n  const [first, ...rest] = messages;\n  const kept = [];\n  let used = first.tokens;\n  for (let i = rest.length - 1; i >= 0; i--) { // from the newest back\n    if (used + rest[i].tokens > limit) break;\n    used += rest[i].tokens;\n    kept.unshift(rest[i]);\n  }\n  return [first, ...kept];\n}\n\n// Then show the kept messages in #kept, one <li> each,\n// and in #used: 950 of 1000 tokens used\nconst kept = fit(messages, LIMIT);\nfor (const message of kept) {\n  const li = document.createElement('li');\n  li.textContent = message.text;\n  document.querySelector('#kept').append(li);\n}\nconst used = kept.reduce((sum, message) => sum + message.tokens, 0);\ndocument.querySelector('#used').textContent = `${used} of ${LIMIT} tokens used`;\n" },
+        explain: 'Your first page fell off the desk. From now on the model cannot know what was in it, and nobody tells you. Many apps do something smarter: they replace the old messages with a short summary. Details are lost there too.',
+        checks: [
+          { t: (d) => { const r = CK.val(d, 'fit(messages, 1000)'); return Array.isArray(r) && r.map((m) => m.tokens).join() === '200,450,50,250'; }, msg: 'With 1,000 tokens, the instructions and the three newest messages stay, in their original order.' },
+          { t: (d) => { const r = CK.val(d, 'fit(messages, 2000)'); return Array.isArray(r) && r.length === 5; }, msg: 'With 2,000 tokens, everything fits.' },
+          { t: (d) => { const r = CK.val(d, 'fit(messages, 220)'); return Array.isArray(r) && r.length === 1 && r[0].tokens === 200; }, msg: 'With 220 tokens, only the instructions stay.' },
+          { t: (d) => { const r = CK.val(d, "fit([{ text: 'i', tokens: 10 }, { text: 'a', tokens: 5 }, { text: 'b', tokens: 100 }, { text: 'c', tokens: 5 }], 50)"); return Array.isArray(r) && r.map((m) => m.text).join('') === 'ic'; }, msg: 'It stops at the first message that does not fit: an older, smaller one is not kept, so the chat has no holes.' },
+          { t: (d) => [...d.querySelectorAll('#kept li')].map(CK.text).join('|') === 'Instructions: you help with the Kaiki website|AI: a new version of the page|You: make the button bigger|AI: here is the new button', msg: 'The list shows the four kept messages.' },
+          { t: (d) => CK.text(d.querySelector('#used')) === '950 of 1000 tokens used', msg: 'The line says <code>950 of 1000 tokens used</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'What does a language model produce at each step?', options: ['A whole answer from a database', 'How likely each possible next token is', 'A web search'], a: 1,
+          why: 'One token is chosen and added, and the model runs again. An app can give it a search tool as an extra, but the text is still written token by token.' },
+        { q: 'You ask the same question twice and get two different answers. What is the most likely reason?', options: ['The model learned from the first question', 'Tokens are chosen with a draw, so the text can take another path', 'One of the answers must be wrong'], a: 1,
+          why: 'Different words are not a mistake. If the <b>facts</b> are different, though, that is a sign to check them.' },
+        { q: 'What is in the context window?', options: ['Everything the model learned in training', 'The instructions, the conversation, your files and the answer so far', 'Only your last message'], a: 1,
+          why: 'It is the working memory of this conversation. The training is not in it: that is inside the network.' },
+        { q: 'The model suggests an npm package you have never heard of. What do you do first?', options: ['Install it: the model knows npm', 'Ask the model whether it is sure', 'Look it up on npm: does it exist, who publishes it, is it used?'], a: 2,
+          why: 'The name may be invented. Worse, somebody may have registered an invented name and put harmful code there.' },
+        { q: 'Your framework had a big new version last week. Why may the model’s code not work?', options: ['The change came after its knowledge cutoff', 'Models cannot write framework code', 'Your prompt was too short'], a: 0,
+          why: 'Give it the new documentation or the upgrade guide, and it can use that.' },
+        { q: 'You have a new, unrelated task. What usually gives a better answer?', options: ['Going on in the same long chat', 'A new conversation with only the files that matter'], a: 1,
+          why: 'Old drafts and old decisions stay in the context and can mislead the model.' },
+      ] },
+      { type: 'takeaways', items: [
+        'A language model writes token by token: it works out how likely each next token is, and one of them is chosen.',
+        'Its own knowledge comes from training and stops at the knowledge cutoff. Your project is not in it.',
+        'The context window is all that the model can look at now. More is not always better: give it what matters.',
+        'A hallucination looks exactly like a correct answer. Check outside the conversation: tests, the browser, the documentation.',
+        'The same prompt can give different answers, because the next token is drawn, not looked up.',
+      ] },
+      { type: 'aifacts', show: 'sources', links: [
+        ['Glossary: tokens, pretraining, RLHF, context window', 'https://platform.claude.com/docs/en/about-claude/glossary'],
+        ['Context windows', 'https://platform.claude.com/docs/en/build-with-claude/context-windows'],
+        ['Models overview: sizes and knowledge cutoffs', 'https://platform.claude.com/docs/en/models/overview'],
+        ['Reduce hallucinations', 'https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations'],
+      ] },
+    ],
+  },
+
+  ai02: {
+    sub: 'Say what you want, why, for whom and in which form: change a prompt in the Prompt lab and watch the answer change',
+    blocks: [
+      { type: 'lead', html: 'A <b>prompt</b> is what you write to an AI model. You do not need secret words. You need the same skill as when you ask a person to do a job: say clearly what you want, and give the facts that only you have. In this chapter you build prompts from parts, and you see what each part changes.' },
+
+      { type: 'h', text: 'A new colleague' },
+      { type: 'p', html: 'Think of the model as a very good colleague who started today. They know HTML, CSS and JavaScript. They know nothing about your project, your users, or what you decided yesterday. Anthropic’s guide gives a simple test: show your prompt to somebody who does not know the task. <b>If they would be confused, the model will be too.</b>' },
+      { type: 'table', head: ['Part', 'The question it answers', 'For example'], rows: [
+        ['<b>Goal</b>', 'What do I want?', 'Write the message that our page shows when a ferry is cancelled.'],
+        ['<b>Context</b>', 'For whom, why, and which facts?', 'The passenger reads it on a phone at the harbour. Tickets are valid tomorrow.'],
+        ['<b>Examples</b>', 'What does a good answer look like?', 'Two or three notes, each with the finished line next to it.'],
+        ['<b>Form</b>', 'How long, in which format, and when is it done?', 'A title of at most six words, then at most two short sentences.'],
+      ] },
+      { type: 'p', html: 'You do not need all four every time. “What does <code>flex-wrap</code> do?” is a fine prompt. The parts matter when there is something the model <b>cannot know</b>.' },
+
+      { type: 'h', text: 'What each part changes' },
+      { type: 'p', html: 'Turn the parts on and off. The prompt grows, and the answer changes. Before each tap, try to guess what will be better.' },
+      { type: 'promptlab', lab: 'cancel', title: 'Prompt lab: the cancelled ferry' },
+      { type: 'p', html: 'Look at the first answer again. It is polite and it is useless: it has gaps in it, and it offers a free change that Kaiki never promised. The model had to <b>guess</b>, so it wrote what such messages usually say. Published on a real page, that is a promise to your customers.' },
+      { type: 'tip', title: 'Say why', html: 'A reason works better than a bare rule. “Use short words” is a rule. “Many readers are tourists with basic English” lets the model decide well in cases you did not think of, such as leaving out an idiom.' },
+
+      { type: 'h', text: 'Examples show what words cannot' },
+      { type: 'p', html: 'It is hard to describe a format in words, and easy to show it. Giving a few examples is called <b>few-shot prompting</b>. Anthropic’s guide suggests three to five, close to your real case and different from each other, so that the model does not copy something accidental.' },
+      { type: 'promptlab', lab: 'board', title: 'Prompt lab: the departures board' },
+      { type: 'p', html: 'With the examples, each line has the same shape, so a program can read it. The tags such as <code>&lt;example&gt;</code> are not HTML, and there is no list of allowed names. They only show where one thing ends and the next begins, which helps when a prompt mixes instructions, data and examples.' },
+      { type: 'trap', title: 'The quiet guess', html: 'The note says “poros boat at six”. Every answer says 18:00. That is likely, because the other two ferries leave in the evening, but it is a guess: there may be a boat at 06:00. When a detail matters, give it, or add: “If a note is not clear, write UNCLEAR and do not guess.”' },
+
+      { type: 'h', text: 'Then talk' },
+      { type: 'p', html: 'The first answer is a draft. Say what is wrong and how it should be, as in a review of a colleague’s work: “The second sentence is too long. Keep it under 12 words” is better than “make it better”. If you have corrected the same thing twice, stop. Start a new conversation with a better prompt that has what you learned: the old attempts are still in the context, and they pull the answer back.' },
+      { type: 'p', html: 'When you do not know yet what you want, turn it around: “I want a booking page for a small ferry company. Ask me questions, one at a time, until you know enough to describe it.” You will use that in chapter 92.' },
+
+      { type: 'h', text: 'Old advice you can forget' },
+      { type: 'p', html: 'Many lists of “magic prompts” were written for older models. The current guides of Anthropic say something else:' },
+      { type: 'table', head: ['Old advice', 'Today'], rows: [
+        ['Write IMPORTANT and use CAPITALS', 'Plain words are enough. Too much emphasis makes the model apply a rule where it does not fit.'],
+        ['Add “think step by step” or “be thorough”', 'It is ordinary text, not a command. In Claude Code, for example, a setting controls how much the model thinks.'],
+        ['The longer the prompt, the better', 'What counts is what the model cannot know. Leave out what it would do anyway.'],
+        ['Find the one perfect prompt', 'Decide first how you will see that an answer is good. Then try, look, and improve.'],
+      ] },
+      { type: 'trap', title: 'What never goes into a prompt', html: 'Passwords, API keys, and personal data of other people, such as a customer list or somebody’s medical history. A prompt leaves your computer and goes to a company’s server. Use invented names and test data, exactly as you do in your own tests.' },
+
+      { type: 'h', text: 'Your turn: write one' },
+      { type: 'p', html: 'No program can say for certain whether a prompt is good, so here you are the judge. If you have an AI app, send it your prompt and compare. If you do not have one, the list is enough.' },
+      { type: 'selfcheck', title: 'The menu of a small taverna',
+        task: 'You want an AI model to write the HTML for the menu section of a taverna’s page. Write the prompt. Invent the facts: the dishes, the prices, who reads the page.',
+        list: ['A person who does not know the taverna could do the job with this text alone.', 'I gave the real dishes and prices, so nothing has to be invented.', 'I said who reads the page, and on what device.', 'I said what I want back: only the HTML of the section, or a full page, with or without CSS.', 'I said how I will know that it is done, for example “prices in a list, no sideways scroll at 360 px”.', 'There are no private data in it.'],
+        sample: 'Write the HTML for the menu section of our taverna’s home page.\n\nMost visitors open it on a phone, in the street, and want to know two things: what we have and what it costs. Many are tourists, so each dish has a short description in simple English.\n\n<dishes>\nStarters: tzatziki 4.50 (yogurt, cucumber, garlic); fava 5.00 (yellow split peas, onion)\nMains: grilled sardines 9.50; moussaka 11.00 (aubergine, minced beef, béchamel)\n</dishes>\n\nGive me only the <section> element: an h2, an h3 for each group, and a list of dishes with name, description and price in euros. No CSS and no JavaScript: I have my own. Use only the dishes above. If a description is missing, leave it out and tell me which one.' },
+
+      { type: 'h', text: 'Exercises' },
+      { type: 'exercise', id: 'ai02-e1', kind: 'practice', tab: 'js', title: 'A prompt from parts', height: 300,
+        task: '<p>In an app, code puts the prompt together. Write <code>buildPrompt({ goal, context, examples, format })</code>. It returns one text, in this order, with an <b>empty line</b> between the parts:</p><ol><li>the goal;</li><li><code>&lt;context&gt;</code>, the context and <code>&lt;/context&gt;</code>, on three lines;</li><li><code>&lt;examples&gt;</code>, one line <code>&lt;example&gt;…&lt;/example&gt;</code> for each example, and <code>&lt;/examples&gt;</code>;</li><li>the format.</li></ol><p>Only the goal must be there. A part that is missing, or an empty list of examples, leaves no trace. Show the prompt for <code>parts</code> in <code>#prompt</code>.</p>',
+        html: '<pre id="prompt"></pre>',
+        css: '#prompt { white-space: pre-wrap; font-size: 0.9rem; }',
+        js: "const parts = {\n  goal: 'Turn the note into one line for the departures board.',\n  context: 'The board is read from far away, so every line is short.',\n  examples: ['07:45 | POROS | ON TIME', '12:00 | AEGINA | CANCELLED'],\n  format: 'Give only the line.',\n};\n\nfunction buildPrompt({ goal, context, examples = [], format }) {\n}\n\n// Then show the prompt for `parts` in #prompt\n",
+        hint: 'Start with <code>const out = [goal]</code>. Use <code>if (context) out.push(…)</code> for each other part, with <code>\\n</code> inside a part. At the end, <code>return out.join(\'\\n\\n\')</code>. Show it with <code>textContent</code>: with <code>innerHTML</code> the browser would take your tags for HTML.',
+        solution: { js: "const parts = {\n  goal: 'Turn the note into one line for the departures board.',\n  context: 'The board is read from far away, so every line is short.',\n  examples: ['07:45 | POROS | ON TIME', '12:00 | AEGINA | CANCELLED'],\n  format: 'Give only the line.',\n};\n\nfunction buildPrompt({ goal, context, examples = [], format }) {\n  const out = [goal];\n  if (context) out.push(`<context>\\n${context}\\n</context>`);\n  if (examples.length) {\n    const lines = examples.map((x) => `<example>${x}</example>`);\n    out.push(['<examples>', ...lines, '</examples>'].join('\\n'));\n  }\n  if (format) out.push(format);\n  return out.join('\\n\\n');\n}\n\n// Then show the prompt for `parts` in #prompt\ndocument.querySelector('#prompt').textContent = buildPrompt(parts);\n" },
+        checks: [
+          { t: (d) => CK.val(d, "buildPrompt({ goal: 'Say hello.' })") === 'Say hello.', msg: 'With only a goal, the prompt is the goal and nothing else.' },
+          { t: (d) => CK.val(d, "buildPrompt({ goal: 'G', context: 'C', format: 'F' })") === 'G\n\n<context>\nC\n</context>\n\nF', msg: 'Goal, context and format come in the right order, with an empty line between them.' },
+          { t: (d) => CK.val(d, "buildPrompt({ goal: 'G', examples: ['a', 'b'] })") === 'G\n\n<examples>\n<example>a</example>\n<example>b</example>\n</examples>', msg: 'Each example has its own line and its own tags.' },
+          { t: (d) => CK.val(d, "buildPrompt({ goal: 'G', context: '', examples: [], format: '' })") === 'G', msg: 'Empty parts leave no trace.' },
+          { t: (d) => d.querySelector('#prompt').textContent.trim() === CK.val(d, 'buildPrompt(parts)') && CK.text(d.querySelector('#prompt')).includes('<example>12:00 | AEGINA | CANCELLED</example>'), msg: 'The page shows the whole prompt, tags included.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'ai02-e2', kind: 'fix', tab: 'js', title: 'The code trusts the answer', height: 260,
+        task: '<p>You asked for lines such as <code>17:30 | AEGINA | CANCELLED</code>. Most answers are exactly that. But sometimes there is a friendly sentence first, or the lines are in a Markdown code block, and then the board shows nonsense.</p><p>Fix <code>readBoard(answer)</code>: return one object for each line that has <b>exactly</b> the right form, and skip all other lines. The time is <code>HH:MM</code>, and the status is <code>ON TIME</code>, <code>CANCELLED</code>, or <code>LATE +</code> and a number.</p>',
+        html: '<table>\n  <thead><tr><th>Time</th><th>To</th><th>Status</th></tr></thead>\n  <tbody id="rows"></tbody>\n</table>',
+        css: 'table { border-collapse: collapse; }\nth, td { border: 1px solid #c6c5d0; padding: 0.3rem 0.7rem; text-align: left; }',
+        js: "// An answer that is not exactly what we asked for\nconst answer = `Here are the lines for your board:\n\n\\`\\`\\`\n17:30 | AEGINA | CANCELLED\n18:00 | POROS | LATE +20\n19:15 | HYDRA | ON TIME\n\\`\\`\\``;\n\nfunction readBoard(answer) {\n  return answer.split('\\n').map((line) => {\n    const [time, to, status] = line.split(' | ');\n    return { time, to, status };\n  });\n}\n\nfor (const ferry of readBoard(answer)) {\n  const row = document.querySelector('#rows').insertRow();\n  for (const text of [ferry.time, ferry.to, ferry.status]) row.insertCell().textContent = text;\n}\n",
+        hint: 'Describe a good line with a regular expression: <code>/^(\\d\\d:\\d\\d) \\| (.+) \\| (ON TIME|CANCELLED|LATE \\+\\d+)$/</code>. For each line, use <code>line.trim().match(pattern)</code>. If there is no match, skip the line; if there is, the three groups are the time, the place and the status.',
+        solution: { js: "// An answer that is not exactly what we asked for\nconst answer = `Here are the lines for your board:\n\n\\`\\`\\`\n17:30 | AEGINA | CANCELLED\n18:00 | POROS | LATE +20\n19:15 | HYDRA | ON TIME\n\\`\\`\\``;\n\nfunction readBoard(answer) {\n  const pattern = /^(\\d\\d:\\d\\d) \\| (.+) \\| (ON TIME|CANCELLED|LATE \\+\\d+)$/;\n  const ferries = [];\n  for (const line of answer.split('\\n')) {\n    const match = line.trim().match(pattern);\n    if (!match) continue; // not a line of the board\n    const [, time, to, status] = match;\n    ferries.push({ time, to, status });\n  }\n  return ferries;\n}\n\nfor (const ferry of readBoard(answer)) {\n  const row = document.querySelector('#rows').insertRow();\n  for (const text of [ferry.time, ferry.to, ferry.status]) row.insertCell().textContent = text;\n}\n" },
+        explain: 'A clear prompt makes the right form likely. Only code can make sure of it. Treat an answer from a model like the text a visitor types into a form: check it before you use it. In a real app you would also compare the number of lines with the number of notes, so that a missing ferry is noticed. Chapter 97 shows a way to have the API guarantee the form.',
+        checks: [
+          { t: (d) => { const r = CK.val(d, 'readBoard(answer)'); return Array.isArray(r) && r.length === 3 && r[0].time === '17:30' && r[1].to === 'POROS' && r[1].status === 'LATE +20'; }, msg: 'From this answer come exactly three ferries.' },
+          { t: (d) => { const r = CK.val(d, "readBoard('07:45 | POROS | ON TIME')"); return Array.isArray(r) && r.length === 1 && r[0].status === 'ON TIME'; }, msg: 'A clean answer still works.' },
+          { t: (d) => { const r = CK.val(d, "readBoard('07:45 | POROS | MAYBE\\nsoon | HYDRA | ON TIME\\n08:00 | AEGINA | LATE')"); return Array.isArray(r) && r.length === 0; }, msg: 'Lines with an unknown status, no real time, or <code>LATE</code> without a number are skipped.' },
+          { t: (d) => { const r = CK.val(d, "readBoard('Sorry, I cannot read the notes.')"); return Array.isArray(r) && r.length === 0; }, msg: 'An answer without any board line gives an empty list.' },
+          { t: (d) => d.querySelectorAll('#rows tr').length === 3 && !d.querySelector('#rows').textContent.includes('undefined'), msg: 'The table has three rows, and no <code>undefined</code>.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+      { type: 'exercise', id: 'ai02-e3', kind: 'target', tab: 'js', title: 'A helper for your prompts', height: 520,
+        task: '<p>Build a small tool that you can really use. While you type, <code>#prompt</code> shows the parts that are filled in, in the order goal, context, form, with an <b>empty line</b> between them. Spaces at the start and the end of a part do not count.</p><p><code>#status</code> says which parts are still empty, for example <code>Still empty: context, form</code>. When all three are filled in, it says <code>Ready</code>. It is right from the start, before anybody types.</p>',
+        html: '<label for="goal">Goal: what do I want?</label>\n<textarea id="goal" rows="2">Explain what this CSS does.</textarea>\n<label for="context">Context: for whom, why, which facts?</label>\n<textarea id="context" rows="2"></textarea>\n<label for="form">Form: how long, in which format?</label>\n<textarea id="form" rows="2"></textarea>\n<p id="status" role="status"></p>\n<pre id="prompt"></pre>',
+        css: 'body { font-family: system-ui, sans-serif; }\nlabel { display: block; margin-top: 0.6rem; font-weight: 600; }\ntextarea { width: 100%; box-sizing: border-box; font: inherit; }\n#prompt { white-space: pre-wrap; background: #f1f0f7; padding: 0.7rem; border-radius: 8px; }',
+        js: "const names = ['goal', 'context', 'form']; // the ids of the three fields\n\nfunction update() {\n  // Fill #prompt and #status\n}\n\n// Call update() now, and each time somebody types\n",
+        hint: 'Read all three with <code>names.map((id) =&gt; document.querySelector(\'#\' + id).value.trim())</code>. The prompt is the non-empty ones, <code>filter(Boolean)</code>, joined with <code>\\n\\n</code>. The empty names are <code>names.filter((id, i) =&gt; !values[i])</code>. The <code>input</code> event bubbles, so one listener on <code>document.body</code> is enough.',
+        solution: { js: "const names = ['goal', 'context', 'form']; // the ids of the three fields\n\nfunction update() {\n  const values = names.map((id) => document.querySelector('#' + id).value.trim());\n  document.querySelector('#prompt').textContent = values.filter(Boolean).join('\\n\\n');\n\n  const empty = names.filter((id, i) => !values[i]);\n  document.querySelector('#status').textContent = empty.length\n    ? 'Still empty: ' + empty.join(', ')\n    : 'Ready';\n}\n\n// Call update() now, and each time somebody types\ndocument.body.addEventListener('input', update);\nupdate();\n" },
+        explain: 'The tool can see that a part is empty. It cannot see whether a part is good: “Context: a website” counts as filled in. That judgement stays with you.',
+        checks: [
+          { t: (d) => d.querySelector('#prompt').textContent === 'Explain what this CSS does.' && CK.text(d.querySelector('#status')) === 'Still empty: context, form', msg: 'At the start, the prompt is the goal, and the status is <code>Still empty: context, form</code>.' },
+          { t: async (d) => { await CK.type(d.querySelector('#form'), '  Two sentences.  '); return d.querySelector('#prompt').textContent === 'Explain what this CSS does.\n\nTwo sentences.' && CK.text(d.querySelector('#status')) === 'Still empty: context'; }, msg: 'After you fill in the form, the prompt has two parts with an empty line between them, and only the context is still empty.' },
+          { t: async (d) => { await CK.type(d.querySelector('#context'), 'I am new to flexbox.'); return d.querySelector('#prompt').textContent === 'Explain what this CSS does.\n\nI am new to flexbox.\n\nTwo sentences.' && CK.text(d.querySelector('#status')) === 'Ready'; }, msg: 'With all three, the order is goal, context, form, and the status is <code>Ready</code>.' },
+          { t: async (d) => { await CK.type(d.querySelector('#goal'), '   '); return d.querySelector('#prompt').textContent === 'I am new to flexbox.\n\nTwo sentences.' && CK.text(d.querySelector('#status')) === 'Still empty: goal'; }, msg: 'A field with only spaces counts as empty.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
+      { type: 'quiz', questions: [
+        { q: 'Which prompt will need the fewest corrections?', options: ['Make a nice contact page!!!', 'Write the HTML of a contact page for a dentist in Volos: phone, address, opening hours (below), and a form with name, email and message. Labels on every field. Only HTML.', 'You are the best web designer in the world. Make a contact page and be thorough.'], a: 1,
+          why: 'It has the facts and the form. Praise and exclamation marks add nothing that the model needs to know.' },
+        { q: 'You write “no idioms, because many readers are tourists”. Why is the reason useful?', options: ['It makes the prompt longer', 'The model can use it for cases that you did not name, such as slang or long sentences', 'Without a reason the model does not follow rules'], a: 1,
+          why: 'A reason tells the model what you are trying to reach, not only what to avoid.' },
+        { q: 'When are examples in a prompt most useful?', options: ['When the answer must have a certain shape or tone', 'Always, at least ten', 'Only for code'], a: 0,
+          why: 'A few good examples show a format better than a description does. For a simple question you need none.' },
+        { q: 'You have told the model twice to keep the navigation as it was, and it changed it again. What now?', options: ['Say it a third time, in capitals', 'Start a new conversation with a prompt that says it from the beginning', 'Give up'], a: 1,
+          why: 'The failed attempts are part of the context. A clean start with a better prompt often works better.' },
+        { q: 'Your prompt says “answer only with JSON”. What must your code still do?', options: ['Nothing: the instruction is clear', 'Check that the answer is valid JSON with the fields you expect', 'Remove all quotes'], a: 1,
+          why: 'A prompt makes a form likely, not certain. Your code decides what enters your app.' },
+        { q: 'A customer’s order fails, and you want help with the bug. What do you paste?', options: ['The whole order, with name, address and card', 'The code, the error message, and an order with invented data', 'The password of the database, so that it can look'], a: 1,
+          why: 'The bug shows itself with test data too. Real people’s data and passwords stay out of prompts.' },
+      ] },
+      { type: 'takeaways', items: [
+        'Write for a skilled colleague who started today: goal, context, examples and form, as many of them as the task needs.',
+        'What you leave out, the model guesses, and a guess looks like a fact.',
+        'Give reasons with your rules, and show a format with a few different examples.',
+        'Improve by looking at answers: say what is wrong, and start again with a better prompt after two failed corrections.',
+        'Capitals and magic words do not help. Neither does a prompt replace a check in your code.',
+        'Passwords, keys and other people’s data never go into a prompt.',
+      ] },
+      { type: 'aifacts', show: 'sources', links: [
+        ['Prompting best practices', 'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices'],
+        ['Prompt engineering overview', 'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview'],
+        ['Best practices for Claude Code, with “What you can stop doing”', 'https://code.claude.com/docs/en/best-practices'],
       ] },
     ],
   },
@@ -18131,8 +18425,8 @@ function renderOverview() {
     </div>
   </section>
 
-  <h2>Five levels</h2>
-  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Levels 1 to 3 begin with HTML, move on to CSS, then add JavaScript, and end with a project; Level 3 also teaches TypeScript. Level 4 leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>). Level 5 goes under the hood: how the internet really carries your pages, from layers and IP addresses to TCP packets and encryption, with live 3D models you can turn and step through.</p>
+  <h2>Six levels</h2>
+  <p>Start where you feel comfortable. If you have never written HTML, start at Level 1. Levels 1 to 3 begin with HTML, move on to CSS, then add JavaScript, and end with a project; Level 3 also teaches TypeScript. Level 4 leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>). Level 5 goes under the hood: how the internet really carries your pages, from layers and IP addresses to TCP packets and encryption, with live 3D models you can turn and step through. Level 6 is about building with AI: how models such as Claude work, how to write a good prompt, and how to check what you get. Its first two chapters are ready and need nothing that comes before them except a little JavaScript for the exercises; the others are on their way.</p>
   <div class="levels">${levels}</div>
 
   <h2>Start here: how a chapter works</h2>
@@ -18206,6 +18500,10 @@ function renderBlock(b) {
     case 'hol': return `<figure class="cw hol" data-rt="${rt(b)}"></figure>`;
     case 'rawhttp': return `<section class="cw rh" data-rt="${rt(b)}" aria-label="${esc(b.title || 'Talk to a pretend web server')}"></section>`;
     case 'netmodel': return `<section class="nm" data-rt="${rt(b)}" aria-label="${esc(b.title || 'Live model')}"></section>`;
+    case 'nextword': return `<section class="cw nw" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'promptlab': return `<section class="cw pl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'selfcheck': return `<section class="cw sc" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'aifacts': return renderAiFacts(b);
     case 'quiz': return `<section class="quiz" data-rt="${rt(b)}"></section>`;
     case 'phones': return renderPhones(b);
     case 'boxmodel': return `<figure class="bm-fig"><div class="bm" role="img" aria-label="The box model: margin outside, then border, then padding, then the content in the middle.">
@@ -20575,6 +20873,150 @@ function mountRawHttp(el, b) {
   send();
 }
 
+/* ============================================================
+   Level 6 · Build with AI: facts that change, the tiny language model,
+   the Prompt lab and the self-check
+   ============================================================ */
+/* Facts about AI products that change often. Keep them here only, and update `checked` when you check them again. */
+const AI_FACTS = {
+  checked: '25 December 2026',
+  context: 'The current Claude models can hold up to <b>1 million tokens</b>, about the length of several long novels. Older and other models have smaller windows, and an app may give you less than the model can do.',
+};
+function renderAiFacts(b) {
+  if (b.show === 'sources') return `<div class="ai-src"><h2>Sources</h2><ul>${b.links.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>
+    <p>Checked on ${AI_FACTS.checked}. AI products change fast: if a page says something else today, believe the page. Web School is not connected with Anthropic, the company that makes Claude.</p></div>`;
+  return `<p class="ai-fact"><span class="pill">Checked on ${AI_FACTS.checked}</span> ${AI_FACTS[b.show]}</p>`;
+}
+
+const NW_TEXT = ['the ferry to aegina leaves at nine .', 'the ferry to poros leaves at ten .', 'the ferry to aegina is full .', 'the ferry to hydra is late .',
+  'the captain says the sea is calm .', 'the captain says the ferry is late .', 'the sea is calm today .', 'the bus to the harbour leaves at nine .'];
+/* What came after the last `back` words of `words` in the training text: [[word, count], …], most frequent first */
+function nwNext(words, back) {
+  const key = words.slice(-back).join(' '), n = {};
+  for (const s of NW_TEXT) {
+    const w = s.split(' ');
+    for (let i = back; i < w.length; i++) if (w.slice(i - back, i).join(' ') === key) n[w[i]] = (n[w[i]] || 0) + 1;
+  }
+  return Object.entries(n).sort((x, y) => y[1] - x[1]);
+}
+function nwDraw(list, r) {
+  let left = r * list.reduce((s, x) => s + x[1], 0);
+  for (const [w, n] of list) { left -= n; if (left < 0) return w; }
+  return list[list.length - 1][0];
+}
+function mountNextWord(el, b) {
+  const START = ['the', 'ferry'];
+  let words = [...START];
+  el.innerHTML = `<div class="cw-head"><span class="hd-title">🎲 ${esc(b.title)}</span></div>
+    <details class="cw-tab nw-train"><summary>The training text: all that this model knows</summary><ul>${NW_TEXT.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></details>
+    <div class="cw-bar"><label class="nm-opt">It looks back at <select class="nw-back"><option value="1">1 word</option><option value="2">2 words</option></select></label></div>
+    <p class="nw-text" aria-live="polite"></p>
+    <div class="nw-list"></div>
+    <div class="cw-bar nw-acts"><button type="button" class="btn nw-one">Draw a word</button><button type="button" class="small-btn nw-all">Finish the sentence</button><button type="button" class="small-btn nw-new">Start again</button></div>
+    <p class="cw-read nw-note" aria-live="polite"></p>`;
+  const back = $('.nw-back', el), list = $('.nw-list', el), note = $('.nw-note', el);
+  const over = () => words[words.length - 1] === '.';
+  function draw() {
+    const k = +back.value, from = words.length - k;
+    $('.nw-text', el).innerHTML = words.map((w, i) => (!over() && i >= from ? `<mark>${esc(w)}</mark>` : esc(w))).join(' ') + (over() ? '' : ' <span class="nw-caret" aria-hidden="true">▁</span>');
+    const next = over() ? [] : nwNext(words, k), total = next.reduce((s, x) => s + x[1], 0);
+    list.innerHTML = next.length ? `<p class="nw-cap">What may come next (tap one to choose it yourself):</p>${next.map(([w, n]) => `<button type="button" class="nw-row" data-w="${esc(w)}"><b>${esc(w)}</b><span class="nw-bar" aria-hidden="true"><i style="width:${(n / total) * 100}%"></i></span><span>${n} of ${total}</span></button>`).join('')}` : '';
+    $('.nw-one', el).disabled = $('.nw-all', el).disabled = over();
+    const s = words.join(' ');
+    note.innerHTML = !over() ? `It looks only at the marked ${k === 1 ? 'word' : 'words'}, and it counts what came next in the training text.`
+      : NW_TEXT.includes(s) ? 'This sentence <b>is</b> in the training text: the model repeated it.'
+        : 'This sentence is <b>not</b> in the training text. The model put it together from pieces that often stand side by side. It did not check whether it is true.';
+  }
+  const add = (w) => { words.push(w); if (words.length >= 16) words.push('.'); };
+  $('.nw-one', el).addEventListener('click', () => { add(nwDraw(nwNext(words, +back.value), Math.random())); draw(); });
+  $('.nw-all', el).addEventListener('click', () => { while (!over()) add(nwDraw(nwNext(words, +back.value), Math.random())); draw(); });
+  $('.nw-new', el).addEventListener('click', () => { words = [...START]; draw(); });
+  list.addEventListener('click', (e) => { const r = e.target.closest('.nw-row'); if (r) { add(r.dataset.w); draw(); $('.nw-row', el)?.focus(); } });
+  back.addEventListener('change', draw);
+  draw();
+}
+
+/* The Prompt lab. `answers` is keyed by the parts that are on, in order ('' = only the goal). The answers are saved, not live. */
+const PROMPT_LABS = {
+  cancel: {
+    goal: 'Write the message that our web page shows when a ferry is cancelled.',
+    parts: [
+      ['c', 'Who reads it', 'The passenger reads it on a phone at the harbour, often in a hurry. Many are tourists with basic English.'],
+      ['f', 'The facts', 'The 17:30 ferry to Aegina is cancelled because of strong wind. Tickets are valid on any ferry tomorrow. Refunds are at the ticket office until 20:00.'],
+      ['o', 'The form', 'Give only the message, as plain text: a title of at most six words, then at most two short sentences.'],
+    ],
+    answers: {
+      '': ['**Ferry cancelled**\n\nWe’re sorry, but your ferry from [port] to [port] on [date] at [time] has been cancelled due to [reason].\n\n**What you can do:**\n- Change to another sailing at no extra cost\n- Request a full refund\n- Contact us at [phone number] or [email]\n\nWe apologise for the inconvenience and thank you for your patience.',
+        'The model does not know which ferry, so it leaves gaps. It also offers a free change and a full refund: nobody told it that. The stars are <b>Markdown</b>, a simple way to mark bold text, which your page would show as stars.'],
+      c: ['**Your ferry is cancelled**\n\nThe [time] ferry to [island] will not leave today.\n\n**What to do now:**\n1. Go to the ticket office at the harbour.\n2. Show your ticket.\n3. Choose a new ferry or get your money back.\n\nWe are sorry.',
+        'Short words and clear steps: it wrote for the tourist at the harbour. But the facts are still guesses.'],
+      f: ['**17:30 ferry to Aegina cancelled**\n\nThe 17:30 ferry to Aegina has been cancelled because of strong wind. We’re sorry for the disruption to your journey.\n\n**Your options**\n- **Travel tomorrow:** your ticket is valid on any ferry tomorrow.\n- **Get a refund:** visit the ticket office until 20:00.\n\nThank you for your understanding.',
+        'Now it is true, and there are no gaps. It is also long for somebody who is in a hurry, and “disruption to your journey” is not basic English.'],
+      o: ['Your ferry is cancelled\nWe are sorry, but this ferry will not sail today. Please ask at the ticket office about a new ticket or a refund.',
+        'The right length and no stars. But a short message without facts does not help the passenger much.'],
+      cf: ['**Your ferry is cancelled**\n\nThe 17:30 ferry to Aegina will not leave. The wind is too strong.\n\n**You can:**\n- Travel tomorrow. Your ticket is good for any ferry.\n- Get your money back. Go to the ticket office before 20:00.\n\nWe are sorry.',
+        'Correct and easy to read. Only the form is still the model’s own idea: a list, and stars for bold text.'],
+      co: ['Your ferry is cancelled\nIt will not leave today. Please go to the ticket office for help.',
+        'Short and simple, and almost empty: the model had no facts to put in it.'],
+      fo: ['17:30 ferry to Aegina cancelled\nStrong wind has forced us to cancel this sailing. Your ticket is valid on any ferry tomorrow, or you can get a refund at the ticket office until 20:00.',
+        'All the facts in the right form. “Has forced us to cancel this sailing” is hard for a reader with basic English.'],
+      cfo: ['17:30 ferry to Aegina cancelled\nThe wind is too strong today. Use your ticket on any ferry tomorrow, or get your money back at the ticket office until 20:00.',
+        'True, short, and in simple words. You could put this on the page after one careful look.'],
+    },
+  },
+  board: {
+    goal: 'Turn each note into one line for the departures board:\n- 17:30 to Aegina, wind is bad, not going\n- poros boat at six is about 20 min behind\n- Hydra 19:15 all good',
+    parts: [
+      ['r', 'A rule', 'Use 24-hour times and one of these words: ON TIME, LATE, CANCELLED.'],
+      ['e', 'Three examples', '<examples>\n<example>ferry to Spetses at quarter past eight in the evening, half an hour late → 20:15 | SPETSES | LATE +30</example>\n<example>noon Aegina boat, engine problem, cancelled → 12:00 | AEGINA | CANCELLED</example>\n<example>07:45 Poros, leaving as planned → 07:45 | POROS | ON TIME</example>\n</examples>'],
+    ],
+    answers: {
+      '': ['17:30 Aegina – Cancelled (bad weather)\n18:00 Poros – Delayed approx. 20 min\n19:15 Hydra – On time', 'A sensible board. But next time it may say “Not running” or “~20 min late”, and a program that reads it would break.'],
+      r: ['17:30 Aegina – CANCELLED\n18:00 Poros – LATE (approx. 20 min)\n19:15 Hydra – ON TIME', 'The words are fixed now. How the parts are separated, and how the delay is written, is still open.'],
+      e: ['17:30 | AEGINA | CANCELLED\n18:00 | POROS | LATE +20\n19:15 | HYDRA | ON TIME', 'The examples fixed everything at once: the order, the line between the parts, the capitals, and <code>+20</code>. Nobody had to describe it.'],
+      re: ['17:30 | AEGINA | CANCELLED\n18:00 | POROS | LATE +20\n19:15 | HYDRA | ON TIME', 'The same as with the examples alone. The rule still says something that the examples do not: that no other status exists.'],
+    },
+  },
+};
+function mountPromptLab(el, b) {
+  const L = PROMPT_LABS[b.lab], on = new Set();
+  el.innerHTML = `<div class="cw-head"><span class="hd-title">✍️ ${esc(b.title)}</span></div>
+    <fieldset class="pl-parts"><legend>Add to the prompt</legend>${L.parts.map(([k, t]) => `<label><input type="checkbox" value="${k}"> ${esc(t)}</label>`).join('')}</fieldset>
+    <div class="rh-io">
+      <div><p class="pl-lab">The prompt</p><pre class="rh-res pl-q" tabindex="0" aria-label="The prompt"></pre></div>
+      <div><p class="pl-lab">The answer</p><pre class="rh-res pl-a" tabindex="0" aria-label="The answer" aria-live="polite"></pre></div>
+    </div>
+    <p class="rh-note pl-note" aria-live="polite"></p>
+    <p class="pl-from">Saved answers, not live ones. Claude Opus 5.6 wrote them on 25 December 2026, while it helped to write this chapter, so it knew what they were for. Your own answers will be different.</p>`;
+  const draw = () => {
+    const parts = L.parts.filter(([k]) => on.has(k));
+    $('.pl-q', el).innerHTML = [`<span>${esc(L.goal)}</span>`, ...parts.map(([, , t]) => `<span class="pl-new">${esc(t)}</span>`)].join('\n\n');
+    const [answer, note] = L.answers[parts.map(([k]) => k).join('')];
+    $('.pl-a', el).textContent = answer;
+    $('.pl-note', el).innerHTML = note;
+  };
+  el.addEventListener('change', (e) => { if (e.target.checked) on.add(e.target.value); else on.delete(e.target.value); draw(); });
+  draw();
+}
+
+/* Free writing with a list to judge it yourself. Nothing is saved or sent. */
+function mountSelfCheck(el, b) {
+  const id = 'sc' + Math.random().toString(36).slice(2, 7);
+  el.innerHTML = `<div class="cw-head"><span class="hd-title">📝 ${esc(b.title)}</span></div>
+    <p class="cw-read" id="${id}-t">${esc(b.task)}</p>
+    <div class="sc-body"><label for="${id}">Your prompt</label><textarea id="${id}" class="rh-req" aria-describedby="${id}-t"></textarea>
+    <fieldset class="pl-parts"><legend>Read it again, and tick what is true</legend>${b.list.map((x) => `<label><input type="checkbox"> ${esc(x)}</label>`).join('')}</fieldset>
+    <p class="sc-n" aria-live="polite"></p>
+    <details class="cw-tab"><summary>Compare with one possible prompt</summary><pre class="rh-res" tabindex="0">${esc(b.sample)}</pre></details></div>`;
+  const boxes = [...el.querySelectorAll('input')];
+  const count = () => {
+    const n = boxes.filter((x) => x.checked).length;
+    $('.sc-n', el).textContent = n === boxes.length ? 'All of them. A colleague could start with this.' : `${n} of ${boxes.length}. What is missing in your prompt?`;
+  };
+  el.addEventListener('change', (e) => { if (e.target.type === 'checkbox') count(); });
+  count();
+}
+
 /* Two phones side by side, to show what the viewport line changes. */
 function renderPhones(b) {
   return `<div class="phones">${b.items.map((p) => {
@@ -20821,6 +21263,9 @@ function mountAll(root) {
     else if (b.type === 'cwnd') mountCwnd(el, b);
     else if (b.type === 'hol') mountHol(el, b);
     else if (b.type === 'rawhttp') mountRawHttp(el, b);
+    else if (b.type === 'nextword') mountNextWord(el, b);
+    else if (b.type === 'promptlab') mountPromptLab(el, b);
+    else if (b.type === 'selfcheck') mountSelfCheck(el, b);
   });
 }
 
@@ -21325,6 +21770,16 @@ const GLOSSARY = [
   ['slow start', 'The start of a TCP connection, when the congestion window doubles every round trip.', 'net05'],
   ['TIME-WAIT', 'The last state of the side that closed a TCP connection first: it keeps the 4-tuple for a while so late packets cannot confuse a new connection.', 'net05'],
   ['head-of-line blocking', 'One lost piece holds back everything behind it, because TCP delivers bytes strictly in order.', 'net05'],
+  ['AI model', 'A program that learned patterns from a large amount of data. A language model such as Claude reads and writes text and code.', 'ai01'],
+  ['LLM', 'Large language model: a neural network trained to continue text, token by token.', 'ai01'],
+  ['token (AI)', 'A piece of text that a model works with, often a short word or a part of a word. Memory and price are counted in tokens.', 'ai01'],
+  ['context window', 'All the text a model can look at while it writes: instructions, conversation, files and its own answer.', 'ai01'],
+  ['knowledge cutoff', 'The date up to which a model’s own knowledge is reliable. Later changes are unknown to it unless you give them.', 'ai01'],
+  ['hallucination', 'A statement by an AI model that is wrong or invented, but written like a correct one.', 'ai01'],
+  ['pretraining', 'The first training of a language model: predicting the next token of an enormous amount of text.', 'ai01'],
+  ['prompt', 'The text you give to an AI model: a question, a task, the facts and the form of the answer.', 'ai02'],
+  ['few-shot prompting', 'Putting a few examples of good answers into a prompt, to show the form you want.', 'ai02'],
+  ['Markdown', 'A simple way to write formatted text with plain characters: **bold**, # heading, - list.', 'ai02'],
   ['path.join', 'Builds a file path from parts, with the right separator: / on macOS and Linux, \\ on Windows.', 'nd03'],
 ].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
 
@@ -21375,7 +21830,7 @@ function renderHelp() {
 
   <h2>Finding your way</h2>
   <ul>
-    <li>The menu lists every chapter, grouped in <b>five levels</b> and sixteen parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
+    <li>The menu lists every chapter, grouped in <b>six levels</b> and eighteen parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
     <li>The bar at the side (on a wide screen) or at the bottom (on a phone) takes you to <b>Home</b>, <b>Learn</b> (the chapter you are on, or the next one to do), the <b>Lab</b>, the <b>Glossary</b> and <b>Help</b>. On a phone it hides while you read down and comes back when you scroll up.</li>
     <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
     <li>The moon and sun button at the top switches between dark and light.</li>
@@ -21529,6 +21984,7 @@ function renderAbout() {
     <li><b>HTML first, then CSS, then JavaScript</b> (and TypeScript at the end of Level 3) in each level, so you always style something that is well built, and add behaviour to a page that already works without it.</li>
     <li><b>Then the other side.</b> Level 4 uses Node.js to build the server and the REST API that the pages of Levels 1 to 3 talk to, with real tests run on your computer, and ends by shipping it: developer tools, Git, security and going online.</li>
     <li><b>Then under the hood.</b> Level 5 explains how the internet carries all of it, with live 3D models of real packets and real headers, byte by byte, true to the standards (the RFCs).</li>
+    <li><b>And with AI, without giving up control.</b> Level 6 shows how language models work and how to use them well. It needs no account and no payment: the answers in the Prompt lab are saved examples, and nothing you write there is sent anywhere.</li>
     <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
   </ul>
 
