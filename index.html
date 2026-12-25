@@ -4554,7 +4554,7 @@ Athens 117 42</p>
         'Headings <code>&lt;h1&gt;</code> to <code>&lt;h6&gt;</code> make the outline of a page: one h1, no skipped levels, chosen by meaning, not by size.',
         'Text goes in <code>&lt;p&gt;</code>. Extra spaces and new lines in your code are ignored; the browser breaks lines to fit the screen.',
         'Use <code>&lt;br&gt;</code> only when a line break is part of the content, such as an address. Never for spacing.',
-        '<code>&lt;strong&gt;</code> means important, <code>&lt;em&gt;</code> means stressed. <code>&lt;b&gt;</code> and <code>&lt;i&gt;</code> only change the look.',
+        '<code>&lt;strong&gt;</code> means important, <code>&lt;em&gt;</code> means stressed. <code>&lt;b&gt;</code> and <code>&lt;i&gt;</code> add neither importance nor stress.',
         '<code>&lt;ul&gt;</code> for bullets, <code>&lt;ol&gt;</code> for numbered steps; both hold only <code>&lt;li&gt;</code>. Nested lists go inside an item.',
         'Entities such as <code>&amp;lt;</code>, <code>&amp;amp;</code> and <code>&amp;nbsp;</code> write special characters. <code>&amp;nbsp;</code> keeps “10&nbsp;km” together on a phone.',
       ] },
@@ -5197,7 +5197,7 @@ h1, h2 {
 a {
   color: #8a4b17;
 }` },
-          { title: 'A readable column on every screen', text: 'Two lines make the page comfortable everywhere: <code>max-width</code> stops the text from getting wider than about 40 characters’ worth of space, and <code>margin: 0 auto</code> centres that column. On a phone nothing changes; on a desktop the lines stop being too long. Try both widths. Your first responsive CSS!', css:
+          { title: 'A readable column on every screen', text: 'Two lines make the page comfortable everywhere: <code>max-width</code> stops the text from getting wider than 640px (<code>40rem</code>), about 80 characters on a line, and <code>margin: 0 auto</code> centres that column. On a phone nothing changes; on a desktop the lines stop being too long. Try both widths. Your first responsive CSS!', css:
 `body {
   font-family: Georgia, serif;
   color: #333333;
@@ -7701,7 +7701,7 @@ th, td {
       },
       { type: 'tip', title: 'Try this', html: 'Click the words “Your name”: the cursor jumps into the box. Now click “Your town”: nothing happens, because that label is not connected. Fix it by adding <code>for="town"</code> to the label and <code>id="town"</code> to the input.' },
 
-      { type: 'trap', title: 'Common mistake: placeholder instead of a label', html: 'It is tempting to write <code>&lt;input placeholder="Email"&gt;</code> and skip the label. Do not. The placeholder <b>disappears</b> as soon as you type, so people forget what the box was for; its grey text is hard to read; and many screen readers ignore it. Use a real label. A placeholder can add an <i>example</i>, such as <code>placeholder="name@example.com"</code>.' },
+      { type: 'trap', title: 'Common mistake: placeholder instead of a label', html: 'It is tempting to write <code>&lt;input placeholder="Email"&gt;</code> and skip the label. Do not. The placeholder <b>disappears</b> as soon as you type, so people forget what the box was for; its grey text is hard to read; and not every screen reader and browser reads it as the name of the box. Use a real label. A placeholder can add an <i>example</i>, such as <code>placeholder="name@example.com"</code>.' },
 
       { type: 'h', text: 'Buttons' },
       { type: 'p', html: 'A <code>&lt;button&gt;</code> inside a form has <code>type="submit"</code> by default: it sends the form. For a button that does something else (open a menu, with JavaScript), write <code>type="button"</code>, so it does not send the form by accident.' },
@@ -7823,7 +7823,7 @@ th, td {
           { w: 1280, t: (d) => { const f = d.querySelector('form'); return !!f && Math.abs(CK.width(f) - 384) < 2; }, msg: 'On a desktop the form stops at 24rem (384px).' },
         ] },
       { type: 'exercise', id: 'ch13-e3', kind: 'fix', title: 'The form nobody can use', height: 260,
-        task: '<p>This contact form looks fine, but a screen reader cannot tell what the boxes are, and the “button” is a div that cannot be pressed with the keyboard. Fix it:</p><ul><li>give each input a connected <code>&lt;label&gt;</code> (keep the placeholders if you like);</li><li>replace the div with a real <code>&lt;button type="submit"&gt;</code>.</li></ul>',
+        task: '<p>This contact form looks fine, but a screen reader has no reliable name for the boxes, and the “button” is a div that cannot be pressed with the keyboard. Fix it:</p><ul><li>give each input a connected <code>&lt;label&gt;</code> (keep the placeholders if you like);</li><li>replace the div with a real <code>&lt;button type="submit"&gt;</code>.</li></ul>',
         html:
 `<form action="/contact" method="post">
   <p><input id="from" name="from" type="text" placeholder="Your email"></p>
@@ -7862,7 +7862,7 @@ th, td {
           why: 'The browser only sends fields that have a name. The name is the key the server reads.' },
         { q: 'How do you connect <code>&lt;label&gt;</code> and <code>&lt;input id="city"&gt;</code>?', options: ['<code>&lt;label name="city"&gt;</code>', '<code>&lt;label for="city"&gt;</code>', '<code>&lt;label id="city"&gt;</code>'], a: 1,
           why: 'The label’s <code>for</code> must match the input’s <code>id</code> exactly.' },
-        { q: 'Why is a placeholder not enough as a label?', options: ['It disappears when you type and many screen readers skip it', 'HTML does not allow a placeholder without a label', 'It makes the input smaller'], a: 0,
+        { q: 'Why is a placeholder not enough as a label?', options: ['It disappears when you type, and it is not a reliable name for screen readers', 'HTML does not allow a placeholder without a label', 'It makes the input smaller'], a: 0,
           why: 'Once the user types, the hint is gone, and grey placeholder text is also hard to read.' },
         { q: 'What does clicking a connected label do?', options: ['Nothing', 'It puts the cursor in its input', 'It sends the form to the server'], a: 1,
           why: 'The label becomes part of the target, which makes small boxes much easier to tap on a phone.' },
@@ -7952,13 +7952,13 @@ th, td {
       { type: 'example', title: 'a textarea', height: 170, css: 'label { display: block; font-weight: bold; } textarea { box-sizing: border-box; width: 100%; font: inherit; }', code:
 `<label for="msg">Your message</label>
 <textarea id="msg" name="message" rows="4"></textarea>` },
-      { type: 'trap', title: 'Common mistake: a space inside the textarea', html: 'Write <code>&lt;textarea&gt;&lt;/textarea&gt;</code> with nothing between the tags. If you put the closing tag on the next line, the line break and spaces become the starting text, and the cursor does not start at the beginning.' },
+      { type: 'trap', title: 'Common mistake: a space inside the textarea', html: 'Write <code>&lt;textarea&gt;&lt;/textarea&gt;</code> with nothing between the tags. If you put the closing tag on a new line with spaces in front of it, those spaces become the starting text: the box is not empty, so the placeholder does not show and <code>required</code> can be satisfied by nothing but spaces.' },
 
       { type: 'h', text: 'Validation: the browser checks for you' },
       { type: 'p', html: 'Before a form is sent, the browser can check the answers and show a message next to the wrong field. You only add attributes:' },
       { type: 'table', head: ['Attribute', 'What it checks', 'Example'], rows: [
         ['<code>required</code>', 'The field is not empty.', '<code>&lt;input name="name" required&gt;</code>'],
-        ['<code>type="email"</code>', 'It looks like an email address.', '<code>anna@example</code> fails; <code>anna@example.gr</code> passes.'],
+        ['<code>type="email"</code>', 'It looks like an email address.', '<code>anna.example.gr</code> fails (no @); <code>anna@example.gr</code> passes. The check is simple: <code>anna@example</code> passes too.'],
         ['<code>min</code>, <code>max</code>', 'A number or date is in range.', '<code>&lt;input type="number" min="1" max="10"&gt;</code>'],
         ['<code>minlength</code>, <code>maxlength</code>', 'The text length.', '<code>&lt;input type="password" minlength="8"&gt;</code>'],
         ['<code>pattern</code>', 'The text matches a pattern.', '<code>pattern="[0-9]{5}"</code>: exactly 5 digits, like a Greek postcode.'],
@@ -8648,7 +8648,7 @@ th, td {
         'An inherited value is weak: any rule aimed at the element beats it, even browser defaults. That is why links stay blue and buttons keep a small font.',
         '<code>color: inherit</code> for links, and <code>button, input, select, textarea { font: inherit; }</code> for forms.',
         '<code>currentColor</code> is the element’s text colour; borders and icons that use it always match.',
-        'Change <code>font-size</code> on <code>body</code> in a media query, and all the text follows.',
+        'Change <code>font-size</code> on <code>body</code> in a media query, and all the text without its own <code>px</code> or <code>rem</code> size follows.',
       ] },
 
       { type: 'quiz', questions: [
@@ -8816,7 +8816,7 @@ th, td {
       { type: 'tip', title: 'Try this', html: 'Change <code>odd</code> to <code>even</code>, then to <code>3n</code>. Then try <code>:nth-child(-n + 3)</code>: it chooses the first three items, the places that win a medal.' },
 
       { type: 'h', text: 'Logic: :not() and :is()' },
-      { type: 'p', html: '<code>:not(…)</code> chooses elements that do <b>not</b> match. <code>li:not(:last-child)</code> is every item except the last, perfect for lines <i>between</i> items. <code>:is(…)</code> groups options inside a selector: <code>:is(h1, h2, h3) a</code> is shorter than <code>h1 a, h2 a, h3 a</code>.' },
+      { type: 'p', html: '<code>:not(…)</code> chooses elements that do <b>not</b> match. <code>li:not(:last-child)</code> is every item except the last, perfect for lines <i>between</i> items. <code>:is(…)</code> groups options inside a selector: <code>:is(h1, h2, h3) a</code> is shorter than <code>h1 a, h2 a, h3 a</code>. Both count, for specificity (chapter 21), like the strongest selector inside their brackets: <code>:not(#menu)</code> is as strong as an id.' },
       { type: 'code', lang: 'css', code: '.menu li:not(:last-child) {\n  border-bottom: 1px solid #ddd;   /* a line between items, not after the last */\n}\n:is(h1, h2, h3) {\n  line-height: 1.2;\n}' },
 
       { type: 'h', text: 'Form states' },
@@ -9436,7 +9436,7 @@ th, td {
 
       { type: 'h', text: 'Grid on a phone' },
       { type: 'phone', title: 'One column first, more columns later', html: 'On a phone, almost every grid is <b>one column</b>, and that is what the page does anyway without a grid. So, mobile first: start with <code>gap</code> only (or <code>grid-template-columns: 1fr</code>), and add columns in media queries as the screen grows. Never use fixed column widths in px for the phone layout: <code>repeat(3, 200px)</code> is 600px wide plus gaps, much wider than a phone.' },
-      { type: 'trap', title: 'Common mistake: % columns with a gap', html: '<code>grid-template-columns: 50% 50%</code> with a gap is <i>wider</i> than its container: 100% plus the gap. <code>1fr 1fr</code> divides only the space that is left after the gap, so it always fits.' },
+      { type: 'trap', title: 'Common mistake: % columns with a gap', html: '<code>grid-template-columns: 50% 50%</code> with a gap is <i>wider</i> than its container: 100% plus the gap. <code>1fr 1fr</code> divides only the space that is left after the gap, so it fits. One exception: a <code>1fr</code> column does not get narrower than its longest word or widest image. If that pushes the grid out, write <code>minmax(0, 1fr)</code>.' },
 
       { type: 'buildalong', title: 'A product grid: 1, 2, then 4 columns', cssMode: true, height: 420,
         html: '<div class="products">\n  <article class="p featured">Olive oil gift box</article>\n  <article class="p">Thyme honey</article>\n  <article class="p">Mountain tea</article>\n  <article class="p">Feta, 400 g</article>\n  <article class="p">Kalamata olives</article>\n  <article class="p">Rusks from Crete</article>\n</div>',
@@ -9500,7 +9500,7 @@ th, td {
         { q: 'Which makes an item cover the full width of any grid?', options: ['<code>grid-column: span 2</code>', '<code>grid-column: 1 / -1</code>', '<code>width: 100%</code>'], a: 1,
           why: 'From the first line to the last line, whatever the number of columns.' },
         { q: 'Why can <code>50% 50%</code> columns with a gap overflow?', options: ['The % unit does not work in grid columns', '100% plus the gap is wider than the container', 'They cannot; it always fits'], a: 1,
-          why: 'fr only shares what is left after the gaps, so it always fits.' },
+          why: 'fr only shares what is left after the gaps, so the columns and gaps together fill the container exactly.' },
         { q: 'What is a good phone layout for a product grid?', options: ['repeat(3, 200px)', 'One column', 'Four columns'], a: 1,
           why: 'One column on phones, then more columns as the screen grows.' },
         { q: 'Flexbox or Grid for items that must line up both across and down?', options: ['Flexbox', 'Grid'], a: 1,
@@ -10082,7 +10082,7 @@ th, td {
       { type: 'trap', title: 'Common mistake: stretched photos', html: 'Setting both <code>width</code> and <code>height</code> on an image without <code>object-fit</code> stretches it to the new shape: round faces become eggs. Either keep <code>height: auto</code>, or add <code>object-fit: cover</code>.' },
 
       { type: 'h', text: 'The right file: srcset and sizes' },
-      { type: 'p', html: 'A 1600px photo looks sharp on a desktop, but a phone 360px wide downloads four times more data than it needs. With <code>srcset</code> you offer the browser <b>several files</b>, and it picks the best one for the screen:' },
+      { type: 'p', html: 'A 1600px photo looks sharp on a desktop, but a phone 360px wide downloads several times more data than it needs. With <code>srcset</code> you offer the browser <b>several files</b>, and it picks the best one for the screen:' },
       { type: 'code', lang: 'html', code: '<img src="images/sea-960.jpg"\n     srcset="images/sea-480.jpg 480w,\n             images/sea-960.jpg 960w,\n             images/sea-1600.jpg 1600w"\n     sizes="(min-width: 768px) 50vw, 100vw"\n     alt="A boat on a calm sea" width="960" height="640">' },
       { type: 'flow', items: [
         '<code>srcset</code> lists the files and their real widths: <code>480w</code> means “this file is 480 pixels wide”.',
@@ -10108,7 +10108,7 @@ th, td {
 
       { type: 'h', text: 'Loading and space' },
       { type: 'phone', title: 'Kind to phones and slow networks', html: 'Add <code>loading="lazy"</code> to images further down the page: the browser loads them only when the user scrolls near them. Do <b>not</b> use it on the big image at the very top, which should load at once. Always write the <code>width</code> and <code>height</code> attributes (the real size of the file): the browser uses them for the shape, so the page does not jump while images load.' },
-      { type: 'tip', title: 'Under the hood: why a big photo is slow', html: 'A new connection starts carefully: it sends about 14 KB, waits for an answer, then sends twice as much, and so on. At that rate, a photo of 400 KB needs at least five round trips, and one of 100 KB only three. So the right file saves <b>waiting</b>, not only data. Chapter 93 (<a href="#net05">TCP in motion</a>) shows this “slow start” in a chart.' },
+      { type: 'tip', title: 'Under the hood: why a big photo is slow', html: 'A new connection starts carefully: it sends about 14 KB, waits for an answer, then sends twice as much, and so on. At that rate, a photo of 400 KB needs at least five round trips, and one of 90 KB only three. So the right file saves <b>waiting</b>, not only data. Chapter 93 (<a href="#net05">TCP in motion</a>) shows this “slow start” in a chart.' },
       { type: 'p', html: 'Videos and embeds follow the same rules as in chapter 20: <code>video { max-width: 100%; height: auto; }</code>, and for iframes <code>width: 100%; aspect-ratio: 16 / 9; height: auto</code>.' },
 
       { type: 'buildalong', title: 'A photo gallery for every screen', cssMode: true, height: 400,
@@ -10231,7 +10231,7 @@ button.closest('.tour');           // the card this button is in` },
         ['<code>el.removeAttribute(\'hidden\')</code>', 'Takes an attribute away.'],
         ['<code>el.hasAttribute(\'disabled\')</code>', '<code>true</code> or <code>false</code>.'],
       ] },
-      { type: 'p', html: 'The most common attributes also have a shortcut <b>property</b> with the same name: <code>img.src</code>, <code>img.alt</code>, <code>a.href</code>, <code>input.value</code>, <code>el.id</code>, <code>el.hidden</code>, <code>button.disabled</code>. For <code>true</code>/<code>false</code> attributes like <code>hidden</code> and <code>disabled</code>, the property is the easiest way: <code>button.disabled = true;</code>' },
+      { type: 'p', html: 'The most common attributes also have a shortcut <b>property</b> with the same name: <code>img.src</code>, <code>img.alt</code>, <code>a.href</code>, <code>input.value</code>, <code>el.id</code>, <code>el.hidden</code>, <code>button.disabled</code>. For <code>true</code>/<code>false</code> attributes like <code>hidden</code> and <code>disabled</code>, the property is the easiest way: <code>button.disabled = true;</code> One difference: <code>a.href</code> and <code>img.src</code> give the full address (<code>https://…/images/logo.svg</code>), while <code>getAttribute</code> gives exactly what is written in the HTML.' },
 
       { type: 'h', text: 'Your own data: data-* and dataset' },
       { type: 'p', html: 'HTML lets you store your own values on any element with attributes that start with <code>data-</code>. JavaScript reads them through <code>dataset</code>. A name with dashes becomes camelCase:' },
@@ -10422,7 +10422,7 @@ link.addEventListener('click', (event) => {
 
       { type: 'h', text: 'Other useful events' },
       { type: 'table', head: ['Event', 'When it fires'], rows: [
-        ['<code>click</code>', 'Click, tap, or Enter/Space on a button or link.'],
+        ['<code>click</code>', 'Click or tap; also Enter or Space on a button, and Enter on a link.'],
         ['<code>input</code>', 'The text or value of a field changes, at every key.'],
         ['<code>change</code>', 'A checkbox, radio or select is changed, or a text field is left after a change.'],
         ['<code>submit</code>', 'A form is sent (chapter 44).'],
@@ -11130,7 +11130,7 @@ localStorage.getItem('nothing-here');       // null: never saved
 localStorage.removeItem('theme');           // forget one
 localStorage.clear();                       // forget everything for this site` },
       { type: 'table', head: ['Fact', 'What it means for you'], rows: [
-        ['Saved per site', 'Your site cannot read another site’s storage, and the other way round.'],
+        ['Saved per site', 'Your site cannot read another site’s storage, and the other way round. “Site” here means the <b>origin</b>: <code>https://</code> or <code>http://</code>, the host name and the port together.'],
         ['Saved per browser', 'It does not follow people to their phone or another browser.'],
         ['Kept until removed', 'It stays after the tab, the browser and the computer are closed.'],
         ['Text only', 'Every value is stored as a string. Numbers and lists need converting (below).'],
@@ -12131,7 +12131,7 @@ fn();                       // no dot: this is lost
 
 setTimeout(naxos.label, 1000);                    // lost too
 button.addEventListener('click', trip.total);     // lost: this is the button` },
-      { type: 'p', html: 'In the last two lines you do not call the method. You <b>hand it over</b>, and somebody else calls it later, without your object. What you get then depends on the kind of script. In a module and in a class, <code>this</code> is <code>undefined</code>, and you see <code>TypeError: Cannot read properties of undefined</code>. In an old-style script, <code>this</code> is the whole window, so <code>this.to</code> is just <code>undefined</code>, without any error.' },
+      { type: 'p', html: 'In the last two lines you do not call the method. You <b>hand it over</b>, and somebody else calls it later, without your object. What <code>this</code> is then depends on who makes the call. A click listener is called with the <b>button</b>, and <code>setTimeout</code> calls with the <b>window</b>: neither has a <code>to</code>, so <code>this.to</code> is just <code>undefined</code>, without any error. A plain call such as <code>fn()</code> has nobody in front of the dot: in a module and in a class, <code>this</code> is <code>undefined</code> and you see <code>TypeError: Cannot read properties of undefined</code>; in an old-style script it is the window again.' },
       { type: 'p', html: 'There are two good repairs:' },
       { type: 'code', lang: 'js', code:
 `// 1. Hand over a small function that makes the call, with the dot
@@ -13126,7 +13126,7 @@ search.addEventListener('input', debounce(update, 250));` },
       { type: 'tip', title: 'setTimeout', html: '<code>setTimeout(fn, 250)</code> runs <code>fn</code> once, 250 milliseconds later, and gives back a number. <code>clearTimeout(number)</code> cancels it if it has not run yet.' },
 
       { type: 'h', text: '3. Change the page in one go' },
-      { type: 'p', html: 'Each change to the page can make the browser work out the layout again. Two habits keep that cheap:' },
+      { type: 'p', html: 'Each change to the page can make the browser work out the layout again. It collects your changes and does the work once, before the next frame, unless you <b>read</b> a size (such as <code>offsetHeight</code>) between two changes: then it must do it at once, every time. Two habits keep that cheap:' },
       { type: 'flow', items: [
         '<b>Build first, insert once.</b> Make all the new elements, then put them on the page with one <code>replaceChildren(...items)</code> or one <code>append</code> of a <code>DocumentFragment</code>, not one <code>append</code> per item into the live page.',
         '<b>Read, then write.</b> Reading a size, like <code>offsetHeight</code> or <code>getBoundingClientRect()</code>, right after a change forces the browser to do the layout at once. In a loop of change, read, change, read, it does the layout every time: this is called <b>layout thrashing</b>. Read everything you need first, then make all the changes.',
@@ -13370,7 +13370,7 @@ topButton.addEventListener('click', () => {
         { q: 'When should you use <code>role="alert"</code>?', options: ['For every message on the page', 'Only for urgent problems', 'Never'], a: 1,
           why: 'Alerts interrupt whatever is being read. Keep them for things that cannot wait.' },
         { q: 'The focused item is deleted. Where should the focus go?', options: ['Nowhere: the browser handles it', 'To the next item (or the previous, or the heading if the list is empty)', 'To the top of the page, so the visitor can start again from there'], a: 1,
-          why: 'If the focused element disappears, keyboard users are dropped at the top of the page. Move the focus somewhere useful first.' },
+          why: 'If the focused element disappears, keyboard users can end up back at the top of the page. Move the focus somewhere useful first.' },
         { q: 'In a combobox, what does <code>aria-activedescendant</code> do?', options: ['It moves the keyboard focus from the field to the option', 'It names the active option while the focus stays in the field', 'It selects the text'], a: 1,
           why: 'The focus stays in the text field, so typing still works, and screen readers read the option named by the id.' },
       ] },
@@ -13426,15 +13426,15 @@ topButton.addEventListener('click', () => {
 
       { type: 'h', text: 'Tools that catch bugs before you run the page' },
       { type: 'trio', items: [
-        { title: 'ESLint', html: 'A <b>linter</b>: reads your code and warns about likely bugs, such as a variable that is never used, a name that does not exist, or <code>==</code> where you meant <code>===</code>.' },
-        { title: 'Prettier', html: 'A <b>formatter</b>: rewrites spacing, quotes and line breaks in one standard style, so nobody argues about it and diffs stay small.' },
-        { title: 'Tests', html: 'Small programs that call your functions with known inputs and check the outputs. Run them after every change.' },
+        { badge: 'lint', title: 'ESLint', text: 'A <b>linter</b>: reads your code and warns about likely bugs, such as a variable that is never used, a name that does not exist, or <code>==</code> where you meant <code>===</code>.' },
+        { badge: 'format', title: 'Prettier', text: 'A <b>formatter</b>: rewrites spacing, quotes and line breaks in one standard style, so nobody argues about it and diffs stay small.' },
+        { badge: 'test', title: 'Tests', text: 'Small programs that call your functions with known inputs and check the outputs. Run them after every change.' },
       ] },
       { type: 'code', lang: 'js', code:
 `// In a project folder, with Node.js installed:
 //   npm init -y
-//   npm install --save-dev eslint prettier
-//   npx eslint --init         (answer the questions)
+//   npm install --save-dev prettier
+//   npm init @eslint/config@latest   (installs ESLint, asks a few questions)
 //   npx eslint .              (list problems)
 //   npx prettier --write .    (format every file)
 // Most editors run both for you as you type and when you save.` },
@@ -13536,7 +13536,7 @@ check('money(0)', money(0), '€0.00');` },
   p4: {
     sub: 'The Kaiki app: a ferry timetable app with search, filters, saved favourites and an offline mode, built in six steps and finished in TypeScript',
     blocks: [
-      { type: 'lead', html: 'In this project you build the <b>Kaiki app</b> that the landing page of Project 3 promised, a small but real app: a ferry timetable that people can search, filter and sort, where they can star their favourite departures, and which still works when the phone loses its connection on the boat. Step 1 is the responsive layout in CSS; steps 2 to 5 are JavaScript, using everything from Parts C, H and L; step 6 turns the app into TypeScript with Part N. Each step starts from the result of the one before and is checked at <b>360</b>, <b>768</b> and <b>1280px</b>. Plan about three and a half hours.' },
+      { type: 'lead', html: 'In this project you build the <b>Kaiki app</b> that the landing page of Project 3 promised, a small but real app: a ferry timetable that people can search, filter and sort, where they can star their favourite departures, and which still works when the phone loses its connection on the boat. Step 1 is the responsive layout in CSS; steps 2 to 5 are JavaScript, using everything from Parts C, H, L and M; step 6 turns the app into TypeScript with Part N. Each step starts from the result of the one before and is checked at <b>360</b>, <b>768</b> and <b>1280px</b>. Plan about three and a half hours.' },
 
       { type: 'h', text: 'The plan' },
       { type: 'table', head: ['Step', 'You build', 'Chapters'], rows: [
@@ -13911,15 +13911,15 @@ let controller;
 
 user.addEventListener('input', () => {
   clearTimeout(timer);
+  controller?.abort();                       // the old question is about an old name: stop it
   status.textContent = 'Checking…';
   timer = setTimeout(ask, 400);
 });
 
 async function ask() {
-  controller?.abort();                       // stop the previous question
   controller = new AbortController();
   try {
-    const response = await fetch('/api/username?name=' + user.value, { signal: controller.signal });
+    const response = await fetch('/api/username?name=' + encodeURIComponent(user.value), { signal: controller.signal });
     const answer = await response.json();
     // … show the answer
   } catch (error) {
@@ -13935,8 +13935,8 @@ async function ask() {
         steps: [
           { title: 'Ask on every key (too much)', text: 'This first version asks the server on every key. Type <b>nikolas</b> and watch the Console: seven requests for one name. On a phone network, that is slow and wasteful.', js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\n\nuser.addEventListener('input', async () => {\n  console.log('Asking about', user.value);\n  const response = await fetch('data/usernames.json');\n  const data = await response.json();\n  const taken = data.taken.includes(user.value.toLowerCase());\n  status.textContent = taken ? 'Sorry, ' + user.value + ' is taken.' : user.value + ' is free.';\n});\n" },
           { title: 'Wait for a pause', text: 'Now the question waits until typing stops for 400 ms. Type quickly: one request. Names shorter than 3 letters are not checked at all, and meanwhile the status says <b>Checking…</b>.', js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\n\nuser.addEventListener('input', () => {\n  clearTimeout(timer);\n  if (user.value.length < 3) {\n    status.textContent = '';\n    return;\n  }\n  status.textContent = 'Checking…';\n  timer = setTimeout(ask, 400);\n});\n\nasync function ask() {\n  console.log('Asking about', user.value);\n  const response = await fetch('data/usernames.json');\n  const data = await response.json();\n  const taken = data.taken.includes(user.value.toLowerCase());\n  status.textContent = taken ? 'Sorry, ' + user.value + ' is taken.' : user.value + ' is free.';\n}\n" },
-          { title: 'Cancel the old question', text: 'Each new question aborts the one before, with an <code>AbortController</code>. A stopped request throws an <code>AbortError</code>, which we ignore on purpose. Any other error gets a calm message.', js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\nlet controller;\n\nuser.addEventListener('input', () => {\n  clearTimeout(timer);\n  if (user.value.length < 3) {\n    status.textContent = '';\n    return;\n  }\n  status.textContent = 'Checking…';\n  timer = setTimeout(ask, 400);\n});\n\nasync function ask() {\n  controller?.abort();\n  controller = new AbortController();\n  try {\n    const response = await fetch('data/usernames.json', { signal: controller.signal });\n    const data = await response.json();\n    const taken = data.taken.includes(user.value.toLowerCase());\n    status.textContent = taken ? 'Sorry, ' + user.value + ' is taken.' : user.value + ' is free.';\n  } catch (error) {\n    if (error.name === 'AbortError') return;\n    status.textContent = 'We could not check the name. You can still send the form.';\n  }\n}\n" },
-          { title: 'Make it a real rule', text: 'A taken name becomes a custom error with <code>setCustomValidity</code>, so the form’s Send check (chapter 70) knows about it. Classes add colour, but the words carry the meaning.', js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\nlet controller;\n\nfunction say(text, kind) {\n  status.textContent = text;\n  status.className = kind;\n}\n\nuser.addEventListener('input', () => {\n  clearTimeout(timer);\n  user.setCustomValidity('');\n  if (user.value.length < 3) {\n    say('', '');\n    return;\n  }\n  say('Checking…', '');\n  timer = setTimeout(ask, 400);\n});\n\nasync function ask() {\n  controller?.abort();\n  controller = new AbortController();\n  const name = user.value;\n  try {\n    const response = await fetch('data/usernames.json', { signal: controller.signal });\n    const data = await response.json();\n    if (data.taken.includes(name.toLowerCase())) {\n      user.setCustomValidity('Sorry, ' + name + ' is taken.');\n      say('Sorry, ' + name + ' is taken. Try ' + name + '2027?', 'taken');\n    } else {\n      say('Good news: ' + name + ' is free.', 'free');\n    }\n  } catch (error) {\n    if (error.name === 'AbortError') return;\n    say('We could not check the name. You can still send the form.', '');\n  }\n}\n" },
+          { title: 'Cancel the old question', text: 'As soon as someone types again, the question about the old name is aborted, with an <code>AbortController</code>. A stopped request throws an <code>AbortError</code>, which we ignore on purpose. Any other error gets a calm message.', js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\nlet controller;\n\nuser.addEventListener('input', () => {\n  clearTimeout(timer);\n  controller?.abort();\n  if (user.value.length < 3) {\n    status.textContent = '';\n    return;\n  }\n  status.textContent = 'Checking…';\n  timer = setTimeout(ask, 400);\n});\n\nasync function ask() {\n  controller = new AbortController();\n  try {\n    const response = await fetch('data/usernames.json', { signal: controller.signal });\n    const data = await response.json();\n    const taken = data.taken.includes(user.value.toLowerCase());\n    status.textContent = taken ? 'Sorry, ' + user.value + ' is taken.' : user.value + ' is free.';\n  } catch (error) {\n    if (error.name === 'AbortError') return;\n    status.textContent = 'We could not check the name. You can still send the form.';\n  }\n}\n" },
+          { title: 'Make it a real rule', text: 'A taken name becomes a custom error with <code>setCustomValidity</code>, so the form’s Send check (chapter 70) knows about it. Classes add colour, but the words carry the meaning.', js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\nlet controller;\n\nfunction say(text, kind) {\n  status.textContent = text;\n  status.className = kind;\n}\n\nuser.addEventListener('input', () => {\n  clearTimeout(timer);\n  controller?.abort();\n  user.setCustomValidity('');\n  if (user.value.length < 3) {\n    say('', '');\n    return;\n  }\n  say('Checking…', '');\n  timer = setTimeout(ask, 400);\n});\n\nasync function ask() {\n  controller = new AbortController();\n  const name = user.value;\n  try {\n    const response = await fetch('data/usernames.json', { signal: controller.signal });\n    const data = await response.json();\n    if (data.taken.includes(name.toLowerCase())) {\n      user.setCustomValidity('Sorry, ' + name + ' is taken.');\n      say('Sorry, ' + name + ' is taken. Try ' + name + '2027?', 'taken');\n    } else {\n      say('Good news: ' + name + ' is free.', 'free');\n    }\n  } catch (error) {\n    if (error.name === 'AbortError') return;\n    say('We could not check the name. You can still send the form.', '');\n  }\n}\n" },
         ] },
 
       { type: 'h', text: 'When the server says no' },
@@ -13991,12 +13991,12 @@ async function ask() {
 
       { type: 'h', text: 'Exercises' },
       { type: 'exercise', id: 'js20-e1', kind: 'practice', tab: 'js', title: 'Is this username free?', height: 230,
-        task: '<p><code>isTaken(name, signal)</code> is ready: it asks the (pretend) server and gives back <code>true</code> or <code>false</code>. Write the <code>input</code> listener and <code>ask()</code> so that:</p><ul><li>names shorter than 3 letters are not checked: the status is empty;</li><li>otherwise the status says <b>Checking…</b> at once, and the question is asked only after typing pauses for <b>400 ms</b> (one question for a quick “nikos”, not three);</li><li>each new question aborts the previous one with an <code>AbortController</code>, and an <code>AbortError</code> is ignored;</li><li>a taken name: the status says <b>Sorry, eleni is taken.</b> (with the name) and the field gets the same text with <code>setCustomValidity</code>;</li><li>a free name: <b>Good news: zoe-k is free.</b> and no custom error.</li></ul>',
+        task: '<p><code>isTaken(name, signal)</code> is ready: it asks the (pretend) server and gives back <code>true</code> or <code>false</code>. Write the <code>input</code> listener and <code>ask()</code> so that:</p><ul><li>names shorter than 3 letters are not checked: the status is empty;</li><li>otherwise the status says <b>Checking…</b> at once, and the question is asked only after typing pauses for <b>400 ms</b> (one question for a quick “nikos”, not three);</li><li>typing again aborts the question that is still on its way, with an <code>AbortController</code>, and an <code>AbortError</code> is ignored;</li><li>a taken name: the status says <b>Sorry, eleni is taken.</b> (with the name) and the field gets the same text with <code>setCustomValidity</code>;</li><li>a free name: <b>Good news: zoe-k is free.</b> and no custom error.</li></ul>',
         html: '<form id="join" class="join">\n  <label for="user">Choose a username</label>\n  <input id="user" name="user" required minlength="3" autocomplete="username" spellcheck="false" aria-describedby="user-status">\n  <p id="user-status" role="status"></p>\n</form>',
         css: '.join { display: grid; gap: 0.3rem; max-width: 24rem; font-family: system-ui, sans-serif; }\nlabel { font-weight: 600; }\ninput { font: inherit; min-height: 44px; padding: 0 0.6rem; }\n#user-status { margin: 0; min-height: 1.5em; }',
         js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\nlet controller;\n\n// Ready for you: asks the server, gives back true or false\nasync function isTaken(name, signal) {\n  const response = await fetch('data/usernames.json', { signal });\n  const data = await response.json();\n  return data.taken.includes(name.toLowerCase());\n}\n\n// Your input listener and ask() here\n",
-        hint: "In the listener: <code>clearTimeout(timer); user.setCustomValidity('');</code>, then the length test, then <code>status.textContent = 'Checking…'; timer = setTimeout(ask, 400);</code>. In <code>ask</code>: <code>controller?.abort(); controller = new AbortController();</code> and <code>try { const taken = await isTaken(user.value, controller.signal); … } catch (error) { if (error.name === 'AbortError') return; }</code>",
-        solution: { js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\nlet controller;\n\n// Ready for you: asks the server, gives back true or false\nasync function isTaken(name, signal) {\n  const response = await fetch('data/usernames.json', { signal });\n  const data = await response.json();\n  return data.taken.includes(name.toLowerCase());\n}\n\nuser.addEventListener('input', () => {\n  clearTimeout(timer);\n  user.setCustomValidity('');\n  if (user.value.length < 3) {\n    status.textContent = '';\n    return;\n  }\n  status.textContent = 'Checking…';\n  timer = setTimeout(ask, 400);\n});\n\nasync function ask() {\n  controller?.abort();\n  controller = new AbortController();\n  const name = user.value;\n  try {\n    if (await isTaken(name, controller.signal)) {\n      const message = 'Sorry, ' + name + ' is taken.';\n      user.setCustomValidity(message);\n      status.textContent = message;\n    } else {\n      user.setCustomValidity('');\n      status.textContent = 'Good news: ' + name + ' is free.';\n    }\n  } catch (error) {\n    if (error.name === 'AbortError') return;\n    status.textContent = 'We could not check the name. You can still send the form.';\n  }\n}\n" },
+        hint: "In the listener: <code>clearTimeout(timer); controller?.abort(); user.setCustomValidity('');</code>, then the length test, then <code>status.textContent = 'Checking…'; timer = setTimeout(ask, 400);</code>. In <code>ask</code>: <code>controller = new AbortController();</code> and <code>try { const taken = await isTaken(user.value, controller.signal); … } catch (error) { if (error.name === 'AbortError') return; }</code>",
+        solution: { js: "const user = document.querySelector('#user');\nconst status = document.querySelector('#user-status');\nlet timer;\nlet controller;\n\n// Ready for you: asks the server, gives back true or false\nasync function isTaken(name, signal) {\n  const response = await fetch('data/usernames.json', { signal });\n  const data = await response.json();\n  return data.taken.includes(name.toLowerCase());\n}\n\nuser.addEventListener('input', () => {\n  clearTimeout(timer);\n  controller?.abort();\n  user.setCustomValidity('');\n  if (user.value.length < 3) {\n    status.textContent = '';\n    return;\n  }\n  status.textContent = 'Checking…';\n  timer = setTimeout(ask, 400);\n});\n\nasync function ask() {\n  controller = new AbortController();\n  const name = user.value;\n  try {\n    if (await isTaken(name, controller.signal)) {\n      const message = 'Sorry, ' + name + ' is taken.';\n      user.setCustomValidity(message);\n      status.textContent = message;\n    } else {\n      user.setCustomValidity('');\n      status.textContent = 'Good news: ' + name + ' is free.';\n    }\n  } catch (error) {\n    if (error.name === 'AbortError') return;\n    status.textContent = 'We could not check the name. You can still send the form.';\n  }\n}\n" },
         checks: [
           { t: async (d) => { await CK.type(d.querySelector('#user'), 'el'); await CK.wait(500); return CK.text(d.querySelector('#user-status')) === ''; }, msg: 'Two letters: nothing is checked, the status stays empty.' },
           { t: async (d) => { await CK.type(d.querySelector('#user'), 'eleni'); return CK.text(d.querySelector('#user-status')) === 'Checking…'; }, msg: 'Typing “eleni” shows “Checking…” at once.' },
@@ -14317,9 +14317,10 @@ const r: Route = { from: 'Rafina' };   // ✗ missing to, depart, hours and pric
       { type: 'h', text: 'Optional and readonly properties' },
       { type: 'table', head: ['Write', 'Meaning'], rows: [
         ['<code>note?: string</code>', 'Optional: the property may be missing. Its type is <code>string | undefined</code>, so check before you use it.'],
-        ['<code>readonly id: number</code>', 'Can be set when the object is created, but never changed afterwards. Good for ids.'],
+        ['<code>readonly id: number</code>', 'Can be set when the object is created, but never changed afterwards. Good for ids. (TypeScript checks this while you write; the JavaScript does not stop it.)'],
         ['<code>routes: Route[]</code>', 'A list of objects of another type: types can be nested.'],
       ] },
+      { type: 'p', html: 'A property that is not in the type, usually a typo, is an error when you write the object <b>directly</b> where the type is expected. If the object comes from another variable, TypeScript only checks that everything it needs is there, and extra properties pass.' },
 
       { type: 'h', text: 'interface or type?' },
       { type: 'code', lang: 'ts', code:
@@ -14720,6 +14721,7 @@ list.addEventListener('click', (event) => {
     "lib": ["ES2022", "DOM", "DOM.Iterable"],  // which built-in types exist (DOM = the browser)
     "strict": true,                // all the safety checks: always on
     "noEmit": true,                // Vite builds the files; tsc only checks
+    "allowImportingTsExtensions": true,  // allow import … from './types.ts'
     "skipLibCheck": true           // do not re-check the libraries' own types
   },
   "include": ["src"]
@@ -15166,7 +15168,7 @@ import { line } from './format.ts';` },
         css: '.rooms {\n  width: 100%;\n  border-collapse: collapse;\n}\n.rooms caption {\n  font-weight: bold;\n  text-align: left;\n  padding-bottom: 0.5rem;\n}\n.rooms th, .rooms td {\n  padding: 0.5rem;\n  border-bottom: 1px solid #ddd;\n  text-align: left;\n}\n\n/* Phones: each row is a card */\n@media (max-width: 599px) {\n  .rooms thead {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    overflow: hidden;\n    clip-path: inset(50%);\n  }\n  .rooms tr {\n    display: block;\n    margin-bottom: 0.75rem;\n    border: 1px solid #ddd;\n    border-radius: 8px;\n  }\n  .rooms td {\n    display: flex;\n    justify-content: space-between;\n  }\n  .rooms td::before {\n    content: attr(data-label);\n    font-weight: bold;\n  }\n  .rooms tr td:last-child {\n    border-bottom: 0;\n  }\n}',
       },
       { type: 'p', html: 'Two details: the <code>thead</code> is hidden <b>visually only</b> (with the small “visually hidden” pattern), so screen readers still find the headings; and this is one of the rare places where a <code>max-width</code> query is clearer than mobile first, because the normal table is the default and the cards are the special case.' },
-      { type: 'trap', title: 'Common mistake: display: none on the thead', html: 'Hiding the head row with <code>display: none</code> also hides it from screen readers, and the table loses its headings. Use the visually-hidden pattern instead.' },
+      { type: 'trap', title: 'Common mistake: display: none on the thead', html: 'Hiding the head row with <code>display: none</code> also hides it from screen readers, and the table loses its headings. Use the visually-hidden pattern instead.<br>Changing the <code>display</code> of rows and cells has a price too: some browsers then stop telling screen readers that it is a table. The labels from <code>data-label</code> help, but test important tables with a screen reader.' },
 
       { type: 'h', text: 'Forms on every screen' },
       { type: 'table', head: ['Rule', 'How'], rows: [
@@ -15377,7 +15379,7 @@ import { line } from './format.ts';` },
   p2: {
     sub: 'Put Level 2 together: a complete website for a small business, built in nine steps (six with HTML and CSS, three with JavaScript) and checked at three widths',
     blocks: [
-      { type: 'lead', html: 'In this project you build the website of <b>Taverna Thalassa</b>, a family restaurant by the harbour in Chania. It has everything a real small business site needs: a header with a menu that folds on phones, a big hero, cards, a photo gallery, a price table and a booking form. You build it in <b>six steps</b>. Each step starts from the finished result of the step before, and each one is checked on a <b>phone (360px)</b>, a <b>tablet (768px)</b> and a <b>desktop (1280px)</b>. Plan about two and a half hours; you can stop after any step, your work is saved.' },
+      { type: 'lead', html: 'In this project you build the website of <b>Taverna Thalassa</b>, a family restaurant by the harbour in Chania. It has everything a real small business site needs: a header with a menu that folds on phones, a big hero, cards, a photo gallery, a price table and a booking form. You build it in <b>nine steps</b>. Each step starts from the finished result of the step before, and each one is checked on a <b>phone (360px)</b>, a <b>tablet (768px)</b> and a <b>desktop (1280px)</b>. Plan about two and a half hours; you can stop after any step, your work is saved.' },
 
       { type: 'h', text: 'The plan' },
       { type: 'table', head: ['Step', 'You build', 'Chapters'], rows: [
@@ -15859,7 +15861,7 @@ import { line } from './format.ts';` },
       { type: 'p', html: 'A variable can hold a plain number, and <code>calc()</code> can turn it into a size. This is useful for a scale:' },
       { type: 'code', lang: 'css', code: ':root {\n  --step: 0.5rem;\n}\n.small  { padding: var(--step); }\n.medium { padding: calc(var(--step) * 2); }\n.large  { padding: calc(var(--step) * 4); }' },
       { type: 'trap', title: 'Common mistake: gluing a unit to var()', html: '<code>--pad: 2;</code> and then <code>padding: var(--pad)rem;</code> does <b>not</b> give 2rem: CSS does not join the pieces into one value. Write <code>calc(var(--pad) * 1rem)</code>, or store the unit in the variable: <code>--pad: 2rem;</code>.' },
-      { type: 'trap', title: 'Common mistake: a typo is silent', html: 'If you write <code>var(--brnad)</code>, CSS does not show an error: the property just falls back to its default (often transparent or black). When a colour is “missing”, check the spelling of the name in DevTools, where the Styles panel shows the value each variable has.' },
+      { type: 'trap', title: 'Common mistake: a typo is silent', html: 'If you write <code>var(--brnad)</code>, CSS does not show an error: the property acts as if you had not set it: it takes the inherited value (<code>color</code>), or its default (a transparent background). When a colour is “missing”, check the spelling of the name in DevTools, where the Styles panel shows the value each variable has.' },
 
       { type: 'buildalong', title: 'From hard-coded values to tokens', cssMode: true, height: 300,
         html: '<article class="offer">\n  <h3>Island hopping</h3>\n  <p>Three islands in one day, lunch included.</p>\n  <a class="btn" href="#">Book</a>\n</article>',
@@ -16080,7 +16082,7 @@ import { line } from './format.ts';` },
 
       { type: 'h', text: 'More contrast and forced colours' },
       { type: 'code', lang: 'css', code: '@media (prefers-contrast: more) {\n  :root {\n    --text: #000;\n    --muted: #222;       /* no light grey text */\n  }\n  .card {\n    border: 2px solid currentColor;\n  }\n}\n@media (forced-colors: active) {\n  .btn {\n    border: 2px solid ButtonText;  /* a shape that survives without colours */\n  }\n}' },
-      { type: 'p', html: 'In forced colour mode, the system replaces your colours and removes shadows and background images. A button that is only a coloured box disappears into the page. A real border (even a transparent one, which becomes visible there) keeps its shape.' },
+      { type: 'p', html: 'In forced colour mode, the system replaces your colours and removes shadows and gradients (pictures with <code>url()</code> stay). A button that is only a coloured box disappears into the page. A real border (even a transparent one, which becomes visible there) keeps its shape.' },
 
       { type: 'h', text: 'Print' },
       { type: 'code', lang: 'css', code: '@media print {\n  nav, .btn, video, .no-print {\n    display: none;\n  }\n  body {\n    color: black;\n    background: white;\n  }\n  a[href^="http"]::after {\n    content: " (" attr(href) ")";   /* show where links go */\n  }\n}' },
@@ -16583,7 +16585,7 @@ import { line } from './format.ts';` },
   ch44: {
     sub: 'Organise a stylesheet so it stays easy to change, name things clearly, and find any bug with DevTools',
     blocks: [
-      { type: 'lead', html: 'A stylesheet of 50 lines is easy. A real site grows to thousands of lines, written over years, by several people. Then the hard part is not writing CSS, it is <b>changing</b> it without breaking something else, and <b>finding</b> why something looks wrong. This last chapter collects the habits that keep CSS tidy, and a step-by-step way to debug it.' },
+      { type: 'lead', html: 'A stylesheet of 50 lines is easy. A real site grows to thousands of lines, written over years, by several people. Then the hard part is not writing CSS, it is <b>changing</b> it without breaking something else, and <b>finding</b> why something looks wrong. This last CSS chapter collects the habits that keep CSS tidy, and a step-by-step way to debug it.' },
 
       { type: 'h', text: 'One order for every stylesheet' },
       { type: 'p', html: 'Organise CSS from the most general to the most specific. Each group only adds to the one before, so specificity grows slowly and few rules fight. With cascade layers (chapter 51), the order is even written down:' },
@@ -17065,7 +17067,7 @@ import { platform } from 'node:os';
 console.log(platform());   // 'win32', 'darwin' (macOS) or 'linux'` },
 
       { type: 'h', text: 'package.json: the project’s card' },
-      { type: 'p', html: 'Every Node.js project has a file called <code>package.json</code> in its main folder. It is plain JSON that says what the project is and how to use it. Create one with <code>npm init -y</code>, then change it by hand:' },
+      { type: 'p', html: 'Every Node.js project has a file called <code>package.json</code> in its main folder. It is plain JSON that says what the project is and how to use it. Create one with <code>npm init -y</code>, then change it by hand (newer versions of npm write <code>"type": "commonjs"</code>: change it to <code>"module"</code>):' },
       { type: 'code', lang: 'js', code:
 `{
   "name": "ferry-api",
@@ -17119,13 +17121,13 @@ $ npm run dev` },
 `// A package is imported by its name, without ./ and without .js
 import dayjs from 'dayjs';
 console.log(dayjs().add(3, 'day').format('D MMM'));   // 19 Dec` },
-      { type: 'p', html: 'In <code>dependencies</code>, npm writes versions like <code>"dayjs": "^1.11.13"</code>. The <code>^</code> (caret) means “this version or any newer one with the same first number”: <code>1.12.0</code> is fine, <code>2.0.0</code> is not. By the rule called <b>semantic versioning</b>, a new first number (major) may break your code; a new minor adds features; a new patch only fixes bugs.' },
+      { type: 'p', html: 'In <code>dependencies</code>, npm writes versions like <code>"dayjs": "^1.11.13"</code>. The <code>^</code> (caret) means “this version or any newer one with the same first number”: <code>1.12.0</code> is fine, <code>2.0.0</code> is not. By the rule called <b>semantic versioning</b>, a new first number (major) may break your code; a new minor adds features; a new patch only fixes bugs. Versions that start with 0 are not stable yet, so there <code>^</code> is stricter: <code>^0.2.3</code> allows <code>0.2.9</code>, but not <code>0.3.0</code>.' },
       { type: 'tip', title: 'Fewer packages are better', html: 'Every package is code you did not write, but that runs with all your rights. Before you install one, check whether Node.js can already do it: it now has its own test runner, <code>fetch</code>, <code>--watch</code>, <code>--env-file</code> and much more. That is why every exercise and the project of this level need <b>no</b> packages at all.' },
       { type: 'phone', title: 'Not only for servers', html: 'Many tools you meet in front-end work are npm packages run by Node.js: Vite (chapter 77), TypeScript, Prettier, linters. Even if you never write a server, you will use <code>package.json</code> and <code>npm run</code>.' },
 
       { type: 'h', text: 'Exercises' },
       { type: 'exercise', id: 'nd02-e1', kind: 'practice', tab: 'js', title: 'What does ^ allow?', height: 170,
-        task: '<p>Write <code>caretAllows(range, version)</code>, the rule npm uses for <code>^</code>. <code>range</code> is like <code>\'^1.4.0\'</code> and <code>version</code> like <code>\'1.9.2\'</code>. It returns <code>true</code> when:</p><ul><li>the <b>major</b> (first) numbers are the same, and</li><li>the version is not older than the range: a higher minor, or the same minor and a patch that is the same or higher.</li></ul><p>The page then shows a ✓ or ✗ for five versions against <code>^1.4.0</code>.</p>',
+        task: '<p>Write <code>caretAllows(range, version)</code>, the rule npm uses for <code>^</code> from version 1.0.0 up. <code>range</code> is like <code>\'^1.4.0\'</code> and <code>version</code> like <code>\'1.9.2\'</code>. It returns <code>true</code> when:</p><ul><li>the <b>major</b> (first) numbers are the same, and</li><li>the version is not older than the range: a higher minor, or the same minor and a patch that is the same or higher.</li></ul><p>The page then shows a ✓ or ✗ for five versions against <code>^1.4.0</code>.</p>',
         html: '<h3>Allowed by ^1.4.0?</h3>\n<ul id="list"></ul>',
         css: 'body { font-family: system-ui, sans-serif; }',
         js: "function caretAllows(range, version) {\n  // Turn '^1.4.0' and '1.9.2' into numbers: [1, 4, 0] and [1, 9, 2]\n  const want = range.slice(1).split('.').map(Number);\n  const have = version.split('.').map(Number);\n  // Your code here\n  return false;\n}\n\nconst list = document.querySelector('#list');\nfor (const v of ['1.4.0', '1.4.7', '1.12.0', '1.3.9', '2.0.0']) {\n  const li = document.createElement('li');\n  li.textContent = v + ' ' + (caretAllows('^1.4.0', v) ? '✓' : '✗');\n  list.append(li);\n}\n",
@@ -17154,7 +17156,7 @@ ferry-tools 1.1.0 · Small tools for ferry timetables`,
         { q: 'How do you import the file system module of Node.js?', options: ['<code>import { readFile } from \'./node_modules/fs\'</code>', '<code>import { readFile } from \'node:fs/promises\'</code>', '<code>npm install fs</code>'], a: 1,
           why: 'Node’s own modules are imported by name with <code>node:</code> in front. Nothing to install.' },
         { q: 'What does <code>"type": "module"</code> in package.json do?', options: ['Publishes the project on npm as a module', 'Makes <code>.js</code> files ES modules, with import and export', 'Makes the code run faster'], a: 1,
-          why: 'Without it, <code>.js</code> files are treated as old CommonJS. Always add it to new projects.' },
+          why: 'Without it, Node.js first reads a <code>.js</code> file as old CommonJS, and has to guess when it finds an <code>import</code>. With <code>"commonjs"</code> there, <code>import</code> is an error. Always write <code>"module"</code> in new projects.' },
         { q: 'Should <code>node_modules/</code> go into Git?', options: ['Yes: without it nobody else can ever install the project’s packages', 'No: <code>npm install</code> makes it again from package.json and package-lock.json', 'Only the big packages'], a: 1,
           why: 'It is big and can be rebuilt at any time. Keep <code>package.json</code> and <code>package-lock.json</code> in Git, and <code>node_modules/</code> in <code>.gitignore</code>.' },
         { q: 'A project depends on <code>"^3.2.0"</code>. Which version may npm install?', options: ['3.1.9', '3.8.1', '4.0.0'], a: 1,
@@ -17197,7 +17199,7 @@ await appendFile('logs/today.txt', 'Booked 2 seats\\n');  // add at the end` },
       { type: 'trap', title: 'Common mistake: writeFile replaces', html: '<code>writeFile</code> throws away what was in the file before, without asking. To add, use <code>appendFile</code>, or read the data first, change it, and write it all back, as below.' },
 
       { type: 'h', text: 'Data in a JSON file' },
-      { type: 'p', html: 'For a list of things, such as bookings, keep them as JSON: <code>JSON.stringify</code> turns them into text to write, and <code>JSON.parse</code> turns the text back into arrays and objects (chapter 66). The pattern is always the same: <b>read, change, write</b>.' },
+      { type: 'p', html: 'For a list of things, such as bookings, keep them as JSON: <code>JSON.stringify</code> turns them into text to write, and <code>JSON.parse</code> turns the text back into arrays and objects (chapters 47 and 65). The pattern is always the same: <b>read, change, write</b>.' },
       { type: 'code', lang: 'js', code:
 `import { readFile, writeFile } from 'node:fs/promises';
 
@@ -17328,7 +17330,7 @@ $ node cli.js list
       { type: 'lead', html: 'Every time a page loads, the browser asks a server for something and the server answers. The language they use is <b>HTTP</b>. Until now you were on the asking side: links, images, <code>fetch</code>. In this chapter you write the <b>answering</b> side: a server, in Node.js, that runs on your computer and answers your browser.' },
 
       { type: 'h', text: 'A request and a response' },
-      { type: 'p', html: 'HTTP is a conversation of two messages. The client (the browser, or <code>fetch</code>) sends a <b>request</b>; the server sends back a <b>response</b>. Both are plain text with the same parts:' },
+      { type: 'p', html: 'HTTP is a conversation of two messages. The client (the browser, or <code>fetch</code>) sends a <b>request</b>; the server sends back a <b>response</b>. In HTTP/1.1 both are written as plain text, with the same parts:' },
       { type: 'code', lang: 'sh', code:
 `GET /routes?to=Naxos HTTP/1.1          ← method, path, version
 Host: localhost:3000                    ← headers: extra information
@@ -17336,7 +17338,7 @@ Accept: application/json
 
 HTTP/1.1 200 OK                         ← status code and its name
 Content-Type: application/json          ← headers
-Content-Length: 61
+Content-Length: 40
 
 [{"id":1,"to":"Naxos","depart":"07:25"}]  ← the body` },
       { type: 'table', head: ['Part', 'In the request', 'In the response'], rows: [
@@ -17415,8 +17417,8 @@ Listening on http://localhost:3000` },
         ['<code>application/json</code>', 'Data as JSON. This is what an API sends.'],
         ['<code>text/css</code>, <code>text/javascript</code>, <code>image/png</code>', 'Files of a site.'],
       ] },
-      { type: 'tip', title: 'Talk to your server from the terminal', html: '<code>curl</code> (built into Windows 10 and 11, macOS and Linux) sends a request and prints the answer. <code>-i</code> also shows the status and the headers: <code>curl -i http://localhost:3000/routes?to=Naxos</code>. On Windows, type <code>curl.exe</code> in PowerShell.' },
-      { type: 'phone', title: 'Your phone can visit too', html: 'A server on your computer can be opened from your phone on the same Wi-Fi, with the computer’s address, such as <code>http://192.168.1.20:3000</code>, if you start it with <code>listen(3000, \'0.0.0.0\')</code> and the firewall allows it. A good way to test a responsive page on a real phone.' },
+      { type: 'tip', title: 'Talk to your server from the terminal', html: '<code>curl</code> (built into Windows 10 and 11, macOS and Linux) sends a request and prints the answer. <code>-i</code> also shows the status and the headers: <code>curl -i "http://localhost:3000/routes?to=Naxos"</code>. Keep the quotes: without them, some terminals (macOS) read the <code>?</code> as a special sign. On Windows, type <code>curl.exe</code> in PowerShell.' },
+      { type: 'phone', title: 'Your phone can visit too', html: 'A server on your computer can be opened from your phone on the same Wi-Fi, with the computer’s address, such as <code>http://192.168.1.20:3000</code>, if the firewall allows it: <code>listen(3000)</code> accepts visitors from the whole network. That is a good way to test a responsive page on a real phone. To keep a server to yourself, write <code>listen(3000, \'127.0.0.1\')</code>.' },
 
       { type: 'h', text: 'Exercises' },
       { type: 'exercise', id: 'nd04-e1', kind: 'practice', tab: 'js', title: 'Route the requests', height: 200,
@@ -17440,7 +17442,7 @@ Listening on http://localhost:3000  (stop with Ctrl+C)`,
         explain: '<code>createApp()</code> makes the server but does not start it, so the tests can start it on a free port and <code>start.js</code> on port 3000. Servers are often split like this.' },
       { type: 'local', id: 'nd04-e3', kind: 'fix', title: 'Ferry routes as JSON', folder: '81-routes',
         task: '<p><code>GET /routes</code> should answer with the routes as JSON, and <code>GET /routes?to=Naxos</code> with the routes to Naxos only; any other address gets <b>404</b> and <code>{ "error": "Not found" }</code>. Fix the three bugs:</p><ol><li><code>/routes?to=Naxos</code> gets the “not found” answer;</li><li>the routes are sent as <code>text/html</code>;</li><li>“not found” has the status 200.</li></ol>',
-        example: `$ curl -i http://localhost:3000/routes?to=Naxos
+        example: `$ curl -i "http://localhost:3000/routes?to=Naxos"
 HTTP/1.1 200 OK
 Content-Type: application/json
 
@@ -17500,7 +17502,7 @@ Content-Type: application/json
         ['<code>204</code>', 'No Content', 'Done, nothing to send back (DELETE).'],
         ['<code>400</code>', 'Bad Request', 'The body is not valid JSON, or a field is wrong.'],
         ['<code>404</code>', 'Not Found', 'No such path, or no booking with that id.'],
-        ['<code>405</code>', 'Method Not Allowed', 'The path exists, but not with that method.'],
+        ['<code>405</code>', 'Method Not Allowed', 'The path exists, but not with that method. Say which ones do: <code>Allow: GET, POST</code>.'],
         ['<code>409</code>', 'Conflict', 'It clashes with what is there: the ferry is full, the name is taken.'],
         ['<code>500</code>', 'Internal Server Error', 'A bug or a failure on the server. Never the client’s fault.'],
       ] },
@@ -17512,7 +17514,7 @@ Content-Type: application/json
 { "error": "Please check the form.", "errors": { "seats": "You can book 1 to 9 seats." } }` },
 
       { type: 'h', text: 'Small helpers' },
-      { type: 'p', html: 'Two helpers make every route short: one sends JSON with a status, one reads the JSON body of a request. A body can arrive in several pieces (chunks), so <code>readJson</code> collects them first with <code>for await</code>:' },
+      { type: 'p', html: 'Two helpers make every route short: one sends JSON with a status, one reads the JSON body of a request. A body can arrive in several pieces (chunks), so <code>readJson</code> collects them first with <code>for await</code>. A Greek letter takes two bytes, and a chunk can end between them: <code>setEncoding(\'utf8\')</code> tells Node.js to wait for the second one.' },
       { type: 'code', lang: 'js', code:
 `function send(res, status, data, headers = {}) {
   if (status === 204) {                      // 204: no body at all
@@ -17525,6 +17527,7 @@ Content-Type: application/json
 }
 
 async function readJson(req) {
+  req.setEncoding('utf8');                    // never cut a letter in two
   let text = '';
   for await (const chunk of req) text += chunk;
   return JSON.parse(text);                    // bad JSON throws a SyntaxError
@@ -17556,13 +17559,17 @@ const server = createServer(async (req, res) => {
       bookings.push(booking);
       return send(res, 201, booking, { Location: '/bookings/' + booking.id });
     }
+    if (pathname === '/bookings') {
+      return send(res, 405, { error: 'Use GET or POST here.' }, { Allow: 'GET, POST' });
+    }
     if (match) {
       const id = Number(match[1]);
       const booking = bookings.find((b) => b.id === id);
       if (!booking) return send(res, 404, { error: 'There is no booking ' + id + '.' });
       if (req.method === 'GET') return send(res, 200, booking);
       if (req.method === 'PATCH') {
-        const updated = { ...booking, ...(await readJson(req)), id };
+        const { name = booking.name, seats = booking.seats } = await readJson(req);   // only these two
+        const updated = { id, name, seats };
         if (!isValid(updated)) return send(res, 400, { error: 'A booking needs a name and 1 to 9 seats.' });
         Object.assign(booking, updated);
         return send(res, 200, booking);
@@ -17571,7 +17578,7 @@ const server = createServer(async (req, res) => {
         bookings.splice(bookings.indexOf(booking), 1);
         return send(res, 204);
       }
-      return send(res, 405, { error: 'Use GET, PATCH or DELETE here.' });
+      return send(res, 405, { error: 'Use GET, PATCH or DELETE here.' }, { Allow: 'GET, PATCH, DELETE' });
     }
     send(res, 404, { error: 'Not found' });
   } catch (err) {
@@ -17678,7 +17685,7 @@ await fetch('http://localhost:3000/bookings/7', {
 
 // Delete
 await fetch('http://localhost:3000/bookings/7', { method: 'DELETE' });` },
-      { type: 'trap', title: 'Common mistake: fetch is happy with a 404', html: '<code>fetch</code> only rejects when there is <b>no answer at all</b> (no network, server down). A 404 or a 500 is still an answer, so the code goes on as if all was well. Always check <code>response.ok</code> (true for 200 to 299) or <code>response.status</code>.' },
+      { type: 'trap', title: 'Common mistake: fetch is happy with a 404', html: '<code>fetch</code> only rejects when your code gets <b>no answer at all</b> (no network, server down, or CORS blocks it: see below). A 404 or a 500 is still an answer, so the code goes on as if all was well. Always check <code>response.ok</code> (true for 200 to 299) or <code>response.status</code>.' },
       { type: 'trap', title: 'Common mistake: forgetting the header or JSON.stringify', html: 'Without <code>JSON.stringify</code>, the body is the text <code>[object Object]</code>. Without <code>\'Content-Type\': \'application/json\'</code>, many servers do not know the body is JSON. You need both.' },
 
       { type: 'h', text: 'One small function for every call' },
@@ -17883,7 +17890,7 @@ test('a child pays half', () => {
         ['1 to 9 seats', '0, 1, 9 and 10 seats; “two”; nothing at all.'],
         ['A missing booking gives 404', 'An id that does not exist, and one that was just deleted.'],
       ] },
-      { type: 'tip', title: 'Make it fail once', html: 'When a new test passes at once, break the code on purpose for a moment (change <code>&gt;= 4</code> to <code>&gt;= 3</code>). If the test still passes, it tests nothing. Exercise 77 does this to your tests automatically.' },
+      { type: 'tip', title: 'Make it fail once', html: 'When a new test passes at once, break the code on purpose for a moment (change <code>&gt;= 4</code> to <code>&gt;= 3</code>). If the test still passes, it tests nothing. The exercise at the end of this chapter does this to your tests automatically.' },
 
       { type: 'h', text: 'Testing the API over HTTP' },
       { type: 'p', html: 'The best test of an API is the one a real client makes: start the server, send real requests with <code>fetch</code>, and check the status, the headers and the body. Two habits make it easy. The server file only <b>creates</b> the server (<code>createApp()</code>), and a separate <code>start.js</code> starts it, so the tests can start their own copy. And the tests listen on port <b>0</b>: the system picks a free port, so the tests never clash with a server you have running.' },
@@ -18062,13 +18069,13 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
       { type: 'local', id: 'p5-s3', kind: 'project', title: 'Step 3 · Read, change and cancel', folder: 'p5-ferry-api',
         task: '<p>For <code>/api/bookings/:id</code>: <b>404</b> with <code>{ "error": "There is no booking 9." }</code> when it does not exist; <code>GET</code> answers <b>200</b>; <code>PATCH</code> answers <b>200</b> with the changed booking, <b>400</b> with messages, or <b>409</b> when there are not enough seats; <code>DELETE</code> answers <b>204</b>, and the seats are free again; any other method <b>405</b>.</p><p>Tests: <code>node --test step3-change.test.js</code>.</p>',
         hint: 'The seats this booking may have: <code>seatsLeft(route) + booking.seats</code>. After the checks: <code>Object.assign(booking, { name: …trim(), email: …trim(), seats: Number(…) })</code>. Remove with <code>bookings.splice(bookings.indexOf(booking), 1)</code>.',
-        solution: { file: 'server.js', code: "      const bookingMatch = pathname.match(/^\\/api\\/bookings\\/(\\d+)$/);\n      if (bookingMatch) {\n        const id = Number(bookingMatch[1]);\n        const booking = bookings.find((b) => b.id === id);\n        if (!booking) return send(res, 404, { error: 'There is no booking ' + id + '.' });\n\n        if (req.method === 'GET') return send(res, 200, booking);\n\n        if (req.method === 'PATCH') {\n          const changes = await readJson(req);\n          const updated = { ...booking, ...changes, id, routeId: booking.routeId };\n          const errors = checkBooking(updated);\n          if (Object.keys(errors).length > 0) return send(res, 400, { error: 'Please check the form.', errors });\n          const seats = Number(updated.seats);\n          const left = seatsLeft(routes.find((r) => r.id === booking.routeId)) + booking.seats;\n          if (seats > left) return send(res, 409, { error: 'Only ' + left + ' seats are left on this ferry.' });\n          Object.assign(booking, { name: updated.name.trim(), email: updated.email.trim(), seats });\n          return send(res, 200, booking);\n        }\n\n        if (req.method === 'DELETE') {\n          bookings.splice(bookings.indexOf(booking), 1);\n          return send(res, 204);\n        }\n        return send(res, 405, { error: 'Use GET, PATCH or DELETE here.' });\n      }\n" } },
+        solution: { file: 'server.js', code: "      const bookingMatch = pathname.match(/^\\/api\\/bookings\\/(\\d+)$/);\n      if (bookingMatch) {\n        const id = Number(bookingMatch[1]);\n        const booking = bookings.find((b) => b.id === id);\n        if (!booking) return send(res, 404, { error: 'There is no booking ' + id + '.' });\n\n        if (req.method === 'GET') return send(res, 200, booking);\n\n        if (req.method === 'PATCH') {\n          const changes = await readJson(req);\n          const updated = { ...booking, ...changes, id, routeId: booking.routeId };\n          const errors = checkBooking(updated);\n          if (Object.keys(errors).length > 0) return send(res, 400, { error: 'Please check the form.', errors });\n          const seats = Number(updated.seats);\n          const left = seatsLeft(routes.find((r) => r.id === booking.routeId)) + booking.seats;\n          if (seats > left) return send(res, 409, { error: 'Only ' + left + ' seats are left on this ferry.' });\n          Object.assign(booking, { name: updated.name.trim(), email: updated.email.trim(), seats });\n          return send(res, 200, booking);\n        }\n\n        if (req.method === 'DELETE') {\n          bookings.splice(bookings.indexOf(booking), 1);\n          return send(res, 204);\n        }\n        return send(res, 405, { error: 'Use GET, PATCH or DELETE here.' }, { Allow: 'GET, PATCH, DELETE' });\n      }\n" } },
 
       { type: 'h', text: 'Step 4 · Save to a file' },
       { type: 'p', html: 'Restart the server now, and every booking is gone: they only lived in memory. <code>createApp</code> already loads the bookings with <code>loadBookings</code> when it starts. Write <code>loadBookings</code> and <code>saveBookings</code> in <b>storage.js</b> (the pattern of chapter 80), and call <code>await saveBookings(bookingsFile, bookings)</code> after every change: create, change and delete.' },
       { type: 'local', id: 'p5-s4', kind: 'project', title: 'Step 4 · Save to a file', folder: 'p5-ferry-api',
         task: '<p>In <b>storage.js</b>: <code>loadBookings(file)</code> gives the saved array, <code>[]</code> when the file does not exist, and throws for a broken file; <code>saveBookings(file, bookings)</code> writes them with <code>JSON.stringify(bookings, null, 2)</code>. In <b>server.js</b>, save after POST, PATCH and DELETE. Then book something, stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>, start it again, and it is still there.</p><p>Tests: <code>node --test step4-storage.test.js</code>.</p>',
-        hint: 'Exercise 73 · Notes is almost the same code. Do not catch every error in <code>loadBookings</code>: only <code>ENOENT</code> means “no bookings yet”.',
+        hint: 'The exercise <b>Notes</b> of chapter 80 is almost the same code. Do not catch every error in <code>loadBookings</code>: only <code>ENOENT</code> means “no bookings yet”.',
         solution: { file: 'storage.js', code: "import { readFile, writeFile } from 'node:fs/promises';\n\nexport async function loadBookings(file) {\n  try {\n    return JSON.parse(await readFile(file, 'utf8'));\n  } catch (err) {\n    if (err.code === 'ENOENT') return [];\n    throw err;\n  }\n}\n\nexport async function saveBookings(file, bookings) {\n  await writeFile(file, JSON.stringify(bookings, null, 2));\n}\n\n// and in server.js, after bookings.push(…), Object.assign(…) and bookings.splice(…):\n// await saveBookings(bookingsFile, bookings);\n" } },
 
       { type: 'h', text: 'Step 5 · Serve the page, and allow other origins' },
@@ -18116,7 +18123,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
       ] },
 
       { type: 'h', text: 'Elements and Styles: why does this rule lose?' },
-      { type: 'p', html: 'Right-click an element and choose <b>Inspect</b>. The Elements tab shows the live HTML, after your JavaScript changed it, which can be very different from the file. Beside it, the <b>Styles</b> pane lists every rule that matches the element, the strongest at the top. A rule that lost is <s>crossed out</s>, so you can see at once which rule won and why (chapter 21): a more specific selector, a later rule, a layer. A rule with a ⚠ warning sign is one the browser did not understand, usually a typo.' },
+      { type: 'p', html: 'Right-click an element and choose <b>Inspect</b>. The Elements tab shows the live HTML, after your JavaScript changed it, which can be very different from the file. Beside it, the <b>Styles</b> pane lists every rule that matches the element, the strongest at the top. A rule that lost is <s>crossed out</s>, so you can see at once which rule won and why (chapter 21): a more specific selector, a later rule, a layer. A crossed-out line with a ⚠ warning sign is one the browser did not understand, usually a typo.' },
       { type: 'p', html: 'Two more panes help with layout. <b>Computed</b> shows the final value of every property and, when you open one, which rule it came from. The <b>box model</b> diagram shows the content, padding, border and margin with their sizes (chapter 10). For Flexbox and Grid, the small <b>flex</b> and <b>grid</b> badges next to an element draw its lines on the page.' },
       { type: 'tip', title: 'Try it live', html: 'You can change any value in the Styles pane and see the result at once: click a value and use <kbd>↑</kbd> and <kbd>↓</kbd>. Nothing is saved: reload, and it is gone. When it looks right, copy the change into your CSS file.' },
 
@@ -18207,7 +18214,7 @@ console.log({ seats, price })               // in your code: names and values to
       { type: 'tip', title: 'Under the hood', html: 'The Timing tab of the Network panel splits one request into DNS lookup, initial connection, SSL, waiting and download. Chapters 91 to 96 explain every phase, and Project 7 (<a href="#p7">Follow Kaiki’s packets</a>) has you measure them yourself.' },
       { type: 'quiz', questions: [
         { q: 'In the Styles pane, a <code>color</code> is crossed out. What does that mean?', options: ['The value is wrong', 'Another, stronger rule sets the same property, and wins', 'This browser does not support the color property'], a: 1,
-          why: 'Crossed out means overridden. The winning rule is higher in the list. A value the browser does not understand gets a ⚠ sign instead.' },
+          why: 'Crossed out means overridden. The winning rule is higher in the list. A value the browser does not understand is crossed out too, but it also has a ⚠ sign.' },
         { q: 'The page says “Sorry, the timetable could not be loaded”. Where do you look first?', options: ['The Styles pane: the rules of the message', 'The Network tab: the status of the request', 'Lighthouse'], a: 1,
           why: 'Network shows whether the request went out and what came back: 404, 500, a CORS error or no answer at all.' },
         { q: 'What does a breakpoint do?', options: ['It removes that line until you load the page again', 'It stops the code at that line so you can see every variable', 'It makes the code faster'], a: 1,
@@ -18257,10 +18264,10 @@ console.log({ seats, price })               // in your code: names and values to
 
       { type: 'h', text: 'Look back, and undo' },
       { type: 'table', head: ['Command', 'Does'], rows: [
-        ['<code>git diff</code>', 'Shows what changed in your files since the last commit, line by line.'],
+        ['<code>git diff</code>', 'Shows, line by line, what you changed and have not staged yet. <code>git diff --staged</code> shows what is staged for the next commit.'],
         ['<code>git log --oneline</code>', 'The list of commits. Add <code>-- style.css</code> to see only the commits that changed one file.'],
         ['<code>git show 3f2a9c1</code>', 'Everything one commit changed.'],
-        ['<code>git restore style.css</code>', 'Throws away your changes to the file: it goes back to the last commit. Careful, this cannot be undone.'],
+        ['<code>git restore style.css</code>', 'Throws away the changes you have not staged: the file goes back to its staged version, or to the last commit if nothing is staged. Careful, this cannot be undone.'],
         ['<code>git restore --staged style.css</code>', 'Takes the file out of the staging area; your changes stay in the file.'],
         ['<code>git revert 3f2a9c1</code>', 'Makes a new commit that undoes an old one. Safe, even after you pushed.'],
       ] },
@@ -18355,13 +18362,13 @@ list.append(li);` },
 }
 card.innerHTML = '<h3>' + escapeHTML(route.to) + '</h3>';` },
       { type: 'trap', title: 'Common mistake: “it is only my own data”', html: 'Data from your own API was typed by someone, somewhere: a name in a booking, a note from an admin. Treat every value that came from a person as text, wherever it was stored. Frameworks such as React and Vue escape for you, until you use their “raw HTML” escape hatch.' },
-      { type: 'tip', title: 'A safety net: Content Security Policy', html: 'A server can send the header <code>Content-Security-Policy: default-src \'self\'</code>. The browser then refuses inline scripts and <code>onerror="…"</code> attributes, and any script from another site. If an XSS bug slips through, it cannot run. It needs your scripts in files, not inline, which is good practice anyway.' },
+      { type: 'tip', title: 'A safety net: Content Security Policy', html: 'A server can send the header <code>Content-Security-Policy: default-src \'self\'</code>. The browser then refuses inline scripts and <code>onerror="…"</code> attributes, and any script from another site. If an XSS bug slips through, its script usually cannot run. It needs your scripts in files, not inline, which is good practice anyway.' },
 
       { type: 'h', text: 'On the server: never trust the client' },
       { type: 'p', html: 'Anything can arrive at your API: not only from your page, but from <code>curl</code>, scripts and bots, with any method, any body, any address. Your server must be safe on its own:' },
       { type: 'table', head: ['Danger', 'Defence'], rows: [
         ['Wrong or missing fields', 'Validate every field on the server (chapter 83): type, length, range. Answer 400.'],
-        ['A huge body that fills the memory', 'Limit its size while you read it. Answer <b>413</b> Payload Too Large.'],
+        ['A huge body that fills the memory', 'Limit its size while you read it. Answer <b>413</b> Content Too Large.'],
         ['Error details that show how your code works', 'Log the error on the server, answer <b>500</b> with only “Something went wrong.”'],
         ['<code>/../private/notes.txt</code>: files outside your public folder (<b>path traversal</b>)', 'After joining the path, check that the file is still inside the public folder; else 404.'],
         ['Too many requests from one place', 'A rate limit (often done by the host or a proxy): answer <b>429</b> Too Many Requests.'],
@@ -18369,7 +18376,7 @@ card.innerHTML = '<h3>' + escapeHTML(route.to) + '</h3>';` },
       ] },
       { type: 'code', lang: 'js', code:
 `async function readJson(req, limit = 10_000) {
-  let text = '';
+  const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
@@ -18378,9 +18385,9 @@ card.innerHTML = '<h3>' + escapeHTML(route.to) + '</h3>';` },
       error.status = 413;
       throw error;
     }
-    text += chunk;
+    chunks.push(chunk);
   }
-  return JSON.parse(text || '{}');
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');   // all the bytes, then the text
 }
 
 // in the catch of the server
@@ -18398,7 +18405,7 @@ send(res, 500, { error: 'Something went wrong.' });   // for the client: nothing
 
       { type: 'h', text: 'HTTPS and cookies' },
       { type: 'p', html: '<b>HTTPS</b> encrypts everything between the browser and the server, so nobody on the same Wi-Fi can read or change it. Every host in chapter 88 gives you HTTPS for free; use it for every page, not only for forms. Browsers mark plain <code>http://</code> pages as “Not secure”, and many features (service workers, the camera, location) only work over HTTPS.' },
-      { type: 'p', html: 'If your server sets a <b>cookie</b> for a sign-in, give it three flags: <code>HttpOnly</code> (JavaScript cannot read it, so XSS cannot steal it), <code>Secure</code> (only sent over HTTPS) and <code>SameSite=Lax</code> (not sent with requests that other sites start).' },
+      { type: 'p', html: 'If your server sets a <b>cookie</b> for a sign-in, give it three flags: <code>HttpOnly</code> (JavaScript cannot read it, so XSS cannot steal it), <code>Secure</code> (only sent over HTTPS) and <code>SameSite=Lax</code> (not sent with forms and <code>fetch</code> calls that other sites start; it is still sent when someone follows a link to you). The last one stops <b>CSRF</b>, cross-site request forgery: another site that quietly makes your visitor’s browser send a request to yours, with the visitor’s cookie.' },
       { type: 'code', lang: 'js', code: "res.setHeader('Set-Cookie', 'session=' + id + '; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=86400');" },
       { type: 'phone', title: 'Public Wi-Fi', html: 'Phones join café, hotel and ferry Wi-Fi all the time, where anyone nearby can watch plain HTTP traffic. With HTTPS, they only see which site is visited, not what is on it.' },
 
@@ -18437,7 +18444,7 @@ send(res, 500, { error: 'Something went wrong.' });   // for the client: nothing
         task: '<p>A reviews API trusts every client too much. In <b>server.js</b>: stop reading a body over 10 000 bytes and answer <b>413</b> <code>{ "error": "The body is too large." }</code>; when something breaks, log the error and answer <b>500</b> with only <code>{ "error": "Something went wrong." }</code>, never the stack; and send <code>X-Content-Type-Options: nosniff</code> with every answer.</p>',
         example: '$ curl http://localhost:3000/broken\n{"error":"Something went wrong."}',
         hint: 'In <code>readJson</code>, add <code>size += chunk.length</code> in the loop and throw when it is over <code>LIMIT</code>. In the <code>catch</code>: <code>if (err.status === 413) return send(res, 413, { error: err.message });</code>, then <code>console.error(err)</code> and the 500. The header goes in <code>send</code>.',
-        solution: { file: 'server.js', code: "function send(res, status, data) {\n  res.writeHead(status, { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff' });\n  res.end(JSON.stringify(data));\n}\n\nasync function readJson(req) {\n  let text = '';\n  let size = 0;\n  for await (const chunk of req) {\n    size += chunk.length;\n    if (size > LIMIT) {\n      const error = new Error('The body is too large.');\n      error.status = 413;\n      throw error;\n    }\n    text += chunk;\n  }\n  return JSON.parse(text || '{}');\n}\n\n// … and in the catch of createApp:\n} catch (err) {\n  if (err instanceof SyntaxError) return send(res, 400, { error: 'The body is not valid JSON.' });\n  if (err.status === 413) return send(res, 413, { error: err.message });\n  console.error(err);\n  send(res, 500, { error: 'Something went wrong.' });\n}" },
+        solution: { file: 'server.js', code: "function send(res, status, data) {\n  res.writeHead(status, { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff' });\n  res.end(JSON.stringify(data));\n}\n\nasync function readJson(req) {\n  const chunks = [];\n  let size = 0;\n  for await (const chunk of req) {\n    size += chunk.length;\n    if (size > LIMIT) {\n      const error = new Error('The body is too large.');\n      error.status = 413;\n      throw error;\n    }\n    chunks.push(chunk);\n  }\n  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');\n}\n\n// … and in the catch of createApp:\n} catch (err) {\n  if (err instanceof SyntaxError) return send(res, 400, { error: 'The body is not valid JSON.' });\n  if (err.status === 413) return send(res, 413, { error: err.message });\n  console.error(err);\n  send(res, 500, { error: 'Something went wrong.' });\n}" },
         explain: 'The check is inside the loop, so the server stops at 10 000 bytes instead of reading a gigabyte first.' },
       { type: 'local', id: 'sh03-e4', kind: 'fix', title: 'Files from outside the public folder', folder: '87-static',
         task: '<p>A small server sends the Kaiki page from <code>public/</code>. Two bugs: the stylesheet and the script are refused by the browser (look at their <code>Content-Type</code> in the Network tab), and <code>curl "http://localhost:3000/..%2fprivate%2fnotes.txt"</code> shows a private file. Add the missing types, and answer 404 for any path that ends up outside <code>public/</code>.</p>',
@@ -18485,7 +18492,7 @@ send(res, 500, { error: 'Something went wrong.' });   // for the client: nothing
       { type: 'p', html: 'Choose the simplest one that works. A page that only reads a JSON file needs no server at all; an app where people book seats does.' },
 
       { type: 'h', text: 'A static site on GitHub Pages' },
-      { type: 'p', html: 'You need your site in a GitHub repository (chapter 86), with <code>index.html</code> at the top of it. Then:' },
+      { type: 'p', html: 'You need your site in a GitHub repository (chapter 86), with <code>index.html</code> at the top of it. On the free plan, the repository must be <b>public</b>. Then:' },
       { type: 'flow', items: [
         'On GitHub, open the repository and go to <b>Settings → Pages</b>.',
         'Under <b>Build and deployment</b>, choose <b>Source: Deploy from a branch</b>, then the branch <code>main</code> and the folder <code>/ (root)</code>. Press <b>Save</b>.',
@@ -18510,8 +18517,8 @@ const server = await createApp();
 server.listen(port, () => console.log('Listening on port ' + port));
 
 function stop() {
-  server.close(() => process.exit(0));   // finish, then end
-  server.closeAllConnections();
+  server.close(() => process.exit(0));   // no new visitors; end when the last answer is sent
+  setTimeout(() => server.closeAllConnections(), 5000).unref();   // but wait 5 seconds at most
 }
 process.on('SIGTERM', stop);   // the host
 process.on('SIGINT', stop);    // Ctrl+C` },
@@ -18575,8 +18582,8 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
       { type: 'local', id: 'sh04-e2', kind: 'practice', title: 'Ready for a host', folder: '88-ready',
         task: '<p>Make a small server ready for a host: the port from <code>PORT</code>, <code>GET /health</code> with <code>{ "status": "ok" }</code>, a clean stop on <code>SIGTERM</code> and <code>SIGINT</code> (exit code 0), and a package.json with a <code>start</code> script and <code>engines</code>.</p>',
         example: '$ PORT=4000 npm start\nListening on http://localhost:4000\n$ curl http://localhost:4000/health\n{"status":"ok"}',
-        hint: 'In start.js: <code>const port = Number(process.env.PORT) || 3000;</code> and a <code>stop()</code> function that calls <code>server.close(() =&gt; process.exit(0))</code> and <code>server.closeAllConnections()</code>, for both signals.',
-        solution: { file: 'start.js', code: "import { createApp } from './server.js';\n\nconst port = Number(process.env.PORT) || 3000;\nconst server = createApp();\nserver.listen(port, () => {\n  console.log('Listening on http://localhost:' + port);\n});\n\nfunction stop() {\n  server.close(() => process.exit(0));\n  server.closeAllConnections();\n}\nprocess.on('SIGTERM', stop);\nprocess.on('SIGINT', stop);\n\n// server.js: if (req.method === 'GET' && pathname === '/health') return send(res, 200, { status: 'ok' });\n// package.json: \"start\": \"node start.js\" and \"engines\": { \"node\": \">=22\" }" },
+        hint: 'In start.js: <code>const port = Number(process.env.PORT) || 3000;</code> and a <code>stop()</code> function that calls <code>server.close(() =&gt; process.exit(0))</code>, for both signals. The answers that are on their way are finished first; <code>setTimeout(() =&gt; server.closeAllConnections(), 5000).unref()</code> makes sure that a slow one cannot hold the server for ever.',
+        solution: { file: 'start.js', code: "import { createApp } from './server.js';\n\nconst port = Number(process.env.PORT) || 3000;\nconst server = createApp();\nserver.listen(port, () => {\n  console.log('Listening on http://localhost:' + port);\n});\n\nfunction stop() {\n  server.close(() => process.exit(0));\n  setTimeout(() => server.closeAllConnections(), 5000).unref();\n}\nprocess.on('SIGTERM', stop);\nprocess.on('SIGINT', stop);\n\n// server.js: if (req.method === 'GET' && pathname === '/health') return send(res, 200, { status: 'ok' });\n// package.json: \"start\": \"node start.js\" and \"engines\": { \"node\": \">=22\" }" },
         explain: 'On Windows, typing <code>PORT=4000 npm start</code> does not work in PowerShell: use <code>$env:PORT=4000; npm start</code>, or a <code>.env</code> file with <code>node --env-file=.env start.js</code>.' },
       { type: 'local', id: 'sh04-e3', kind: 'fix', title: 'Settings for online', folder: '88-config',
         task: '<p>A page and its API work at <code>localhost</code>, and break online. Fix the three bugs: the server must read its data from <code>DATA_DIR</code> when it is set; allow only <code>ALLOWED_ORIGIN</code> with CORS (<code>http://localhost:5500</code> when it is not set) instead of <code>*</code>; and <code>apiBase(hostname)</code> in <code>public/config.js</code> must give the online API everywhere but <code>localhost</code> and <code>127.0.0.1</code>.</p>',
@@ -18634,14 +18641,14 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
       { type: 'local', id: 'p6-s2', kind: 'project', title: 'Step 2 · Security', folder: 'p6-kaiki-live',
         task: '<ul><li><code>readJson</code> stops at <b>10 000 bytes</b> with an error of status 413, and the server answers <b>413</b> <code>{ "error": "The body is too large." }</code>;</li><li>every answer, files included, has <code>X-Content-Type-Options: nosniff</code>;</li><li><code>public/app.js</code> has no <code>innerHTML</code>: show the name in a <code>&lt;b&gt;</code> made with <code>createElement</code> and <code>textContent</code>.</li></ul><p>Check with <code>node --test step2-security.test.js</code>, and commit.</p>',
         hint: 'One <code>res.setHeader(\'X-Content-Type-Options\', \'nosniff\')</code> at the top of the request handler covers every answer. In app.js: <code>const who = document.createElement(\'b\'); who.textContent = booking.name; $(\'#mine-text\').replaceChildren(\'Booking \' + …, who, \'.\');</code>',
-        solution: { file: 'server.js and public/app.js', code: "// server.js\nasync function readJson(req) {\n  let text = '';\n  let size = 0;\n  for await (const chunk of req) {\n    size += chunk.length;\n    if (size > 10_000) {\n      const error = new Error('The body is too large.');\n      error.status = 413;\n      throw error;\n    }\n    text += chunk;\n  }\n  return JSON.parse(text || '{}');\n}\n// at the top of the handler:\nres.setHeader('X-Content-Type-Options', 'nosniff');\n// in the catch:\nif (err.status === 413) return send(res, 413, { error: err.message });\n\n// public/app.js, in showMine\nconst who = document.createElement('b');\nwho.textContent = booking.name;\n$('#mine-text').replaceChildren('Booking ' + booking.id + ': ' + booking.seats + ' seat(s) for ', who, '.');" } },
+        solution: { file: 'server.js and public/app.js', code: "// server.js\nasync function readJson(req) {\n  const chunks = [];\n  let size = 0;\n  for await (const chunk of req) {\n    size += chunk.length;\n    if (size > 10_000) {\n      const error = new Error('The body is too large.');\n      error.status = 413;\n      throw error;\n    }\n    chunks.push(chunk);\n  }\n  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');\n}\n// at the top of the handler:\nres.setHeader('X-Content-Type-Options', 'nosniff');\n// in the catch:\nif (err.status === 413) return send(res, 413, { error: err.message });\n\n// public/app.js, in showMine\nconst who = document.createElement('b');\nwho.textContent = booking.name;\n$('#mine-text').replaceChildren('Booking ' + booking.id + ': ' + booking.seats + ' seat(s) for ', who, '.');" } },
 
       { type: 'h', text: 'Step 3 · Production' },
       { type: 'p', html: 'Now the app must be ready for a host (chapter 88). Read <code>ALLOWED_ORIGIN</code> and <code>DATA_DIR</code> <b>inside</b> <code>createApp</code>, so they are read when the app starts, not when the file is first imported.' },
       { type: 'local', id: 'p6-s3', kind: 'project', title: 'Step 3 · Production', folder: 'p6-kaiki-live',
         task: '<ul><li><code>GET /health</code> answers 200 <code>{ "status": "ok" }</code>;</li><li>without a <code>dataDir</code>, <code>createApp</code> uses <code>process.env.DATA_DIR</code>, and the <code>data</code> folder when it is not set;</li><li>CORS allows <code>process.env.ALLOWED_ORIGIN</code>, or <code>http://localhost:5500</code> when it is not set;</li><li><code>start.js</code> also stops cleanly on <code>SIGTERM</code>.</li></ul><p>Check with <code>node --test step3-production.test.js</code>, then run all the tests with <code>node --test</code>, and commit.</p>',
         hint: 'Default parameter: <code>{ dataDir = process.env.DATA_DIR || join(import.meta.dirname, \'data\') } = {}</code>. In createApp: <code>const allowedOrigin = process.env.ALLOWED_ORIGIN || \'http://localhost:5500\';</code> and in the handler <code>res.setHeader(\'Access-Control-Allow-Origin\', allowedOrigin);</code>. In start.js, one <code>stop()</code> for both signals.',
-        solution: { file: 'server.js and start.js', code: "// server.js\nexport async function createApp({ dataDir = process.env.DATA_DIR || join(import.meta.dirname, 'data') } = {}) {\n  const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';\n  // …\n  return createServer(async (req, res) => {\n    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);\n    // … the other CORS headers, nosniff\n    try {\n      if (req.method === 'OPTIONS') return send(res, 204);\n      const url = new URL(req.url, 'http://localhost');\n      if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { status: 'ok' });\n      // …\n\n// start.js\nfunction stop() {\n  server.close(() => process.exit(0));\n  server.closeAllConnections();\n}\nprocess.on('SIGTERM', stop);\nprocess.on('SIGINT', stop);" } },
+        solution: { file: 'server.js and start.js', code: "// server.js\nexport async function createApp({ dataDir = process.env.DATA_DIR || join(import.meta.dirname, 'data') } = {}) {\n  const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';\n  // …\n  return createServer(async (req, res) => {\n    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);\n    // … the other CORS headers, nosniff\n    try {\n      if (req.method === 'OPTIONS') return send(res, 204);\n      const url = new URL(req.url, 'http://localhost');\n      if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { status: 'ok' });\n      // …\n\n// start.js\nfunction stop() {\n  server.close(() => process.exit(0));\n  setTimeout(() => server.closeAllConnections(), 5000).unref();\n}\nprocess.on('SIGTERM', stop);\nprocess.on('SIGINT', stop);" } },
 
       { type: 'h', text: 'Step 4 · Online' },
       { type: 'p', html: 'This step has no tests: it happens on GitHub and Render, with your own free accounts. If you do not want accounts, you can stop here: your app is ready, and the steps below are what you would do.' },
@@ -18660,7 +18667,7 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
 
       { type: 'h', text: 'You built a whole web app' },
       { type: 'p', html: 'Look at what you built: a profile page and a restaurant site that fit every screen, the Kaiki landing page, the Kaiki app with search, favourites and an offline mode in TypeScript, its tested REST API, and now all of it in Git, safer, and online at an address anyone can open. That is the whole journey of a web application, from the first tag to a live server. <b>Congratulations!</b>' },
-      { type: 'p', html: 'One part is left, and it is different: <a href="#net01">Level 5 · Under the hood</a>. There are no new tools to install. Instead you follow your own pages across the internet, packet by packet, in live 3D models: layers, addresses, TCP, encryption and HTTP as it really travels. It ends with Project 7, where you trace the real packets of the Kaiki app you just put online.' },
+      { type: 'p', html: 'Two levels are left. The next one is different: <a href="#net01">Level 5 · Under the hood</a>. There are no new tools to install. Instead you follow your own pages across the internet, packet by packet, in live 3D models: layers, addresses, TCP, encryption and HTTP as it really travels. It ends with Project 7, where you trace the real packets of the Kaiki app you just put online.' },
       { type: 'p', html: 'A small idea while it is fresh: put the landing page of Project 3 on GitHub Pages too, and link it to your live app.' },
       { type: 'takeaways', items: [
         'Ship in steps: Git first, then security, then production readiness, then the deploy.',
@@ -18940,7 +18947,7 @@ hosts     192.168.1.1 … 192.168.1.254 (254 hosts; .0 names the network, .255 i
         ['1024–49151', 'Registered ports', '3000 and 8080 are common for development servers, 5432 PostgreSQL.'],
         ['49152–65535', 'Dynamic (ephemeral) ports, per RFC 6335', 'Windows and macOS pick client ports here. Linux uses 32768–60999 by default.'],
       ] },
-      { type: 'p', html: 'One TCP connection is named by four numbers, the <b>4-tuple</b>: source address, source port, destination address, destination port (plus the protocol, TCP or UDP, which makes it a 5-tuple). Ten tabs to the same server use ten different source ports, so the server keeps ten separate connections on its one port 443.' },
+      { type: 'p', html: 'One TCP connection is named by four numbers, the <b>4-tuple</b>: source address, source port, destination address, destination port (plus the protocol, TCP or UDP, which makes it a 5-tuple). Ten connections from your computer to the same server use ten different source ports, so the server keeps them apart on its one port 443. (Tabs of one browser often share one connection: chapter 96.)' },
 
       { type: 'h', text: 'DNS: from a name to an address' },
       { type: 'p', html: 'DNS (RFC 1034 and 1035) is a huge distributed database, shaped like a tree. A name is read from the right: <code>gregory82gr.github.io.</code> sits under <code>github.io</code>, which sits under <code>io</code>, under the root <code>.</code>. No server knows everything; each knows its part of the tree and who is responsible below it. Press play and follow a first lookup.' },
@@ -19028,7 +19035,7 @@ $ node ask.js gregory82gr.github.io 1.1.1.1
 …`,
         hint: 'For the question, <code>name.split(\'.\')</code> gives the labels; each one is <code>Buffer.from([label.length])</code> followed by <code>Buffer.from(label)</code>. Join everything with <code>Buffer.concat</code>. To read, use <code>buf.readUInt16BE(at)</code> and <code>buf.readUInt32BE(at)</code>; <code>skipName</code> is ready and returns where the next field starts. An answer record is: name, type (2 bytes), class (2), TTL (4), data length (2), then the data.',
         solution: { file: 'dns.js', code: "import dgram from 'node:dgram';\n\n// 1. The question, as bytes (RFC 1035):\n//    header: id, flags 0x0100 (recursion desired), 1 question, 0, 0, 0   (2 bytes each)\n//    question: the name as labels (length byte + letters), a 0 byte, type A = 1, class IN = 1\nexport function buildQuery(id, name) {\n  const header = Buffer.alloc(12);\n  header.writeUInt16BE(id, 0);\n  header.writeUInt16BE(0x0100, 2);\n  header.writeUInt16BE(1, 4);\n  const labels = name.split('.').filter(Boolean)\n    .flatMap((label) => [Buffer.from([label.length]), Buffer.from(label, 'ascii')]);\n  const end = Buffer.from([0, 0, 1, 0, 1]); // end of the name, type A, class IN\n  return Buffer.concat([header, ...labels, end]);\n}\n\n// Ready: returns where the field after a name starts.\n// A name is labels ending with a 0 byte, or ends with a 2-byte pointer\n// (the top two bits are 1) to a name written earlier in the message.\nexport function skipName(buf, at) {\n  while (true) {\n    const length = buf[at];\n    if (length === 0) return at + 1;\n    if ((length & 0xc0) === 0xc0) return at + 2;\n    at += 1 + length;\n  }\n}\n\n// 2. Read an answer: { id, rcode, answers: [{ address, ttl }] }, only A records\nexport function parseAnswer(buf) {\n  const id = buf.readUInt16BE(0);\n  const rcode = buf.readUInt16BE(2) & 0x0f;\n  const questions = buf.readUInt16BE(4);\n  const count = buf.readUInt16BE(6);\n  let at = 12;\n  for (let i = 0; i < questions; i++) at = skipName(buf, at) + 4; // name, type, class\n  const answers = [];\n  for (let i = 0; i < count; i++) {\n    at = skipName(buf, at);\n    const type = buf.readUInt16BE(at);\n    const ttl = buf.readUInt32BE(at + 4);\n    const length = buf.readUInt16BE(at + 8);\n    at += 10;\n    if (type === 1 && length === 4) answers.push({ address: [...buf.subarray(at, at + 4)].join('.'), ttl });\n    at += length;\n  }\n  return { id, rcode, answers };\n}\n\n// Ready: send one question over UDP and wait for the answer with the same id\nexport function lookup(name, { host = '127.0.0.1', port = 53, timeout = 2000 } = {}) {\n  return new Promise((resolve, reject) => {\n    const socket = dgram.createSocket('udp4');\n    const id = Math.floor(Math.random() * 65536);\n    const timer = setTimeout(() => { socket.close(); reject(new Error('No answer in time')); }, timeout);\n    socket.on('message', (message) => {\n      const answer = parseAnswer(message);\n      if (answer.id !== id) return; // not the answer to our question: ignore it\n      clearTimeout(timer);\n      socket.close();\n      resolve(answer);\n    });\n    socket.send(buildQuery(id, name), port, host, (err) => {\n      if (err) { clearTimeout(timer); socket.close(); reject(err); }\n    });\n  });\n}\n" },
-        explain: 'The question you built is exactly what your browser’s operating system sends to port 53. Compare with the model above: 39 bytes of DNS, inside 8 bytes of UDP, inside 20 of IP. The answer repeats the question, then uses a <b>pointer</b> (<code>0xC00C</code>, “the name at byte 12”) instead of writing the name again: that is DNS compression.' },
+        explain: 'The question you built is almost exactly what your operating system sends to port 53 (it often adds one small extra record, EDNS). Compare with the model above: 39 bytes of DNS, inside 8 bytes of UDP, inside 20 of IP. The answer repeats the question, then uses a <b>pointer</b> (<code>0xC00C</code>, “the name at byte 12”) instead of writing the name again: that is DNS compression.' },
 
       { type: 'quiz', questions: [
         { q: 'Which of these addresses is private (RFC 1918)?', options: ['172.32.10.1', '172.20.10.1', '192.169.1.1'], a: 1,
@@ -19201,7 +19208,7 @@ ESTAB      0      0       192.168.1.20:52816    185.199.108.153:443
 TIME-WAIT  0      0       192.168.1.20:52814    185.199.108.153:443
 LISTEN     0      511     127.0.0.1:3000        0.0.0.0:*
 $ netstat -an      # Windows and macOS` },
-      { type: 'trap', title: 'FIN is polite, RST is not', html: 'A <b>FIN</b> says “I have nothing more to send”, after all earlier data has been delivered. Each direction closes on its own, so a connection can be <b>half closed</b>. A <b>RST</b> aborts at once and throws away any data still on the way. You get a RST when you connect to a port where nothing listens (the browser says “connection refused”), and when a program crashes with an open connection (“connection reset by peer”).' },
+      { type: 'trap', title: 'FIN is polite, RST is not', html: 'A <b>FIN</b> says “I have nothing more to send”, after all earlier data has been delivered. Each direction closes on its own, so a connection can be <b>half closed</b>. A <b>RST</b> aborts at once and throws away any data still on the way. You get a RST when you connect to a port where nothing listens (the browser says “connection refused”), and when you send data on a connection that the other side has already closed or forgotten, for example after a restart (“connection reset by peer”). When a program only crashes, its operating system normally closes the connection for it.' },
 
       { type: 'h', text: 'When a segment is lost' },
       { type: 'p', html: 'Routers drop packets when their queues are full; that is how the internet says “too much”. TCP notices a loss in two ways. The fast way: the receiver acknowledges every segment that arrives <b>after a gap</b> with the same ack number again. Three such <b>duplicate ACKs</b> make the sender retransmit at once. The slow way: a timer. If no ACK comes for a whole <b>retransmission timeout</b> (RTO), the sender assumes the worst.' },
@@ -19494,12 +19501,12 @@ Example Root CA              ← a root, already in your browser: never sent` },
 
       { type: 'h', text: 'Exercises' },
       { type: 'exercise', id: 'net07-e1', kind: 'practice', tab: 'js', title: 'Does the name match?', height: 230,
-        task: '<p>Write <code>nameMatches(pattern, host)</code>, the name check of RFC 6125, as browsers do it:</p><ul><li>capital letters do not matter;</li><li>without a <code>*</code>, the names must be equal;</li><li>a <code>*</code> may only be the <b>whole first label</b>, and it stands for <b>exactly one</b> label: <code>*.github.io</code> covers <code>gregory82gr.github.io</code>, but neither <code>github.io</code> nor <code>a.b.github.io</code>.</li></ul><p>Then show one item per test: <code>pattern · host · yes</code> (or <code>no</code>).</p>',
+        task: '<p>Write <code>nameMatches(pattern, host)</code>, the name check of RFC 9525, as browsers do it:</p><ul><li>capital letters do not matter;</li><li>without a <code>*</code>, the names must be equal;</li><li>a <code>*</code> may only be the <b>whole first label</b>, and it stands for <b>exactly one</b> label: <code>*.github.io</code> covers <code>gregory82gr.github.io</code>, but neither <code>github.io</code> nor <code>a.b.github.io</code>.</li></ul><p>Then show one item per test: <code>pattern · host · yes</code> (or <code>no</code>).</p>',
         html: '<ul id="out"></ul>',
         css: '#out { font: 0.92rem ui-monospace, monospace; line-height: 1.6; }',
-        js: "const tests = [\n  ['*.github.io', 'gregory82gr.github.io'],\n  ['*.github.io', 'GREGORY82GR.GitHub.io'],\n  ['*.github.io', 'github.io'],\n  ['*.github.io', 'a.b.github.io'],\n  ['github.com', 'github.com'],\n  ['github.com', 'www.github.com'],\n];\n\n// Does a name in a certificate cover this host name? (RFC 6125)\nfunction nameMatches(pattern, host) {\n}\n\n// Then one item per test in #out, like: *.github.io \u00b7 gregory82gr.github.io \u00b7 yes\n",
+        js: "const tests = [\n  ['*.github.io', 'gregory82gr.github.io'],\n  ['*.github.io', 'GREGORY82GR.GitHub.io'],\n  ['*.github.io', 'github.io'],\n  ['*.github.io', 'a.b.github.io'],\n  ['github.com', 'github.com'],\n  ['github.com', 'www.github.com'],\n];\n\n// Does a name in a certificate cover this host name? (RFC 9525)\nfunction nameMatches(pattern, host) {\n}\n\n// Then one item per test in #out, like: *.github.io \u00b7 gregory82gr.github.io \u00b7 yes\n",
         hint: 'Split both into labels with <code>.toLowerCase().split(\'.\')</code>. If the counts differ, it is <code>false</code>. Otherwise every label must be equal, except that the first label of the pattern may be <code>*</code>, which matches any non-empty label.',
-        solution: { js: "const tests = [\n  ['*.github.io', 'gregory82gr.github.io'],\n  ['*.github.io', 'GREGORY82GR.GitHub.io'],\n  ['*.github.io', 'github.io'],\n  ['*.github.io', 'a.b.github.io'],\n  ['github.com', 'github.com'],\n  ['github.com', 'www.github.com'],\n];\n\n// Does a name in a certificate cover this host name? (RFC 6125)\nfunction nameMatches(pattern, host) {\n  const p = pattern.toLowerCase().split('.');\n  const h = host.toLowerCase().split('.');\n  if (p.length !== h.length) return false; // a * stands for exactly one label\n  return p.every((label, i) => (i === 0 && label === '*' ? h[0] !== '' : label === h[i]));\n}\n\n// Then one item per test in #out, like: *.github.io \u00b7 gregory82gr.github.io \u00b7 yes\nconst out = document.querySelector('#out');\nfor (const [pattern, host] of tests) {\n  const li = document.createElement('li');\n  li.textContent = `${pattern} \u00b7 ${host} \u00b7 ${nameMatches(pattern, host) ? 'yes' : 'no'}`;\n  out.append(li);\n}\n" },
+        solution: { js: "const tests = [\n  ['*.github.io', 'gregory82gr.github.io'],\n  ['*.github.io', 'GREGORY82GR.GitHub.io'],\n  ['*.github.io', 'github.io'],\n  ['*.github.io', 'a.b.github.io'],\n  ['github.com', 'github.com'],\n  ['github.com', 'www.github.com'],\n];\n\n// Does a name in a certificate cover this host name? (RFC 9525)\nfunction nameMatches(pattern, host) {\n  const p = pattern.toLowerCase().split('.');\n  const h = host.toLowerCase().split('.');\n  if (p.length !== h.length) return false; // a * stands for exactly one label\n  return p.every((label, i) => (i === 0 && label === '*' ? h[0] !== '' : label === h[i]));\n}\n\n// Then one item per test in #out, like: *.github.io \u00b7 gregory82gr.github.io \u00b7 yes\nconst out = document.querySelector('#out');\nfor (const [pattern, host] of tests) {\n  const li = document.createElement('li');\n  li.textContent = `${pattern} \u00b7 ${host} \u00b7 ${nameMatches(pattern, host) ? 'yes' : 'no'}`;\n  out.append(li);\n}\n" },
         checks: [
           { t: (d) => typeof CK.val(d, 'nameMatches') === 'function', msg: 'There is a function called <code>nameMatches</code>.' },
           { t: (d) => CK.val(d, "nameMatches('*.github.io', 'gregory82gr.github.io')") === true && CK.val(d, "nameMatches('*.GitHub.IO', 'Gregory82gr.github.io')") === true && CK.val(d, "nameMatches('github.com', 'GitHub.com')") === true, msg: 'Matching names work, with any capitals.' },
@@ -19562,7 +19569,7 @@ valid until: …`,
         { q: 'Why does TLS 1.3 need only one round trip, where TLS 1.2 needed two?', options: ['It uses smaller keys that fit in one packet', 'The client sends its key share already in the ClientHello', 'It skips the certificate'], a: 1,
           why: 'By guessing the key-exchange group (usually X25519), the client lets the server compute the keys at once and answer with encrypted data.' },
         { q: 'Does a certificate for <code>*.github.io</code> cover <code>docs.app.github.io</code>?', options: ['Yes: a * covers every name below it', 'No: a * stands for exactly one label', 'Only on GitHub'], a: 1,
-          why: 'RFC 6125: the wildcard matches one whole label, so it covers <code>app.github.io</code> but not names two levels down.' },
+          why: 'RFC 9525: the wildcard matches one whole label, so it covers <code>app.github.io</code> but not names two levels down.' },
         { q: 'A phishing site shows a padlock. What does that tell you?', options: ['The company behind the site was checked and is honest, so it is safe', 'Your connection to whoever controls that exact name is encrypted, nothing more', 'GitHub checked the site'], a: 1,
           why: 'Certificates prove control of a name, not honesty. Read the name in the address bar.' },
         { q: 'Someone records your HTTPS traffic today and steals the server’s private key next year. Can they read the recording?', options: ['Yes: whoever has the private key can work out the session keys of every old connection', 'No: TLS 1.3 keys come from ephemeral key shares that were thrown away (forward secrecy)', 'Only the headers'], a: 1,
@@ -24825,7 +24832,7 @@ const GLOSSARY = [
   ['XSS', 'Cross-site scripting: text from a person is put into a page as HTML, so code in it runs for every visitor.', 'sh03'],
   ['escape', 'Turn the special characters of HTML (& < > " \') into entities, so they are shown and not read as code.', 'sh03'],
   ['path traversal', 'Reading files outside a public folder with .. in the address. Check the final path.', 'sh03'],
-  ['413 Payload Too Large', 'The status for a request body bigger than the server accepts.', 'sh03'],
+  ['413 Content Too Large', 'The status for a request body bigger than the server accepts. Its older name is Payload Too Large.', 'sh03'],
   ['Content Security Policy', 'A header that tells the browser which scripts may run, a safety net against XSS.', 'sh03'],
   ['hash (password)', 'A one-way scramble of a password, made with a slow function such as scrypt. Store this, never the password.', 'sh03'],
   ['HttpOnly cookie', 'A cookie that JavaScript cannot read, so XSS cannot steal it.', 'sh03'],

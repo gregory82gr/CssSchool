@@ -13,6 +13,7 @@ function send(res, status, data, headers = {}) {
 
 // Reads the body of the request and parses it. Bad JSON throws a SyntaxError.
 async function readJson(req) {
+  req.setEncoding('utf8'); // never cut a letter in two
   let text = '';
   for await (const chunk of req) text += chunk;
   return JSON.parse(text);

@@ -9,5 +9,5 @@ server.listen(port, () => {
 // Ctrl+C: stop taking new requests, then end
 process.on('SIGINT', () => {
   server.close(() => process.exit(0));
-  server.closeAllConnections();
+  setTimeout(() => server.closeAllConnections(), 5000).unref(); // wait 5 seconds at most
 });

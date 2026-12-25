@@ -25,6 +25,7 @@ function send(res, status, data, headers = {}) {
 
 // Reads the JSON body of a request. Bad JSON throws a SyntaxError.
 async function readJson(req) {
+  req.setEncoding('utf8'); // never cut a letter in two
   let text = '';
   for await (const chunk of req) text += chunk;
   return JSON.parse(text || '{}');
@@ -127,7 +128,7 @@ export async function createApp({ dataDir = join(import.meta.dirname, 'data') } 
           await saveBookings(bookingsFile, bookings);
           return send(res, 204);
         }
-        return send(res, 405, { error: 'Use GET, PATCH or DELETE here.' });
+        return send(res, 405, { error: 'Use GET, PATCH or DELETE here.' }, { Allow: 'GET, PATCH, DELETE' });
       }
 
       if (pathname.startsWith('/api/')) return send(res, 404, { error: 'Not found' });
