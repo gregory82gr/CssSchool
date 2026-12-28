@@ -29,7 +29,7 @@ const DBS = {
   hours REAL NOT NULL,
   price INTEGER NOT NULL,
   company TEXT NOT NULL
-);
+) STRICT;
 INSERT INTO routes (from_port, to_island, depart, hours, price, company) VALUES
   ('Piraeus', 'Naxos', '07:25', 5.5, 39, 'Blue Star'),
   ('Piraeus', 'Naxos', '15:30', 3.5, 72, 'SeaJets'),
