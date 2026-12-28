@@ -502,7 +502,7 @@ window.GOALS = {
   ] },
   sql09: { needs: ['sql08'], can: [
     'Explain how two requests can sell the same seat',
-    'Protect several changes with a transaction',
+    'Protect several changes with a transaction: `BEGIN`, `COMMIT`, `ROLLBACK`',
     'Handle a database that is locked by another connection',
   ] },
   p5: { needs: ['nd07', 'p4'], can: [

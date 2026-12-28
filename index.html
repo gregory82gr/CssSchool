@@ -1177,7 +1177,7 @@ h2, h3 { font-weight: 600; }
 .dl-body { padding: 0.8rem 1rem 0; } .dl-body .rh-res { min-height: 0; margin: 0; } .dl-l { display: grid; } .dl-res { list-style: none; margin: 0.4rem 1rem 0; padding: 0; display: grid; gap: 0.4rem; } .dl-res li { padding: 0.5rem 0.8rem; border: 1px solid var(--line); border-left: 4px solid var(--good); border-radius: 10px; } .dl-res .dl-bad { border-left-color: var(--bad, #d0393c); font-weight: 600; }
 .ai-fact { padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); } .ai-fact .pill { margin-right: 0.4rem; }
 .ai-src, .sources { font-size: 0.92rem; } .ai-src h2, .sources h2 { font-size: 1.05rem; } .ai-src a, .sources a { overflow-wrap: anywhere; } .sources li { margin: 0.35rem 0; }
-.rfc { white-space: nowrap; }
+.rfc, .nb { white-space: nowrap; }
 .level-card h2 { margin: 0.2rem 0 0.4rem; font-size: 1.25rem; } fieldset.q { min-width: 0; } fieldset.q legend { float: left; width: 100%; padding: 0; } fieldset.q legend + * { clear: both; } .tst-opts { display: grid; gap: 0.4rem; } .tst-opts label { display: flex; gap: 0.6rem; align-items: flex-start; min-height: 44px; padding: 0.55rem 0.8rem; border: 1px solid var(--m3-outline-variant); border-radius: 12px; cursor: pointer; } .tst-opts label:hover { border-color: var(--accent); } .tst-opts label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); } .tst-opts label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; } .tst-opts input { width: 1.15rem; height: 1.15rem; margin: 0.2rem 0 0; flex: none; accent-color: var(--accent); } .tst-opts span { min-width: 0; overflow-wrap: anywhere; }
 .tst-ans { list-style: none; margin: 0.6rem 0; padding: 0; display: grid; gap: 0.4rem; } .tst-ans li { padding: 0.5rem 0.8rem; border: 1px solid var(--good); border-radius: 12px; background: var(--good-soft); overflow-wrap: anywhere; } .tst-ans .wrong { border-color: var(--warn); background: var(--warn-soft); } .tst-from { display: block; margin-top: 0.3rem; }
 .tst-res { margin: 1.2rem 0 2rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); } .tst-res h2 { margin-top: 0; } .tst-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; } .tst-msg:empty { margin: 0; }
@@ -1496,7 +1496,7 @@ const COURSE = [
       { id: 'nd06', n: 91, title: 'Calling your API from the page', min: 40, ready: true },
       { id: 'nd07', n: 92, title: 'Testing the API and running it for real', min: 45, ready: true },
       { id: 'sql08', n: 93, title: 'A database on the server', min: 50, ready: true },
-      { id: 'sql09', n: 94, title: 'The last seat', min: 50, ready: true },
+      { id: 'sql09', n: 94, title: 'Transactions: the last seat', min: 50, ready: true },
       { id: 'p5', n: 'P5', title: 'Project 5 · Ferry booking API', min: 240, project: true, ready: true },
     ]},
     { name: 'Part R · Ship it', items: [
