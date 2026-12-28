@@ -77,7 +77,7 @@
           ['<code>seats &gt; 0</code>', 'It fits almost every row, so the way through the index is longer than reading everything', 'No index'],
         ] },
         { type: 'trap', title: 'Not an index for every column', html: 'Every index is another tree that must be changed with every <code>INSERT</code> and <code>DELETE</code>, and it takes room in the file. Make one for the questions that your app really asks often: the columns in <code>WHERE</code>, in <code>JOIN … ON</code> and in <code>ORDER BY</code>. Good candidates are <b>foreign keys</b>. SQLite and PostgreSQL do not make an index for them, although every join and every <code>DELETE</code> of a customer needs one. MySQL does.' },
-        { type: 'p', html: 'How do you find out what is slow? Measure with a table of a realistic size. With twelve ferries, every plan is fast. Level 7 goes on from here: chapter 131 builds such a tree itself, and chapter 133 shows how a database chooses between plans.' },
+        { type: 'p', html: 'How do you find out what is slow? Measure with a table of a realistic size. With twelve ferries, every plan is fast. Level 7 goes on from here: <a href="#db14">chapter 131</a> builds such a tree itself, and <a href="#db16">chapter 133</a> shows how a database chooses between plans.' },
 
         { type: 'h', text: 'Exercises' },
         { type: 'exercise', id: 'sql10-e1', kind: 'practice', tab: 'js', title: 'Read the header', height: 200,

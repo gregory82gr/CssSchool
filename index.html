@@ -1320,6 +1320,7 @@ h2, h3 { font-weight: 600; }
 <script src="databases/ra.js"></script>
 <script src="databases/fd.js"></script>
 <script src="databases/grant.js"></script>
+<script src="databases/inside.js"></script>
 <script src="databases/level-1.js"></script>
 <script src="databases/level-2.js"></script>
 <script src="databases/level-3.js"></script>
@@ -1553,10 +1554,10 @@ const COURSE = [
       { id: 'p9', n: 'P9', title: 'Project 9 · Design a database', min: 240, project: true, ready: true },
     ]},
     { name: 'Part X · Databases II: inside the system', items: [
-      { id: 'db13', n: 130, title: 'Storage: disks, pages and buffers', min: 60, ready: false },
-      { id: 'db14', n: 131, title: 'Indexes: B+ trees and hashing', min: 70, ready: false },
-      { id: 'db15', n: 132, title: 'How a query runs', min: 65, ready: false },
-      { id: 'db16', n: 133, title: 'The query optimizer', min: 60, ready: false },
+      { id: 'db13', n: 130, title: 'Storage: disks, pages and buffers', min: 60, ready: true },
+      { id: 'db14', n: 131, title: 'Indexes: B+ trees and hashing', min: 70, ready: true },
+      { id: 'db15', n: 132, title: 'How a query runs', min: 65, ready: true },
+      { id: 'db16', n: 133, title: 'The query optimizer', min: 60, ready: true },
       { id: 'db17', n: 134, title: 'Transactions and schedules', min: 65, ready: false },
       { id: 'db18', n: 135, title: 'Locking', min: 60, ready: false },
       { id: 'db19', n: 136, title: 'Versions and isolation levels', min: 65, ready: false },
@@ -21886,6 +21887,7 @@ function renderBlock(b) {
     case 'defencelab': return `<section class="cw dl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'gitsim': return `<section class="cw gl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'fdlab': case 'grantlab': return `<section class="cw fdl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'slotlab': case 'bufferlab': case 'btreelab': case 'iolab': return `<section class="cw inside" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'ralab': return `<section class="cw ral" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'erlab': return `<section class="cw erl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'sqllab': return `<section class="cw sq" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
@@ -24975,7 +24977,7 @@ new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
 
 /* Buttons at the top of a chapter that jump to its interactive parts */
 const JUMPS = [['motion', '▶ See it move', '.mv'], ['buildalong', '🧱 Build along', '.ba'], ['playground', '🧪 Playground', '.pg'], ['warmup', '👆 Warm-up', '.wu'],
-  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['ralab', '🧮 Calculate', '.ral'], ['fdlab', '🔑 Analyse', '.fdl'], ['quiz', '✅ Quiz', '.quiz']];
+  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['ralab', '🧮 Calculate', '.ral'], ['fdlab', '🔑 Analyse', '.fdl'], ['bufferlab', '🧺 Look inside', '.inside'], ['btreelab', '🌳 Look inside', '.inside'], ['iolab', '🧾 Count pages', '.inside'], ['quiz', '✅ Quiz', '.quiz']];
 function renderJumps(blocks) {
   const has = JUMPS.filter(([type]) => blocks.some((b) => b.type === type));
   return has.length < 2 ? '' : `<nav class="jump" aria-label="In this chapter">${has.map(([, label, sel]) => `<button type="button" class="small-btn" data-jump="${sel}">${label}</button>`).join('')}</nav>`;
@@ -25179,12 +25181,16 @@ function mountAll(root) {
     const b = RT[+el.dataset.rt];
     if (b.type === 'playground') mountPlayground(el, b);
     else if (b.type === 'buildalong') mountBuildAlong(el, b);
-    else if (b.type === 'exercise') (b.lang === 'sql' ? mountSqlExercise : b.lang === 'er' ? mountErExercise : b.lang === 'ra' ? mountRaExercise : b.lang === 'fd' ? mountFdExercise : b.lang === 'grant' ? mountGrantExercise : mountExercise)(el, b);
+    else if (b.type === 'exercise') (b.lang === 'sql' ? mountSqlExercise : b.lang === 'er' ? mountErExercise : b.lang === 'ra' ? mountRaExercise : b.lang === 'fd' ? mountFdExercise : b.lang === 'grant' ? mountGrantExercise : b.lang === 'calc' ? mountCalcExercise : mountExercise)(el, b);
     else if (b.type === 'sqllab') mountSqlLab(el, b);
     else if (b.type === 'erlab') mountErLab(el, b);
     else if (b.type === 'ralab') mountRaLab(el, b);
     else if (b.type === 'fdlab') mountFdLab(el, b);
     else if (b.type === 'grantlab') mountGrantLab(el, b);
+    else if (b.type === 'slotlab') mountSlotLab(el, b);
+    else if (b.type === 'bufferlab') mountBufferLab(el, b);
+    else if (b.type === 'btreelab') mountBtreeLab(el, b);
+    else if (b.type === 'iolab') mountIoLab(el, b);
     else if (b.type === 'local') mountLocal(el, b);
     else if (b.type === 'quiz') mountQuiz(el, b);
     else if (b.type === 'motion') mountMotion(el, b);
@@ -25694,6 +25700,18 @@ const GLOSSARY = [
   ['denormalisation', 'Storing a fact twice on purpose, for fast reading. Somebody must keep the copy right.', 'db11'],
   ['GRANT', 'SQL that gives a role a right, such as SELECT on a table. REVOKE takes it away. SQLite has neither.', 'db12'],
   ['least privilege', 'Everybody gets only the rights that their work needs.', 'db12'],
+  ['page (database)', 'A piece of a database file with a fixed size, often 4 or 8 KB. The database always reads and writes whole pages.', 'db13'],
+  ['slotted page', 'A page with a list of slots at the front and the rows at the back. A slot says where its row begins.', 'db13'],
+  ['buffer pool', 'The memory in which a database keeps pages, so that it need not read them again.', 'db13'],
+  ['LRU', 'Least recently used: the page that was not used for the longest time is thrown out first.', 'db13'],
+  ['B+ tree', 'A low, balanced tree with hundreds of children per node. All keys are in its sorted leaves.', 'db14'],
+  ['fan-out', 'The number of children of a node in a tree.', 'db14'],
+  ['clustered index', 'An index in whose order the rows themselves are stored. A table can have only one.', 'db14'],
+  ['physical plan', 'A tree of concrete methods, such as an index search or a hash join, that calculates a query.', 'db15'],
+  ['hash join', 'A join that puts the smaller table into a hash table and looks up each row of the larger one.', 'db15'],
+  ['external sort', 'Sorting more than fits into memory: sorted runs are written to the disk and merged.', 'db15'],
+  ['query optimizer', 'The part of a database that makes several plans, estimates their costs and takes the cheapest.', 'db16'],
+  ['selectivity', 'The part of the rows that a condition leaves, between 0 and 1.', 'db16'],
   ['staging area', 'The changes that will go into the next commit, chosen with git add.', 'git01'],
   ['branch (Git)', 'A named line of commits, so you can work on something without touching main.', 'sh02'],
   ['merge', 'Bring the commits of one branch into another. Both changed the same lines? That is a merge conflict.', 'sh02'],

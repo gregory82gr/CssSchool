@@ -446,4 +446,145 @@ Object.assign(window.GUIDED, {
         hints: ['A group for a job is one, and a person, too.', 'Reading.', 'Entering new rows.', 'Petra gets the job, and with it all its rights.'] },
     ],
   },
+
+  db13: {
+    motion: {
+      title: 'The way to one row', before: 'The buffer pool',
+      html: `<div class="la-q">I want row <b>(7, 2)</b></div><div class="la-box"><small>Memory: the buffer pool</small><div class="la-frames"><span class="la-f1">page 3</span><span class="la-f2">page 9 ✎</span><span class="la-f3">page 5</span></div></div><div class="la-box"><small>Disk</small><div class="la-disk"><span class="la-d3">3</span><span class="la-d5">5</span><span class="la-d7">7</span><span class="la-d9">9</span></div></div><div class="mv-out la-out">0 trips to the disk</div>`,
+      css: `& { width: min(22rem, 78vw); margin: 0 auto; display: grid; gap: .8rem; } .la-q { padding: .45rem .8rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); text-align: center; } .la-box { display: grid; gap: .4rem; padding: .6rem; border: 2px solid var(--line); border-radius: 12px; } .la-frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; } .la-disk { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; } .la-box span { padding: .45rem .2rem; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); text-align: center; font-size: .88rem; } .la-out { min-height: 3.2rem; }`,
+      steps: [
+        { say: 'An index has told us the address of a row: page 7, slot 2.', on: ['.la-q'] },
+        { say: 'First the database looks into memory. Page 7 is not there. That is a **miss**.', on: ['.la-frames'] },
+        { say: 'All places are taken, so one page must go. Page 9 was not used for the longest time.', set: { '.la-f2': 'border-color:var(--warn)' }, on: ['.la-f2'] },
+        { say: 'But page 9 is **dirty**: it was changed in memory. So it is written to the disk first.', text: { '.la-f2': 'page 9', '.la-out': '1 trip to the disk' }, on: ['.la-d9'] },
+        { say: 'Now page 7 is read into the free place.', set: { '.la-f2': 'border-color:var(--accent);background:var(--accent-soft)' }, text: { '.la-f2': 'page 7', '.la-out': '2 trips to the disk' }, on: ['.la-d7', '.la-f2'] },
+        { say: 'Slot 2 of this page says at which byte the row begins. This step needs no disk at all.', text: { '.la-out': 'Slot 2 → byte 74 → “Naxos, 07:25”' }, on: ['.la-f2'] },
+        { say: 'The next query wants row (7, 5). Page 7 is still there: a **hit**. Nothing is read.', text: { '.la-q': 'I want row (7, 5)', '.la-out': 'Still 2 trips ✓' }, on: ['.la-q', '.la-f2'] },
+      ],
+    },
+    warmup: [
+      { kind: 'order', title: 'From fast to slow', task: 'Put them in order. The fastest one comes first.',
+        items: [
+          ['Read a number from memory', 'About 100 nanoseconds.'],
+          ['Read a page from an SSD', 'About 100 microseconds, a thousand times more.'],
+          ['Read a page from a hard disk', 'About 10 milliseconds. An arm must move.'],
+          ['Read all 25,000 pages of a table, one by one, from an SSD', 'Some seconds.'],
+        ] },
+      { kind: 'sort', title: 'Who does it?', task: 'Which part is responsible?',
+        groups: [['s', 'The slots of a page'], ['b', 'The buffer pool'], ['f', 'The map of free room']],
+        items: [
+          ['Finds the beginning of a row inside its page', 's', 'Each slot holds one byte position.'],
+          ['Keeps pages that are used often', 'b', 'So they need not be read again.'],
+          ['Knows which page has room for a new row', 'f', 'Without it, the database would have to look into every page.'],
+          ['Lets a row move without changing its address', 's', 'The address is the number of the slot.'],
+          ['Remembers which pages were changed and must be written', 'b', 'The dirty pages.'],
+        ] },
+    ],
+  },
+
+  db14: {
+    motion: {
+      title: 'A leaf is split', before: 'The B+ tree',
+      html: `<div class="lb-root"><b>20</b><b class="lb-new">30</b><b>40</b></div><div class="lb-leaves"><div class="lb-l1"><b>10</b><b>15</b></div><div class="lb-l2"><b>20</b><b class="lb-n25">25</b><b class="lb-m30">30</b><b class="lb-m35">35</b></div><div class="lb-l3"><b>30</b><b>35</b></div><div class="lb-l4"><b>40</b><b>50</b></div></div><div class="mv-out lb-out">Insert 25</div>`,
+      css: `& { width: min(24rem, 80vw); margin: 0 auto; display: grid; gap: 1.4rem; } .lb-root, .lb-leaves > div { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; padding: .4rem; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); } .lb-root { justify-self: center; min-width: 6rem; } .lb-leaves { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; align-items: start; } .lb-leaves > div { flex-direction: column; align-items: center; } .lb-root b, .lb-leaves b { padding: .1rem .45rem; border-radius: 6px; font: 600 .95rem var(--mono); } .lb-new, .lb-n25, .lb-l3 { opacity: 0; } .lb-out { min-height: 3.2rem; }`,
+      steps: [
+        { say: 'A leaf has room for 3 keys here. We want to insert 25. The search begins at the root.', on: ['.lb-root'] },
+        { say: '25 is not smaller than 20, but smaller than 40. So it belongs into the second leaf.', on: ['.lb-l2'] },
+        { say: 'The leaf had 20, 30 and 35. With 25, it has four keys. That is one too many.', set: { '.lb-n25': 'opacity:1;background:var(--accent-soft)', '.lb-l2': 'border-color:var(--warn)' }, text: { '.lb-out': '4 keys, and only 3 are allowed' }, on: ['.lb-l2'] },
+        { say: 'So it is split in the middle. The larger half goes into a new leaf.', set: { '.lb-m30': 'opacity:0', '.lb-m35': 'opacity:0', '.lb-l2': 'border-color:var(--line)', '.lb-l3': 'opacity:1;border-color:var(--accent)' }, text: { '.lb-out': '20 25 | 30 35' }, on: ['.lb-l3'] },
+        { say: 'Nobody knows the new leaf yet. A **copy** of its first key goes up as a signpost.', set: { '.lb-new': 'opacity:1;background:var(--accent-soft)' }, text: { '.lb-out': 'The root: 20 30 40' }, on: ['.lb-root'] },
+        { say: 'The root has room, so we are ready. If it was full, it would be split as well, and the tree would grow at the **top**.', on: ['.lb-root'] },
+        { say: 'All leaves are still on the same level. Every search needs two pages, as before.', text: { '.lb-out': 'Balanced ✓' }, on: ['.lb-leaves'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Tree or hash?', task: 'Which index can answer the question quickly?',
+        groups: [['b', 'Both'], ['t', 'Only the tree'], ['n', 'Neither of them']],
+        items: [
+          ["`email = 'eleni@example.com'`", 'b', 'One exact key: both can do it.'],
+          ['`price BETWEEN 20 AND 40`', 't', 'In the tree, the neighbours lie next to each other.'],
+          ['`ORDER BY day LIMIT 5`', 't', 'The leaves are sorted. A hash has no order.'],
+          ["`name LIKE '%os'`", 'n', 'We do not know the beginning, so we do not know where to begin.'],
+          ['`MAX(price)`', 't', 'It is the last key on the right.'],
+          ['`id = 7`', 'b', 'Exact again.'],
+        ] },
+      { kind: 'gaps', title: 'One index for one query', task: 'The query is `WHERE route_id = 7 AND day >= \'2027-07-01\'`, and it shows only `seats`. Complete the best index.', lang: 'sql',
+        code: 'CREATE [[INDEX]] bookings_find\nON [[bookings]] ([[route_id]], [[day]], [[seats]]);',
+        extra: ['TABLE', 'id'],
+        hints: ['What do we create?', 'The table.', 'First the column with =.', 'Then the range.', 'At the end what is only read, so that the index covers the query.'] },
+    ],
+  },
+
+  db15: {
+    motion: {
+      title: 'A hash join at work', before: 'Joining: three ideas',
+      html: `<div class="lc-two"><div class="lc-t"><small>islands</small><span class="lc-a1">1 Naxos</span><span class="lc-a2">2 Paros</span><span class="lc-a3">3 Syros</span></div><div class="lc-h"><small>hash table</small><span class="lc-b0">0:</span><span class="lc-b1">1:</span></div><div class="lc-t"><small>routes</small><span class="lc-c1">→ 3, 08:00</span><span class="lc-c2">→ 1, 07:25</span><span class="lc-c3">→ 4, 09:10</span></div></div><div class="mv-out lc-out">…</div>`,
+      css: `& { width: min(25rem, 82vw); margin: 0 auto; display: grid; gap: 1rem; } .lc-two { display: grid; grid-template-columns: 1fr 1.1fr 1.1fr; gap: .5rem; align-items: start; } .lc-t, .lc-h { display: grid; gap: .35rem; align-content: start; } .lc-two span { min-height: 2.1rem; box-sizing: border-box; padding: .35rem .45rem; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); font-size: .8rem; } .lc-h span { min-height: 4rem; } .lc-out { min-height: 3.2rem; }`,
+      steps: [
+        { say: 'Which ferry goes to which island? The smaller table is read first. We put it into a table with two buckets: even numbers into 0, odd ones into 1.', on: ['.lc-h'] },
+        { say: 'Naxos has the number 1, so it goes into bucket 1. Paros goes into bucket 0, and Syros into 1.', text: { '.lc-b0': '0: Paros', '.lc-b1': '1: Naxos, Syros' }, on: ['.lc-a1', '.lc-a2', '.lc-a3'] },
+        { say: 'Building is done. Now we read the larger table, **only once**. The first ferry goes to island 3. That is bucket 1.', on: ['.lc-c1', '.lc-b1'] },
+        { say: 'In the bucket we compare the real numbers: Naxos no, Syros yes. The first result!', text: { '.lc-out': '08:00 Syros' }, on: ['.lc-c1', '.lc-b1'] },
+        { say: 'The next one: island 1, bucket 1, Naxos.', text: { '.lc-out': '08:00 Syros · 07:25 Naxos' }, on: ['.lc-c2', '.lc-b1'] },
+        { say: 'Island 4 would be in bucket 0. There is only Paros, so this row has no partner.', on: ['.lc-c3', '.lc-b0'] },
+        { say: 'Each table was read once. Two loops would have compared every ferry with every island.', text: { '.lc-out': '3 + 3 rows read, instead of 3 × 3 pairs ✓' } },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Does the row wait?', task: 'Can the operator give its first row at once, or must it read everything first?',
+        groups: [['p', 'At once'], ['w', 'Reads everything first']],
+        items: [
+          ['`WHERE price < 40`', 'p', 'It looks at one row at a time.'],
+          ['`ORDER BY price`, without an index', 'w', 'The cheapest one could be the last.'],
+          ['`COUNT(*)`', 'w', 'It cannot know the number before the end.'],
+          ['`ORDER BY id`, in a table sorted by `id`', 'p', 'The rows come in this order anyway.'],
+          ['`SELECT depart`', 'p', 'It only leaves columns out.'],
+        ] },
+      { kind: 'order', title: 'Sort a huge table', task: 'The table is much larger than memory. What happens, one after the other?',
+        items: [
+          ['Read as many pages as fit into memory', 'More is not possible at once.'],
+          ['Sort them there, and write them as one sorted run', 'Repeat this until the whole table is read.'],
+          ['Open many runs, with one page of each in memory', 'So we see the smallest row of each run.'],
+          ['Always take the smallest of these rows', 'When a page is empty, the next one of this run is read.'],
+          ['One sorted run is left', 'If there were too many runs, merging is repeated.'],
+        ] },
+    ],
+  },
+
+  db16: {
+    motion: {
+      title: 'The same result, less work', before: 'Rewriting with laws',
+      html: `<div class="ld-n ld-top"><b class="ld-tt">σ island = Kea</b><i class="ld-r1">? rows</i></div><div class="ld-n ld-mid"><b>⨝</b><i class="ld-r2">? rows</i></div><div class="ld-pair"><div class="ld-n ld-left"><b class="ld-lt">tickets</b><i class="ld-r3">20,000 rows</i></div><div class="ld-n ld-right"><b>days</b><i>1,000 rows</i></div></div><div class="mv-out ld-out">Tickets of Kea, with their days</div>`,
+      css: `& { width: min(22rem, 78vw); margin: 0 auto; display: grid; gap: .9rem; } .ld-n { justify-self: center; display: grid; gap: .1rem; min-width: 8rem; padding: .45rem .7rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); text-align: center; } .ld-n i { font-style: normal; font-size: .85rem; color: var(--muted); } .ld-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; } .ld-pair .ld-n { min-width: 0; width: 100%; box-sizing: border-box; } .ld-out { min-height: 3.2rem; }`,
+      steps: [
+        { say: 'As written: first join all tickets with their days, then keep those for Kea. Read the tree from the bottom.', on: ['.ld-pair'] },
+        { say: 'Each ticket has one day, so the join gives 20,000 rows.', text: { '.ld-r2': '20,000 rows' }, on: ['.ld-mid'] },
+        { say: 'Then the selection throws 18,000 of them away. That work was for nothing.', text: { '.ld-r1': '2,000 rows', '.ld-out': 'Through the join: 20,000 rows' }, on: ['.ld-top'] },
+        { say: 'A law of the algebra: the condition uses only the tickets. So it may go **down**, below the join.', text: { '.ld-tt': 'result', '.ld-lt': 'σ island = Kea (tickets)' }, set: { '.ld-left': 'border-color:var(--accent);background:var(--accent-soft)' }, on: ['.ld-left'] },
+        { say: 'How many rows will it leave? There are 10 islands, so the optimizer **guesses** 20,000 / 10.', text: { '.ld-r3': '≈ 2,000 rows' }, on: ['.ld-left'] },
+        { say: 'Now only 2,000 rows go through the join. The result is the same.', text: { '.ld-r2': '2,000 rows', '.ld-out': 'Through the join: 2,000 rows ✓' }, on: ['.ld-mid'] },
+        { say: 'But the guess can be wrong. If 9 of 10 tickets are for Kea, it is 18,000. That is why databases collect statistics.', on: ['.ld-left'], text: { '.ld-r3': '≈ 2,000, or 18,000?' } },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Can the index help?', task: 'There is an index on `price`. Can the database use it to search?',
+        groups: [['y', 'Yes'], ['n', 'No']],
+        items: [
+          ['`price = 30`', 'y', 'The column stands alone.'],
+          ['`price + 5 = 35`', 'n', 'The index knows the prices, not the prices plus five.'],
+          ['`price > 20 + 10`', 'y', 'The calculation is on the other side. It is done once.'],
+          ['`abs(price) = 30`', 'n', 'A function hides the column.'],
+          ['`price BETWEEN 10 AND 20`', 'y', 'A range is fine in a tree.'],
+          ['`price * 2 < 40`', 'n', 'Write `price < 20` instead.'],
+        ] },
+      { kind: 'order', title: 'A slow query', task: 'What do you do, one after the other?',
+        items: [
+          ['Look at the plan', 'Do not guess what the database does.'],
+          ['Compare the estimated rows with the real ones', 'Is the optimizer wrong, or is the question expensive?'],
+          ['Collect new statistics', 'It costs nothing, and often helps.'],
+          ['Write the condition better, or add an index', 'Now you know which one.'],
+          ['Force a plan', 'Only if nothing else helps: tomorrow, the data will be different.'],
+        ] },
+    ],
+  },
 });
