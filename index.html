@@ -26155,6 +26155,7 @@ function renderHelp() {
   <ul>
     <li>In <b>📐 Draw a model</b>, you write entities and relationships as short lines of text, and the ER diagram is drawn from them. In <b>🧮 Calculate</b>, you write relational algebra and see the resulting table. In <b>🔑 Analyse</b>, you write functional dependencies and get closures, keys and normal forms. Each box starts with an example: change it, and see what happens.</li>
     <li>A box with <b>(simulation)</b> or <b>(a model)</b> in its title is not a real database. SQLite lets only one transaction write at a time, so locks, isolation levels, recovery after a crash and databases on several computers are shown with small programs that follow the real rules.</li>
+    <li>For transactions that run at the same time, there is a <b>time diagram</b>: one lane for each transaction, from top to bottom. A bar in a lane is a lock, and a striped piece means that the transaction waits. The table under the diagram says the same in words.</li>
     <li>In the exercises with these tools, any correct answer counts: another order or other names of your own are fine where the task leaves them open. In a calculation, write only the numbers or names that the question asks for.</li>
     <li>The <b>MongoDB</b> queries of chapter 139 run in your browser, too, with a small library that understands the query language. There is no MongoDB server behind them.</li>
   </ul>
