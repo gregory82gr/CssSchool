@@ -1318,6 +1318,8 @@ h2, h3 { font-weight: 600; }
 <script src="databases/engine.js"></script>
 <script src="databases/er.js"></script>
 <script src="databases/ra.js"></script>
+<script src="databases/fd.js"></script>
+<script src="databases/grant.js"></script>
 <script src="databases/level-1.js"></script>
 <script src="databases/level-2.js"></script>
 <script src="databases/level-3.js"></script>
@@ -1543,12 +1545,12 @@ const COURSE = [
       { id: 'db05', n: 122, title: 'Relational algebra', min: 70, ready: true },
       { id: 'db06', n: 123, title: 'SQL in depth I', min: 65, ready: true },
       { id: 'db07', n: 124, title: 'SQL in depth II', min: 65, ready: true },
-      { id: 'db08', n: 125, title: 'Functional dependencies', min: 70, ready: false },
-      { id: 'db09', n: 126, title: 'Normal forms I', min: 65, ready: false },
-      { id: 'db10', n: 127, title: 'Normal forms II', min: 70, ready: false },
-      { id: 'db11', n: 128, title: 'Beyond BCNF', min: 50, ready: false },
-      { id: 'db12', n: 129, title: 'Database design, start to finish', min: 70, ready: false },
-      { id: 'p9', n: 'P9', title: 'Project 9 · Design a database', min: 240, project: true, ready: false },
+      { id: 'db08', n: 125, title: 'Functional dependencies', min: 70, ready: true },
+      { id: 'db09', n: 126, title: 'Normal forms I', min: 65, ready: true },
+      { id: 'db10', n: 127, title: 'Normal forms II', min: 70, ready: true },
+      { id: 'db11', n: 128, title: 'Beyond BCNF', min: 50, ready: true },
+      { id: 'db12', n: 129, title: 'Database design, start to finish', min: 70, ready: true },
+      { id: 'p9', n: 'P9', title: 'Project 9 · Design a database', min: 240, project: true, ready: true },
     ]},
     { name: 'Part X · Databases II: inside the system', items: [
       { id: 'db13', n: 130, title: 'Storage: disks, pages and buffers', min: 60, ready: false },
@@ -21883,6 +21885,7 @@ function renderBlock(b) {
     case 'costlab': return `<section class="cw cl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'defencelab': return `<section class="cw dl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'gitsim': return `<section class="cw gl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'fdlab': case 'grantlab': return `<section class="cw fdl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'ralab': return `<section class="cw ral" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'erlab': return `<section class="cw erl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'sqllab': return `<section class="cw sq" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
@@ -24972,7 +24975,7 @@ new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
 
 /* Buttons at the top of a chapter that jump to its interactive parts */
 const JUMPS = [['motion', '▶ See it move', '.mv'], ['buildalong', '🧱 Build along', '.ba'], ['playground', '🧪 Playground', '.pg'], ['warmup', '👆 Warm-up', '.wu'],
-  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['ralab', '🧮 Calculate', '.ral'], ['quiz', '✅ Quiz', '.quiz']];
+  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['ralab', '🧮 Calculate', '.ral'], ['fdlab', '🔑 Analyse', '.fdl'], ['quiz', '✅ Quiz', '.quiz']];
 function renderJumps(blocks) {
   const has = JUMPS.filter(([type]) => blocks.some((b) => b.type === type));
   return has.length < 2 ? '' : `<nav class="jump" aria-label="In this chapter">${has.map(([, label, sel]) => `<button type="button" class="small-btn" data-jump="${sel}">${label}</button>`).join('')}</nav>`;
@@ -25176,10 +25179,12 @@ function mountAll(root) {
     const b = RT[+el.dataset.rt];
     if (b.type === 'playground') mountPlayground(el, b);
     else if (b.type === 'buildalong') mountBuildAlong(el, b);
-    else if (b.type === 'exercise') (b.lang === 'sql' ? mountSqlExercise : b.lang === 'er' ? mountErExercise : b.lang === 'ra' ? mountRaExercise : mountExercise)(el, b);
+    else if (b.type === 'exercise') (b.lang === 'sql' ? mountSqlExercise : b.lang === 'er' ? mountErExercise : b.lang === 'ra' ? mountRaExercise : b.lang === 'fd' ? mountFdExercise : b.lang === 'grant' ? mountGrantExercise : mountExercise)(el, b);
     else if (b.type === 'sqllab') mountSqlLab(el, b);
     else if (b.type === 'erlab') mountErLab(el, b);
     else if (b.type === 'ralab') mountRaLab(el, b);
+    else if (b.type === 'fdlab') mountFdLab(el, b);
+    else if (b.type === 'grantlab') mountGrantLab(el, b);
     else if (b.type === 'local') mountLocal(el, b);
     else if (b.type === 'quiz') mountQuiz(el, b);
     else if (b.type === 'motion') mountMotion(el, b);
@@ -25678,6 +25683,17 @@ const GLOSSARY = [
   ['recursive query', 'WITH RECURSIVE: a start and a step that is repeated until it finds nothing new. For trees and networks.', 'db07'],
   ['window function', 'A calculation over neighbouring rows that keeps every row: ranks, running totals, the row before.', 'db07'],
   ['trigger', 'SQL that the database runs by itself before or after a change. For rules that no constraint can express.', 'db07'],
+  ['functional dependency', 'X → Y: rows with the same X always have the same Y. A rule of the world, which data can only disprove.', 'db08'],
+  ['closure (attributes)', 'All attributes that you know if you know X. If it is everything, X is a superkey.', 'db08'],
+  ['minimal cover', 'The shortest set of dependencies that still says the same.', 'db08'],
+  ['anomaly', 'Damage in a table that mixes facts: contradictions after a change, facts that cannot be stored, facts that disappear.', 'db09'],
+  ['normal form', 'A level of quality for tables. 1NF: one value per cell. 2NF: the whole key. 3NF: nothing but the key.', 'db09'],
+  ['BCNF', 'Boyce-Codd normal form: whatever determines something is a key.', 'db10'],
+  ['lossless decomposition', 'A split of a table whose join always gives back exactly the old rows.', 'db10'],
+  ['multivalued dependency', 'X ↠ Y: the values of Y for an X are independent of everything else in the row. The subject of 4NF.', 'db11'],
+  ['denormalisation', 'Storing a fact twice on purpose, for fast reading. Somebody must keep the copy right.', 'db11'],
+  ['GRANT', 'SQL that gives a role a right, such as SELECT on a table. REVOKE takes it away. SQLite has neither.', 'db12'],
+  ['least privilege', 'Everybody gets only the rights that their work needs.', 'db12'],
   ['staging area', 'The changes that will go into the next commit, chosen with git add.', 'git01'],
   ['branch (Git)', 'A named line of commits, so you can work on something without touching main.', 'sh02'],
   ['merge', 'Bring the commits of one branch into another. Both changed the same lines? That is a merge conflict.', 'sh02'],
