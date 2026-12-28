@@ -1,4 +1,4 @@
-# 88 · Fix it: files from outside the public folder
+# 97 · Fix it: files from outside the public folder
 
 **server.js** serves the files of the Kaiki page from `public/`. Open it with `node start.js` and http://localhost:3000: the text is there, but the page has no style and no script. And there is something worse. Fix the two bugs:
 

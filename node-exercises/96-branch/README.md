@@ -1,4 +1,4 @@
-# 87 · Practice: a branch for dark mode
+# 96 · Practice: a branch for dark mode
 
 You will add a dark mode to the Kaiki page on a **branch**, so `main` stays safe while you work, and then **merge** it.
 

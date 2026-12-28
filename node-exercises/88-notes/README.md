@@ -1,4 +1,4 @@
-# 81 · Practice: notes saved in a file
+# 88 · Practice: notes saved in a file
 
 **notes.js** keeps short notes in a JSON file, so they are still there the next time the program runs. Write its two functions:
 

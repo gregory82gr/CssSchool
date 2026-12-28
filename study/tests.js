@@ -308,6 +308,17 @@ window.TESTS = {
     { from: 'sh04', q: 'Your API saves bookings in a JSON file, and it runs on a free plan of a host. The next morning all bookings are gone. Why?',
       o: ['The server was started again with a fresh disk', 'JSON files are deleted at midnight', 'Git has overwritten the file with an old one', 'The browser has cleared its storage'],
       why: 'Free servers sleep and start again, and files that were written since the last deploy are lost. Real data needs a database, or a disk that stays.' },
+    { from: 'sql08', q: 'Visitors may give a highest price. What is wrong here?', code: "db.prepare(`SELECT * FROM routes\n  WHERE :max IS NULL OR price <= :max`).all({ max: max || null });", lang: 'js',
+      o: ['A limit of 0 becomes no limit at all', 'A name such as <code>:max</code> may stand in a query only once', '<code>NULL</code> cannot be a parameter', 'A limit that is given as a text is compared letter by letter'],
+      why: '<code>0 || null</code> is <code>null</code>. Use <code>max ?? null</code>, which only replaces a missing value.' },
+    { from: 'sql08', q: 'Two people sign up with the same email in the same moment. The column is <code>UNIQUE</code>. What should your server do?', o: ['Insert, catch the error of the rule, and answer 409', 'Look with a <code>SELECT</code> before every <code>INSERT</code>, then nothing can happen', 'Insert, and delete one of the two accounts at night', 'Answer 500, because a rule of the database was broken'],
+      why: 'Between looking and inserting, the other one can be faster. The rule is checked while writing.' },
+    { from: 'sql09', q: 'What does the table hold afterwards, if booking 7 had 2 seats before?', code: 'BEGIN;\nUPDATE bookings SET seats = 5 WHERE id = 7;\nROLLBACK;\nUPDATE bookings SET seats = seats + 1 WHERE id = 7;', lang: 'sql',
+      o: ['3 seats', '5 seats', '6 seats', '2 seats'],
+      why: 'The first change was taken back. The last command is a small transaction of its own, and 2 + 1 is 3.' },
+    { from: 'sql09', q: 'Why does this server become slow for everybody in the evening?', code: "db.exec('BEGIN IMMEDIATE');\nbook(db, order);\nawait sendEmail(order);\ndb.exec('COMMIT');", lang: 'js',
+      o: ['Nobody else can write while the email is on its way', '<code>BEGIN IMMEDIATE</code> locks the page of the visitor', 'The email is written into the database too', 'Without <code>ROLLBACK</code>, every order is booked twice'],
+      why: 'The right to write is held during the whole trip over the network. And if a second request comes in between on the same connection, its <code>BEGIN</code> fails. Send the email after <code>COMMIT</code>.' },
   ],
 
   L5: [
@@ -371,6 +382,10 @@ window.TESTS = {
     { from: 'net08', q: 'The browser sends <code>If-None-Match: "v7"</code>. The file still has the ETag <code>"v7"</code>. What does the server send?',
       o: ['304, without a body', '200, with the whole file', '404, without a body', '304, with the whole file'],
       why: 'Same ETag, same content: “Not Modified”. The browser uses its own copy. This saves the download, but it still costs a round trip.' },
+    { from: 'sql10', q: 'There is an index on <code>day</code>. Which condition can jump to the right place in it?', o: ["<code>day &gt;= '2027-07-01' AND day &lt; '2027-08-01'</code>", "<code>substr(day, 6, 2) = '07'</code>", "<code>day LIKE '%-07-%'</code>", "<code>strftime('%Y-%m', day) = '2027-07'</code>"],
+      why: 'The index is sorted by the whole value of <code>day</code>. The others need a part of the text, or the result of a function.' },
+    { from: 'sql10', q: 'A search in the index finds 3 rows. The index has 3 floors, and so has the table. All columns are needed, and nothing is in memory yet. About how many pages are read?', o: ['About 12, or fewer if some pages are used twice', 'Exactly 3', 'Exactly 6', 'All pages of the table'],
+      why: '3 pages down the index, and then up to 3 for each of the 3 rows. The top pages are the same each time, so in reality it is fewer.' },
   ],
 
   L6: [
@@ -428,5 +443,10 @@ window.TESTS = {
     { from: 'ai08', q: 'The answer fits your JSON schema: <code>{ "routeIds": [99] }</code>. There is no ferry 99. Whose job was it to notice?',
       o: ['Your code: a schema checks only the form', 'The schema: it must be switched to strict', 'The model: it checks its answer by itself', 'The visitor: a link to a ferry is enough'],
       why: 'A list of numbers is all that the schema asked for. Whether the ferry exists is known only by your data.' },
+    { from: 'sql11', q: 'The question was “How many people booked in July?” The model wrote this. What is wrong?', code: "SELECT COUNT(customer_id)\nFROM bookings\nWHERE day BETWEEN '2027-07-01' AND '2027-07-31';", lang: 'sql',
+      o: ['Somebody with three bookings counts three times', '<code>COUNT</code> does not work with a column', 'The last day of July is missing', 'It adds up the seats and not the people'],
+      why: '<code>COUNT(DISTINCT customer_id)</code> counts each person once. The query runs without an error, and that is why it is dangerous.' },
+    { from: 'sql11', q: 'Which fence would you keep, if you could have only one?', o: ['A copy of the database that holds nothing private', 'A sentence in the prompt: “Never show private data”', 'A check that the query contains no word such as <code>email</code>', 'A limit of fifty rows'],
+      why: 'With <code>SELECT *</code>, the word <code>email</code> never appears. What is not in the file cannot be shown in any way.' },
   ],
 };

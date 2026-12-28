@@ -9,6 +9,7 @@
     ch05: 'nav section div landmarks header footer main article', ch06: 'stylesheet link external inline style', ch08: 'color colors hex rgb hsl rem em px pixels', ch09: 'typography font-family line-height google fonts',
     ch10: 'margin padding border box-sizing', ch11: 'gradient rounded corners border-radius box-shadow', js01: 'script tag js console', js02: 'let const string number boolean', js03: 'if else array comparison',
     js04: 'arrow function parameters arguments return', js05: 'dom event listener click button', git01: 'commit version control save history undo backup', sql01: 'database dbms sqlite csv relational', sql02: 'where order by limit insert update delete sqlite', sql03: 'create table types null constraints schema', sql04: 'count sum average aggregate', sql05: 'inner join left join foreign key relation', sql06: 'sql injection prepared statement parameters', sql07: 'indexeddb save database migration', ch12: 'table tr td th rows columns', ch13: 'form input label text field', ch14: 'select checkbox radio validation required',
+    sql08: 'database backend sqlite node postgres postgresql mysql', sql09: 'transaction commit rollback race condition lock concurrency acid', sql10: 'index b-tree slow query explain performance hex', sql11: 'text to sql natural language chatbot data',
     ch15: 'video audio iframe captions subtitles', ch16: 'important override priority', ch18: 'child sibling attribute combinators', ch19: 'hover focus before after nth-child', ch20: 'center a div middle block inline',
     ch21: 'absolute relative fixed sticky z-index', ch26: 'mobile first viewport', ch28: 'breakpoints min-width', ch29: 'clamp fluid type', ch30: 'srcset picture lazy loading', ch31: 'hamburger menu navbar',
     ch36: 'hover effect rotate scale', ch37: 'keyframes', ch38: 'variables var dark mode', ch40: 'prefers-reduced-motion prefers-color-scheme', ch41: 'a11y aria screen reader', ch42: 'a11y contrast focus',
@@ -55,7 +56,8 @@
       case 'code': return b.code;
       case 'example': return [b.title, b.code, b.css || ''].join(' ');
       case 'table': return strip([b.head, ...b.rows].flat().join(' </p>'));
-      case 'flow': case 'takeaways': return strip(b.items.join(' </p>'));
+      case 'flow': case 'ul': case 'takeaways': return strip(b.items.join(' </p>'));
+      case 'deeper': return [b.title + '.', ...b.blocks.map(textOf)].join(' ');
       case 'trio': return b.items.map((x) => `${x.title}: ${strip(x.text || '')}`).join(' ');
       case 'anatomy': return b.parts.map((x) => x[1]).join(' ');
       case 'lead': case 'p': case 'tip': case 'trap': case 'phone': case 'phones': return [b.title ? b.title + '.' : '', strip(b.html || '')].join(' ');

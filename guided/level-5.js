@@ -311,4 +311,40 @@ Object.assign(window.GUIDED, {
         ] },
     ],
   },
+
+  /* ---------- Part T · Inside the data ---------- */
+  sql10: {
+    motion: {
+      title: 'Down two trees to one row', before: 'Ask SQLite what it is going to do',
+      html: `<div class="kj-t"><small>The index on day</small><div class="kj-r"><b class="kj-i1">… 07-08 …</b></div><div class="kj-r"><b class="kj-i2">07-01 … 07-04</b><b class="kj-i3">07-05 … 07-08</b></div></div><div class="kj-t"><small>The table, sorted by id</small><div class="kj-r"><b class="kj-t1">… 500 …</b></div><div class="kj-r"><b class="kj-t2">1 … 500</b><b class="kj-t3">501 … 1000</b></div></div><div class="mv-out kj-out">WHERE day = '2027-07-04'</div><p class="kj-c">Pages read: <b class="kj-n">0</b></p>`,
+      css: `& { width: min(23rem, 78vw); margin: 0 auto; display: grid; gap: .7rem; } .kj-t { display: grid; gap: .45rem; padding: .6rem .7rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); } .kj-r { display: flex; justify-content: center; gap: .6rem; } .kj-r b { font: 700 .8rem var(--mono); padding: .4rem .5rem; border: 2px solid var(--line); border-radius: 8px; } .kj-out { text-align: center; font: 700 .82rem var(--mono); } .kj-c { text-align: center; margin: 0; }`,
+      steps: [
+        { say: 'The search is for one day. The index is a tree that is sorted by day. It begins at the top page.', text: { '.kj-n': '1' }, on: ['.kj-i1'] },
+        { say: '4 July comes before 8 July, so the way goes to the left. The leaf holds the days, and the id of each row.', text: { '.kj-n': '2' }, on: ['.kj-i2'] },
+        { say: 'The entry says: 2027-07-04, id 730. The index knows no more about this ticket.', text: { '.kj-out': '2027-07-04 → id 730' }, on: ['.kj-out'] },
+        { say: 'So SQLite goes to the second tree, the table. Again it begins at the top.', text: { '.kj-n': '3' }, on: ['.kj-t1'] },
+        { say: '730 is more than 500, so the way goes to the right. There is the whole row.', text: { '.kj-n': '4', '.kj-out': '730 | 2027-07-04 | Kea | 2 | 13' }, on: ['.kj-t3'] },
+        { say: 'If you want only the day, the id or their number, the second trip is not needed. This is a **covering index**.', text: { '.kj-n': '2', '.kj-out': 'SELECT COUNT(*) …' }, on: ['.kj-i2'] },
+        { say: 'And without an index? Then SQLite reads **every** leaf of the table. Here there are two, in a large table a hundred thousand.', text: { '.kj-n': 'all', '.kj-out': 'SCAN tickets' }, on: ['.kj-t2', '.kj-t3'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Can the index help?', task: 'There is one index: `CREATE INDEX t ON tickets (island, price)`. Can SQLite jump to the right place in it?',
+        groups: [['y', 'It jumps'], ['n', 'It must read everything']],
+        items: [
+          ["`WHERE island = 'Kea'`", 'y', 'The index is sorted by island first.'],
+          ['`WHERE price = 20`', 'n', 'The price 20 is spread over all islands.'],
+          ["`WHERE island = 'Kea' AND price < 20`", 'y', 'First the island, then the cheap ones, which stand at the beginning.'],
+          ["`WHERE lower(island) = 'kea'`", 'n', 'The tree knows the island, and not the result of `lower`.'],
+          ["`WHERE island LIKE '%ea'`", 'n', 'The beginning of the word is missing.'],
+        ] },
+      { kind: 'order', title: 'One row through an index', task: 'SQLite looks for a day. What does it read, one after the other?',
+        items: [
+          ['The root page of the index', 'Every search in a tree begins at the top.'],
+          ['A leaf of the index', 'Here stand the day and the id.'],
+          ['The root page of the table', 'With the id, a second search begins.'],
+          ['A leaf of the table', 'Here is the whole row.'],
+        ] },
+    ],
+  },
 });

@@ -494,6 +494,18 @@ window.SOURCES = {
     ["Node.js: Assert", "https://nodejs.org/api/assert.html"],
     ["Node.js: Environment variables", "https://nodejs.org/api/environment_variables.html"],
   ],
+  sql08: [
+    ['Node.js: SQLite', 'https://nodejs.org/docs/latest-v26.x/api/sqlite.html'],
+    ['SQLite: Appropriate uses for SQLite', 'https://www.sqlite.org/whentouse.html'],
+    ['SQLite: Result and error codes', 'https://www.sqlite.org/rescode.html'],
+    ['node-postgres: Queries', 'https://node-postgres.com/features/queries'],
+  ],
+  sql09: [
+    ['SQLite: Transactions', 'https://www.sqlite.org/lang_transaction.html'],
+    ['SQLite: Write-ahead logging', 'https://www.sqlite.org/wal.html'],
+    ['SQLite: Isolation', 'https://www.sqlite.org/isolation.html'],
+    ['PostgreSQL: Explicit locking', 'https://www.postgresql.org/docs/current/explicit-locking.html'],
+  ],
   sh01: [
     ["MDN: What are browser developer tools?", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Tools_and_setup/What_are_browser_developer_tools"],
     ["MDN: Debugging CSS", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Debugging_CSS"],
@@ -566,5 +578,11 @@ window.SOURCES = {
     ["RFC 9111: HTTP Caching", "https://www.rfc-editor.org/rfc/rfc9111"],
     ["RFC 9112: HTTP/1.1", "https://www.rfc-editor.org/rfc/rfc9112"],
     ["RFC 9113: HTTP/2", "https://www.rfc-editor.org/rfc/rfc9113"],
+  ],
+  sql10: [
+    ['SQLite: Database file format', 'https://www.sqlite.org/fileformat2.html'],
+    ['SQLite: EXPLAIN QUERY PLAN', 'https://www.sqlite.org/eqp.html'],
+    ['SQLite: Query planning', 'https://www.sqlite.org/queryplanner.html'],
+    ['Use The Index, Luke: a guide to indexes for developers', 'https://use-the-index-luke.com/'],
   ],
 };
