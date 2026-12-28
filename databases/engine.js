@@ -72,6 +72,55 @@ SELECT date('2025-01-01', '+' || (i * 7919 % 1000) || ' days'),
 FROM n;`,
     test: "DELETE FROM tickets WHERE id % 3 = 0; INSERT INTO tickets (day, island, seats, price) VALUES ('2027-07-01', 'Kea', 3, 12), ('2027-07-31', 'Kea', 2, 14), ('2027-08-01', 'Kea', 4, 11);",
   },
+  /* Level 7: a small star schema for a data warehouse, 6,000 bookings of two summers */
+  star: {
+    title: 'A star: one table of facts, three dimensions',
+    sql: `CREATE TABLE dim_day (
+  day_id INTEGER PRIMARY KEY,
+  date TEXT NOT NULL,
+  weekday TEXT NOT NULL,
+  month TEXT NOT NULL,
+  year INTEGER NOT NULL
+) STRICT;
+CREATE TABLE dim_route (
+  route_id INTEGER PRIMARY KEY,
+  from_port TEXT NOT NULL,
+  island TEXT NOT NULL,
+  island_group TEXT NOT NULL,
+  company TEXT NOT NULL
+) STRICT;
+CREATE TABLE dim_channel (
+  channel_id INTEGER PRIMARY KEY,
+  channel TEXT NOT NULL
+) STRICT;
+CREATE TABLE fact_bookings (
+  day_id INTEGER NOT NULL REFERENCES dim_day (day_id),
+  route_id INTEGER NOT NULL REFERENCES dim_route (route_id),
+  channel_id INTEGER NOT NULL REFERENCES dim_channel (channel_id),
+  seats INTEGER NOT NULL,
+  amount INTEGER NOT NULL
+) STRICT;
+WITH RECURSIVE d(x) AS (SELECT '2026-06-01' UNION ALL SELECT date(x, '+1 day') FROM d WHERE x < '2027-08-31')
+INSERT INTO dim_day
+SELECT CAST(strftime('%Y%m%d', x) AS INTEGER), x,
+  CASE strftime('%w', x) WHEN '0' THEN 'Sun' WHEN '1' THEN 'Mon' WHEN '2' THEN 'Tue' WHEN '3' THEN 'Wed' WHEN '4' THEN 'Thu' WHEN '5' THEN 'Fri' ELSE 'Sat' END,
+  strftime('%Y-%m', x), CAST(strftime('%Y', x) AS INTEGER)
+FROM d WHERE strftime('%m', x) BETWEEN '06' AND '08';
+INSERT INTO dim_route VALUES
+  (1, 'Piraeus', 'Naxos', 'Cyclades', 'Blue Star'), (2, 'Piraeus', 'Naxos', 'Cyclades', 'SeaJets'),
+  (3, 'Piraeus', 'Paros', 'Cyclades', 'Blue Star'), (4, 'Piraeus', 'Santorini', 'Cyclades', 'Blue Star'),
+  (5, 'Rafina', 'Mykonos', 'Cyclades', 'SeaJets'), (6, 'Lavrio', 'Kea', 'Cyclades', 'Kea Lines'),
+  (7, 'Piraeus', 'Crete', 'Crete', 'ANEK'), (8, 'Piraeus', 'Crete', 'Crete', 'Minoan'),
+  (9, 'Piraeus', 'Aegina', 'Saronic', 'Saronic Ferries'), (10, 'Piraeus', 'Hydra', 'Saronic', 'SeaJets');
+INSERT INTO dim_channel VALUES (1, 'web'), (2, 'phone'), (3, 'agency');
+WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 6000),
+  k AS (SELECT i, i * 7919 % 184 AS day_no, 1 + i * 31 % 101 % 10 AS route_id, 1 + (i * 17 % 23 > 14) + (i * 17 % 23 > 18) AS channel_id, 1 + i * 13 % 17 % 4 AS seats FROM n),
+  days AS (SELECT day_id, ROW_NUMBER() OVER (ORDER BY day_id) - 1 AS day_no FROM dim_day)
+INSERT INTO fact_bookings
+SELECT day_id, route_id, channel_id, seats, seats * (CASE route_id WHEN 1 THEN 39 WHEN 2 THEN 72 WHEN 3 THEN 36 WHEN 4 THEN 49 WHEN 5 THEN 68 WHEN 6 THEN 13 WHEN 7 THEN 40 WHEN 8 THEN 41 WHEN 9 THEN 12 ELSE 35 END + (day_id > 20270000) * 2)
+FROM k JOIN days USING (day_no);`,
+    test: "DELETE FROM fact_bookings WHERE rowid % 5 = 0; UPDATE dim_route SET company = 'ANEK' WHERE route_id = 8; INSERT INTO fact_bookings VALUES (20270701, 9, 3, 40, 200), (20260815, 6, 2, 7, 95), (20270703, 7, 2, 30, 990);",
+  },
   empty: { sql: '', test: '' },
   /* Level 2: all bookings in one table that repeats itself, before it is split */
   sales: {

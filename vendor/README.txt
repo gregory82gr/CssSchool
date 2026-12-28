@@ -7,3 +7,6 @@ Loaded only on pages with the live 3D packet model (Level 5).
 
 vendor/sql-wasm.js, vendor/sql-wasm.wasm: sql.js 1.17.0 (npm sql.js, dist/), SQLite 3.54.1 compiled to WebAssembly, MIT, see SQLJS-LICENSE.txt; SQLite itself is in the public domain.
 Loaded by databases/worker.js, only when a page with SQL runs a query.
+
+vendor/mingo.min.js: mingo 7.2.8 (npm mingo, dist/), the query language of MongoDB in JavaScript, MIT, see MINGO-LICENSE.txt. It is not MongoDB itself.
+Loaded by databases/mongo-worker.js, only when a page runs a query on documents.

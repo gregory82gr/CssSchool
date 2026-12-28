@@ -93,3 +93,10 @@ textarea.sq-edit.er-edit, .ex textarea.sq-edit.er-edit { min-height: 12rem; max-
 .tx-log { width: 100%; margin: 0; } .tx-log td:last-child code { white-space: nowrap; } .fdl .table-scroll + .fd-part, .tx-show .table-scroll + .fd-part { margin-top: 0.9rem; } .tx-log :is(th, td) { vertical-align: top; } .tx-log tr.tx-wait td { color: var(--warn); } .tx-log tr.tx-bad td { color: var(--warn); font-weight: 600; } .tx-log tr.tx-skip { opacity: 0.65; }
 .tx-levels { margin: 0; padding: 0.7rem 1rem; border-top: 1px solid var(--line); } .tx-res { margin: 0.8rem 0 0; } .tx-cyc { color: var(--warn); font-weight: 600; } .tx-done { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .tx-show { padding: 0 1rem; border-top: 1px solid var(--line); }
+
+/* Many computers and many rows (databases/big.js) */
+.qu { display: flex; flex-wrap: wrap; gap: 0.5rem; } .qu span { display: grid; justify-items: center; min-width: 4.6rem; padding: 0.5rem 0.4rem; border: 2px solid var(--line); border-radius: 10px; font-weight: 700; } .qu small { font-weight: 400; font-size: 0.8rem; }
+.qu .qu-w { background: var(--accent-soft); } .qu .qu-r { border-color: var(--accent); }
+.co-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; } .co-line > b { min-width: 3.5rem; font-family: var(--mono); font-size: 0.9rem; } .co-line small { color: var(--muted); }
+.co-line span { padding: 0.15rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; font-size: 0.85rem; } .co-line .co-run { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.in-body .table-scroll + p { margin-top: 0.8rem; }

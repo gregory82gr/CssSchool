@@ -708,4 +708,25 @@ window.SOURCES = {
     ['SQLite: Atomic commit', 'https://www.sqlite.org/atomiccommit.html'],
     ['SQLite: Write-ahead logging', 'https://www.sqlite.org/wal.html'],
   ],
+  db21: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['Gilbert, Lynch: Brewer’s conjecture and the feasibility of consistent, available, partition-tolerant web services (2002)', 'https://doi.org/10.1145/564585.564601'],
+    ['Abadi: Consistency tradeoffs in modern distributed database system design, PACELC (2012)', 'https://cs.umd.edu/~abadi/papers/abadi-pacelc.pdf'],
+    ['Ongaro, Ousterhout: In search of an understandable consensus algorithm, Raft (2014)', 'https://www.cs.princeton.edu/courses/archive/spring22/cos418/papers/raft.pdf'],
+    ['Fischer, Lynch, Paterson: Impossibility of distributed consensus with one faulty process (1985)', 'https://doi.org/10.1145/3149.214121'],
+  ],
+  db22: [
+    ['MongoDB: Documents', 'https://www.mongodb.com/docs/manual/core/document/'],
+    ['MongoDB: Default read and write concerns', 'https://www.mongodb.com/docs/manual/reference/mongodb-defaults/'],
+    ['MongoDB: Data modeling', 'https://www.mongodb.com/docs/manual/data-modeling/'],
+    ['mingo, the library of this page', 'https://github.com/kofrasa/mingo'],
+    ['SQLite: JSON functions', 'https://www.sqlite.org/json1.html'],
+  ],
+  db23: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['DuckDB: Grouping sets, ROLLUP and CUBE', 'https://duckdb.org/docs/current/sql/query_syntax/grouping_sets.html'],
+    ['Abadi, Boncz, Harizopoulos and others: The design and implementation of modern column-oriented database systems (2013)', 'https://doi.org/10.1561/1900000024'],
+    ['Harinarayan, Rajaraman, Ullman: Implementing data cubes efficiently (1996)', 'https://doi.org/10.1145/233269.233333'],
+    ['Boncz, Zukowski, Nes: MonetDB/X100, hyper-pipelining query execution (2005)', 'https://www.cidrdb.org/cidr2005/papers/P19.pdf'],
+  ],
 };

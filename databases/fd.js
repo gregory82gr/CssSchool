@@ -334,8 +334,10 @@ function mountFdExercise(el, b) {
   const report = $('.report', el), slot = $('.solved-slot', el);
   const paintSolved = () => { slot.innerHTML = state.ex && state.ex[b.id] ? '<span class="pill good">✓ Solved</span>' : ''; };
   paintSolved();
-  const check = () => {
-    const res = (b.check || checkFd)(b, ed.get()), allOk = res.every((r) => r.ok);
+  const check = async () => {
+    let res = (b.check || checkFd)(b, ed.get());
+    if (res instanceof Promise) { report.innerHTML = '<p>Checking…</p>'; res = await res; }
+    const allOk = res.every((r) => r.ok);
     report.innerHTML = `<p class="results-summary ${allOk ? 'ok' : 'bad'}">${allOk ? '🎉 Well done! Everything is right.' : `${res.filter((r) => r.ok).length} of ${res.length} checks pass. Fix the ones marked ✗ and check again.`}</p>
       <ul class="results">${res.map((r) => `<li><span class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓' : '✗'}</span><span>${r.msg}</span></li>`).join('')}</ul>${b.show ? b.show(ed.get()) : ''}`;
     if (allOk) { state.ex = state.ex || {}; state.ex[b.id] = Date.now(); save(); paintSolved(); }
