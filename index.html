@@ -322,17 +322,21 @@ pre.code {
 .page:has(> .home-hero) > p { max-width: 46rem; }
 .home-hero { display: grid; gap: 1.5rem; }
 .home-hero > * { min-width: 0; }
-@media (min-width: 960px) { .home-hero { grid-template-columns: 1fr 1fr; align-items: center; gap: 2rem; } }
+@media (min-width: 960px) { .home-hero { grid-template-columns: 1fr 1fr; align-items: start; gap: 2rem; } }
 .try { border: 1px solid var(--m3-outline-variant); border-radius: 16px; overflow: hidden; background: var(--panel); box-shadow: var(--elev-2); }
-.try-view { display: block; width: 100%; height: 12.5rem; border: 0; background: #9fd3f5; }
+.try-view { display: block; width: 100%; height: 14rem; border: 0; background: #9fd3f5; }
+.try-head { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.8rem 0; }
+.try-head .pg-tab { padding-inline: 0.8rem; }
+.try-btns { display: contents; }
 .try-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.6rem 0.8rem; font-size: 0.9rem; }
 .try-chips .small-btn { padding-inline: 0.7rem; }
 .try-reset { margin-left: auto; }
 .try-code { position: relative; background: var(--code-bg); border-block: 1px solid var(--line); }
 .try-code :is(pre, textarea) {
   box-sizing: border-box; width: 100%; margin: 0; padding: 0.7rem 1rem; border: 0; border-radius: 0; background: transparent;
-  font: 16px/1.5 var(--mono); letter-spacing: normal; tab-size: 2; white-space: pre; overflow: auto; resize: none;
+  font: 16px/24px var(--mono); letter-spacing: normal; tab-size: 2; white-space: pre; overflow: auto; resize: none;
 }
+@media (min-width: 960px) and (hover: hover) { .try-code :is(pre, textarea) { font-size: 14px; } }
 .try-code pre { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--text); }
 .try-code textarea { position: relative; display: block; color: transparent; caret-color: var(--text); }
 .try-code textarea::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); color: transparent; }
@@ -21543,15 +21547,15 @@ function renderOverview() {
       <button type="button" class="btn ghost" data-jump="#know-basics">I know the basics</button>
     </div>
     </div>
-    <div class="try" role="group" aria-label="Try it: change the CSS and see the result">
-      <iframe class="try-view" sandbox="allow-same-origin" title="Result: a ferry ticket" tabindex="-1"></iframe>
-      <div class="try-chips"><span>Change the</span>
-        <button type="button" class="small-btn" data-prop="background" aria-label="Change the colour">colour</button>
-        <button type="button" class="small-btn" data-prop="border-radius" aria-label="Change the corners">corners</button>
-        <button type="button" class="small-btn" data-prop="rotate" aria-label="Change the angle">angle</button>
-        <button type="button" class="small-btn try-reset" aria-label="Reset the code">↺</button></div>
-      <div class="try-code"><pre aria-hidden="true" tabindex="-1"></pre><textarea rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="CSS code of the ticket"></textarea></div>
-      <p class="try-note" role="status">This is real CSS. Press a button, or type your own values.</p>
+    <div class="try" role="group" aria-label="Try it: change the code of a ferry ticket and see the result">
+      <iframe class="try-view" sandbox="allow-same-origin allow-scripts" title="Result: a ferry ticket with a button"></iframe>
+      <div class="try-head">
+        <div class="pg-tabs" role="tablist" aria-label="Code of the ticket">${Object.keys(TRY).map((l, i) => `<button type="button" class="pg-tab" role="tab" id="try-${l}" data-lang="${l}" aria-controls="try-code" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${TRY[l].name}</button>`).join('')}</div>
+        <button type="button" class="small-btn try-reset" aria-label="Reset the code">↺</button>
+      </div>
+      <div class="try-chips"><span>Change the</span><span class="try-btns"></span></div>
+      <div class="try-code" id="try-code" role="tabpanel" aria-labelledby="try-html"><pre aria-hidden="true" tabindex="-1"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+      <p class="try-note" role="status"></p>
     </div>
   </section>
 
@@ -21624,45 +21628,108 @@ function renderOverview() {
   <footer class="site">Web School · Created by Agathangelidis Grigorios · © 2026</footer>`;
 }
 
-/* The live example in the first screen of the home page: a ferry ticket and the CSS that draws it.
-   Only the <style> of the preview changes, so every change moves smoothly. */
-const TRY_CSS = '.ticket {\n  background: #0b3954;\n  color: white;\n  border-radius: 8px;\n  rotate: 0deg;\n}';
-const TRY_VALUES = { background: ['#b5402a', '#0f766e', '#6d3fc4', '#0b3954'], 'border-radius': ['32px', '32px 0', '0', '8px'], rotate: ['-4deg', '5deg', '0deg'] };
-const TRY_PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>
-  body { margin: 0; height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; background: #9fd3f5 url("images/sea.svg") center / cover; }
+/* The live example in the first screen of the home page: a ferry ticket in HTML, CSS and JavaScript.
+   Each button finds one value in the code (the second group of `find`) and moves it to the next of `values`. */
+const TRY = {
+  html: { name: 'HTML', says: 'HTML says what is on the ticket. Use the buttons, or type your own words.',
+    code: '<div class="ticket">\n  <p>⛴ Kaiki ferry ticket</p>\n  <h2>Piraeus → Naxos</h2>\n  <p>07:25 <b>€39</b></p>\n  <button>Try your luck</button>\n</div>',
+    chips: [
+      { name: 'island', find: /(→ )([^<\n]*)/, values: ['Santorini', 'Crete', 'the Moon 🌙', 'Naxos'] },
+      { name: 'time', find: /(<p>)(\d\d:\d\d)/, values: ['17:30', '23:59', '07:25'] },
+      { name: 'button', find: /(<button>)([^<\n]*)/, values: ['Spin me!', 'Press if you dare', 'Try your luck'] },
+    ] },
+  css: { name: 'CSS', says: 'CSS says how the ticket looks. Use the buttons, or type your own values.',
+    code: '.ticket {\n  background: #0b3954;\n  color: white;\n  border-radius: 8px;\n  rotate: 0deg;\n}',
+    chips: [
+      { name: 'colour', prop: 'background', values: ['#b5402a', '#0f766e', '#6d3fc4', '#0b3954'] },
+      { name: 'corners', prop: 'border-radius', values: ['32px', '32px 0', '0', '8px'] },
+      { name: 'angle', prop: 'rotate', values: ['-4deg', '5deg', '0deg'] },
+    ].map((c) => ({ ...c, find: new RegExp('((?:^|[\\s;{])' + c.prop + '\\s*:\\s*)([^;}\\n]*)') })) },
+  js: { name: 'JavaScript', says: 'JavaScript says what the ticket does. Press its button: under €10 you win!',
+    code: "const ticket = document.querySelector('.ticket');\nconst price = document.querySelector('b');\nconst button = document.querySelector('button');\nconst spin = '360deg';\nbutton.addEventListener('click', () => {\n  const euros = Math.floor(Math.random() * 40);\n  price.textContent = '€' + euros;\n  ticket.animate({ rotate: ['0deg', spin] }, 600);\n  button.textContent = euros < 10\n    ? 'You win! 🎉' : 'Try again';\n});",
+    chips: [
+      { name: 'luck', find: /(euros < )(\d+)/, values: ['20', '35', '1', '10'] },
+      { name: 'top price', find: /(Math\.random\(\) \* )(\d+)/, values: ['100', '1000', '40'] },
+      { name: 'spin', find: /(spin = ')([^']*)/, values: ['1080deg', '-360deg', '20deg', '360deg'] },
+    ] },
+};
+const TRY_BASE = `<style>
+  body { margin: 0; height: 100vh; display: grid; place-items: center; background: #9fd3f5 url("images/sea.svg") center / cover; }
   .ticket { box-sizing: border-box; width: min(17rem, 84vw); padding: 0.9rem 1.2rem; box-shadow: 0 10px 28px rgb(0 0 0 / 0.35); }
-  p { margin: 0; } .route { font-size: 1.3rem; font-weight: 700; } .row { display: flex; justify-content: space-between; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 2px dashed; }
+  p, h2 { margin: 0; } h2 { font-size: 1.3rem; line-height: 1.4; } .ticket b { float: right; }
+  h2 + p { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 2px dashed; }
+  button { display: block; width: 100%; min-height: 44px; margin-top: 0.6rem; border: 0; border-radius: 99px; background: #ffd54a; color: #1b1b21; font: 700 1rem system-ui, sans-serif; cursor: pointer; }
+  button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
   @media (prefers-reduced-motion: no-preference) { .ticket { transition: all 0.45s cubic-bezier(0.3, 1.5, 0.6, 1); } }
-</style><style id="learner"></style></head><body><div class="ticket"><p>⛴ Kaiki ferry ticket</p><p class="route">Piraeus → Naxos</p><p class="row"><span>07:25</span><b>€39</b></p></div></body></html>`;
+</style><script>if (matchMedia('(prefers-reduced-motion: reduce)').matches) Element.prototype.animate = () => {};<\/script>`;
 function mountHome(page) {
   const box = $('.try', page), frame = $('iframe', box), ta = $('textarea', box), pre = $('pre', box), note = $('.try-note', box);
-  const paint = () => {
-    pre.innerHTML = highlightCSS(ta.value) + '\n';
-    const style = frame.contentDocument && frame.contentDocument.getElementById('learner');
-    if (style) style.textContent = ta.value;
-  };
-  const changed = () => { paint(); note.textContent = 'You changed real CSS. Most chapters have a playground like this one.'; };
+  const tabs = [...box.querySelectorAll('.pg-tab')];
+  const first = () => Object.fromEntries(Object.entries(TRY).map(([l, t]) => [l, t.code]));
+  let code = first(), lang = 'html', timer;
+  const color = () => { pre.innerHTML = hl(ta.value, lang) + '\n'; };
   const sync = () => { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; };
-  frame.addEventListener('load', paint);
-  frame.srcdoc = TRY_PAGE;
-  ta.value = TRY_CSS;
-  ta.addEventListener('input', () => { changed(); sync(); });
-  ta.addEventListener('scroll', sync);
-  box.querySelectorAll('[data-prop]').forEach((b) => b.addEventListener('click', () => {
-    const prop = b.dataset.prop, values = TRY_VALUES[prop];
-    const line = new RegExp('(^|[\\s;{])(' + prop + '\\s*:\\s*)([^;}\\n]*)');
-    const now = ta.value.match(line);
-    const value = values[(values.indexOf(now ? now[3].trim() : '') + 1) % values.length];
-    if (now) ta.value = ta.value.replace(line, (m, a, p) => a + p + value);
-    else if (/\.ticket\s*\{[^}]*\}/.test(ta.value)) ta.value = ta.value.replace(/(\.ticket\s*\{[^}]*?);?\s*\}/, (m, a) => `${a}${/\{\s*$/.test(a) ? '' : ';'}\n  ${prop}: ${value};\n}`);
-    else ta.value = TRY_CSS.replace(line, (m, a, p) => a + p + value);
-    changed();
+  /* New HTML or JavaScript starts the page again. For CSS only the <style> changes, so the ticket moves smoothly. */
+  const run = () => { clearTimeout(timer); frame.srcdoc = buildDoc(TRY_BASE + '<style id="learner"></style>' + code.html, '', false, code.js); };
+  const style = () => { const el = frame.contentDocument && frame.contentDocument.getElementById('learner'); if (el) el.textContent = code.css; };
+  const changed = (wait) => {
+    code[lang] = ta.value;
+    color(); sync();
+    note.textContent = `You changed real ${TRY[lang].name}. ${lang === 'js' ? 'Now press the button on the ticket.' : 'Most chapters have a playground like this one.'}`;
+    if (lang === 'css') style(); else { clearTimeout(timer); timer = setTimeout(run, wait); }
+  };
+  const fill = () => { ta.value = code[lang]; ta.rows = Math.max(7, TRY[lang].code.split('\n').length); color(); };
+  const select = (l) => {
+    lang = l;
+    tabs.forEach((t) => { const on = t.dataset.lang === l; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    $('.try-code', box).setAttribute('aria-labelledby', 'try-' + l);
+    ta.setAttribute('aria-label', `${TRY[l].name} code of the ticket`);
+    $('.try-btns', box).innerHTML = TRY[l].chips.map((c, i) => `<button type="button" class="small-btn" data-chip="${i}" aria-label="Change the ${c.name}">${c.name}</button>`).join('');
+    note.textContent = TRY[l].says;
+    fill();
+    ta.scrollTop = ta.scrollLeft = 0; sync();
+  };
+  const press = (c) => {
+    const now = ta.value.match(c.find);
+    const value = c.values[(c.values.indexOf(now ? now[2].trim() : '') + 1) % c.values.length];
+    const put = (src) => src.replace(c.find, (m, a) => a + value);
+    if (now) ta.value = put(ta.value);
+    else if (c.prop && /\.ticket\s*\{[^}]*\}/.test(ta.value)) ta.value = ta.value.replace(/(\.ticket\s*\{[^}]*?);?\s*\}/, (m, a) => `${a}${/\{\s*$/.test(a) ? '' : ';'}\n  ${c.prop}: ${value};\n}`);
+    else ta.value = put(TRY[lang].code);   // the line is gone: start again from the first version
     /* show which line the button changed */
-    const n = ta.value.slice(0, ta.value.search(line) + 1).split('\n').length - 1;
+    const at = ta.value.match(c.find), n = ta.value.slice(0, at.index + at[1].length).split('\n').length - 1;
+    const line = parseFloat(getComputedStyle(ta).lineHeight);
+    if ((n + 2) * line > ta.scrollTop + ta.clientHeight || n * line < ta.scrollTop) ta.scrollTop = n * line;
+    const col = (at.index + at[0].length - ta.value.lastIndexOf('\n', at.index + at[1].length - 1) + 3) * parseFloat(getComputedStyle(ta).fontSize) * 0.6;
+    ta.scrollLeft = Math.max(0, col - ta.clientWidth);
+    changed(0);
     pre.insertAdjacentHTML('beforeend', `<span class="try-mark" style="--n:${n}"></span>`);
-  }));
-  $('.try-reset', box).addEventListener('click', () => { ta.value = TRY_CSS; paint(); note.textContent = 'Back to the first version.'; });
-  paint();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t.dataset.lang));
+    t.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = tabs[(to + tabs.length) % tabs.length];
+      select(next.dataset.lang); next.focus();
+    });
+  });
+  $('.try-btns', box).addEventListener('click', (e) => { const b = e.target.closest('[data-chip]'); if (b) press(TRY[lang].chips[b.dataset.chip]); });
+  ta.addEventListener('input', () => changed(400));
+  ta.addEventListener('scroll', sync);
+  $('.try-reset', box).addEventListener('click', () => { code = first(); fill(); run(); note.textContent = 'Back to the first version.'; });
+  /* Errors and console messages of the learner's JavaScript */
+  const heard = (e) => {
+    if (e.source !== frame.contentWindow || !e.data || !e.data.cssSchoolConsole) return;
+    const { kind, text, line } = e.data.item;
+    note.textContent = kind === 'error' ? `✗ ${text}${line ? ` (line ${line})` : ''}. ${explainError(text)}` : `Console: ${text}`;
+  };
+  addEventListener('message', heard);
+  CLEANUP.push(() => { removeEventListener('message', heard); clearTimeout(timer); });
+  frame.addEventListener('load', style);
+  select(lang);
+  run();
 }
 
 function renderBlock(b) {
