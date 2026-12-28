@@ -89,7 +89,7 @@ Object.assign(window.DB_CHAPTERS, {
         solution: "WITH totals AS (\n  SELECT c.name, COUNT(*) AS bookings\n  FROM customers AS c\n  JOIN bookings AS b ON b.customer_id = c.id\n  GROUP BY c.id\n)\nSELECT name, bookings\nFROM totals\nWHERE bookings = (SELECT MAX(bookings) FROM totals);",
         names: true,
         hint: 'Count first, and give the result a name: <code>WITH totals AS (SELECT …) SELECT name, bookings FROM totals WHERE bookings = (SELECT MAX(bookings) FROM totals)</code>.',
-        explain: '<code>WITH</code> gives a name to a query, so that you can use its result like a table, here even twice. <code>LIMIT 1</code> is right for “one of the best”, and wrong for “the best”, if there can be a tie. Chapter 124 shows a third way, <code>RANK</code>.' },
+        explain: '<code>WITH</code> gives a name to a query, so that you can use its result like a table, here even twice. <code>LIMIT 1</code> is right for “one of the best”, and wrong for “the best”, if there can be a tie. <a href="#db07">Chapter 124</a> shows a third way, <code>RANK</code>.' },
       { type: 'local', id: 'sql11-e3', kind: 'practice', title: 'Fences around a query', folder: '117-safe-query',
         task: '<p>Write <code>makePublicCopy</code> in <b>public-copy.js</b>, a second database without any customers, and <code>runQuery</code> in <b>query-process.js</b>, which reads only, allows only <code>SELECT</code> and stops after some rows. The time limit is ready in <code>safe-query.js</code>.</p>',
         example: "$ node --test\n✔ 1 · the copy has the ferries with names instead of numbers\n✔ 1 · there are no customers in the copy\n…\n✔ 3 · a query that never ends is stopped",

@@ -277,7 +277,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['3. Read them together', 'SELECT c.name, b.day, r.to_island, b.seats * r.price AS total\nFROM bookings AS b\nJOIN customers AS c ON c.id = b.customer_id\nJOIN routes AS r ON r.id = b.route_id;'],
         ['Delete a customer', "DELETE FROM customers\nWHERE email = 'ioanna@example.com';"],
       ] },
-      { type: 'p', html: 'In the second example, a small query in brackets finds the number of the customer, so you do not have to look it up. Such a query inside another one is a <b>subquery</b>. Chapter 124 has more of them.' },
+      { type: 'p', html: 'In the second example, a small query in brackets finds the number of the customer, so you do not have to look it up. Such a query inside another one is a <b>subquery</b>. <a href="#db07">Chapter 124</a> has more of them.' },
       { type: 'tip', title: 'Should everything be split?', html: 'No. Ask: is this the same fact, or only the same value? If the price of a ferry changes next year, what Eleni paid last summer must not change with it. So a real shop also writes the price that was paid into the booking. It looks like a repetition, but it is a different fact: the price today, and the price then.' },
 
       { type: 'h', text: 'Exercises' },

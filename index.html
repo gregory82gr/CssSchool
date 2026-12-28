@@ -1317,6 +1317,7 @@ h2, h3 { font-weight: 600; }
 <script src="guided/level-7.js"></script>
 <script src="databases/engine.js"></script>
 <script src="databases/er.js"></script>
+<script src="databases/ra.js"></script>
 <script src="databases/level-1.js"></script>
 <script src="databases/level-2.js"></script>
 <script src="databases/level-3.js"></script>
@@ -1539,9 +1540,9 @@ const COURSE = [
       { id: 'db02', n: 119, title: 'The ER model I', min: 60, ready: true },
       { id: 'db03', n: 120, title: 'The ER model II', min: 60, ready: true },
       { id: 'db04', n: 121, title: 'The relational model', min: 70, ready: true },
-      { id: 'db05', n: 122, title: 'Relational algebra', min: 70, ready: false },
-      { id: 'db06', n: 123, title: 'SQL in depth I', min: 65, ready: false },
-      { id: 'db07', n: 124, title: 'SQL in depth II', min: 65, ready: false },
+      { id: 'db05', n: 122, title: 'Relational algebra', min: 70, ready: true },
+      { id: 'db06', n: 123, title: 'SQL in depth I', min: 65, ready: true },
+      { id: 'db07', n: 124, title: 'SQL in depth II', min: 65, ready: true },
       { id: 'db08', n: 125, title: 'Functional dependencies', min: 70, ready: false },
       { id: 'db09', n: 126, title: 'Normal forms I', min: 65, ready: false },
       { id: 'db10', n: 127, title: 'Normal forms II', min: 70, ready: false },
@@ -21882,6 +21883,7 @@ function renderBlock(b) {
     case 'costlab': return `<section class="cw cl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'defencelab': return `<section class="cw dl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'gitsim': return `<section class="cw gl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'ralab': return `<section class="cw ral" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'erlab': return `<section class="cw erl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'sqllab': return `<section class="cw sq" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'selfcheck': return `<section class="cw sc" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
@@ -24970,7 +24972,7 @@ new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
 
 /* Buttons at the top of a chapter that jump to its interactive parts */
 const JUMPS = [['motion', '▶ See it move', '.mv'], ['buildalong', '🧱 Build along', '.ba'], ['playground', '🧪 Playground', '.pg'], ['warmup', '👆 Warm-up', '.wu'],
-  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['quiz', '✅ Quiz', '.quiz']];
+  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['ralab', '🧮 Calculate', '.ral'], ['quiz', '✅ Quiz', '.quiz']];
 function renderJumps(blocks) {
   const has = JUMPS.filter(([type]) => blocks.some((b) => b.type === type));
   return has.length < 2 ? '' : `<nav class="jump" aria-label="In this chapter">${has.map(([, label, sel]) => `<button type="button" class="small-btn" data-jump="${sel}">${label}</button>`).join('')}</nav>`;
@@ -25174,9 +25176,10 @@ function mountAll(root) {
     const b = RT[+el.dataset.rt];
     if (b.type === 'playground') mountPlayground(el, b);
     else if (b.type === 'buildalong') mountBuildAlong(el, b);
-    else if (b.type === 'exercise') (b.lang === 'sql' ? mountSqlExercise : b.lang === 'er' ? mountErExercise : mountExercise)(el, b);
+    else if (b.type === 'exercise') (b.lang === 'sql' ? mountSqlExercise : b.lang === 'er' ? mountErExercise : b.lang === 'ra' ? mountRaExercise : mountExercise)(el, b);
     else if (b.type === 'sqllab') mountSqlLab(el, b);
     else if (b.type === 'erlab') mountErLab(el, b);
+    else if (b.type === 'ralab') mountRaLab(el, b);
     else if (b.type === 'local') mountLocal(el, b);
     else if (b.type === 'quiz') mountQuiz(el, b);
     else if (b.type === 'motion') mountMotion(el, b);
@@ -25665,6 +25668,16 @@ const GLOSSARY = [
   ['superkey', 'A set of columns that never has the same values in two rows.', 'db04'],
   ['candidate key', 'A superkey from which no column can be left out. One of them becomes the primary key.', 'db04'],
   ['referential integrity', 'Every foreign key points to a row that exists, or is NULL.', 'db04'],
+  ['relational algebra', 'A few operators that take relations and give a relation. A database turns every query into such an expression.', 'db05'],
+  ['selection and projection', 'σ keeps some rows (WHERE), π keeps some columns and removes duplicates (SELECT DISTINCT).', 'db05'],
+  ['natural join', 'A join over all columns with the same name. Dangerous in SQL, because a new column can change it.', 'db05'],
+  ['division (databases)', 'The operator for “for all”: who appears together with every row of another relation?', 'db05'],
+  ['three-valued logic', 'The logic of SQL: true, false and unknown. Comparisons with NULL are unknown, and WHERE keeps only true.', 'db06'],
+  ['correlated subquery', 'A query inside another one that uses a column of the row outside.', 'db06'],
+  ['EXISTS', 'True if a subquery has at least one row. NOT EXISTS is the safe way to say “without”.', 'db06'],
+  ['recursive query', 'WITH RECURSIVE: a start and a step that is repeated until it finds nothing new. For trees and networks.', 'db07'],
+  ['window function', 'A calculation over neighbouring rows that keeps every row: ranks, running totals, the row before.', 'db07'],
+  ['trigger', 'SQL that the database runs by itself before or after a change. For rules that no constraint can express.', 'db07'],
   ['staging area', 'The changes that will go into the next commit, chosen with git add.', 'git01'],
   ['branch (Git)', 'A named line of commits, so you can work on something without touching main.', 'sh02'],
   ['merge', 'Bring the commits of one branch into another. Both changed the same lines? That is a merge conflict.', 'sh02'],
