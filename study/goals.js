@@ -672,23 +672,37 @@ window.GOALS = {
   db04: { needs: ['db03'], can: [
     'Explain what a relation is, and where SQL differs from it',
     'Tell superkeys, candidate keys, primary keys and foreign keys apart',
+    'Choose what happens to other rows when a row is deleted',
+  ] },
+  db24: { needs: ['db04'], can: [
     'Translate every part of an ER diagram into tables',
+    'Read an ER diagram out of existing tables',
     'List what the diagram says and the tables do not check',
   ] },
-  db05: { needs: ['db04'], can: [
+  db05: { needs: ['db24'], can: [
     'Write queries with selection, projection, join, set operations and division',
     'Draw a query as a tree of operators',
     'Turn SQL into relational algebra, and back',
   ] },
-  db06: { needs: ['db05'], can: [
+  db06: { needs: ['db05', 'sql05'], can: [
     'Predict the result of conditions with `NULL`',
-    'Write subqueries, also correlated ones, with `EXISTS`, `IN` and comparisons',
+    'Say in which order the parts of a query take effect',
+    'Decide whether a condition belongs into `ON` or into `WHERE`',
+  ] },
+  db25: { needs: ['db06'], can: [
+    'Write subqueries, also correlated ones',
+    'Ask for “without” with `NOT EXISTS`, and explain why `NOT IN` can fail',
     'Express “for all” in SQL',
   ] },
-  db07: { needs: ['db06'], can: [
+  db07: { needs: ['db25'], can: [
     'Walk through a tree of rows with a recursive `WITH`',
     'Calculate ranks and running totals with window functions',
-    'Use a trigger for a rule that no constraint can express',
+    'Filter by a rank, although `WHERE` comes too early',
+  ] },
+  db26: { needs: ['db07'], can: [
+    'Create a view, and say when the database can write through it',
+    'Compare a view with a materialised view',
+    'Write a trigger for a rule that no constraint can express',
   ] },
   db08: { needs: ['db04'], can: [
     'Read functional dependencies from the rules of a client',
@@ -710,12 +724,17 @@ window.GOALS = {
     'Decide when it is right to repeat data on purpose',
     'Explain what a denormalised table costs at every change',
   ] },
-  db12: { needs: ['db11', 'db07'], can: [
+  db12: { needs: ['db11', 'db26', 'db24'], can: [
     'Lead a design from the requirements to finished tables',
     'Choose constraints and indexes for real questions',
-    'Give users exactly the rights that they need',
+    'Write a plan of who may read and change what',
   ] },
-  p9: { needs: ['db12'], can: [
+  db27: { needs: ['db12', 'sql06'], can: [
+    'Give roles exactly the rights that they need, with `GRANT` and `REVOKE`',
+    'Hide columns and rows from a role',
+    'Explain what a stolen password or an SQL injection can still do',
+  ] },
+  p9: { needs: ['db27'], can: [
     'Design a database for a client from a description in words',
     'Justify every table with dependencies and normal forms',
     'Deliver a schema that passes the tests of the client',
@@ -762,16 +781,21 @@ window.GOALS = {
     'Explain how shadow paging works, and why most databases prefer a log',
   ] },
   db21: { needs: ['db20', 'db19'], can: [
-    'Divide a table over several computers, and say what it costs',
+    'Compare copies that are updated at once with copies that are updated later',
+    'Divide a table over several computers, and say which questions become expensive',
+    'Explain why consistent hashing moves so few rows',
+  ] },
+  db28: { needs: ['db21'], can: [
     'Follow a two-phase commit, also when something fails',
+    'Calculate with quorums and majorities',
     'Explain what the CAP theorem says, and what it does not',
   ] },
-  db22: { needs: ['db21'], can: [
+  db22: { needs: ['db28'], can: [
     'Describe four families of NoSQL databases, and a good use for each',
     'Model data as documents, and query them in the way of MongoDB',
     'Decide between embedding and referencing',
   ] },
-  db23: { needs: ['db16'], can: [
+  db23: { needs: ['db16', 'db26'], can: [
     'Tell the work of a shop from the work of an analyst (OLTP and OLAP)',
     'Design a star schema with a fact table and dimensions',
     'Explain why analysts store data by column',

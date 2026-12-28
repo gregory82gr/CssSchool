@@ -36,6 +36,13 @@ const problems = [];
       list.forEach(([title, url]) => { if (!title || !/^https:\/\/[^\s]+$/.test(url)) out.push(`${it.id}: a source is not complete: ${title} ${url}`); });
       if (new Set(list.map((x) => x[1])).size !== list.length) out.push(`${it.id}: the same source twice`);
     }
+    // “chapter 94” in a link is the number of the chapter that the link opens
+    for (const [id, ch] of Object.entries(CHAPTERS)) {
+      for (const m of JSON.stringify(ch).matchAll(/<a href=\\?"#(\w+)\\?">(?:chapters? )?(\d+)/gi)) {
+        const to = ITEMS.find((i) => i.id === m[1]);
+        if (to && !to.project && to.n !== +m[2]) out.push(`${id}: a link says chapter ${m[2]}, and opens chapter ${to.n}`);
+      }
+    }
     ITEMS.forEach((it, k) => {
       const g = GOALS[it.id];
       if (!g) { out.push(`${it.id}: no learning goals`); return; }

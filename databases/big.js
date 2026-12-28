@@ -1,5 +1,5 @@
 /* Many computers and many rows, to touch: keys over several nodes, quorums, two-phase commit, and a table
-   stored by row or by column. Small models in JavaScript, used by chapters 138 and 140 of Level 7.
+   stored by row or by column. Small models in JavaScript, used by chapters 142, 143 and 145 of Level 7.
 
    Blocks for the chapters (all: { type, title }):
      partlab     keys over nodes: by the remainder, on a ring, by ranges; what moves when a node is added

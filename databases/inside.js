@@ -1,5 +1,5 @@
 /* The inside of a database, to touch: a page, a buffer pool, a B+ tree, and what a join or a sort costs.
-   Everything here is a model in JavaScript, small enough to see. Used by chapters 130 to 133 of Level 7.
+   Everything here is a model in JavaScript, small enough to see. Used by chapters 134 to 137 of Level 7.
 
    Blocks for the chapters:
      { type: 'slotlab', title }                                       a slotted page of 128 bytes

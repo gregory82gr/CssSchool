@@ -1,10 +1,10 @@
 /* Functional dependencies and normal forms that are really calculated: closures, keys, minimal covers,
-   normal forms, decompositions. Used by chapters 125 to 129 of Level 7.
+   normal forms, decompositions. Used by chapters 128 to 132 of Level 7.
 
    The text:
      bookings(id, day, customer, email)     the relation with its attributes
      id -> day, customer                    a functional dependency. With names of one letter, AB -> C is fine, too
-     customer ->> hobby                     a multivalued dependency (chapter 128)
+     customer ->> hobby                     a multivalued dependency (chapter 131)
      b1(id, day, customer)                  every further relation is a part of a decomposition
      -- a comment
 
