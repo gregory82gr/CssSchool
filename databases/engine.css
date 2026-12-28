@@ -87,3 +87,9 @@ textarea.sq-edit.er-edit, .ex textarea.sq-edit.er-edit { min-height: 12rem; max-
 .in-says { min-height: 3rem; }
 .io-t { width: 100%; margin: 0; } .io-t th[scope="row"] { text-align: left; font-weight: 600; } .io-t small { display: block; font-weight: 400; color: var(--muted); } .io-t td i { display: block; height: 0.5rem; margin-top: 0.3rem; border-radius: 99px; background: var(--muted); } .io-best td i { background: var(--accent); } .io-best td b::after { content: ' ← cheapest'; font-size: 0.8rem; color: var(--accent); }
 .calc { display: grid; gap: 0.7rem; padding: 0.9rem 1rem 0; border-top: 1px solid var(--line); } .calc label { display: grid; gap: 0.25rem; } .calc-in { display: flex; align-items: center; gap: 0.5rem; } .calc input { width: min(16rem, 100%); } .calc .ex-actions { margin-inline: -1rem; } .calc-why { margin: 0; padding: 0 1rem 1rem; }
+
+/* Transactions (databases/trans.js) */
+.tx-grid td { min-width: 4.6rem; white-space: nowrap; } .tx-grid .tx-r { background: var(--accent-soft); } .tx-grid .tx-w { background: var(--accent-soft); font-weight: 700; } .tx-grid .tx-c { color: var(--good); font-weight: 700; } .tx-grid .tx-a { color: var(--warn); font-weight: 700; }
+.tx-log { width: 100%; margin: 0; } .tx-log td:last-child code { white-space: nowrap; } .fdl .table-scroll + .fd-part, .tx-show .table-scroll + .fd-part { margin-top: 0.9rem; } .tx-log :is(th, td) { vertical-align: top; } .tx-log tr.tx-wait td { color: var(--warn); } .tx-log tr.tx-bad td { color: var(--warn); font-weight: 600; } .tx-log tr.tx-skip { opacity: 0.65; }
+.tx-levels { margin: 0; padding: 0.7rem 1rem; border-top: 1px solid var(--line); } .tx-res { margin: 0.8rem 0 0; } .tx-cyc { color: var(--warn); font-weight: 600; } .tx-done { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.tx-show { padding: 0 1rem; border-top: 1px solid var(--line); }

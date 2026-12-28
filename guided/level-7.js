@@ -587,4 +587,143 @@ Object.assign(window.GUIDED, {
         ] },
     ],
   },
+
+  db17: {
+    motion: {
+      title: 'How an update gets lost', before: 'Why not one after the other?',
+      html: `<div class="le-top"><small>In the database</small><b class="le-db">10 seats</b></div><div class="le-two"><div class="le-a"><small>T1 sells 2</small><span class="le-a1">read</span><span class="le-a2">write</span></div><div class="le-b"><small>T2 sells 3</small><span class="le-b1">read</span><span class="le-b2">write</span></div></div><div class="mv-out le-out">10 − 2 − 3 = 5?</div>`,
+      css: `& { width: min(22rem, 78vw); margin: 0 auto; display: grid; gap: .9rem; } .le-top { justify-self: center; display: grid; min-width: 9rem; padding: .5rem 1rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); text-align: center; } .le-two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; } .le-a, .le-b { display: grid; gap: .4rem; align-content: start; } .le-two span { padding: .45rem .6rem; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); font-size: .88rem; opacity: .4; } .le-b1 { margin-top: 1.4rem; } .le-out { min-height: 3.2rem; }`,
+      steps: [
+        { say: 'Two people sell tickets at the same time. After that, 5 seats should be free.', on: ['.le-top'] },
+        { say: 'T1 reads 10.', set: { '.le-a1': 'opacity:1' }, text: { '.le-a1': 'read: 10' }, on: ['.le-a1'] },
+        { say: 'T2 reads as well, **before** T1 has written. It sees 10, too.', set: { '.le-b1': 'opacity:1' }, text: { '.le-b1': 'read: 10', '.le-out': 'r1(A) before w2(A): an arrow T1 → T2' }, on: ['.le-b1'] },
+        { say: 'T1 calculates 10 − 2 and writes 8.', set: { '.le-a2': 'opacity:1' }, text: { '.le-a2': 'write: 8', '.le-db': '8 seats', '.le-out': 'r2(A) before w1(A): an arrow T2 → T1' }, on: ['.le-a2', '.le-top'] },
+        { say: 'T2 knows nothing about it. It calculates 10 − 3 and writes 7.', set: { '.le-b2': 'opacity:1' }, text: { '.le-b2': 'write: 7', '.le-db': '7 seats' }, on: ['.le-b2', '.le-top'] },
+        { say: 'The two seats of T1 are lost. The graph has a circle, and that is how one can see it.', text: { '.le-out': 'T1 → T2 → T1: not serialisable' }, on: ['.le-top'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Which letter?', task: 'Which promise of ACID is it about?',
+        groups: [['a', 'Atomicity'], ['c', 'Consistency'], ['i', 'Isolation'], ['d', 'Durability']],
+        items: [
+          ['The power fails between two changes, and none of them is there afterwards', 'a', 'All or nothing.'],
+          ['The power fails a second after the commit, and everything is there', 'd', 'Committed is committed.'],
+          ['The report does not see half of a transfer', 'i', 'Others do not disturb it.'],
+          ['An account never gets below zero', 'c', 'A rule of the world, as a `CHECK`.'],
+          ['After an error, `ROLLBACK` takes back the first three commands as well', 'a', 'Nothing remains.'],
+        ] },
+      { kind: 'sort', title: 'Conflict or not?', task: 'Does it matter which of the two comes first?',
+        groups: [['y', 'Conflict'], ['n', 'No conflict']],
+        items: [
+          ['`r1(A)` and `w2(A)`', 'y', 'T1 sees the old value or the new one.'],
+          ['`r1(A)` and `r2(A)`', 'n', 'Two reads never disturb each other.'],
+          ['`w1(A)` and `w2(A)`', 'y', 'The last one wins.'],
+          ['`w1(A)` and `w2(B)`', 'n', 'Different things.'],
+          ['`w2(B)` and `r1(B)`', 'y', 'The same object, and one of them writes.'],
+        ] },
+    ],
+  },
+
+  db18: {
+    motion: {
+      title: 'Two people, two doors', before: 'Deadlock',
+      html: `<div class="lf-row"><span class="lf-t1">T1<small class="lf-w1">A, then B</small></span><span class="lf-t2">T2<small class="lf-w2">B, then A</small></span></div><div class="lf-row"><span class="lf-a">A<small class="lf-ka">free</small></span><span class="lf-b">B<small class="lf-kb">free</small></span></div><div class="mv-out lf-out">Nobody waits</div>`,
+      css: `& { width: min(20rem, 76vw); margin: 0 auto; display: grid; gap: 1.2rem; } .lf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; } .lf-row > span { display: grid; gap: .2rem; min-height: 3.6rem; box-sizing: border-box; padding: .5rem; border: 2px solid var(--line); background: var(--panel); text-align: center; font-weight: 700; } .lf-t1, .lf-t2 { border-radius: 99px; } .lf-a, .lf-b { border-radius: 10px; } .lf-row small { font-weight: 400; } .lf-out { min-height: 3.2rem; }`,
+      steps: [
+        { say: 'T1 will need A and then B. T2 will need B and then A.', on: ['.lf-t1', '.lf-t2'] },
+        { say: 'T1 locks A.', text: { '.lf-ka': '🔒 T1' }, set: { '.lf-a': 'border-color:var(--accent);background:var(--accent-soft)' }, on: ['.lf-a'] },
+        { say: 'T2 locks B. So far, everything is fine.', text: { '.lf-kb': '🔒 T2' }, set: { '.lf-b': 'border-color:var(--accent);background:var(--accent-soft)' }, on: ['.lf-b'] },
+        { say: 'Now T1 wants B, and has to wait for T2.', text: { '.lf-w1': 'waits for B', '.lf-out': 'T1 → T2' }, on: ['.lf-t1', '.lf-b'] },
+        { say: 'And T2 wants A, and has to wait for T1. Nobody will ever give anything back.', text: { '.lf-w2': 'waits for A', '.lf-out': 'T1 → T2 → T1: a deadlock' }, on: ['.lf-t2', '.lf-a'] },
+        { say: 'The database sees the circle and chooses a victim. T2 is rolled back, and B is free.', text: { '.lf-w2': 'rolled back', '.lf-kb': 'free', '.lf-out': 'T2 must begin again' }, set: { '.lf-b': 'border-color:var(--line);background:var(--panel)' }, on: ['.lf-t2'] },
+        { say: 'T1 goes on. If both had begun with A, all this could not have happened.', text: { '.lf-w1': 'has both', '.lf-kb': '🔒 T1', '.lf-out': 'Always lock in the same order ✓' }, set: { '.lf-b': 'border-color:var(--accent);background:var(--accent-soft)' }, on: ['.lf-t1'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Go or wait?', task: 'T1 holds the first lock. May T2 have the second one at the same time?',
+        groups: [['g', 'Yes'], ['w', 'T2 must wait']],
+        items: [
+          ['T1: S on row 5. T2: S on row 5', 'g', 'Two readers.'],
+          ['T1: S on row 5. T2: X on row 5', 'w', 'Nobody writes while somebody reads.'],
+          ['T1: X on row 5. T2: X on row 6', 'g', 'Different rows.'],
+          ['T1: X on row 5. T2: S on row 5', 'w', 'It would see something unfinished.'],
+          ['T1: X on row 5. T2: S on the whole table', 'w', 'Row 5 is in the table. The intention lock says so.'],
+        ] },
+      { kind: 'order', title: 'After a deadlock', task: 'You are the victim. What does good code do?',
+        items: [
+          ['Catch the error', 'It is a normal event, not a disaster.'],
+          ['`ROLLBACK`, if the database has not done it already', 'Now nothing of the old try is left.'],
+          ['Wait for a short, random time', 'So that the two do not meet again at once.'],
+          ['Begin the whole transaction again, with new reads', 'The old values may be wrong by now.'],
+          ['After a few tries, tell the person', 'Never try forever.'],
+        ] },
+    ],
+  },
+
+  db19: {
+    motion: {
+      title: 'A report that reads the past', before: 'Versions instead of waiting',
+      html: `<div class="lg-vs"><div class="lg-v1"><small>version 1 · T1</small><b>100 €</b></div><div class="lg-v2"><small class="lg-by">version 2 · T7</small><b>50 €</b></div></div><div class="lg-two"><div class="lg-r"><b>Report</b><span class="lg-rs">…</span></div><div class="lg-w"><b>T7</b><span class="lg-ws">…</span></div></div><div class="mv-out lg-out">One row: the account of Anna</div>`,
+      css: `& { width: min(23rem, 80vw); margin: 0 auto; display: grid; gap: 1rem; } .lg-vs, .lg-two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; } .lg-vs > div, .lg-two > div { display: grid; gap: .2rem; padding: .55rem .7rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); } .lg-two span { min-height: 2.6rem; font-size: .88rem; } .lg-v2 { opacity: 0; } .lg-out { min-height: 3.2rem; }`,
+      steps: [
+        { say: 'The report begins. It gets a snapshot: everything that is committed now.', text: { '.lg-rs': 'snapshot: version 1' }, on: ['.lg-r', '.lg-v1'] },
+        { say: 'T7 changes the row. The old version is **not** overwritten. A new one is put next to it.', set: { '.lg-v2': 'opacity:1' }, text: { '.lg-ws': 'writes 50 €' }, on: ['.lg-w', '.lg-v2'] },
+        { say: 'The report reads the row. Version 2 is not in its snapshot, so it sees 100. It does not wait.', text: { '.lg-rs': 'reads 100 €', '.lg-out': 'Nobody waits for anybody' }, on: ['.lg-r', '.lg-v1'] },
+        { say: 'T7 commits.', text: { '.lg-ws': 'committed ✓' }, on: ['.lg-w'] },
+        { say: 'The report reads the row again. It still sees 100, because its snapshot does not change.', text: { '.lg-rs': 'reads 100 € again', '.lg-out': 'The whole report fits together ✓' }, on: ['.lg-r', '.lg-v1'] },
+        { say: 'Whoever begins now sees version 2.', text: { '.lg-out': 'A new snapshot sees 50 €' }, on: ['.lg-v2'] },
+        { say: 'When the report is finished, nobody needs version 1 any more. Now it can be cleaned up.', set: { '.lg-v1': 'opacity:.35' }, text: { '.lg-rs': 'finished' }, on: ['.lg-v1'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'What went wrong?', task: 'Which anomaly is it?',
+        groups: [['d', 'Dirty read'], ['n', 'Non-repeatable read'], ['p', 'Phantom'], ['l', 'Lost update'], ['w', 'Write skew']],
+        items: [
+          ['You see 0 €, but the transfer is rolled back a moment later', 'd', 'You have read something that never happened.'],
+          ['First the price is 39, and a second later 45', 'n', 'The same row, two values.'],
+          ['First there are 12 bookings, and a second later 13', 'p', 'A row has appeared.'],
+          ['Two people save the same page of a wiki, and one text is gone', 'l', 'The second one has not seen the first one.'],
+          ['Two people each book a different room, and together they use more money than there is', 'w', 'Each one had looked at the sum, and it was enough.'],
+        ] },
+      { kind: 'gaps', title: 'Somebody was faster', task: 'A form shows row 5 with version 7. Save it only if nobody has changed it in between.', lang: 'sql',
+        code: 'UPDATE pages\n[[SET]] text = \'New text\', version = [[8]]\nWHERE id = 5 [[AND]] version = [[7]];',
+        extra: ['OR', '5'],
+        hints: ['The word before the new values.', 'After the change, the version is one higher.', 'Both must be true.', 'The version that the form has seen. If 0 rows are changed, somebody was faster.'] },
+    ],
+  },
+
+  db20: {
+    motion: {
+      title: 'The notebook that survives', before: 'The log',
+      html: `<div class="lh-mem"><small>Memory</small><div class="lh-pgs"><span class="lh-ma">A = 100</span><span class="lh-mb">B = 50</span></div></div><div class="lh-low"><div class="lh-log"><small>Log on the disk</small><span class="lh-l1">T1: A 100 → 70</span><span class="lh-l2">T1: B 50 → 80</span><span class="lh-l3">T1 commits</span></div><div class="lh-dsk"><small>Pages on the disk</small><span class="lh-da">A = 100</span><span class="lh-db">B = 50</span></div></div><div class="mv-out lh-out">T1 moves 30 € from A to B</div>`,
+      css: `& { width: min(23rem, 80vw); margin: 0 auto; display: grid; gap: .8rem; } .lh-mem, .lh-log, .lh-dsk { display: grid; gap: .35rem; align-content: start; padding: .6rem; border: 2px solid var(--line); border-radius: 12px; } .lh-pgs { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; } .lh-low { display: grid; grid-template-columns: 1.3fr 1fr; gap: .7rem; } .lh-mem span, .lh-low span { padding: .35rem .5rem; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); font-size: .85rem; } .lh-log span { opacity: 0; } .lh-out { min-height: 3.2rem; }`,
+      steps: [
+        { say: 'T1 changes both pages in memory. On the disk, nothing has happened yet.', text: { '.lh-ma': 'A = 70', '.lh-mb': 'B = 80' }, on: ['.lh-mem'] },
+        { say: 'T1 commits. Before the database says “done”, it writes the **log**: three short lines at the end of one file.', set: { '.lh-l1': 'opacity:1', '.lh-l2': 'opacity:1', '.lh-l3': 'opacity:1' }, text: { '.lh-out': '“Your transfer is done.”' }, on: ['.lh-log'] },
+        { say: 'Some time later, page A is written. It was just its turn. B is still waiting.', text: { '.lh-da': 'A = 70' }, on: ['.lh-da'] },
+        { say: 'Now the power fails. Memory is empty. On the disk, 30 € have disappeared!', text: { '.lh-ma': '–', '.lh-mb': '–', '.lh-out': '70 + 50 = 120, not 150' }, set: { '.lh-mem': 'opacity:.4', '.lh-out': 'border-color:var(--warn)' }, on: ['.lh-dsk'] },
+        { say: 'At the next start, the database reads the log. A knows its change already. B does not.', set: { '.lh-out': 'border-color:var(--line)' }, text: { '.lh-out': 'Redo: B = 80' }, on: ['.lh-l2'] },
+        { say: 'T1 has committed, so nothing is taken back. Everything is there.', text: { '.lh-db': 'B = 80', '.lh-out': '70 + 80 = 150 ✓' }, on: ['.lh-dsk'] },
+        { say: 'And if the commit line was missing? Then the log knows the **old** values as well: A = 100, B = 50.', on: ['.lh-l1', '.lh-l2'], text: { '.lh-out': 'All or nothing ✓' } },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Again, back, or nothing?', task: 'The computer has crashed. What must recovery do with this change?',
+        groups: [['r', 'Redo'], ['u', 'Undo'], ['n', 'Nothing']],
+        items: [
+          ['Committed, and the page was only in memory', 'r', 'The log has the new value.'],
+          ['Not committed, and the page is on the disk', 'u', 'The log has the old value.'],
+          ['Committed, and the page is on the disk', 'n', 'All is well.'],
+          ['Not committed, and neither page nor log are on the disk', 'n', 'As if it had never happened.'],
+        ] },
+      { kind: 'order', title: 'A commit', task: 'The database works with write-ahead logging. What happens, one after the other?',
+        items: [
+          ['The page is changed in memory, and a log record is written in memory', 'Fast, and nothing is safe yet.'],
+          ['`COMMIT`: a commit record is added to the log', 'It is the last word of the transaction.'],
+          ['`fsync`: the log is really on the disk', 'Now it survives a power failure.'],
+          ['The program gets the answer “committed”', 'Not a moment earlier.'],
+          ['Some time later, the page is written to the disk', 'There is no hurry.'],
+        ] },
+    ],
+  },
 });
