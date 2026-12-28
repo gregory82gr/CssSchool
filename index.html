@@ -1322,6 +1322,8 @@ h2, h3 { font-weight: 600; }
 <script src="databases/grant.js"></script>
 <script src="databases/inside.js"></script>
 <script src="databases/trans.js"></script>
+<script src="databases/big.js"></script>
+<script src="databases/mongo.js"></script>
 <script src="databases/level-1.js"></script>
 <script src="databases/level-2.js"></script>
 <script src="databases/level-3.js"></script>
@@ -1563,9 +1565,9 @@ const COURSE = [
       { id: 'db18', n: 135, title: 'Locking', min: 60, ready: true },
       { id: 'db19', n: 136, title: 'Versions and isolation levels', min: 65, ready: true },
       { id: 'db20', n: 137, title: 'Recovery', min: 65, ready: true },
-      { id: 'db21', n: 138, title: 'Distributed databases', min: 60, ready: false },
-      { id: 'db22', n: 139, title: 'Beyond tables: NoSQL', min: 70, ready: false },
-      { id: 'db23', n: 140, title: 'Data warehouses', min: 50, ready: false },
+      { id: 'db21', n: 138, title: 'Distributed databases', min: 60, ready: true },
+      { id: 'db22', n: 139, title: 'Beyond tables: NoSQL', min: 70, ready: true },
+      { id: 'db23', n: 140, title: 'Data warehouses', min: 50, ready: true },
       { id: 'p10', n: 'P10', title: 'Project 10 · A small database engine', min: 360, project: true, ready: false },
     ]},
   ]},
@@ -21887,8 +21889,8 @@ function renderBlock(b) {
     case 'costlab': return `<section class="cw cl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'defencelab': return `<section class="cw dl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'gitsim': return `<section class="cw gl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
-    case 'schedlab': case 'locklab': case 'mvcclab': case 'loglab': case 'fdlab': case 'grantlab': return `<section class="cw fdl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
-    case 'slotlab': case 'bufferlab': case 'btreelab': case 'iolab': return `<section class="cw inside" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'mongolab': case 'schedlab': case 'locklab': case 'mvcclab': case 'loglab': case 'fdlab': case 'grantlab': return `<section class="cw fdl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'partlab': case 'quorumlab': case 'twopclab': case 'columnlab': case 'slotlab': case 'bufferlab': case 'btreelab': case 'iolab': return `<section class="cw inside" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'ralab': return `<section class="cw ral" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'erlab': return `<section class="cw erl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'sqllab': return `<section class="cw sq" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
@@ -24978,7 +24980,7 @@ new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
 
 /* Buttons at the top of a chapter that jump to its interactive parts */
 const JUMPS = [['motion', '▶ See it move', '.mv'], ['buildalong', '🧱 Build along', '.ba'], ['playground', '🧪 Playground', '.pg'], ['warmup', '👆 Warm-up', '.wu'],
-  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['ralab', '🧮 Calculate', '.ral'], ['fdlab', '🔑 Analyse', '.fdl'], ['bufferlab', '🧺 Look inside', '.inside'], ['btreelab', '🌳 Look inside', '.inside'], ['iolab', '🧾 Count pages', '.inside'], ['schedlab', '🔀 Simulate', '.fdl'], ['locklab', '🔒 Simulate', '.fdl'], ['mvcclab', '🕰️ Simulate', '.fdl'], ['loglab', '💥 Simulate', '.fdl'], ['quiz', '✅ Quiz', '.quiz']];
+  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['ralab', '🧮 Calculate', '.ral'], ['fdlab', '🔑 Analyse', '.fdl'], ['bufferlab', '🧺 Look inside', '.inside'], ['btreelab', '🌳 Look inside', '.inside'], ['iolab', '🧾 Count pages', '.inside'], ['schedlab', '🔀 Simulate', '.fdl'], ['locklab', '🔒 Simulate', '.fdl'], ['mvcclab', '🕰️ Simulate', '.fdl'], ['loglab', '💥 Simulate', '.fdl'], ['mongolab', '🍃 Try it', '.fdl'], ['partlab', '🧩 Divide keys', '.inside'], ['quorumlab', '🗳️ Count votes', '.inside'], ['twopclab', '🤝 Simulate', '.inside'], ['columnlab', '🏛️ By column', '.inside'], ['quiz', '✅ Quiz', '.quiz']];
 function renderJumps(blocks) {
   const has = JUMPS.filter(([type]) => blocks.some((b) => b.type === type));
   return has.length < 2 ? '' : `<nav class="jump" aria-label="In this chapter">${has.map(([, label, sel]) => `<button type="button" class="small-btn" data-jump="${sel}">${label}</button>`).join('')}</nav>`;
@@ -25182,13 +25184,18 @@ function mountAll(root) {
     const b = RT[+el.dataset.rt];
     if (b.type === 'playground') mountPlayground(el, b);
     else if (b.type === 'buildalong') mountBuildAlong(el, b);
-    else if (b.type === 'exercise') (b.lang === 'sql' ? mountSqlExercise : b.lang === 'er' ? mountErExercise : b.lang === 'ra' ? mountRaExercise : b.lang === 'fd' ? mountFdExercise : b.lang === 'grant' ? mountGrantExercise : b.lang === 'calc' ? mountCalcExercise : b.lang === 'tx' ? mountTxExercise : mountExercise)(el, b);
+    else if (b.type === 'exercise') (b.lang === 'sql' ? mountSqlExercise : b.lang === 'er' ? mountErExercise : b.lang === 'ra' ? mountRaExercise : b.lang === 'fd' ? mountFdExercise : b.lang === 'grant' ? mountGrantExercise : b.lang === 'calc' ? mountCalcExercise : b.lang === 'tx' ? mountTxExercise : b.lang === 'mongo' ? mountMongoExercise : mountExercise)(el, b);
     else if (b.type === 'sqllab') mountSqlLab(el, b);
     else if (b.type === 'erlab') mountErLab(el, b);
     else if (b.type === 'ralab') mountRaLab(el, b);
     else if (b.type === 'fdlab') mountFdLab(el, b);
     else if (b.type === 'grantlab') mountGrantLab(el, b);
     else if (['schedlab', 'locklab', 'mvcclab', 'loglab'].includes(b.type)) mountTxLab(el, b);
+    else if (b.type === 'mongolab') mountMongoLab(el, b);
+    else if (b.type === 'partlab') mountPartLab(el, b);
+    else if (b.type === 'quorumlab') mountQuorumLab(el, b);
+    else if (b.type === 'twopclab') mountTwoPcLab(el, b);
+    else if (b.type === 'columnlab') mountColumnLab(el, b);
     else if (b.type === 'slotlab') mountSlotLab(el, b);
     else if (b.type === 'bufferlab') mountBufferLab(el, b);
     else if (b.type === 'btreelab') mountBtreeLab(el, b);
@@ -25727,6 +25734,19 @@ const GLOSSARY = [
   ['write-ahead log', 'A file with all changes. A record goes to the disk before its page, and a commit is done when its record is there.', 'db20'],
   ['redo and undo', 'After a crash: do committed changes again, and take back those of unfinished transactions.', 'db20'],
   ['checkpoint', 'A mark in the log that says what is still open, so that recovery need not begin at the start.', 'db20'],
+  ['replication', 'The same data on several computers, for safety and for faster reading.', 'db21'],
+  ['partitioning (sharding)', 'Different parts of the data on different computers. A key decides where a row lies.', 'db21'],
+  ['two-phase commit', 'All participants promise first, and then one coordinator decides for all of them.', 'db21'],
+  ['quorum', 'So many copies must answer that the groups of readers and writers have one in common: W + R > N.', 'db21'],
+  ['CAP theorem', 'While the network is cut, a system cannot be consistent and available for the same data.', 'db21'],
+  ['NoSQL', 'A name for databases that are not relational: key-value, document, wide column and graph.', 'db22'],
+  ['document (MongoDB)', 'A record with fields, lists and other documents inside. Its key is called _id.', 'db22'],
+  ['embedding', 'One document lies inside another one, because both are read together. The other way is a reference.', 'db22'],
+  ['aggregation pipeline', 'A list of steps in MongoDB. Each one works on the result of the one before.', 'db22'],
+  ['OLTP and OLAP', 'The daily work with many small changes, and the analysis with large questions over the history.', 'db23'],
+  ['star schema', 'A fact table with measures in the middle, and dimension tables with words around it.', 'db23'],
+  ['grain', 'What exactly one row of a fact table stands for.', 'db23'],
+  ['column store', 'A database that keeps each column in its own piece, so a question reads only the columns that it needs.', 'db23'],
   ['staging area', 'The changes that will go into the next commit, chosen with git add.', 'git01'],
   ['branch (Git)', 'A named line of commits, so you can work on something without touching main.', 'sh02'],
   ['merge', 'Bring the commits of one branch into another. Both changed the same lines? That is a merge conflict.', 'sh02'],
@@ -26269,7 +26289,7 @@ function renderAbout() {
   <p>Do you teach? See the page <a href="#teachers">For teachers</a>: hours, what each part needs, and all learning goals.</p>
 
   <h2>How it is built</h2>
-  <p>The whole course is one HTML file with plain CSS and JavaScript: no frameworks, no tracking, no account. TypeScript pages use the official TypeScript compiler (Apache 2.0 licence), the 3D models of Level 5 use three.js (MIT licence), and the SQL boxes run SQLite (public domain) through sql.js (MIT licence); all are stored with the course and loaded only when needed. The Node.js exercises are a small download of plain JavaScript files, tested with Node’s own test runner, with nothing else to install. Your progress stays in your browser. The pictures are simple drawings made for the course.</p>
+  <p>The whole course is one HTML file with plain CSS and JavaScript: no frameworks, no tracking, no account. TypeScript pages use the official TypeScript compiler (Apache 2.0 licence), the 3D models of Level 5 use three.js (MIT licence), the SQL boxes run SQLite (public domain) through sql.js (MIT licence), and the MongoDB examples use mingo (MIT licence); all are stored with the course and loaded only when needed. The Node.js exercises are a small download of plain JavaScript files, tested with Node’s own test runner, with nothing else to install. Your progress stays in your browser. The pictures are simple drawings made for the course.</p>
 
   <h2>Licence</h2>
   <p>The code is published under the MIT licence. You may use and share it; please keep the copyright line.</p>
