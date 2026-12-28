@@ -3,7 +3,7 @@
    - Everything else (icons, images, data, the TypeScript compiler): saved copy first,
      refreshed in the background.
    Change VERSION when files change, so old copies are cleared. */
-const VERSION = 'web-school-v45';
+const VERSION = 'web-school-v46';
 const CORE = [
   './',
   './index.html',
@@ -13,6 +13,10 @@ const CORE = [
   './guided/level-4.js',
   './guided/level-5.js',
   './guided/level-6.js',
+  './databases/engine.js',
+  './databases/engine.css',
+  './databases/worker.js',
+  './databases/level-1.js',
   './study/goals.js',
   './study/sources.js',
   './study/tests.js',
@@ -36,8 +40,8 @@ const CORE = [
   './images/home-kaiki.jpg', './images/home-tcp.jpg', './images/home-ask.jpg',
   './media/harbour.jpg', './media/harbour.vtt', './media/weather.html',
 ];
-/* Big files, saved too, so TypeScript chapters and the 3D models work offline */
-const EXTRA = ['./vendor/typescript.min.js', './vendor/ts-libs.json', './vendor/three.min.js'];
+/* Big files, saved too, so TypeScript chapters, the 3D models and SQL work offline */
+const EXTRA = ['./vendor/typescript.min.js', './vendor/ts-libs.json', './vendor/three.min.js', './vendor/sql-wasm.js', './vendor/sql-wasm.wasm'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
