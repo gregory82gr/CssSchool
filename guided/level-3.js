@@ -1020,4 +1020,75 @@ money('9.5');</pre><div class="mv-out ru">…</div>`,
         hints: ['Make something new.', 'The template with TypeScript.', 'Download the packages that the project needs.', 'The script for development.'] },
     ],
   },
+
+  sql06: {
+    motion: {
+      title: 'A value that wants to be a command', before: 'The quotation mark that opens the door',
+      html: `<div class="kf-box"><small>The visitor types</small><b class="kf-ty">eleni@example.com</b></div><div class="kf-box"><small class="kf-l">The query is glued together</small><b class="kf-q">…</b></div><div class="kf-box kf-vb"><small>The value, sent apart</small><b class="kf-p">…</b></div><div class="mv-out kf-out">…</div>`,
+      css: `& { width: min(24rem, 78vw); margin: 0 auto; display: grid; gap: .6rem; } .kf-box { display: grid; gap: .2rem; padding: .55rem .8rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); } .kf-box b { font: 700 .86rem var(--mono); overflow-wrap: anywhere; min-height: 1.3rem; } .kf-vb { opacity: 0; } .kf-out { text-align: center; }`,
+      steps: [
+        { say: 'A visitor types an email. The page puts it between two quotation marks.', text: { '.kf-q': "WHERE email = 'eleni@example.com'", '.kf-out': 'Finds: Eleni' }, on: ['.kf-ty'] },
+        { say: 'The next visitor types something strange. It begins with a quotation mark.', text: { '.kf-ty': "' OR '1'='1", '.kf-q': "WHERE email = '…'", '.kf-out': '…' }, on: ['.kf-ty'] },
+        { say: 'Their quotation mark closes yours. The rest is no longer a value. It is SQL.', text: { '.kf-q': "WHERE email = '' OR '1'='1'" }, on: ['.kf-q'] },
+        { say: 'Is the email empty, **or** is 1 equal to 1? That is always true, so every row fits.', set: { '.kf-out': 'color:#c62828' }, text: { '.kf-out': 'Finds: all customers' }, on: ['.kf-out'] },
+        { say: 'Now with a parameter. The query has only a question mark, and the database reads it before it knows any value.', set: { '.kf-out': 'color:inherit', '.kf-vb': 'opacity:1' }, text: { '.kf-l': 'The query is finished before', '.kf-q': 'WHERE email = ?', '.kf-out': '…' }, on: ['.kf-q'] },
+        { say: 'The strange text arrives apart from the query. It can only be compared, letter by letter.', text: { '.kf-p': "' OR '1'='1" }, on: ['.kf-p'] },
+        { say: 'Nobody has this email. The door is closed, and the page needed no list of forbidden letters.', text: { '.kf-out': 'Finds: nobody' }, on: ['.kf-out'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Safe or not?', task: '`typed` comes from a visitor. Which lines are safe?',
+        groups: [['s', 'Safe'], ['n', 'Not safe']],
+        items: [
+          ["`all('… WHERE id = ?', [typed])`", 's', 'The value goes to the database apart from the query.'],
+          ["`all('… WHERE id = ' + typed)`", 'n', 'The text becomes a part of the query, also when you expect a number.'],
+          ['`li.textContent = row.name`', 's', 'On the page, this can only become text.'],
+          ['`li.innerHTML = row.name`', 'n', 'The database does not make a name harmless. It can still hold HTML.'],
+          ["`all('… ORDER BY ' + typed)`", 'n', 'Choose the column from a list of your own instead.'],
+        ] },
+      { kind: 'order', title: 'From click to list', task: 'The visitor chooses an island. What happens, one after the other?',
+        items: [
+          ['The event listener reads the chosen island', 'It begins with the visitor.'],
+          ['The query is prepared, with a `?`', 'The command first, without the value.'],
+          ['The value is sent to the query', 'Now the question mark gets its meaning.'],
+          ['The rows become objects', 'The database has answered.'],
+          ['JavaScript draws one `li` for each object', 'The last thing is what the visitor sees.'],
+        ] },
+    ],
+  },
+
+  sql07: {
+    motion: {
+      title: 'Where the bytes go', before: 'How much fits?',
+      html: `<div class="mv-row kg-row"><div class="mv-box kg-mem">🧠<small>Memory of the page</small><b class="kg-m">empty</b></div><div class="mv-box kg-dr">🗄️<small>localStorage</small><b class="kg-s">empty</b></div></div><div class="mv-out kg-out">…</div>`,
+      css: `.kg-row { gap: .8rem; justify-content: center; } .kg-row > * { width: 8.6rem; text-align: center; } .kg-row b { font: 700 .82rem var(--mono); min-height: 1.3rem; overflow-wrap: anywhere; } .kg-out { max-width: 20rem; margin: 1rem auto 0; text-align: center; font: 700 .85rem var(--mono); }`,
+      steps: [
+        { say: 'The first visit. The page makes an empty database, in its memory. The drawer of the browser is empty.', text: { '.kg-m': '0 things', '.kg-out': 'new SQL.Database()' }, on: ['.kg-mem'] },
+        { say: 'The visitor adds two things. They are only in the memory. If the tab closes now, they are lost.', text: { '.kg-m': '2 things', '.kg-out': 'INSERT INTO things …' }, on: ['.kg-mem'] },
+        { say: '`export()` gives the whole database as bytes.', text: { '.kg-out': '83 81 76 105 116 101 …' }, on: ['.kg-out'] },
+        { say: '`btoa` writes the bytes as text, because the drawer takes only text.', text: { '.kg-out': 'U1FMaXRlIGZvcm1hdCAz…' }, on: ['.kg-out'] },
+        { say: '`setItem` puts the text into the drawer. Now it is safe.', text: { '.kg-s': 'U1FMaXRl…', '.kg-out': "setItem('packing', text)" }, on: ['.kg-dr'] },
+        { say: 'The tab closes. The memory is gone, the drawer stays.', text: { '.kg-m': '…', '.kg-out': 'The tab is closed' }, on: ['.kg-dr'] },
+        { say: 'The next visit: text out of the drawer, back to bytes, and the database is open again, with both things in it.', text: { '.kg-m': '2 things', '.kg-out': 'new SQL.Database(bytes)' }, on: ['.kg-mem'] },
+      ],
+    },
+    warmup: [
+      { kind: 'order', title: 'After every change', task: 'A visitor adds something. Put the steps in the right order.',
+        items: [
+          ['`db.run("INSERT …", [name])`', 'First the change itself.'],
+          ['`const bytes = db.export()`', 'Now take out the whole database, with the change in it.'],
+          ['`const text = toText(bytes)`', 'The drawer takes only text.'],
+          ["`localStorage.setItem('packing', text)`", 'Put it away.'],
+          ['Draw the list again', 'The visitor sees the result.'],
+        ] },
+      { kind: 'sort', title: 'What does migrate() do?', task: 'Your app has two steps: 1 makes the table, 2 adds a column. Which steps run?',
+        groups: [['12', 'Steps 1 and 2'], ['2', 'Only step 2'], ['0', 'None']],
+        items: [
+          ['A new visitor, `user_version` is 0', '12', 'Nothing is there yet.'],
+          ['Somebody with a database of version 1', '2', 'The table is there, the column is missing.'],
+          ['Somebody who was here yesterday, version 2', '0', 'Everything is up to date.'],
+          ['A visitor who has deleted all browser data', '12', 'For the page, this is a new visitor.'],
+        ] },
+    ],
+  },
 });

@@ -10,11 +10,13 @@
        ordered, probe, need: [[RegExp, message]], setup, test }
          ordered  the order of the rows counts too
          probe    for exercises that change data: a query that shows what must be the same afterwards
+         tries    for exercises that make tables: [[SQL, allowed, message]], tried on the tables of the learner,
+                  who may solve it in many ways; there is no comparison with the solution then
          need     something the text of the answer must contain
          setup    more SQL for the start; test  SQL that makes the second, hidden set of data
    An answer is right when it gives the same rows as the solution, on the data the learner sees and on
    a second set of data, so a result typed in by hand does not pass.
-   DBS holds the databases that a chapter can name in `db`. The chapters themselves are in level-*.js. */
+   DBS holds the databases that a chapter can name in `db`, as `sql` or as a `file`. The chapters themselves are in level-*.js. */
 window.DB_CHAPTERS = window.DB_CHAPTERS || {};
 
 const DBS = {
@@ -37,8 +39,8 @@ INSERT INTO routes (from_port, to_island, depart, hours, price, company) VALUES
   ('Piraeus', 'Santorini', '07:00', 8, 49, 'Blue Star'),
   ('Piraeus', 'Syros', '08:00', 3, 31, 'Blue Star'),
   ('Piraeus', 'Mykonos', '07:30', 5, 42, 'Blue Star'),
-  ('Piraeus', 'Chania', '21:00', 9, 40, 'ANEK'),
-  ('Piraeus', 'Heraklion', '21:30', 9, 41, 'Minoan'),
+  ('Piraeus', 'Crete', '21:00', 9, 40, 'ANEK'),
+  ('Piraeus', 'Crete', '21:30', 9, 41, 'Minoan'),
   ('Rafina', 'Andros', '07:45', 2, 19, 'Golden Star'),
   ('Rafina', 'Tinos', '07:45', 4, 32, 'Golden Star'),
   ('Rafina', 'Mykonos', '09:00', 2.5, 68, 'SeaJets'),
@@ -51,7 +53,57 @@ INSERT INTO routes (from_port, to_island, depart, hours, price, company) VALUES
   ('Rafina', 'Syros', '16:20', 2.25, 24, 'Fast Ferries'),
   ('Lavrio', 'Kythnos', '18:15', 1.75, 12, 'Hellenic');`,
   },
+  empty: { sql: '', test: '' },
+  /* Level 2: all bookings in one table that repeats itself, before it is split */
+  sales: {
+    sql: `CREATE TABLE sales (
+  id INTEGER PRIMARY KEY,
+  day TEXT NOT NULL,
+  island TEXT NOT NULL,
+  company TEXT NOT NULL,
+  customer TEXT NOT NULL,
+  email TEXT NOT NULL,
+  seats INTEGER NOT NULL,
+  price INTEGER NOT NULL,
+  stars INTEGER
+) STRICT;
+INSERT INTO sales (day, island, company, customer, email, seats, price, stars) VALUES
+  ('2027-07-02', 'Naxos', 'Blue Star', 'Eleni Pappa', 'eleni@example.com', 2, 39, 5),
+  ('2027-07-02', 'Tinos', 'Golden Star', 'Nikos Vlachos', 'nikos@example.com', 1, 32, 4),
+  ('2027-07-03', 'Naxos', 'SeaJets', 'Maria Kosta', 'maria@example.com', 1, 72, NULL),
+  ('2027-07-03', 'Santorini', 'Blue Star', 'Nikos Vlachos', 'nikos@example.com', 2, 49, 5),
+  ('2027-07-04', 'Naxos', 'Blue Star', 'Eleni Pappa', 'eleni@example.com', 2, 39, 4),
+  ('2027-07-04', 'Kea', 'Kea Lines', 'Petros Lamprou', 'petros@example.com', 4, 13, 3),
+  ('2027-07-05', 'Mykonos', 'SeaJets', 'Maria Kosta', 'maria@example.com', 2, 68, 2),
+  ('2027-07-05', 'Paros', 'Blue Star', 'Ioanna Fotiou', 'ioanna@example.com', 3, 36, NULL),
+  ('2027-07-06', 'Naxos', 'Blue Star', 'Petros Lamprou', 'petros@example.com', 1, 39, 5),
+  ('2027-07-06', 'Andros', 'Golden Star', 'Eleni Pappa', 'eleni.p@example.com', 2, 19, 4),
+  ('2027-07-07', 'Santorini', 'Blue Star', 'Ioanna Fotiou', 'ioanna@example.com', 2, 49, NULL),
+  ('2027-07-07', 'Crete', 'Minoan', 'Nikos Vlachos', 'nikos@example.com', 1, 41, 4),
+  ('2027-07-08', 'Paros', 'Blue Star', 'Maria Kosta', 'maria@example.com', 2, 36, 5),
+  ('2027-07-08', 'Tinos', 'Golden Star', 'Ioanna Fotiou', 'ioanna@example.com', 1, 32, 3);`,
+    test: `UPDATE sales SET seats = seats + 1 WHERE id % 3 = 0;
+UPDATE sales SET stars = NULL WHERE id IN (4, 13);
+DELETE FROM sales WHERE id = 6;
+INSERT INTO sales (day, island, company, customer, email, seats, price, stars) VALUES
+  ('2027-07-09', 'Ikaria', 'Hellenic', 'Andreas Rallis', 'andreas@example.com', 6, 44, 1),
+  ('2027-07-09', 'Mykonos', 'SeaJets', 'Andreas Rallis', 'andreas@example.com', 3, 68, 4),
+  ('2027-07-10', 'Tinos', 'Golden Star', 'Andreas Rallis', 'andreas@example.com', 5, 32, NULL);`,
+  },
+  /* From Level 2 on: the same office with five tables that belong together */
+  kaiki: {
+    file: 'data/kaiki.sql',
+    test: `INSERT INTO islands VALUES (11, 'Milos', 'Cyclades'), (12, 'Samos', 'North Aegean');
+INSERT INTO routes VALUES (13, 'Piraeus', 10, 1, '17:00', 7, 44, 900), (14, 'Rafina', 1, 5, '08:10', 4.5, 45, 700);
+INSERT INTO customers VALUES (7, 'Sofia Mela', 'sofia@example.com', NULL), (8, 'Eleni Pappa', 'pappa@example.com', '210 555 0108');
+INSERT INTO bookings VALUES (15, 13, 7, '2027-07-09', 3), (16, 14, 8, '2027-07-09', 1), (17, 7, 8, '2027-07-10', 2), (18, 1, 7, '2027-07-10', 5);
+UPDATE customers SET phone = NULL WHERE id = 3;
+DELETE FROM bookings WHERE id IN (6, 9);`,
+  },
 };
+
+/* What a box or an exercise starts with; hidden adds the second set of data */
+const dbStart = (b, hidden) => ({ file: DBS[b.db].file, sql: (DBS[b.db].sql || '') + (b.setup || '') + (hidden ? b.test ?? DBS[b.db].test : '') });
 
 /* ---------- One database in one worker ---------- */
 const SQL_LIMIT = 5000; /* milliseconds, once SQLite is loaded */
@@ -174,7 +226,7 @@ function sqlEditor(box, label, onRun) {
 
 /* ---------- Block: a free place to try SQL ---------- */
 function mountSqlLab(el, b) {
-  const base = DBS[b.db], start = base.sql + (b.setup || '');
+  const start = dbStart(b);
   el.innerHTML = `<div class="cw-head"><span class="hd-title">🗄️ ${esc(b.title)}</span></div>
     ${b.examples ? `<div class="sq-ex" role="group" aria-label="Examples">${b.examples.map((x, i) => `<button type="button" class="small-btn" data-ex="${i}">${esc(x[0])}</button>`).join('')}</div>` : ''}
     <div class="sq-io"><div class="sq-in"></div>
@@ -189,7 +241,7 @@ function mountSqlLab(el, b) {
   const open = () => {
     if (opened) return opened;
     bytes = bytes || (b.keep && MyDB.load());
-    opened = (bytes ? box.open({ bytes }).catch((e) => { if (e.message === 'closed' || !box.worker) throw e; bytes = null; tell('Your saved database could not be read, so this is a new one.'); return box.open({ sql: start }); }) : box.open({ sql: start }))
+    opened = (bytes ? box.open({ bytes }).catch((e) => { if (e.message === 'closed' || !box.worker) throw e; bytes = null; tell('Your saved database could not be read, so this is a new one.'); return box.open(start); }) : box.open(start))
       .then((r) => { list.innerHTML = sqlSchema(r.schema); });
     opened.catch(() => { opened = null; });
     return opened;
@@ -256,7 +308,7 @@ function sameRows(a, b, ordered) {
 async function sqlTry(b, sql, hidden) {
   const box = new SqlBox();
   try {
-    await box.open({ sql: DBS[b.db].sql + (b.setup || '') + (hidden ? b.test || DBS[b.db].test : '') });
+    await box.open(dbStart(b, hidden));
     const out = await box.run(sql);
     const after = b.probe && !out.error ? await box.run(b.probe) : null;
     return { out, table: b.probe ? after && !after.error && lastTable(after) : lastTable(out), error: out.error };
@@ -265,7 +317,29 @@ async function sqlTry(b, sql, hidden) {
     return { error: e, table: null };
   } finally { box.close(); }
 }
+/* Exercises that make tables: the tables are tried out, whatever they look like */
+async function checkTries(b, sql) {
+  const box = new SqlBox(), res = [];
+  try {
+    await box.open(dbStart(b));
+    const { error } = await box.run(sql);
+    res.push({ ok: !error, msg: error ? `Your SQL runs without an error. Now: <code>${esc(error.message)}</code>` : 'Your SQL runs without an error.' });
+    for (const [text, allowed, msg] of b.tries) {
+      await box.run('SAVEPOINT one_try');
+      const { error: e, results } = await box.run(text);
+      await box.run('ROLLBACK TO one_try; RELEASE one_try');
+      /* A row must be refused by a rule, and not because a table or a column is missing */
+      const ok = allowed ? !e && results.every((r) => !r.columns.length || r.rows.length) : !!e && /constraint|cannot store/.test(e.message);
+      res.push({ ok, msg: msg + (allowed && e ? ` Now: <code>${esc(e.message)}</code>` : '') });
+    }
+  } catch (e) {
+    if (!e.slow) throw e;
+    res.push({ ok: false, msg: 'Your SQL comes to an end.' });
+  } finally { box.close(); }
+  return res;
+}
 async function checkSql(b, sql) {
+  if (b.tries) return checkTries(b, sql);
   const mine = await sqlTry(b, sql), good = await sqlTry(b, b.solution);
   const res = [{ ok: !mine.error, msg: mine.error ? `Your SQL runs without an error. Now: <code>${esc(mine.error.slow ? 'it does not come to an end' : mine.error.message)}</code>` : 'Your SQL runs without an error.' }];
   const m = mine.table, g = good.table;
@@ -305,10 +379,12 @@ function mountSqlExercise(el, b) {
   const paintSolved = () => { slot.innerHTML = state.ex && state.ex[b.id] ? '<span class="pill good">✓ Solved</span>' : ''; };
   paintSolved();
   const lost = (e) => { report.innerHTML = `<p class="results-summary bad">${esc(e.message)}</p>`; };
+  const list = $('.sq-schema ul', el);
   const run = async () => {
     report.innerHTML = '';
     try {
       const t = await sqlTry(b, ed.get());
+      if (b.tries && t.out) { list.innerHTML = sqlSchema(t.out.schema); $('.sq-schema', el).open = true; }
       mine.innerHTML = t.error && !t.out ? sqlError(t.error) : sqlOut(t.out) + (b.probe && t.table ? `<p class="sq-said"><b>The table afterwards:</b></p>${sqlTable(t.table, 'The table afterwards')}` : '');
     } catch (e) { lost(e); }
   };
@@ -342,7 +418,7 @@ function mountSqlExercise(el, b) {
     if (!seen.some((x) => x.isIntersecting)) return;
     near.disconnect();
     const box = new SqlBox();
-    box.open({ sql: DBS[b.db].sql + (b.setup || '') }).then((r) => { $('.sq-schema ul', el).innerHTML = sqlSchema(r.schema); return b.kind === 'target' ? box.run(b.solution) : null; })
+    box.open(dbStart(b)).then((r) => { list.innerHTML = sqlSchema(r.schema); return b.kind === 'target' ? box.run(b.solution) : null; })
       .then((r) => { if (r) $('.sq-target', el).innerHTML = sqlTable(lastTable(r), 'Target'); }).catch(() => {}).finally(() => box.close());
   }, { rootMargin: '200px' });
   near.observe(el);

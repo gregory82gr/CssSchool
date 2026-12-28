@@ -278,6 +278,22 @@ window.SOURCES = {
     ["MDN, JavaScript reference: JSON", "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON"],
     ["MDN: Same-origin policy", "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy"],
   ],
+  sql03: [
+    ['SQLite: CREATE TABLE', 'https://www.sqlite.org/lang_createtable.html'],
+    ['SQLite: STRICT Tables', 'https://www.sqlite.org/stricttables.html'],
+    ['SQLite: Datatypes', 'https://www.sqlite.org/datatype3.html'],
+    ['PostgreSQL: Constraints', 'https://www.postgresql.org/docs/current/ddl-constraints.html'],
+  ],
+  sql04: [
+    ['SQLite: Built-in Aggregate Functions', 'https://www.sqlite.org/lang_aggfunc.html'],
+    ['SQLite: SELECT (GROUP BY, HAVING)', 'https://www.sqlite.org/lang_select.html'],
+    ['PostgreSQL: Aggregate Functions', 'https://www.postgresql.org/docs/current/tutorial-agg.html'],
+  ],
+  sql05: [
+    ['SQLite: Foreign Key Support', 'https://www.sqlite.org/foreignkeys.html'],
+    ['SQLite: SELECT (joins)', 'https://www.sqlite.org/lang_select.html'],
+    ['PostgreSQL: Joins Between Tables', 'https://www.postgresql.org/docs/current/tutorial-join.html'],
+  ],
   ch36: [
     ["MDN: Using CSS transitions", "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Transitions/Using"],
     ["MDN: Using CSS transforms", "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Transforms/Using"],
@@ -407,6 +423,17 @@ window.SOURCES = {
     ["MDN: autocomplete HTML attribute", "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete"],
     ["MDN: ARIA: aria-invalid attribute", "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-invalid"],
     ["W3C, Understanding WCAG 2.2: Error Identification", "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"],
+  ],
+  sql06: [
+    ['sql.js, SQLite in the browser', 'https://github.com/sql-js/sql.js'],
+    ['OWASP: SQL Injection Prevention', 'https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html'],
+    ['MDN: WebAssembly', 'https://developer.mozilla.org/en-US/docs/WebAssembly'],
+  ],
+  sql07: [
+    ['MDN: Storage quotas and eviction criteria', 'https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria'],
+    ['MDN: Using IndexedDB', 'https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB'],
+    ['SQLite: PRAGMA user_version', 'https://www.sqlite.org/pragma.html#pragma_user_version'],
+    ['SQLite: Wasm in the browser', 'https://www.sqlite.org/wasm/doc/trunk/index.md'],
   ],
   ts01: [
     ["TypeScript: The TypeScript Handbook", "https://www.typescriptlang.org/docs/handbook/intro.html"],

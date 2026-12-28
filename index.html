@@ -1311,6 +1311,8 @@ h2, h3 { font-weight: 600; }
 <script src="guided/level-6.js"></script>
 <script src="databases/engine.js"></script>
 <script src="databases/level-1.js"></script>
+<script src="databases/level-2.js"></script>
+<script src="databases/level-3.js"></script>
 <script src="study/goals.js"></script>
 <script src="study/sources.js"></script>
 <script src="study/tests.js"></script>
@@ -1411,9 +1413,9 @@ const COURSE = [
       { id: 'p2', n: 'P2', title: 'Project 2 · Responsive small business site', min: 210, project: true, ready: true },
     ]},
     { name: 'Part I · SQL: tables that belong together', items: [
-      { id: 'sql03', n: 51, title: 'Create a table', min: 45, ready: false },
-      { id: 'sql04', n: 52, title: 'Count and group', min: 45, ready: false },
-      { id: 'sql05', n: 53, title: 'Tables that belong together', min: 55, ready: false },
+      { id: 'sql03', n: 51, title: 'Create a table', min: 45, ready: true },
+      { id: 'sql04', n: 52, title: 'Count and group', min: 45, ready: true },
+      { id: 'sql05', n: 53, title: 'Tables that belong together', min: 55, ready: true },
     ]},
   ]},
   { id: 'L3', name: 'Level 3 · Advanced', goal: 'Write modern, accessible and tidy code.', parts: [
@@ -1453,8 +1455,8 @@ const COURSE = [
       { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 160, project: true, ready: true },
     ]},
     { name: 'Part O · SQL in the browser', items: [
-      { id: 'sql06', n: 78, title: 'SQL from JavaScript', min: 45, ready: false },
-      { id: 'sql07', n: 79, title: 'Keep the database in the browser', min: 45, ready: false },
+      { id: 'sql06', n: 78, title: 'SQL from JavaScript', min: 45, ready: true },
+      { id: 'sql07', n: 79, title: 'Keep the database in the browser', min: 45, ready: true },
     ]},
     { name: 'Part P · TypeScript', items: [
       { id: 'ts01', n: 80, title: 'Why TypeScript', min: 25, ready: true },
@@ -13838,6 +13840,24 @@ check('money(0)', money(0), '€0.00');` },
           { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
         ] },
 
+      { type: 'h', text: 'Optional: My trips, in a database' },
+      { type: 'p', html: 'You read <a href="#sql06">chapters 78</a> and <a href="#sql07">79</a>? Then give the app a second page: a diary of the trips that somebody really took, with what they cost, kept in SQLite in the browser. The project is complete without it, so skip it if you like.' },
+      { type: 'exercise', id: 'p4-s7', kind: 'project', title: 'Optional · My trips', tab: 'js', height: 420,
+        task: '<ul><li>On the first visit, make a table <code>trips</code>. On later visits, open the saved database, under the key <code>trips</code>.</li><li><b>Add the trip</b> inserts a row, with parameters, saves the database and draws the page again.</li><li>The list is sorted by day. Each line looks like <b>2027-07-04 · Naxos · €39</b>.</li><li><code>#total</code> says <b>Trips: 2 · €71</b>, and <b>Trips: 0 · €0</b> at the beginning. Let the database add up.</li></ul>',
+        html: "<h1>My trips</h1>\n<form id=\"trip\">\n  <label>To <input name=\"to\" required></label>\n  <label>Day <input name=\"day\" type=\"date\" required></label>\n  <label>Price in € <input name=\"price\" type=\"number\" min=\"0\" required></label>\n  <button>Add the trip</button>\n</form>\n<ul id=\"trips\"></ul>\n<p id=\"total\" role=\"status\"></p>\n<script src=\"vendor/sql-wasm.js\"><\/script>",
+        css: "body { font-family: system-ui, sans-serif; }\nform { display: grid; gap: 0.6rem; max-width: 22rem; }\nlabel { display: grid; font-weight: 600; }\ninput, button { font: inherit; min-height: 44px; padding: 0 0.6rem; }\n#trips { padding: 0; list-style: none; display: grid; gap: 0.4rem; }\n#trips li { background: #eef3f8; border-radius: 8px; padding: 0.5rem 0.75rem; }\n#total { font-weight: 700; }",
+        js: "let db;\nconst form = document.querySelector('#trip');\nconst list = document.querySelector('#trips');\nconst total = document.querySelector('#total');\n\nfunction toText(bytes) {\n  let text = '';\n  for (const byte of bytes) text += String.fromCharCode(byte);\n  return btoa(text);\n}\nconst toBytes = (text) => Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));\n\nasync function start() {\n  const SQL = await initSqlJs({ locateFile: (file) => 'vendor/' + file });\n  // Open the saved database (key: trips), or make a new one with a table trips\n  draw();\n}\n\nfunction addTrip(to, day, price) {\n  // Insert, save, draw\n}\n\nfunction draw() {\n  // The list, sorted by day, and the total\n}\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  addTrip(form.to.value, form.day.value, Number(form.price.value));\n  form.reset();\n});\nstart();\n",
+        hint: 'Start with <code>CREATE TABLE IF NOT EXISTS</code>, then it does not matter whether the database is new. For an empty table, <code>SUM</code> gives <code>NULL</code>: use <code>COALESCE(SUM(price), 0)</code>.',
+        solution: { js: "let db;\nconst form = document.querySelector('#trip');\nconst list = document.querySelector('#trips');\nconst total = document.querySelector('#total');\n\nfunction toText(bytes) {\n  let text = '';\n  for (const byte of bytes) text += String.fromCharCode(byte);\n  return btoa(text);\n}\nconst toBytes = (text) => Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));\n\nasync function start() {\n  const SQL = await initSqlJs({ locateFile: (file) => 'vendor/' + file });\n  const saved = localStorage.getItem('trips');\n  db = saved ? new SQL.Database(toBytes(saved)) : new SQL.Database();\n  db.run(`CREATE TABLE IF NOT EXISTS trips (\n    id INTEGER PRIMARY KEY,\n    island TEXT NOT NULL,\n    day TEXT NOT NULL,\n    price INTEGER NOT NULL CHECK (price >= 0)\n  ) STRICT`);\n  draw();\n}\n\nfunction addTrip(to, day, price) {\n  db.run('INSERT INTO trips (island, day, price) VALUES (?, ?, ?)', [to, day, price]);\n  localStorage.setItem('trips', toText(db.export()));\n  draw();\n}\n\nfunction draw() {\n  list.replaceChildren();\n  const [result] = db.exec('SELECT day, island, price FROM trips ORDER BY day, id');\n  for (const [day, island, price] of result ? result.values : []) {\n    const li = document.createElement('li');\n    li.textContent = `${day} · ${island} · €${price}`;\n    list.append(li);\n  }\n  const [[count, sum]] = db.exec('SELECT COUNT(*), COALESCE(SUM(price), 0) FROM trips')[0].values;\n  total.textContent = `Trips: ${count} · €${sum}`;\n}\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  addTrip(form.to.value, form.day.value, Number(form.price.value));\n  form.reset();\n});\nstart();\n" },
+        checks: [
+          { t: (d) => CK.until(() => CK.text(d.querySelector('#total')) === 'Trips: 0 · €0', 6000), msg: 'At the beginning, it says “Trips: 0 · €0”.' },
+          { t: async (d) => { for (const [to, day, price] of [['Tinos', '2027-07-08', '32'], ["Kapetan's Bay", '2027-07-04', '39']]) { const f = d.querySelector('#trip'); f.elements.to.value = to; f.elements.day.value = day; f.elements.price.value = price; await CK.submit(f); } return [...d.querySelectorAll('#trips li')].map(CK.text).join('|') === "2027-07-04 · Kapetan's Bay · €39|2027-07-08 · Tinos · €32"; }, msg: 'Two trips appear in the order of their days, also one to Kapetan\'s Bay.' },
+          { t: (d) => CK.text(d.querySelector('#total')) === 'Trips: 2 · €71', msg: 'The total says “Trips: 2 · €71”.' },
+          { t: async (d) => { const d2 = await CK.revisit(d); return await CK.until(() => CK.text(d2.querySelector('#total')) === 'Trips: 2 · €71', 3500) && d2.querySelectorAll('#trips li').length === 2; }, msg: 'On the next visit, both trips are still there.' },
+          { w: 360, t: CK.noSideScroll, msg: 'On a phone, nothing scrolls sideways.' },
+          { t: (d) => CK.errors(d).length === 0, msg: 'There are no errors in the console.' },
+        ] },
+
       { type: 'h', text: 'You built an app' },
       { type: 'p', html: 'Look at your app at every width, with the keyboard only, and with a screen reader if you can. It loads real data, handles slow and broken networks, remembers what people chose, and tells everyone what changed. That is the work of a front-end developer. <b>Congratulations on finishing Level 3!</b>' },
       { type: 'p', html: 'Next: the app reads a fixed timetable, and nobody can book a seat. <b>Level 4</b> builds the other half, the <b>server</b>, with Node.js, and in Project 5 you write the API that this app talks to.' },
@@ -21594,7 +21614,7 @@ function renderOverview() {
   <details class="more-levels">
     <summary>What is inside each level</summary>
     <ul>
-      <li><b>Levels 1 to 3</b> begin with HTML, move on to CSS, then add JavaScript, and build a project. Level 1 closes with your first steps in Git and SQL, and Level 3 also teaches TypeScript.</li>
+      <li><b>Levels 1 to 3</b> begin with HTML, move on to CSS, then add JavaScript, and build a project. Level 1 closes with your first steps in Git and SQL. Level 2 builds connected tables, and Level 3 puts a database into your own page and also teaches TypeScript.</li>
       <li><b>Level 4</b> leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, more Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>).</li>
       <li><b>Level 5</b> goes under the hood: how the internet really carries your pages, from layers and IP addresses to TCP packets and encryption, with live 3D models you can turn and step through.</li>
       <li><b>Level 6</b> is about building with AI: how models such as Claude work, how to write a good prompt, how to turn an idea into a spec, how to check the code you get, how to build a feature with an agent such as Claude Code, and how to build an AI assistant into your own app, safely. Its first two chapters need only a little JavaScript for the exercises; the others use what you learn in Levels 1 to 4.</li>
@@ -25543,6 +25563,19 @@ const GLOSSARY = [
   ['WHERE', 'The part of an SQL command with a condition: only the rows for which it is true are read, changed or deleted.', 'sql02'],
   ['ORDER BY', 'The part of a query that sorts the result. Without it, the order of the rows is not promised.', 'sql02'],
   ['INSERT, UPDATE, DELETE', 'The SQL commands that add rows, change rows and remove rows.', 'sql02'],
+  ['constraint', 'A rule in a table, such as NOT NULL or UNIQUE. The database refuses data that breaks it.', 'sql03'],
+  ['primary key', 'The column that says which row is meant. Its value is different in every row and never changes.', 'sql03'],
+  ['NULL', 'In SQL: there is no value here. It is not 0 and not an empty text, and nothing is equal to it.', 'sql03'],
+  ['aggregate function', 'An SQL function that makes one value from many rows, such as COUNT, SUM or AVG.', 'sql04'],
+  ['GROUP BY', 'The part of a query that puts rows with the same value together and gives one result row per group.', 'sql04'],
+  ['foreign key', 'A column that points to the primary key of another table.', 'sql05'],
+  ['JOIN', 'The part of an SQL query that puts rows of two tables side by side when they belong together.', 'sql05'],
+  ['LEFT JOIN', 'A join that also keeps the rows of the left table that have no partner.', 'sql05'],
+  ['WebAssembly', 'A compact format for programs that browsers run at high speed. Languages such as C can be translated into it.', 'sql06'],
+  ['parameter (SQL)', 'A place in a query, written ?, for a value that is sent separately.', 'sql06'],
+  ['Base64', 'A way to write any bytes with 64 harmless characters. Three bytes become four characters.', 'sql07'],
+  ['IndexedDB', 'A database in every browser that keeps objects and bytes under keys. It has much more room than localStorage.', 'sql07'],
+  ['migration', 'A step that changes the tables of an existing database for a new version of an app, and keeps the data.', 'sql07'],
   ['staging area', 'The changes that will go into the next commit, chosen with git add.', 'git01'],
   ['branch (Git)', 'A named line of commits, so you can work on something without touching main.', 'sh02'],
   ['merge', 'Bring the commits of one branch into another. Both changed the same lines? That is a merge conflict.', 'sh02'],

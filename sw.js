@@ -3,7 +3,7 @@
    - Everything else (icons, images, data, the TypeScript compiler): saved copy first,
      refreshed in the background.
    Change VERSION when files change, so old copies are cleared. */
-const VERSION = 'web-school-v46';
+const VERSION = 'web-school-v47';
 const CORE = [
   './',
   './index.html',
@@ -17,6 +17,8 @@ const CORE = [
   './databases/engine.css',
   './databases/worker.js',
   './databases/level-1.js',
+  './databases/level-2.js',
+  './databases/level-3.js',
   './study/goals.js',
   './study/sources.js',
   './study/tests.js',
@@ -32,6 +34,7 @@ const CORE = [
   './data/timetable.json',
   './data/islands.json',
   './data/usernames.json',
+  './data/kaiki.sql',
   './downloads/web-school-node-exercises.zip',
   './images/avatar.svg', './images/bread.svg', './images/fish.svg', './images/logo.svg',
   './images/sea.svg', './images/terrace.svg', './images/wine.svg',
