@@ -77,6 +77,15 @@ window.TESTS = {
     { from: 'git01', q: 'Everything is committed. You change <code>style.css</code>, save it, and do not like it. You type <code>git restore style.css</code>. What happens to your change?',
       o: ['It is gone, and the file is as it was in the last commit', 'It is gone from the file, but Git keeps it in the history', 'It moves to the staging area', 'Nothing, until you make a commit'],
       why: 'The file comes back from the last version Git has. The change itself was never added or committed, so nobody can bring it back.' },
+    { from: 'sql01', q: 'The table <code>islands</code> has the columns <code>id</code>, <code>name</code> and <code>region</code>, and 30 rows. What does this query show?', code: 'SELECT name region\nFROM islands;', lang: 'sql',
+      o: ['One column with the names, under the heading <code>region</code>', 'Two columns, the names and the regions', 'A syntax error, because a comma is missing', 'All three columns'],
+      why: 'Without a comma, the second word is a new name for the first column. There is no error message.' },
+    { from: 'sql02', q: 'Four rows have the prices 13, 39, 72 and 40. Which prices does this query show, in this order?', code: 'SELECT price\nFROM routes\nWHERE price < 40\nORDER BY price DESC\nLIMIT 1;', lang: 'sql',
+      o: ['39', '13', '72', '39, 13'],
+      why: 'Only 13 and 39 are less than 40. The larger one comes first because of <code>DESC</code>, and then the query stops.' },
+    { from: 'sql02', q: 'A table has 12 ferries, and two of them go to Paros. How many rows does this command change?', code: 'UPDATE routes\nSET price = 34;', lang: 'sql',
+      o: ['12', '2', '1', 'None: it needs a <code>WHERE</code>'],
+      why: 'Without a condition, the command means every row. The database does not ask whether you are sure.' },
   ],
 
   L2: [

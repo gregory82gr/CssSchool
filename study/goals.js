@@ -97,6 +97,18 @@ window.GOALS = {
     'Say where a change is: in the folder, in the staging area or in the history',
     'See what you changed since the last commit, and bring a file back',
   ] },
+  sql01: { needs: ['ch02'], can: [
+    'Say what goes wrong when two people share one text file, and what a DBMS does about it',
+    'Name the table, the rows and the columns of a small database',
+    'Choose columns from a table with `SELECT … FROM`',
+    'Find a misspelled name or a missing comma in a query',
+  ] },
+  sql02: { needs: ['sql01'], can: [
+    'Find rows with `WHERE`, and join conditions with `AND` and `OR`',
+    'Sort a result with `ORDER BY` and keep the first rows with `LIMIT`',
+    'Add, change and delete rows with `INSERT`, `UPDATE` and `DELETE`',
+    'Check a condition with `SELECT` before you change data with it',
+  ] },
 
   /* ---------- Level 2 ---------- */
   ch12: { needs: ['ch05'], can: [
@@ -259,6 +271,21 @@ window.GOALS = {
     'Combine layouts that need no media query with a few breakpoints',
     'Improve the menu, show photos in a dialog and check the booking form with JavaScript',
   ] },
+  sql03: { needs: ['sql02'], can: [
+    'Create a table with a type for every column',
+    'Add rules that refuse wrong data: `NOT NULL`, `UNIQUE`, `CHECK`',
+    'Choose a primary key, and explain what `NULL` means',
+  ] },
+  sql04: { needs: ['sql03'], can: [
+    'Count, add up and average the rows of a table',
+    'Work out one result per group with `GROUP BY`',
+    'Choose between `WHERE` and `HAVING`',
+  ] },
+  sql05: { needs: ['sql04'], can: [
+    'Split a table that repeats facts into tables that point to each other',
+    'Connect tables with a primary key and a foreign key',
+    'Read from several tables with `JOIN` and `LEFT JOIN`',
+  ] },
 
   /* ---------- Level 3 ---------- */
   ch36: { needs: ['ch19'], can: [
@@ -416,6 +443,16 @@ window.GOALS = {
     'Use design tokens for light, dark and component variants',
     'Add a theme button that remembers the choice',
   ] },
+  sql06: { needs: ['js14', 'sql05'], can: [
+    'Open a database from JavaScript and show the result of a query on a page',
+    'Pass values to a query with parameters',
+    'Demonstrate an SQL injection, and close the hole',
+  ] },
+  sql07: { needs: ['sql06', 'js12'], can: [
+    'Save a database in the browser and open it again',
+    'Compare `localStorage` and IndexedDB for saving data',
+    'Change the tables of a saved database without losing its data',
+  ] },
   p4: { needs: ['js15', 'js17', 'ts06', 'p3'], can: [
     'Build an app with search, filters and saved favourites from JSON data',
     'Make it useful without a connection, and say when the data is old',
@@ -457,6 +494,16 @@ window.GOALS = {
     'Test an API with real requests on a free port',
     'Read settings from the environment and keep them out of Git',
     'Stop a server cleanly',
+  ] },
+  sql08: { needs: ['nd07', 'sql06'], can: [
+    'Answer the requests of a REST API from an SQLite database',
+    'Keep the SQL in one module, with parameters for every value',
+    'Test an API with a fresh database for every test',
+  ] },
+  sql09: { needs: ['sql08'], can: [
+    'Explain how two requests can sell the same seat',
+    'Protect several changes with a transaction',
+    'Handle a database that is locked by another connection',
   ] },
   p5: { needs: ['nd07', 'p4'], can: [
     'Build a REST API with routes, bookings and saved data',
@@ -545,6 +592,11 @@ window.GOALS = {
     'Write a tool that times DNS, TCP, TLS and HTTP',
     'Write a chat over raw TCP, with a rule for the end of a message',
   ] },
+  sql10: { needs: ['sql05'], can: [
+    'Read the first bytes of a database file',
+    'Follow a search through the pages of an index',
+    'Compare the plans of a query with and without an index',
+  ] },
 
   /* ---------- Level 6 ---------- */
   ai01: { needs: ['ch01'], can: [
@@ -586,6 +638,11 @@ window.GOALS = {
     'Explain prompt injection, and protect a feature with several layers',
     'Ask for an answer in a fixed form, and check its content',
     'Write evals for something that never answers twice in the same way',
+  ] },
+  sql11: { needs: ['ai08', 'sql08'], can: [
+    'Let a model write a query from a question and the names of the tables',
+    'Limit what the generated SQL can read and do',
+    'Measure how often the answers are right',
   ] },
   p8: { needs: ['ai08', 'p6'], can: [
     'Add an assistant to an app, from the first request to a finished feature',

@@ -4,3 +4,6 @@ Loaded only on pages with TypeScript.
 
 vendor/three.min.js: three.js r187 (npm three@0.187.0, `export * from 'three'` bundled and minified with esbuild as one ES module), MIT, see THREE-LICENSE.txt.
 Loaded only on pages with the live 3D packet model (Level 5).
+
+vendor/sql-wasm.js, vendor/sql-wasm.wasm: sql.js 1.17.0 (npm sql.js, dist/), SQLite 3.54.1 compiled to WebAssembly, MIT, see SQLJS-LICENSE.txt; SQLite itself is in the public domain.
+Loaded by databases/worker.js, only when a page with SQL runs a query.

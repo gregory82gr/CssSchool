@@ -97,6 +97,19 @@ window.SOURCES = {
     ["Pro Git: Undoing Things", "https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things"],
     ["Visual Studio Code: Source control", "https://code.visualstudio.com/docs/sourcecontrol/overview"],
   ],
+  sql01: [
+    ['SQLite: Appropriate uses for SQLite', 'https://www.sqlite.org/whentouse.html'],
+    ['SQLite: SELECT', 'https://www.sqlite.org/lang_select.html'],
+    ['PostgreSQL: Concepts (tables, rows, columns)', 'https://www.postgresql.org/docs/current/tutorial-concepts.html'],
+    ['sql.js, SQLite in the browser', 'https://github.com/sql-js/sql.js'],
+  ],
+  sql02: [
+    ['SQLite: SELECT (WHERE, ORDER BY, LIMIT)', 'https://www.sqlite.org/lang_select.html'],
+    ['SQLite: INSERT', 'https://www.sqlite.org/lang_insert.html'],
+    ['SQLite: UPDATE', 'https://www.sqlite.org/lang_update.html'],
+    ['SQLite: DELETE', 'https://www.sqlite.org/lang_delete.html'],
+    ['SQLite: Quirks (double quotes, flexible types)', 'https://www.sqlite.org/quirks.html'],
+  ],
   ch12: [
     ["MDN: HTML table basics", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_table_basics"],
     ["MDN: HTML table accessibility", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Table_accessibility"],

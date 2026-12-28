@@ -10,7 +10,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.wasm': 'application/wasm', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json' };
 const server = http.createServer((req, res) => {
   const file = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
   if (!file.startsWith(ROOT) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404).end(); return; }
@@ -23,7 +23,7 @@ const EXPECT = {
   flexbox: 'ch22', 'flexbox wrap': 'ch23', 'center a div': 'ch20', centre: 'ch20', color: 'ch08', 'box model': 'ch10', margin: 'ch10', 'media query': 'ch28', 'media queries': 'ch28',
   specificity: 'ch16', 'dark mode': 'ch38', 'css variables': 'ch38', animation: 'ch37', localstorage: 'js12', 'local storage': 'js12', promise: 'js14', fetch: 'js14', modules: 'js13', loops: 'js21', closure: 'js23', classes: 'js26', inheritance: 'ch17', this: 'js25',
   forms: 'ch13', tables: 'ch12', generics: 'ts05', 'rest api': 'nd05', git: 'sh02', 'git commit': 'git01', 'merge conflict': 'sh02', 'subnet mask': 'net03', traceroute: 'net03', xss: 'sh03', https: 'net07', 'tcp header': 'net04', dns: 'net09', prompts: 'ai02', 'claude code': 'ai05',
-  '<a>': 'ch04', '@media': 'ch28', '::before': 'ch19', '<nav>': 'ch05', '<form>': 'ch13', 'chapter 23': 'ch17', 'project 3': 'p3', flexbxo: 'ch22', 'acessible html': 'ch41',
+  '<a>': 'ch04', '@media': 'ch28', '::before': 'ch19', '<nav>': 'ch05', '<form>': 'ch13', 'chapter 25': 'ch17', 'project 3': 'p3', flexbxo: 'ch22', 'acessible html': 'ch41',
 };
 const problems = [];
 

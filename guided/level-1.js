@@ -596,4 +596,67 @@ Object.assign(window.GUIDED, {
         ] },
     ],
   },
+
+  sql01: {
+    motion: {
+      title: 'Two clerks and the last seat', before: 'Tables, rows and columns',
+      html: `<div class="sa-f"><small class="sa-k">bookings.txt</small><b class="sa-v">seats left: 1</b></div><div class="mv-row sa-two"><div class="mv-box sa-a">👩‍💼<small>Maria</small><b class="sa-am">…</b></div><div class="mv-box sa-b">👨‍💼<small>Petros</small><b class="sa-bm">…</b></div></div><div class="mv-out sa-o">Tickets sold: 0</div>`,
+      css: `.sa-f { display: grid; justify-items: center; gap: .2rem; width: 12rem; margin: 0 auto 1rem; padding: .6rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); } .sa-v { font: 700 1rem var(--mono); } .sa-two { gap: 1rem; justify-content: center; } .sa-two > * { width: 8rem; } .sa-am, .sa-bm { font-size: .88rem; min-height: 1.4rem; } .sa-o { margin-top: 1rem; text-align: center; }`,
+      steps: [
+        { say: 'One seat is left on the ferry to Naxos. The number is in a text file, and two clerks have a customer on the phone.', on: ['.sa-f'] },
+        { say: 'Maria’s program reads the file: one seat left. “Yes, I have a seat for you.”', text: { '.sa-am': 'I read: 1' }, on: ['.sa-a'] },
+        { say: 'A moment later, Petros’s program reads the same file. Nothing has changed yet, so it also finds one seat.', text: { '.sa-bm': 'I read: 1' }, on: ['.sa-b'] },
+        { say: 'Maria sells the seat. Her program writes the new number, 0.', text: { '.sa-am': 'I write: 0', '.sa-v': 'seats left: 0', '.sa-o': 'Tickets sold: 1' }, on: ['.sa-a', '.sa-f'] },
+        { say: 'Petros sells it too, and writes 0. The file looks fine. But **two** people have a ticket for one seat.', set: { '.sa-o': 'color:#c62828' }, text: { '.sa-bm': 'I write: 0', '.sa-o': 'Tickets sold: 2' }, on: ['.sa-b', '.sa-o'] },
+        { say: 'Now the same with a database. Again one seat is left, but this time the programs do not touch the file. They ask the DBMS.', set: { '.sa-o': 'color:inherit' }, text: { '.sa-k': 'DBMS', '.sa-v': 'seats left: 1', '.sa-am': '…', '.sa-bm': '…', '.sa-o': 'Tickets sold: 0' }, on: ['.sa-f'] },
+        { say: 'Maria sends one command: take a seat, but only **if there is one**. The DBMS checks and writes without letting anybody in between.', text: { '.sa-am': 'Sold ✓', '.sa-v': 'seats left: 0', '.sa-o': 'Tickets sold: 1' }, on: ['.sa-a', '.sa-f'] },
+        { say: 'Petros sends the same command. His turn comes after Maria’s, there is no seat, and he can say so to his customer. One seat, one ticket.', text: { '.sa-bm': 'Full ✗' }, on: ['.sa-b', '.sa-o'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Row, column or table?', task: 'What is each of these in the timetable?',
+        groups: [['row', 'Row'], ['col', 'Column'], ['tab', 'Table']],
+        items: [
+          ['The ferry to Kea at 08:00', 'row', 'It is one ferry, with all its values.'],
+          ['`price`', 'col', 'Every ferry has one.'],
+          ['`routes`', 'tab', 'It is the name of the whole list.'],
+          ['`company`', 'col', 'It is one property of every ferry.'],
+          ['1, Piraeus, Naxos, 07:25, 5.5, 39, Blue Star', 'row', 'These are the values of one ferry, in the order of the columns.'],
+          ['All customers of the office', 'tab', 'These are many things of one kind.'],
+        ] },
+      { kind: 'gaps', title: 'Your first query', task: 'Show the island and the price of every ferry.', lang: 'sql',
+        code: '[[SELECT]] to_island[[,]] price\n[[FROM]] routes[[;]]', extra: ['TABLE', '.'],
+        hints: ['Which word starts a question?', 'What stands between two columns?', 'Which word comes before the name of the table?', 'What ends the statement?'] },
+    ],
+  },
+
+  sql02: {
+    motion: {
+      title: 'What happens to the rows', before: 'In order, and only the first few', lang: 'sql',
+      code: "SELECT depart, price\nFROM routes\nWHERE to_island = 'Naxos'\nORDER BY price\nLIMIT 1;",
+      html: `<div class="sb-t"><div class="sb-h"><b class="sb-i0">to_island</b><b>depart</b><b>price</b></div><div class="sb-r1"><span class="sb-i1">Naxos</span><span>15:30</span><span>72</span></div><div class="sb-r2"><span class="sb-i2">Paros</span><span>07:25</span><span>36</span></div><div class="sb-r3"><span class="sb-i3">Naxos</span><span>07:25</span><span>39</span></div><div class="sb-r4"><span class="sb-i4">Kea</span><span>08:00</span><span>13</span></div></div>`,
+      css: `.sb-t { display: grid; gap: .3rem; max-width: 19rem; margin: 0 auto; font: 600 .9rem var(--mono); } .sb-t > div { display: grid; grid-template-columns: 1.4fr 1fr .8fr; height: 2.1rem; align-items: center; padding: 0 .6rem; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); box-sizing: border-box; } .sb-t > .sb-h { border-color: transparent; background: none; }`,
+      steps: [
+        { say: 'The database starts with `FROM`: this is the table. (Here only four of its rows.)', lines: [2], on: ['.sb-t'] },
+        { say: '`WHERE` looks at each row and asks: is the island Naxos? The ferries to Paros and Kea drop out.', lines: [3], set: { '.sb-r2': 'opacity:.12', '.sb-r4': 'opacity:.12' }, on: ['.sb-r1', '.sb-r3'] },
+        { say: '`SELECT` says which columns you see. The island is not one of them, although `WHERE` has used it.', lines: [1], set: { '.sb-i0': 'opacity:.12', '.sb-i1': 'opacity:.12', '.sb-i3': 'opacity:.12' }, on: ['.sb-r1', '.sb-r3'] },
+        { say: '`ORDER BY` puts the rows that are left in order. 39 is less than 72, so the two change places.', lines: [4], set: { '.sb-r1': 'translate:0 4.8rem', '.sb-r3': 'translate:0 -4.8rem' }, on: ['.sb-r3'] },
+        { say: '`LIMIT 1` keeps the first row and drops the rest.', lines: [5], set: { '.sb-r1': 'opacity:.12' }, on: ['.sb-r3'] },
+        { say: 'The answer: the ferry at 07:25, for 39 €. The table itself has not changed. A `SELECT` only looks.', on: ['.sb-r3'] },
+      ],
+    },
+    warmup: [
+      { kind: 'order', title: 'The parts of a query', task: 'Build the query for the two cheapest ferries from Rafina, from top to bottom.',
+        items: [
+          ['`SELECT to_island, price`', 'First say what you want to see.'],
+          ['`FROM routes`', 'Which table?'],
+          ["`WHERE from_port = 'Rafina'`", 'Choose the rows before you sort them.'],
+          ['`ORDER BY price`', 'Now put them in order.'],
+          ['`LIMIT 2;`', 'The last part: when to stop.'],
+        ] },
+      { kind: 'gaps', title: 'Change one price, not all', task: 'The ferry to Kea now costs 15 €.', lang: 'sql',
+        code: "[[UPDATE]] routes\n[[SET]] price = 15\n[[WHERE]] to_island = [['Kea']];", extra: ['Kea', 'INSERT'],
+        hints: ['Which command changes rows that are already there?', 'Which word comes before the new value?', 'Without this word, every ferry would cost 15 €.', 'A text needs something around it.'] },
+    ],
+  },
 });
