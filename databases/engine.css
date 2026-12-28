@@ -30,3 +30,23 @@ textarea.sq-edit, .ex textarea.sq-edit {
 .sq-said { margin: 0.4rem 0 0.8rem; font-size: 0.9rem; color: var(--muted); } .sq-said:last-child { margin-bottom: 0; }
 .sq-err { display: grid; gap: 0.3rem; margin: 0.3rem 0; padding: 0.7rem 0.9rem; border-radius: 8px; background: var(--warn-soft); }
 .sq-err b { font-family: var(--mono); font-size: 0.9rem; color: var(--warn); overflow-wrap: anywhere; }
+/* The diagrams of databases/er.js */
+.er-io { display: grid; } .er-io > * { min-width: 0; }
+textarea.sq-edit.er-edit, .ex textarea.sq-edit.er-edit { min-height: 12rem; max-height: 60vh; white-space: pre-wrap; }
+.er-view { border-top: 1px solid var(--line); }
+.er-tabs { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; padding: 0.6rem 1rem; }
+.er-out { overflow: auto; padding: 0 1rem 0.8rem; max-height: 46rem; }
+.er-out svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+@media (max-width: 640px) { .er-out svg { max-width: none; } }
+.er-out pre.code { margin: 0; }
+.er-out line, .er-sub { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.er-n { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.er-n text { text-anchor: middle; dominant-baseline: central; fill: var(--text); font: 400 13px var(--font); }
+.er-n > :is(rect, ellipse, polygon, circle) { stroke: var(--text); stroke-width: 1.5; fill: var(--panel); }
+.er-entity > rect { fill: var(--accent-soft); stroke: var(--accent); } .er-entity text { font-weight: 700; }
+.er-rel text, .er-kind text { font-weight: 600; } .er-rel > polygon { fill: var(--panel-2); }
+.er-n.derived > ellipse { stroke-dasharray: 5 4; }
+.er-n line.er-key { stroke: var(--text); stroke-width: 1.4; } .er-n line.er-key.part { stroke-dasharray: 4 3; }
+.er-out .er-max { dominant-baseline: central; fill: var(--text); font: 700 14px var(--font); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; pointer-events: none; } .er-role { font: italic 400 12px var(--font); }
+.er-notes ul { list-style: none; margin: 0; padding: 0.6rem 1rem; border-top: 1px solid var(--line); font-size: 0.9rem; } .er-notes li + li { margin-top: 0.3rem; } .er-notes .bad b { color: var(--warn); }
+.er-words { margin: 0; } .er-box { border-bottom: 1px solid var(--line); }

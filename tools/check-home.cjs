@@ -85,7 +85,7 @@ const check = (ok, text) => { if (!ok) problems.push(text); };
 
     const broken = await page.$$eval('.shots img', (list) => Promise.all(list.map((i) => i.decode().then(() => '', () => i.src))));
     check(broken.length === 3 && !broken.some(Boolean), `${width}px: missing pictures: ${broken.filter(Boolean)}`);
-    const dead = await page.$$eval('.page a[href^="#"]', (list) => list.map((a) => a.hash.slice(1)).filter((id) => !(findItem(id) && findItem(id).ready) && !EXTRA.some((x) => x.id === id) && !/^test-[1-6]$/.test(id)));
+    const dead = await page.$$eval('.page a[href^="#"]', (list) => list.map((a) => a.hash.slice(1)).filter((id) => !(findItem(id) && findItem(id).ready) && !EXTRA.some((x) => x.id === id) && !/^test-[1-7]$/.test(id)));
     check(!dead.length, `${width}px: links to nowhere: ${dead}`);
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px: the page scrolls sideways`);
     await page.close();

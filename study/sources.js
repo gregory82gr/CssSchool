@@ -585,4 +585,26 @@ window.SOURCES = {
     ['SQLite: Query planning', 'https://www.sqlite.org/queryplanner.html'],
     ['Use The Index, Luke: a guide to indexes for developers', 'https://use-the-index-luke.com/'],
   ],
+  db01: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['Codd: A relational model of data for large shared data banks (1970)', 'https://doi.org/10.1145/362384.362685'],
+    ['Stonebraker: Operating system support for database management (1981)', 'https://doi.org/10.1145/358699.358703'],
+    ['Tsichritzis, Klug: The ANSI/X3/SPARC DBMS framework (1978)', 'https://doi.org/10.1016/0306-4379(78)90001-7'],
+    ['IBM: Information Management System', 'https://www.ibm.com/history/information-management-system'],
+  ],
+  db02: [
+    ['Chen: The entity-relationship model, toward a unified view of data (1976)', 'https://doi.org/10.1145/320434.320440'],
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+  ],
+  db03: [
+    ['Chen: The entity-relationship model, toward a unified view of data (1976)', 'https://doi.org/10.1145/320434.320440'],
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['Object Management Group: Unified Modeling Language', 'https://www.omg.org/spec/UML/'],
+  ],
+  db04: [
+    ['Codd: A relational model of data for large shared data banks (1970)', 'https://doi.org/10.1145/362384.362685'],
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['PostgreSQL: Constraints', 'https://www.postgresql.org/docs/current/ddl-constraints.html'],
+    ['SQLite: Foreign key support', 'https://www.sqlite.org/foreignkeys.html'],
+  ],
 };

@@ -1314,13 +1314,16 @@ h2, h3 { font-weight: 600; }
 <script src="guided/level-4.js"></script>
 <script src="guided/level-5.js"></script>
 <script src="guided/level-6.js"></script>
+<script src="guided/level-7.js"></script>
 <script src="databases/engine.js"></script>
+<script src="databases/er.js"></script>
 <script src="databases/level-1.js"></script>
 <script src="databases/level-2.js"></script>
 <script src="databases/level-3.js"></script>
 <script src="databases/level-4.js"></script>
 <script src="databases/level-5.js"></script>
 <script src="databases/level-6.js"></script>
+<script src="databases/level-7.js"></script>
 <script src="study/goals.js"></script>
 <script src="study/sources.js"></script>
 <script src="study/tests.js"></script>
@@ -1528,6 +1531,37 @@ const COURSE = [
       { id: 'ai08', n: 116, title: 'Make an AI feature safe and reliable', min: 70, ready: true },
       { id: 'sql11', n: 117, title: 'Ask the database in plain words', min: 60, ready: true },
       { id: 'p8', n: 'P8', title: 'Project 8 · Ask Kaiki', min: 180, project: true, ready: true },
+    ]},
+  ]},
+  { id: 'L7', name: 'Level 7 · Databases', goal: 'Two university courses in one: design a database that cannot contradict itself, and find out how a database system stores, finds and protects what you give it.', parts: [
+    { name: 'Part W · Databases I: design and languages', items: [
+      { id: 'db01', n: 118, title: 'Why a DBMS', min: 55, ready: true },
+      { id: 'db02', n: 119, title: 'The ER model I', min: 60, ready: true },
+      { id: 'db03', n: 120, title: 'The ER model II', min: 60, ready: true },
+      { id: 'db04', n: 121, title: 'The relational model', min: 70, ready: true },
+      { id: 'db05', n: 122, title: 'Relational algebra', min: 70, ready: false },
+      { id: 'db06', n: 123, title: 'SQL in depth I', min: 65, ready: false },
+      { id: 'db07', n: 124, title: 'SQL in depth II', min: 65, ready: false },
+      { id: 'db08', n: 125, title: 'Functional dependencies', min: 70, ready: false },
+      { id: 'db09', n: 126, title: 'Normal forms I', min: 65, ready: false },
+      { id: 'db10', n: 127, title: 'Normal forms II', min: 70, ready: false },
+      { id: 'db11', n: 128, title: 'Beyond BCNF', min: 50, ready: false },
+      { id: 'db12', n: 129, title: 'Database design, start to finish', min: 70, ready: false },
+      { id: 'p9', n: 'P9', title: 'Project 9 · Design a database', min: 240, project: true, ready: false },
+    ]},
+    { name: 'Part X · Databases II: inside the system', items: [
+      { id: 'db13', n: 130, title: 'Storage: disks, pages and buffers', min: 60, ready: false },
+      { id: 'db14', n: 131, title: 'Indexes: B+ trees and hashing', min: 70, ready: false },
+      { id: 'db15', n: 132, title: 'How a query runs', min: 65, ready: false },
+      { id: 'db16', n: 133, title: 'The query optimizer', min: 60, ready: false },
+      { id: 'db17', n: 134, title: 'Transactions and schedules', min: 65, ready: false },
+      { id: 'db18', n: 135, title: 'Locking', min: 60, ready: false },
+      { id: 'db19', n: 136, title: 'Versions and isolation levels', min: 65, ready: false },
+      { id: 'db20', n: 137, title: 'Recovery', min: 65, ready: false },
+      { id: 'db21', n: 138, title: 'Distributed databases', min: 60, ready: false },
+      { id: 'db22', n: 139, title: 'Beyond tables: NoSQL', min: 70, ready: false },
+      { id: 'db23', n: 140, title: 'Data warehouses', min: 50, ready: false },
+      { id: 'p10', n: 'P10', title: 'Project 10 · A small database engine', min: 360, project: true, ready: false },
     ]},
   ]},
 ];
@@ -20114,7 +20148,7 @@ age: 37` },
 
       { type: 'h', text: 'You finished Level 5' },
       { type: 'p', html: 'You can now follow one visit to your page all the way down: the name, the road, the handshakes, the encryption, the bytes on the wire, and the caches that make the second visit free. Few people who build web pages can say that. To go deeper, capture your own traffic with Wireshark, and open the RFCs that this part quoted: they are more readable than their reputation.' },
-      { type: 'p', html: 'One level is left. <a href="#ai01">Level 6 · Build with AI</a> looks under the hood of something else: how a language model writes, how to work with one without giving the decisions away, and how to build one into Kaiki.' },
+      { type: 'p', html: 'Two levels are left. <a href="#db01">Level 7 · Databases</a> goes under the hood of the data itself, and <a href="#ai01">Level 6 · Build with AI</a> looks under the hood of something else: how a language model writes, how to work with one without giving the decisions away, and how to build one into Kaiki.' },
       { type: 'takeaways', items: [
         'DevTools and Navigation Timing show where the time of a page load goes: DNS, TCP, TLS, waiting and download.',
         'For small pages, round trips cost more than bytes; caches, CDNs, TLS 1.3 and QUIC all save trips.',
@@ -21631,7 +21665,7 @@ function renderOverview() {
     <li><a href="#p8"><img src="images/home-ask.jpg" width="960" height="600" alt="The Ask Kaiki page: a question about the cheapest ferry to Naxos, and the answer with time and price"><span class="eyebrow">You build it · Project 8</span><b>An AI assistant</b><span>It answers questions about ferries, from your own data.</span></a></li>
   </ul>
 
-  <h2>Six levels</h2>
+  <h2>Seven levels</h2>
   <p>Never written HTML? Start at Level 1; otherwise, start where you feel comfortable.</p>
   <div class="levels">${levels}</div>
   <details class="more-levels">
@@ -21641,6 +21675,7 @@ function renderOverview() {
       <li><b>Level 4</b> leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, more Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>).</li>
       <li><b>Level 5</b> goes under the hood: how the internet really carries your pages, from layers and IP addresses to TCP packets and encryption, with live 3D models you can turn and step through.</li>
       <li><b>Level 6</b> is about building with AI: how models such as Claude work, how to write a good prompt, how to turn an idea into a spec, how to check the code you get, how to build a feature with an agent such as Claude Code, and how to build an AI assistant into your own app, safely. Its first two chapters need only a little JavaScript for the exercises; the others use what you learn in Levels 1 to 4.</li>
+      <li><b>Level 7</b> is about databases, at the level of two university courses: why a DBMS exists, how to draw and design a database, normal forms, and then the inside of the system: indexes, query plans, transactions and recovery. The first part needs only the SQL chapters of Levels 1 and 2 (<a href="#sql01">18, 19</a> and <a href="#sql03">51 to 53</a>). It is still growing: the menu shows which chapters are ready.</li>
     </ul>
   </details>
 
@@ -21653,6 +21688,7 @@ function renderOverview() {
       <tr><td>HTML, CSS and layout, but little JavaScript</td><td><a href="#js01">Chapter ${num('js01')}</a>, then <a href="#js06">chapter ${num('js06')}</a></td><td>The <a href="#test-2">test of Level 2</a></td></tr>
       <tr><td>JavaScript for pages</td><td><a href="#js21">Chapter ${num('js21')}, JavaScript in depth</a></td><td>The <a href="#test-3">test of Level 3</a></td></tr>
       <tr><td>Front-end work</td><td><a href="#ts01">TypeScript</a> or <a href="#nd01">Node.js</a></td><td><a href="#p3">Project 3</a>, the Kaiki landing page</td></tr>
+      <tr><td>Some SQL, and you study databases</td><td><a href="#db01">Level 7</a></td><td><a href="#sql05">Chapter ${num('sql05')}</a>, tables that belong together</td></tr>
       <tr><td>How to build web apps</td><td><a href="#net01">Level 5</a> or <a href="#ai01">Level 6</a></td><td>Nothing: read them in any order</td></tr>
     </tbody>
   </table></div>
@@ -21846,6 +21882,7 @@ function renderBlock(b) {
     case 'costlab': return `<section class="cw cl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'defencelab': return `<section class="cw dl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'gitsim': return `<section class="cw gl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'erlab': return `<section class="cw erl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'sqllab': return `<section class="cw sq" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'selfcheck': return `<section class="cw sc" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'aifacts': return renderAiFacts(b);
@@ -24933,7 +24970,7 @@ new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
 
 /* Buttons at the top of a chapter that jump to its interactive parts */
 const JUMPS = [['motion', '▶ See it move', '.mv'], ['buildalong', '🧱 Build along', '.ba'], ['playground', '🧪 Playground', '.pg'], ['warmup', '👆 Warm-up', '.wu'],
-  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['quiz', '✅ Quiz', '.quiz']];
+  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['quiz', '✅ Quiz', '.quiz']];
 function renderJumps(blocks) {
   const has = JUMPS.filter(([type]) => blocks.some((b) => b.type === type));
   return has.length < 2 ? '' : `<nav class="jump" aria-label="In this chapter">${has.map(([, label, sel]) => `<button type="button" class="small-btn" data-jump="${sel}">${label}</button>`).join('')}</nav>`;
@@ -25137,8 +25174,9 @@ function mountAll(root) {
     const b = RT[+el.dataset.rt];
     if (b.type === 'playground') mountPlayground(el, b);
     else if (b.type === 'buildalong') mountBuildAlong(el, b);
-    else if (b.type === 'exercise') (b.lang === 'sql' ? mountSqlExercise : mountExercise)(el, b);
+    else if (b.type === 'exercise') (b.lang === 'sql' ? mountSqlExercise : b.lang === 'er' ? mountErExercise : mountExercise)(el, b);
     else if (b.type === 'sqllab') mountSqlLab(el, b);
+    else if (b.type === 'erlab') mountErLab(el, b);
     else if (b.type === 'local') mountLocal(el, b);
     else if (b.type === 'quiz') mountQuiz(el, b);
     else if (b.type === 'motion') mountMotion(el, b);
@@ -25614,6 +25652,19 @@ const GLOSSARY = [
   ['index (database)', 'A second, sorted tree that leads from the value of a column to the rows that have it.', 'sql10'],
   ['query plan', 'How a database is going to find the rows of a query. EXPLAIN QUERY PLAN shows it in SQLite.', 'sql10'],
   ['text-to-SQL', 'A language model turns a question in plain words into an SQL query.', 'sql11'],
+  ['data independence', 'A change on one level of a database does not break the level above. Physical: a new index. Logical: a split table behind a view.', 'db01'],
+  ['catalog (database)', 'Data about the data: the tables, columns and indexes, kept by the DBMS itself in tables.', 'db01'],
+  ['view (SQL)', 'A query with a name. It looks like a table, but stores no rows.', 'db01'],
+  ['ER diagram', 'A drawing of what a database must know: entities, their attributes, and the relationships between them.', 'db02'],
+  ['entity', 'A thing of the real world that you keep data about, and that you can tell apart from all others.', 'db02'],
+  ['cardinality (ER)', 'How many of one entity can belong to one of the other: 1:1, 1:N or N:M.', 'db02'],
+  ['total participation', 'Every entity of this type must take part in the relationship. A double line in the diagram.', 'db02'],
+  ['weak entity', 'An entity without a key of its own. It is found through its owner and a partial key, like cabin 12 of a ship.', 'db02'],
+  ['subclass (EER)', 'A kind of an entity with something of its own. It inherits the key, the attributes and the relationships.', 'db03'],
+  ['relation', 'A set of tuples with the same attributes. In SQL: a table, but without equal rows and without an order.', 'db04'],
+  ['superkey', 'A set of columns that never has the same values in two rows.', 'db04'],
+  ['candidate key', 'A superkey from which no column can be left out. One of them becomes the primary key.', 'db04'],
+  ['referential integrity', 'Every foreign key points to a row that exists, or is NULL.', 'db04'],
   ['staging area', 'The changes that will go into the next commit, chosen with git add.', 'git01'],
   ['branch (Git)', 'A named line of commits, so you can work on something without touching main.', 'sh02'],
   ['merge', 'Bring the commits of one branch into another. Both changed the same lines? That is a merge conflict.', 'sh02'],
@@ -25923,12 +25974,12 @@ function renderTeachers() {
 
   <h2>Planning a course</h2>
   <ul>
-    <li><b>Take what fits.</b> Levels 1 and 2 together are a first course in web pages, Level 3 a second one, and Level 4 a course on the server side. Level 5 also works as practice next to a lecture on computer networks: it can be read at any time, and only its exercises need the JavaScript and Node.js of Levels 3 and 4. The last column of the table and the line “Know first” of every chapter show what your students need before.</li>
+    <li><b>Take what fits.</b> Levels 1 and 2 together are a first course in web pages, Level 3 a second one, and Level 4 a course on the server side. Level 5 also works as practice next to a lecture on computer networks: it can be read at any time, and only its exercises need the JavaScript and Node.js of Levels 3 and 4. Level 7 goes with a first and a second course on databases. The first of the two needs only the SQL chapters of Levels 1 and 2, and no HTML or CSS. The last column of the table and the line “Know first” of every chapter show what your students need before.</li>
     <li><b>In class or at home.</b> Every chapter has an animation for the explanation, a short warm-up, exercises and a quiz with reasons. The projects take several hours, and suit a week of homework or a small team.</li>
     <li><b>At the start and at the end.</b> Every level has a <a href="#tests">test</a> with about 20 questions that ask for thinking: what does this code print, and why? Use it to find out what a new class knows already, or as revision. The questions work well for a discussion in class, too.</li>
     <li><b>Link to a chapter.</b> Every chapter has its own address, for example <code>#net04</code>. Copy it from the address bar.</li>
     <li><b>Sources.</b> Every chapter ends with the official documentation and standards behind it.</li>
-    <li><b>Devices.</b> Levels 1 to 3 need only a browser. The exercises of Levels 4 to 6 that are marked 💻 need a computer with <a href="#node-setup">Node.js</a>. There is no account, and an AI account is not needed either.</li>
+    <li><b>Devices.</b> Levels 1 to 3 need only a browser. The exercises of Levels 4 to 7 that are marked 💻 need a computer with <a href="#node-setup">Node.js</a>. There is no account, and an AI account is not needed either.</li>
   </ul>
 
   <h2>What it is not</h2>
@@ -25967,7 +26018,7 @@ function renderHelp() {
 
   <h2>Finding your way</h2>
   <ul>
-    <li>The menu lists every chapter, grouped in <b>six levels</b> and twenty-one parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
+    <li>The menu lists every chapter, grouped in <b>seven levels</b> and twenty-three parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
     <li>The bar at the side (on a wide screen) or at the bottom (on a phone) takes you to <b>Home</b>, <b>Learn</b> (the chapter you are on, or the next one to do), the <b>Lab</b>, the <b>Glossary</b> and <b>Help</b>. On a phone it hides while you read down and comes back when you scroll up.</li>
     <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
     <li>The box at the top of a chapter says what you will be able to do, and which chapters to <b>know first</b>. If you can already do everything in the box, go on to the next chapter.</li>
@@ -26149,6 +26200,7 @@ function renderAbout() {
     <li><b>Then the other side.</b> Level 4 uses Node.js to build the server and the REST API that the pages of Levels 1 to 3 talk to, with real tests run on your computer, and ends by shipping it: developer tools, Git, security and going online.</li>
     <li><b>Then under the hood.</b> Level 5 explains how the internet carries all of it, with live 3D models of real packets and real headers, byte by byte, true to the standards (the RFCs).</li>
     <li><b>And with AI, without giving up control.</b> Level 6 shows how language models work and how to use them well. At the end you build an assistant into the Kaiki app, with tests that prove how it behaves. You need no account and no payment: the answers and pages in the labs are saved examples, the exercises on your computer use a pretend Claude, and nothing you write in the labs is sent anywhere. If you want to try the real Claude, you use your own key, on your own computer (<a href="#ai07">chapter 115</a>).</li>
+    <li><b>And the theory behind the data.</b> Level 7 covers the subjects of two university courses about databases. SQL runs for real in your browser (SQLite), the diagrams are drawn from your own text, and what cannot run in a browser is a simulation that says so. What goes beyond such courses stands in closed boxes with the title “Under the hood”.</li>
     <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
   </ul>
 
@@ -26207,7 +26259,7 @@ function route() {
   } else if (it) {
     page.innerHTML = renderSoon(`${it.project ? '' : `${it.n}. `}${it.title}`, `${esc(it.level.name)} · ${esc(it.part)}`);
     title = it.title;
-  } else if (/^test-[1-6]$/.test(id) && testOf('L' + id.slice(5)).length) {
+  } else if (/^test-[1-7]$/.test(id) && testOf('L' + id.slice(5)).length) {
     const lv = COURSE.find((l) => l.id === 'L' + id.slice(5));
     page.innerHTML = renderTest(lv);
     mountTest(page, lv);
@@ -26224,7 +26276,7 @@ function route() {
     mountJumps(page);
   }
   finishPage(page);
-  renderSidebar(it || /^test-[1-6]$/.test(id) || EXTRA.find((x) => x.id === id) ? id : 'overview');
+  renderSidebar(it || /^test-[1-7]$/.test(id) || EXTRA.find((x) => x.id === id) ? id : 'overview');
   document.title = `${title} · Web School`;
   window.scrollTo(0, 0);
   $('#main').focus({ preventScroll: true });

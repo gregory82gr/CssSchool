@@ -649,4 +649,135 @@ window.GOALS = {
     'Take the facts from your own data, not from the model',
     'Decide what the visitor sees when the model is wrong, tricked or away',
   ] },
+
+  /* ---------- Level 7 ---------- */
+  db01: { needs: ['sql05'], can: [
+    'Name the seven problems of keeping data in files, with an example for each',
+    'Explain why locks and rights of the operating system are not enough',
+    'Say what external, logical and physical level mean',
+    'Keep an old program working with a view after the tables have changed',
+  ] },
+  db02: { needs: ['db01'], can: [
+    'Find entities, attributes and relationships in a description, and draw them',
+    'Decide between 1:1, 1:N and N:M, and between total and partial participation',
+    'Recognise a weak entity and its partial key',
+    'Explain when a relationship must become an entity',
+  ] },
+  db03: { needs: ['db02'], can: [
+    'Turn an interview with a client into an ER diagram',
+    'Model kinds of things as subclasses, disjoint or overlapping, total or partial',
+    'Find fan traps, chasm traps and facts that are said twice',
+    'Read the same diagram in Chen’s notation, with crow’s feet and in UML',
+  ] },
+  db04: { needs: ['db03'], can: [
+    'Explain what a relation is, and where SQL differs from it',
+    'Tell superkeys, candidate keys, primary keys and foreign keys apart',
+    'Translate every part of an ER diagram into tables',
+    'List what the diagram says and the tables do not check',
+  ] },
+  db05: { needs: ['db04'], can: [
+    'Write queries with selection, projection, join, set operations and division',
+    'Draw a query as a tree of operators',
+    'Turn SQL into relational algebra, and back',
+  ] },
+  db06: { needs: ['db05'], can: [
+    'Predict the result of conditions with `NULL`',
+    'Write subqueries, also correlated ones, with `EXISTS`, `IN` and comparisons',
+    'Express “for all” in SQL',
+  ] },
+  db07: { needs: ['db06'], can: [
+    'Walk through a tree of rows with a recursive `WITH`',
+    'Calculate ranks and running totals with window functions',
+    'Use a trigger for a rule that no constraint can express',
+  ] },
+  db08: { needs: ['db04'], can: [
+    'Read functional dependencies from the rules of a client',
+    'Calculate the closure of a set of attributes',
+    'Find all candidate keys of a relation, and a minimal cover',
+  ] },
+  db09: { needs: ['db08'], can: [
+    'Show insert, update and delete anomalies in a table',
+    'Test whether a relation is in 1NF, 2NF or 3NF',
+    'Split a relation until it is in 3NF',
+  ] },
+  db10: { needs: ['db09'], can: [
+    'Test a relation for BCNF, and decompose it',
+    'Prove that a decomposition loses nothing',
+    'Build a 3NF design with the synthesis algorithm',
+  ] },
+  db11: { needs: ['db10'], can: [
+    'Recognise a multivalued dependency, and bring a relation into 4NF',
+    'Decide when it is right to repeat data on purpose',
+    'Explain what a denormalised table costs at every change',
+  ] },
+  db12: { needs: ['db11', 'db07'], can: [
+    'Lead a design from the requirements to finished tables',
+    'Choose constraints and indexes for real questions',
+    'Give users exactly the rights that they need',
+  ] },
+  p9: { needs: ['db12'], can: [
+    'Design a database for a client from a description in words',
+    'Justify every table with dependencies and normal forms',
+    'Deliver a schema that passes the tests of the client',
+  ] },
+  db13: { needs: ['db01', 'sql10'], can: [
+    'Explain why a database reads pages and not rows',
+    'Describe how a slotted page keeps rows of different length',
+    'Compare replacement policies of a buffer pool on a list of accesses',
+  ] },
+  db14: { needs: ['db13'], can: [
+    'Insert into a B+ tree and delete from it, with splits and merges',
+    'Decide between a B+ tree and a hash index',
+    'Choose the order of the columns of a composite index',
+  ] },
+  db15: { needs: ['db14', 'db05'], can: [
+    'Calculate the cost of three join algorithms in pages',
+    'Sort more rows than fit into memory',
+    'Read a query plan as a tree of operators',
+  ] },
+  db16: { needs: ['db15'], can: [
+    'Rewrite a query into a cheaper one with the same result',
+    'Estimate how many rows a condition leaves',
+    'Explain why an optimizer can be wrong',
+  ] },
+  db17: { needs: ['sql09', 'db01'], can: [
+    'Explain the four letters of ACID with an example each',
+    'Test a schedule for conflict serialisability with a precedence graph',
+    'Recognise schedules that cannot be recovered',
+  ] },
+  db18: { needs: ['db17'], can: [
+    'Show how two-phase locking makes schedules serialisable',
+    'Find a deadlock in a waits-for graph, and end it',
+    'Choose between locks on rows and on tables',
+  ] },
+  db19: { needs: ['db18'], can: [
+    'Say which version of a row a transaction sees',
+    'Name the anomalies that each isolation level of SQL allows',
+    'Recognise write skew, and prevent it',
+  ] },
+  db20: { needs: ['db17', 'db13'], can: [
+    'Explain why the log is written before the data',
+    'Repair a database after a crash with redo and undo, step by step',
+    'Say what a checkpoint is good for',
+  ] },
+  db21: { needs: ['db20', 'db19'], can: [
+    'Divide a table over several computers, and say what it costs',
+    'Follow a two-phase commit, also when something fails',
+    'Explain what the CAP theorem says, and what it does not',
+  ] },
+  db22: { needs: ['db21'], can: [
+    'Describe four families of NoSQL databases, and a good use for each',
+    'Model data as documents, and query them in the way of MongoDB',
+    'Decide between embedding and referencing',
+  ] },
+  db23: { needs: ['db16'], can: [
+    'Tell the work of a shop from the work of an analyst (OLTP and OLAP)',
+    'Design a star schema with a fact table and dimensions',
+    'Explain why analysts store data by column',
+  ] },
+  p10: { needs: ['db20', 'db14', 'nd03'], can: [
+    'Store rows in pages of a file with Node.js',
+    'Find them again with a B+ tree',
+    'Bring the file back to a correct state after a crash',
+  ] },
 };
