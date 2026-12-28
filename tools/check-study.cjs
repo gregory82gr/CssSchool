@@ -71,6 +71,7 @@ const problems = [];
       while (walk.nextNode()) {
         const n = walk.currentNode;
         if (/RFC \d{3}/.test(n.data) && !n.parentElement.closest(RFC_SKIP)) out.push(`${to}: an RFC without a link: ${n.data.trim().slice(0, 60)}`);
+        if (CHAPTER_WORDS.test(n.data) && !n.parentElement.closest(CHAPTER_SKIP) && !(it && new RegExp(`\\b${it.n}\\b`).test(n.data))) out.push(`${to}: a chapter without a link: ${n.data.trim().slice(0, 60)}`);
       }
       if (document.documentElement.scrollWidth > innerWidth) out.push(`${to}: the page scrolls sideways on a phone`);
       return out;
@@ -98,6 +99,22 @@ const problems = [];
     localStorage.removeItem('test-seats');
     return out;
   }));
+
+  // A look at another chapter: the typed code and the place on the page are still there afterwards
+  await page.evaluate(async () => { const there = new Promise((ok) => addEventListener('hashchange', ok, { once: true })); location.hash = 'ch16'; await there; });
+  const box = page.locator('.ex .editors textarea:visible').first(), first = await box.inputValue();
+  await box.fill(first + '\n/* my work */');
+  await page.waitForTimeout(400);
+  const place = await page.evaluate(() => scrollY);
+  await page.locator('a.ch-ref').first().evaluate((a) => a.click());
+  await page.waitForFunction(() => location.hash !== '#ch16');
+  await page.goBack();
+  await page.waitForTimeout(700);
+  if (!(await box.inputValue()).endsWith('/* my work */')) problems.push('the code typed into an exercise is lost after a look at another chapter');
+  if (place < 500 || Math.abs(await page.evaluate(() => scrollY) - place) > 200) problems.push(`Back does not return to the place where the reader was (${place})`);
+  await page.locator('.ex .reset').first().click();
+  await page.waitForTimeout(600);
+  if (await box.inputValue() !== first || await page.evaluate(() => localStorage.getItem('cssschool.drafts')) !== '{}') problems.push('“Start again” does not remove the kept code');
 
   // The tests: as a student takes them
   const go = async (id) => { await page.evaluate(async (to) => { const there = new Promise((ok) => addEventListener('hashchange', ok, { once: true })); location.hash = to; await there; }, id); };

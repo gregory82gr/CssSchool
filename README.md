@@ -18,7 +18,7 @@ python3 -m http.server 8000
 
 then open http://localhost:8000/.
 
-Progress is saved in the browser only. There is no account, no tracking and no build step.
+Progress is saved in the browser only, and so is what a learner types into an exercise (`keepDraft()` in `index.html`). There is no account, no tracking and no build step.
 
 ## Node.js exercises (Levels 4 to 7)
 
@@ -51,11 +51,11 @@ Chapter 17 has a small terminal with a pretend Git (`gitRun()` in `index.html`),
 
 ## Tests
 
-`study/tests.js` holds one review test per level, about 20 questions each (“What does this code print?”). The format is described at the top of the file: the right answer stands first, and the page mixes them. `tools/check-study.cjs` runs the code of every question marked `prints` and compares the output with the right answer, and goes through a whole test as a student would.
+`study/tests.js` holds one review test per level, 20 to 30 questions each (77 in Level 7, which holds two courses) (“What does this code print?”). The format is described at the top of the file: the right answer stands first, and the page mixes them. `tools/check-study.cjs` runs the code of every question marked `prints` and compares the output with the right answer, and goes through a whole test as a student would.
 
 ## Sources
 
-`study/sources.js` lists the official pages behind every chapter (MDN, WHATWG, W3C, ECMAScript, Node.js, SQLite, PostgreSQL, RFCs…), shown at its end by `renderSources()`. A new chapter needs an entry there; the chapters of Level 6 keep their sources in their own `aifacts` block. `linkRFCs()` turns every “RFC 9293” in a text into a link. `node tools/check-study.cjs` checks in Chromium that no chapter is without sources and that no RFC is left without a link. GitHub Actions runs it too.
+`study/sources.js` lists the official pages behind every chapter (MDN, WHATWG, W3C, ECMAScript, Node.js, SQLite, PostgreSQL, RFCs…), shown at its end by `renderSources()`. A new chapter needs an entry there; the chapters of Level 6 keep their sources in their own `aifacts` block. `linkRFCs()` turns every “RFC 9293” in a text into a link, and `linkChapters()` does the same for every “chapter 24”, so write the plain words. `node tools/check-study.cjs` checks in Chromium that no chapter is without sources and that no RFC is left without a link. GitHub Actions runs it too.
 
 ## Search
 
