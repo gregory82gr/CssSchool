@@ -26,24 +26,62 @@ const check = (ok, text) => { if (!ok) problems.push(text); };
   const browser = await chromium.launch();
   for (const width of [320, 390, 1000, 1366]) {
     const page = await browser.newPage({ viewport: { width, height: 800 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
-    page.on('pageerror', (e) => problems.push(`page error at ${width}px: ${e.message}`));
+    page.on('pageerror', (e) => /prise/.test(e.message) || problems.push(`page error at ${width}px: ${e.message}`));
     await page.goto(url);
-    const ticket = page.frameLocator('.try-view').locator('.ticket');
+    const view = page.frameLocator('.try-view'), ticket = view.locator('.ticket');
     const css = (prop) => ticket.evaluate((el, p) => getComputedStyle(el)[p], prop);
-    const code = page.locator('.try textarea');
-    const start = await code.inputValue();
+    const code = page.locator('.try textarea'), note = page.locator('.try-note');
+    const tab = (lang) => page.click(`.try [data-lang="${lang}"]`);
+    const press = (name) => page.click(`.try [aria-label="Change the ${name}"]`);
+    const until = async (test, text) => {
+      for (let i = 0; i < 40; i++) { if (await test().catch(() => false)) return; await page.waitForTimeout(50); }
+      problems.push(`${width}px: ${text}`);
+    };
+    const shows = (text, what) => until(async () => (await ticket.innerText()).includes(text), what);
+    await ticket.waitFor();
 
-    for (const [name, prop] of [['background', 'backgroundColor'], ['border-radius', 'borderRadius'], ['rotate', 'rotate']]) {
+    // HTML
+    const start = await code.inputValue();
+    await press('island'); await shows('Santorini', 'the island button does not change the ticket');
+    await press('time'); await shows('17:30', 'the time button does not change the ticket');
+    await press('button'); await shows('Spin me!', 'the button button does not change the ticket');
+    await code.fill(start.replace('Naxos', 'Samos')); await shows('Samos', 'typed HTML does not reach the ticket');
+
+    // CSS
+    await tab('css');
+    await shows('Samos', 'the HTML is lost in another tab');
+    for (const [name, prop] of [['colour', 'backgroundColor'], ['corners', 'borderRadius'], ['angle', 'rotate']]) {
       const before = await css(prop);
-      await page.click(`.try [data-prop="${name}"]`);
-      check(await css(prop) !== before, `${width}px: the button for ${name} does not change the ticket`);
+      await press(name);
+      check(await css(prop) !== before, `${width}px: the ${name} button does not change the ticket`);
     }
     await code.fill('.ticket { background: rgb(1, 2, 3) }');
     check(await css('backgroundColor') === 'rgb(1, 2, 3)', `${width}px: typed CSS does not reach the ticket`);
-    await page.click('.try [data-prop="rotate"]');
+    await press('angle');
     check(await css('rotate') === '-4deg' && await css('backgroundColor') === 'rgb(1, 2, 3)', `${width}px: a missing line is not added, or a typed line is lost`);
+
+    // JavaScript: with "top price" 5 every press wins, with "luck" 0 none does
+    await tab('js');
+    const js = await code.inputValue();
+    const play = async (src, answer) => {
+      await code.fill(src);
+      await until(async () => { await view.locator('button').click({ timeout: 500 }); return (await ticket.innerText()).includes(answer); }, `the ticket does not say “${answer}”`);
+    };
+    await play(js.replace('* 40', '* 5'), 'You win!');
+    check(await css('backgroundColor') === 'rgb(1, 2, 3)', `${width}px: the CSS is lost when the JavaScript changes`);
+    await play(js.replace('< 10', '< 0'), 'Try again');
+    for (const name of ['luck', 'top price', 'spin']) {
+      const before = await code.inputValue();
+      await press(name);
+      check(await code.inputValue() !== before, `${width}px: the ${name} button does not change the code`);
+    }
+    await code.fill('prise.textContent = 1;');
+    await until(async () => /prise is not defined \(line 1\)/.test(await note.innerText()), 'an error is not explained');
+
     await page.click('.try-reset');
-    check(await code.inputValue() === start, `${width}px: Reset does not bring the first code back`);
+    check(await code.inputValue() === js, `${width}px: Reset does not bring the JavaScript back`);
+    await page.press('.try [data-lang="js"]', 'ArrowRight');
+    check(await code.inputValue() === start, `${width}px: Reset does not bring the HTML back, or the arrow keys do not change tab`);
 
     const broken = await page.$$eval('.shots img', (list) => Promise.all(list.map((i) => i.decode().then(() => '', () => i.src))));
     check(broken.length === 3 && !broken.some(Boolean), `${width}px: missing pictures: ${broken.filter(Boolean)}`);
