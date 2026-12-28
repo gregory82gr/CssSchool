@@ -1568,7 +1568,7 @@ const COURSE = [
       { id: 'db21', n: 138, title: 'Distributed databases', min: 60, ready: true },
       { id: 'db22', n: 139, title: 'Beyond tables: NoSQL', min: 70, ready: true },
       { id: 'db23', n: 140, title: 'Data warehouses', min: 50, ready: true },
-      { id: 'p10', n: 'P10', title: 'Project 10 · A small database engine', min: 360, project: true, ready: false },
+      { id: 'p10', n: 'P10', title: 'Project 10 · A small database engine', min: 360, project: true, ready: true },
     ]},
   ]},
 ];
@@ -21272,7 +21272,7 @@ data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"outpu
   p8: {
     sub: 'Give the ferry app an assistant: from one request to a feature that you can show to strangers',
     blocks: [
-      { type: 'lead', html: 'A visitor types “What is the cheapest ferry to Naxos?”, and Kaiki answers in a sentence, with the right ferries from the timetable below it. You build this assistant: the call, the route, the safety, and the evals that prove it works. It is the last project of the course, and it uses something from every level. Plan about three hours.' },
+      { type: 'lead', html: 'A visitor types “What is the cheapest ferry to Naxos?”, and Kaiki answers in a sentence, with the right ferries from the timetable below it. You build this assistant: the call, the route, the safety, and the evals that prove it works. It uses something from every level so far. Plan about three hours.' },
       { type: 'tip', title: 'Everything works without a key', html: 'The folder contains a pretend Claude that answers with simple rules. All tests use it, and <code>npm run demo</code> starts the page with it. At the end you can switch to the real model, if you want.' },
 
       { type: 'h', text: 'The plan' },
@@ -21342,9 +21342,9 @@ data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"outpu
         ['The evals ran with the model and the prompt that go online', '116'],
       ] },
 
-      { type: 'h', text: 'You finished Web School' },
-      { type: 'p', html: 'Look back at the whole road. You wrote your first tag, made pages that fit every screen, gave them behaviour in JavaScript and safety in TypeScript. You built the Kaiki app and the server behind it, put it in Git, made it safe and put it online. You followed one visit all the way down, through names, handshakes and encryption, to the bytes on the wire. And now you can work with AI without giving the decisions away: you know how a model writes, how to ask, how to check what comes back, and how to build it into an app that strangers can use. <b>Congratulations, and thank you for learning with Web School!</b>' },
-      { type: 'p', html: 'Where to go next: try a server framework such as Express or Fastify, and a front-end framework such as React, Vue or Svelte: they will feel familiar, because they are built on everything you learnt here. To go deeper into networks, read the free book <i>High Performance Browser Networking</i> by Ilya Grigorik. To go deeper into AI, give your assistant a <b>tool</b>, for example a search in the timetable, and read how the loop of chapter 113 works with the real API. But the best next step is a page that somebody around you needs. Write the spec, and begin.' },
+      { type: 'h', text: 'You finished Level 6' },
+      { type: 'p', html: 'You can now work with AI without giving the decisions away: you know how a model writes, how to ask, how to check what comes back, and how to build it into an app that strangers can use. To go deeper, give your assistant a <b>tool</b>, for example a search in the timetable, and read how the loop of chapter 113 works with the real API.' },
+      { type: 'p', html: 'One level is left. <a href="#db01">Level 7 · Databases</a> goes under the hood of the data: how to design it so that it cannot contradict itself, how a database finds one row among millions, and why your data is still there after a power failure. At the end, you build a small database engine yourself.' },
       { type: 'takeaways', items: [
         'An AI feature is mostly ordinary code: checks, limits, errors and tests around one request.',
         'Your rules and data go into <code>system</code>. What others wrote goes into the message, and is never trusted.',
@@ -21682,7 +21682,7 @@ function renderOverview() {
       <li><b>Level 4</b> leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, more Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>).</li>
       <li><b>Level 5</b> goes under the hood: how the internet really carries your pages, from layers and IP addresses to TCP packets and encryption, with live 3D models you can turn and step through.</li>
       <li><b>Level 6</b> is about building with AI: how models such as Claude work, how to write a good prompt, how to turn an idea into a spec, how to check the code you get, how to build a feature with an agent such as Claude Code, and how to build an AI assistant into your own app, safely. Its first two chapters need only a little JavaScript for the exercises; the others use what you learn in Levels 1 to 4.</li>
-      <li><b>Level 7</b> is about databases, at the level of two university courses: why a DBMS exists, how to draw and design a database, normal forms, and then the inside of the system: indexes, query plans, transactions and recovery. The first part needs only the SQL chapters of Levels 1 and 2 (<a href="#sql01">18, 19</a> and <a href="#sql03">51 to 53</a>). It is still growing: the menu shows which chapters are ready.</li>
+      <li><b>Level 7</b> is about databases, at the level of two university courses: why a DBMS exists, how to draw and design a database, normal forms, and then the inside of the system: indexes, query plans, transactions, recovery, distributed databases and NoSQL. The first part needs only the SQL chapters of Levels 1 and 2 (<a href="#sql01">18, 19</a> and <a href="#sql03">51 to 53</a>). The second part ends with a small database engine that you build yourself.</li>
     </ul>
   </details>
 
@@ -24956,7 +24956,7 @@ function renderSources(id) {
   if (!list) return '';
   return `<section class="sources"><h2>Sources and further reading</h2>
     <ul>${list.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>
-    <p>Links checked on ${window.SOURCES.CHECKED}.</p></section>`;
+    <p>${/^(sql|db)/.test(id) ? `Links to documentation checked on ${window.SOURCES.CHECKED.databases}` : `Links checked on ${window.SOURCES.CHECKED.web}`}.</p></section>`;
 }
 
 /* Every “RFC 9293” in a text becomes a link to the official document. Some texts appear only after
@@ -26167,7 +26167,7 @@ function renderHelp() {
     <li>Your best result is saved in this browser. It is for you, not a certificate.</li>
   </ul>
 
-  <h2>Node.js exercises (Levels 4 and 5)</h2>
+  <h2>Node.js exercises (Levels 4 to 7)</h2>
   <ul>
     <li>Exercises marked <b>💻 On your computer</b> are done in a folder you download, with Node.js installed on your computer. The <a href="#node-setup">Set up your computer</a> page shows how, for Windows, macOS and Linux.</li>
     <li>Each exercise shows its folder and the commands: <code>cd</code> into the folder, change the file, and run <code>node --test</code>. When every test has a ✔ and it says <code>fail 0</code>, press <b>Mark as done</b>.</li>
@@ -26176,7 +26176,8 @@ function renderHelp() {
     <li><b>Project 6</b>, <code>p6-kaiki-live</code>, works the same way, with tests for steps 1 to 3. Its last step, putting the app online, happens on GitHub and Render with your own free accounts, so it has a checklist instead of tests.</li>
     <li>For chapter 17, and from chapter 96 on, you also need <b>Git</b>; the same setup page shows how to install it. Chapter 17 has a practice terminal on the page, so you can learn the commands before you install anything.</li>
     <li>The network exercises of Level 5 (folders <code>102-…</code> to <code>107-…</code>) talk to small servers that the tests start on your own computer, so they need no internet. <b>Project 7</b>, <code>p7-kaiki-packets</code>, has tests for steps 2 and 3; step 1 is checked on the page, and step 4 is a trip report you write yourself.</li>
-    <li>On a phone or tablet you can still read Levels 4 and 5, and do their quizzes and in-page exercises.</li>
+    <li><b>Project 10</b>, <code>p10-engine</code>, has a test file for each of its four steps, and two programs to play with at the end: <code>demo.js</code> and <code>crash.js</code>.</li>
+    <li>On a phone or tablet you can still read Levels 4 to 7, and do their quizzes and in-page exercises.</li>
   </ul>
 
   <h2>The 3D models (Level 5)</h2>
