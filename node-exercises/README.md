@@ -1,6 +1,6 @@
 # Web School · Node.js exercises
 
-These are the exercises for **Level 4 · Server side (Node.js)**, **Level 5 · Under the hood** and **Level 6 · Build with AI** of Web School. Each folder is one exercise, named after its chapter (for example `86-hello` belongs to chapter 86, `102-dns-query` to chapter 102).
+These are the exercises for **Level 4 · Server side (Node.js)**, **Level 5 · Under the hood**, **Level 6 · Build with AI** and Project 10 of **Level 7 · Databases** in Web School. Each folder is one exercise, named after its chapter (for example `86-hello` belongs to chapter 86, `102-dns-query` to chapter 102).
 
 ## What you need
 

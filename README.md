@@ -5,7 +5,7 @@ A free course in clear, simple English that teaches HTML, CSS, JavaScript, TypeS
 - **Seven levels**, from first web page to modern, accessible, type-safe apps, then the server side with Node.js and a REST API, shipping it (DevTools, Git, security, going online), and finally **under the hood**: how the internet carries it all, with live 3D packet models (three.js) and real headers decoded byte by byte. Level 7, **Databases**, covers two university courses: design with ER diagrams and normal forms, and the inside of a DBMS. Level 6, **Build with AI**, explains how language models work, how to write good prompts and specs, how to check the code that comes back, how to build a feature with a coding agent, and how to call the Claude API from your own server and make the result safe. No AI account or key is needed; whoever wants to try the real Claude uses their own key, on their own computer.
 - Most chapters have a build-along, a live playground with phone, tablet and desktop previews, three automatically checked exercises, a quiz and takeaways.
 - Every chapter also has an animation in steps (“See it move”) and a warm-up that is solved with taps, before the exercises.
-- Eight projects, from a personal profile page to a ferry timetable app that works offline and is written in TypeScript, the Node.js REST API behind it, the whole app in Git, made safe and put online, a trace of its real packets, layer by layer, and finally an AI assistant that answers questions about the ferries.
+- Ten projects, from a personal profile page to a ferry timetable app that works offline and is written in TypeScript, the Node.js REST API behind it, the whole app in Git, made safe and put online, a trace of its real packets, layer by layer, an AI assistant that answers questions about the ferries, the design of a database for a client, and finally a small database engine with a B+ tree and a log.
 - Extra pages: Responsive Lab, Glossary, Help, About, and Set up your computer (an install guide for Node.js and Git on Windows, macOS and Linux).
 
 ## Run it
@@ -20,11 +20,11 @@ then open http://localhost:8000/.
 
 Progress is saved in the browser only. There is no account, no tracking and no build step.
 
-## Node.js exercises (Levels 4 and 5)
+## Node.js exercises (Levels 4 to 7)
 
-Levels 4 and 5 have exercises that run on the learner's computer with Node.js (22 or newer; the course uses 26 LTS). They use only Node's built-in modules and test runner, with no npm dependencies.
+Levels 4 to 6 and Project 10 have exercises that run on the learner's computer with Node.js (22 or newer; the course uses 26 LTS). They use only Node's built-in modules and test runner, with no npm dependencies.
 
-- `node-exercises/`: the starter kit that learners download, one folder per exercise (each with a README, a starter file and `.test.js` files), `p5-ferry-api/` for Project 5, `p6-kaiki-live/` for Project 6, `p7-kaiki-packets/` for Project 7 and `p8-ask-kaiki/` for Project 8.
+- `node-exercises/`: the starter kit that learners download, one folder per exercise (each with a README, a starter file and `.test.js` files), `p5-ferry-api/` for Project 5, `p6-kaiki-live/` for Project 6, `p7-kaiki-packets/` for Project 7, `p8-ask-kaiki/` for Project 8 and `p10-engine/` for Project 10.
 - `node-exercises-solutions/`: the solution files, laid over the starter files.
 - `downloads/web-school-node-exercises.zip`: the download, built with `python3 tools/build-node-zip.py`.
 - `node tools/check-node-exercises.mjs` checks that every starter fails its tests and every solution passes. For the Git exercises of chapter 96, the solution is a `solve.mjs` script that types the learner's git commands; they need `git` on the PATH. The Level 5 folders (`102-…` to `107-…` and `p7-kaiki-packets/`) speak DNS and ping over UDP, raw TCP/HTTP, TLS and HTTP caching against small servers that the tests start on 127.0.0.1, so they need no internet. `test-cert.pem` and `test-key.pem` in `106-tls-check/` and `p7-kaiki-packets/` are a self-signed certificate for `localhost` made only for those tests: the key is public on purpose and protects nothing. GitHub Actions runs it with Node 22 and 26, and checks that the zip is up to date.
