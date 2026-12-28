@@ -10,7 +10,12 @@ const ONLY_READS = /^(select|values|explain|with)\b/i;
 const bare = (sql) => sql.replace(/^(\s+|--[^\n]*(\n|$)|\/\*[\s\S]*?\*\/)+/, '');
 const one = (sql) => db.exec(sql)[0].values[0][0];
 
-function open(SQL, { bytes, sql }) {
+async function open(SQL, { bytes, file, sql }) {
+  if (file) {
+    const r = await fetch('../' + file);
+    if (!r.ok) throw new Error('The data could not be loaded. Check your connection and try again.');
+    sql = await r.text() + (sql || '');
+  }
   if (db) db.close();
   db = new SQL.Database(bytes);
   if (!bytes) db.run('PRAGMA page_size = 1024'); /* small pages: a small database stays small in localStorage */
@@ -36,7 +41,7 @@ function run(sql) {
       st.reset();
       const changes = one('SELECT total_changes()') - before;
       if (changes || !ONLY_READS.test(text)) changed = true;
-      results.push({ word: (text.match(/^\w+/) || [''])[0].toUpperCase(), columns, rows, more, changes });
+      results.push({ word: (text.match(/^(?:(?:CREATE|DROP|ALTER)\s+)?\w+/i) || [''])[0].toUpperCase(), columns, rows, more, changes });
     }
   } catch (e) {
     error = { message: e.message, n };
@@ -65,7 +70,7 @@ function schema() {
 onmessage = async ({ data }) => {
   try {
     const SQL = await ready;
-    if (data.op === 'open') { open(SQL, data); postMessage({ id: data.id, schema: schema() }); return; }
+    if (data.op === 'open') { await open(SQL, data); postMessage({ id: data.id, schema: schema() }); return; }
     const out = run(data.sql);
     /* An open transaction is not saved: only what was committed belongs in the file, and export() would end it */
     if (out.changed && data.bytes && !inTransaction()) { out.bytes = db.export(); db.run('PRAGMA foreign_keys = ON'); }

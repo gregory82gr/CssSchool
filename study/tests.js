@@ -161,6 +161,15 @@ window.TESTS = {
     { from: 'js12', q: 'What does this print?', code: "localStorage.setItem('test-seats', 2);\nconst seats = localStorage.getItem('test-seats');\nconsole.log(seats + 1);", lang: 'js', prints: true,
       o: ['21', '3', '2', 'null'],
       why: '<code>localStorage</code> keeps only text. The 2 comes back as “2”, and <code>+</code> joins. Use <code>Number()</code>, or JSON.' },
+    { from: 'sql03', q: 'Two of five customers have no phone number (<code>NULL</code>). One customer has the number 123. How many rows does this query give?', code: "SELECT name\nFROM customers\nWHERE phone <> '123';", lang: 'sql',
+      o: ['2', '4', '3', '0'],
+      why: 'A comparison with <code>NULL</code> is unknown, not true. So the two customers without a phone are missing, and 5 − 1 − 2 are left.' },
+    { from: 'sql04', q: 'The bookings are: Naxos 2, Paros 3, Naxos 2, Naxos 1, Paros 1 seats. Which rows does this query give?', code: 'SELECT island, SUM(seats)\nFROM sales\nWHERE seats >= 2\nGROUP BY island;', lang: 'sql',
+      o: ['Naxos 4, Paros 3', 'Naxos 5, Paros 4', 'Naxos 2, Paros 3, Naxos 2', 'Naxos 5 only'],
+      why: '<code>WHERE</code> removes the two bookings with one seat before anything is added.' },
+    { from: 'sql05', q: 'Four customers, and three bookings, all by the same customer. How many rows does this give?', code: 'SELECT c.name, b.day\nFROM customers AS c\nLEFT JOIN bookings AS b\n  ON b.customer_id = c.id;', lang: 'sql',
+      o: ['6', '3', '4', '12'],
+      why: 'Three rows for the customer with bookings, and one row for each of the other three, with <code>NULL</code> as the day.' },
   ],
 
   L3: [
@@ -236,6 +245,12 @@ window.TESTS = {
     { from: 'ts05', q: 'Which type does <code>x</code> have?', code: "function first<T>(list: T[]): T | undefined {\n  return list[0];\n}\nconst x = first(['Naxos', 'Paros']);", lang: 'ts',
       o: ['<code>string | undefined</code>', '<code>string</code>', '<code>string[]</code>', '<code>T | undefined</code>'],
       why: 'TypeScript sees a list of strings and puts <code>string</code> in the place of <code>T</code>. An empty list has no first item, so <code>undefined</code> stays possible.' },
+    { from: 'sql06', q: 'A visitor types <code>7 OR 1=1</code> into the field for a booking number. What is the problem with this line?', code: "const rows = db.exec('SELECT * FROM bookings WHERE id = ' + typed);", lang: 'js',
+      o: ['The visitor sees all bookings', 'The query stops with a syntax error', 'The visitor sees booking 7 only', 'Nothing is found, because the text is not a number'],
+      why: 'A hole needs no quotation mark. The typed text becomes a part of the query, and 1 is always equal to 1. With <code>WHERE id = ?</code>, it would be only a value.' },
+    { from: 'sql07', q: 'What is missing on the next visit?', code: "localStorage.setItem('trips', toText(db.export()));\ndb.run('INSERT INTO trips (day) VALUES (?)', [today]);\ndraw();", lang: 'js',
+      o: ['The trip that was added last', 'All trips', 'Nothing', 'The table, but not its rows'],
+      why: 'The database is saved before the new row is in it. Change first, then save.' },
   ],
 
   L4: [

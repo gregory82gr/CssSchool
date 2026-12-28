@@ -955,4 +955,96 @@ Object.assign(window.GUIDED, {
         hints: ['Put it into storage.', 'Object to text.', 'Read it.', 'Text to object.', 'On the first visit there is nothing, so give a default.'] },
     ],
   },
+
+  sql03: {
+    motion: {
+      title: 'The table guards its door', before: 'Rules',
+      html: `<div class="kc-in"><small>A new row wants to come in</small><b class="kc-row">…</b></div><div class="mv-out kc-rule">…</div><div class="kc-t"><div class="kc-h"><b>name</b><b>email</b><b>seats</b></div><div class="kc-1"><span>Eleni</span><span>eleni@…</span><span>2</span></div><div class="kc-2"><span>Nikos</span><span>nikos@…</span><span>1</span></div></div>`,
+      css: `& { width: min(21rem, 78vw); margin: 0 auto; } .kc-in { display: grid; gap: .2rem; padding: .55rem .8rem; border: 2px dashed var(--line); border-radius: 12px; } .kc-row { font: 700 .85rem var(--mono); min-height: 1.3rem; } .kc-rule { margin: .7rem 0; text-align: center; font-size: .92rem; } .kc-t { display: grid; gap: .3rem; font: 600 .85rem var(--mono); } .kc-t > div { display: grid; grid-template-columns: 1fr 1.4fr .7fr; padding: .4rem .7rem; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); } .kc-t > .kc-h { border-color: transparent; background: none; } .kc-1, .kc-2 { opacity: 0; }`,
+      steps: [
+        { say: 'The table is empty, but it already has rules: a name and an email must be there, each email only once, and at least one seat.', text: { '.kc-rule': 'NOT NULL · UNIQUE · CHECK' }, on: ['.kc-rule'] },
+        { say: 'The first row follows all the rules. It comes in.', set: { '.kc-1': 'opacity:1' }, text: { '.kc-row': 'Eleni, eleni@…, 2', '.kc-rule': '✓ All rules are kept' }, on: ['.kc-1'] },
+        { say: 'Somebody forgot the email. `NOT NULL` refuses the row, and the table stays as it was.', set: { '.kc-rule': 'color:#c62828' }, text: { '.kc-row': 'Nikos, (nothing), 1', '.kc-rule': '✗ NOT NULL: email' }, on: ['.kc-rule'] },
+        { say: 'This email is there already. `UNIQUE` refuses it.', text: { '.kc-row': 'Nikos, eleni@…, 1', '.kc-rule': '✗ UNIQUE: email' }, on: ['.kc-rule', '.kc-1'] },
+        { say: 'Minus three seats? `CHECK` refuses it.', text: { '.kc-row': 'Nikos, nikos@…, -3', '.kc-rule': '✗ CHECK: seats > 0' }, on: ['.kc-rule'] },
+        { say: 'Now the row is right, and it comes in. Whoever sends it, a form, a script or a person, meets the same rules.', set: { '.kc-rule': 'color:inherit', '.kc-2': 'opacity:1' }, text: { '.kc-row': 'Nikos, nikos@…, 1', '.kc-rule': '✓ All rules are kept' }, on: ['.kc-2'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Which type?', task: 'You plan a table in SQLite. Which type fits?',
+        groups: [['int', 'INTEGER'], ['real', 'REAL'], ['text', 'TEXT']],
+        items: [
+          ['The number of seats of a boat', 'int', 'You count whole seats.'],
+          ['A phone number', 'text', 'Nobody calculates with it, and zeros at the start must stay.'],
+          ['The hours of a trip, such as 5.5', 'real', 'It has a decimal point, and a tiny error does no harm.'],
+          ['A day, such as 2027-07-04', 'text', 'SQLite has no type for dates. In this form, text sorts correctly.'],
+          ['A price in cents', 'int', 'Whole cents are exact.'],
+          ['Has the customer paid, yes or no?', 'int', 'In SQLite this is 1 or 0.'],
+        ] },
+      { kind: 'gaps', title: 'A table with rules', task: 'The name must be there, no email may come twice, and age may not be negative.', lang: 'sql',
+        code: 'CREATE [[TABLE]] members (\n  id INTEGER [[PRIMARY KEY]],\n  name TEXT [[NOT NULL]],\n  email TEXT [[UNIQUE]],\n  age INTEGER [[CHECK]] (age >= 0)\n) [[STRICT]];', extra: ['NULL', 'WHERE'],
+        hints: ['What do you create?', 'Which column says which member is meant?', 'There must be a value.', 'No two rows may have the same.', 'A condition that every row must meet.', 'Now SQLite also checks the types.'] },
+    ],
+  },
+
+  sql04: {
+    motion: {
+      title: 'Rows go onto piles', before: 'WHERE or HAVING?', lang: 'sql',
+      code: 'SELECT island, SUM(seats)\nFROM sales\nGROUP BY island\nHAVING SUM(seats) >= 3;',
+      html: `<div class="kd-t"><div class="kd-1"><span>Naxos</span><b>2</b></div><div class="kd-2"><span>Tinos</span><b>1</b></div><div class="kd-3"><span>Paros</span><b>3</b></div><div class="kd-4"><span>Naxos</span><b>2</b></div><div class="kd-5"><span>Naxos</span><b>1</b></div><div class="kd-6"><span>Tinos</span><b>1</b></div></div><div class="kd-r"><div class="kd-n">Naxos <b>5</b></div><div class="kd-m">Tinos <b>2</b></div><div class="kd-p">Paros <b>3</b></div></div>`,
+      css: `.kd-t { display: grid; gap: .3rem; width: 10rem; margin: 0 auto; font: 600 .9rem var(--mono); } .kd-t > div { display: flex; justify-content: space-between; align-items: center; height: 2rem; padding: 0 .7rem; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); box-sizing: border-box; } .kd-r { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: .8rem; font: 600 .9rem var(--mono); } .kd-r > div { padding: .4rem .7rem; border-radius: 999px; background: var(--accent-soft); opacity: 0; }`,
+      steps: [
+        { say: 'Six bookings, each with an island and a number of seats.', lines: [2], on: ['.kd-t'] },
+        { say: '`GROUP BY island` moves the rows with the same island together. Now there are three piles.', lines: [3], set: { '.kd-2': 'translate:0 4.6rem;border-color:#0277bd', '.kd-3': 'translate:0 6.9rem;border-color:#ad5f00', '.kd-4': 'translate:0 -4.6rem;border-color:#2e7d32', '.kd-5': 'translate:0 -4.6rem;border-color:#2e7d32', '.kd-6': 'translate:0 -2.3rem;border-color:#0277bd', '.kd-1': 'border-color:#2e7d32' } },
+        { say: '`SUM(seats)` adds up each pile. Every pile becomes one row of the result.', lines: [1], set: { '.kd-n': 'opacity:1', '.kd-m': 'opacity:1', '.kd-p': 'opacity:1' }, on: ['.kd-r'] },
+        { say: '`HAVING` looks at the finished piles. Tinos has only 2 seats in total, so its pile drops out.', lines: [4], set: { '.kd-m': 'opacity:.2' }, on: ['.kd-n', '.kd-p'] },
+        { say: 'Look: Naxos stays, although one of its bookings has only 1 seat. `HAVING` asks about the pile, not about a row.', lines: [4], on: ['.kd-n'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'WHERE or HAVING?', task: 'You make groups by island. Where does the condition go?',
+        groups: [['w', 'WHERE'], ['h', 'HAVING']],
+        items: [
+          ['Only bookings in July', 'w', 'Every single booking knows its day.'],
+          ['Only islands with more than 100 seats sold', 'h', 'The total exists only for the whole group.'],
+          ['Only ferries of Blue Star', 'w', 'Every booking knows its company.'],
+          ['Only islands with an average of 4 stars or more', 'h', 'An average belongs to a group.'],
+          ['Only bookings with 2 seats or more', 'w', 'This is about one booking at a time.'],
+        ] },
+      { kind: 'gaps', title: 'Seats per company', task: 'How many seats did each company sell? The best one first.', lang: 'sql',
+        code: 'SELECT company, [[SUM]](seats) [[AS]] total\nFROM sales\n[[GROUP BY]] company\n[[ORDER BY]] total [[DESC]];', extra: ['COUNT', 'WHERE'],
+        hints: ['Add up the seats, do not count the rows.', 'Give the new column its name.', 'One row per company.', 'Now sort.', 'The largest number first.'] },
+    ],
+  },
+
+  sql05: {
+    motion: {
+      title: 'Split the table, join it again', before: 'Put it together again: JOIN',
+      html: `<div class="ke-old"><div>Naxos · 2 seats · Eleni · <b>eleni@old</b></div><div>Andros · 2 seats · Eleni · <b>eleni@old</b></div><div>Paros · 3 seats · Ioanna · <b>ioanna@…</b></div></div><div class="ke-two"><div><small>customers</small><div class="ke-c1"><i>1</i> Eleni · <b class="ke-m">eleni@old</b></div><div class="ke-c2"><i>2</i> Ioanna · <b>ioanna@…</b></div></div><div><small>bookings</small><div class="ke-b1">Naxos · 2 seats · <i>1</i></div><div class="ke-b2">Andros · 2 seats · <i>1</i></div><div class="ke-b3">Paros · 3 seats · <i>2</i></div></div></div><div class="mv-out ke-out">…</div>`,
+      css: `& { width: min(25rem, 78vw); margin: 0 auto; font-size: .86rem; } .ke-old, .ke-two > div { display: grid; gap: .3rem; align-content: start; } .ke-old > div, .ke-two > div > div { padding: .4rem .6rem; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); } .ke-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .8rem; margin: .9rem 0; opacity: 0; } .ke-two i { display: inline-block; font-style: normal; font-weight: 700; min-width: 1.2rem; text-align: center; border-radius: 5px; background: var(--accent-soft); color: var(--m3-on-primary-container); } .ke-out { text-align: center; }`,
+      steps: [
+        { say: 'One table for everything. Eleni’s email stands in two rows, once for each booking.', text: { '.ke-out': 'One row = a booking and a customer' }, on: ['.ke-old'] },
+        { say: 'Split it: each customer gets one row and a number, the primary key.', set: { '.ke-two': 'opacity:1' }, text: { '.ke-out': 'customers: one row = one customer' }, on: ['.ke-c1', '.ke-c2'] },
+        { say: 'A booking holds only this number. It is the foreign key: “the customer is number 1”.', text: { '.ke-out': 'bookings: one row = one booking' }, on: ['.ke-b1', '.ke-b2'] },
+        { say: 'Eleni has a new email. You change one cell, in one place. In the old table, you would have to find every row.', set: { '.ke-old': 'opacity:.35' }, text: { '.ke-m': 'eleni@new', '.ke-out': 'UPDATE: 1 row' }, on: ['.ke-c1'] },
+        { say: '`JOIN` takes the first booking, looks for the customer with the same number, and puts the two side by side.', text: { '.ke-out': 'Naxos · 2 seats · Eleni · eleni@new' }, on: ['.ke-b1', '.ke-c1'] },
+        { say: 'Then the next booking, with the same customer again. The new email is there too, although nobody touched the booking.', text: { '.ke-out': 'Andros · 2 seats · Eleni · eleni@new' }, on: ['.ke-b2', '.ke-c1'] },
+        { say: 'And the last one, with customer 2. The result looks like the old table, but every fact is stored only once.', text: { '.ke-out': 'Paros · 3 seats · Ioanna · ioanna@…' }, on: ['.ke-b3', '.ke-c2'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Where does the foreign key go?', task: 'Think: who has many of the other?',
+        groups: [['a', 'Into the first table'], ['b', 'Into the second table'], ['c', 'Into a table in between']],
+        items: [
+          ['`bookings` and `customers`', 'a', 'A customer has many bookings, so each booking points to its customer.'],
+          ['`companies` and `boats`', 'b', 'A company has many boats, so each boat points to its company.'],
+          ['`students` and `courses`', 'c', 'A student takes many courses, and a course has many students.'],
+          ['`comments` and `photos`', 'a', 'A photo has many comments, so each comment points to its photo.'],
+          ['`recipes` and `ingredients`', 'c', 'A recipe needs many ingredients, and one ingredient is in many recipes.'],
+        ] },
+      { kind: 'gaps', title: 'Bookings with names', task: 'Connect each booking with its customer.', lang: 'sql',
+        code: 'SELECT customers.name, bookings.day\nFROM bookings\n[[JOIN]] customers [[ON]] customers.[[id]] = bookings.[[customer_id]];', extra: ['name', 'WITH'],
+        hints: ['Which word puts two tables side by side?', 'Which word comes before the condition?', 'The primary key of the customer.', 'The foreign key in the booking.'] },
+    ],
+  },
 });
