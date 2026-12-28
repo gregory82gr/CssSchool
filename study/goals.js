@@ -502,7 +502,7 @@ window.GOALS = {
   ] },
   sql09: { needs: ['sql08'], can: [
     'Explain how two requests can sell the same seat',
-    'Protect several changes with a transaction',
+    'Protect several changes with a transaction: `BEGIN`, `COMMIT`, `ROLLBACK`',
     'Handle a database that is locked by another connection',
   ] },
   p5: { needs: ['nd07', 'p4'], can: [
@@ -759,6 +759,7 @@ window.GOALS = {
     'Explain why the log is written before the data',
     'Repair a database after a crash with redo and undo, step by step',
     'Say what a checkpoint is good for',
+    'Explain how shadow paging works, and why most databases prefer a log',
   ] },
   db21: { needs: ['db20', 'db19'], can: [
     'Divide a table over several computers, and say what it costs',

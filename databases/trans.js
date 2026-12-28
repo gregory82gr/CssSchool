@@ -18,6 +18,7 @@
 
    Blocks for the chapters:
      { type: 'schedlab' | 'locklab' | 'mvcclab' | 'loglab', title, text, level, examples: [[name, text, level]] }
+     { type: 'shadowlab', title }                       shadow paging in steps; the power can be cut at each one
      { type: 'exercise', lang: 'tx', mode: 'sched' | 'lock' | 'mvcc' | 'log', id, kind, title, task, text, solution,
        hint, explain, level, keep, must: [[(result) => boolean, message]] }
          keep: every transaction must still do the same things in the same order as in `text`
@@ -438,4 +439,49 @@ function checkTx(b, text) {
 }
 function mountTxExercise(el, b) {
   mountFdExercise(el, { ...b, ask: 'design', label: TX[b.mode].label, check: checkTx, show: (t) => { try { return `<details class="fd-more tx-show"><summary>What happens in your answer</summary><div class="fd-out">${TX[b.mode].out(t, b.level || TX[b.mode].first)}</div></details>`; } catch (e) { return ''; } } });
+}
+
+/* ---------- Shadow paging: the changes go to free places, and one pointer decides ----------
+   d: the places on the disk [page, value]; t: the two page tables (page -> place); p: the table that counts */
+const SH_START = () => ({ d: [['A', 100], ['B', 50], ['C', 10], null, null, null], t: [{ A: 1, B: 2, C: 3 }, null], p: 0 });
+const SH_COPY_A = ['The new A goes to a free place, number 4. The old A is not touched.', (s) => { s.d[3] = ['A', 70]; }];
+const SH_COPY_B = ['The new B goes to place 5.', (s) => { s.d[4] = ['B', 80]; }];
+const SH_TABLE = ['A new page table is written, next to the old one. C has not changed, so both tables use the same place for it.', (s) => { s.t[1] = { A: 4, B: 5, C: 3 }; }];
+const SH_POINT = ['The pointer changes, in one single write. This moment is the commit.', (s) => { s.p = 1; }];
+const SH = {
+  right: ['Pointer last', [SH_COPY_A, SH_COPY_B, SH_TABLE, SH_POINT, ['Nobody needs the old pages and the old table any more. Their places are free again.', (s) => { s.d[0] = s.d[1] = null; s.t[0] = null; }]]],
+  wrong: ['Pointer too early', [SH_TABLE, ['The pointer changes. But places 4 and 5 are still empty!', SH_POINT[1]], SH_COPY_A, SH_COPY_B]],
+};
+/* What the database finds after a crash: it only follows the pointer */
+function shRead(s) { return Object.entries(s.t[s.p]).map(([x, at]) => [x, s.d[at - 1] ? s.d[at - 1][1] : null]); }
+function mountShadowLab(el, b) {
+  let how = 'right', n = 0, off = false;
+  el.innerHTML = `<div class="cw-head"><span class="hd-title">🌓 ${esc(b.title)} <small>(simulation)</small></span></div>
+    <div class="fd-chips in-row" role="group" aria-label="The order of the writes">${Object.entries(SH).map(([k, v]) => `<button type="button" class="small-btn" data-k="${k}">${v[0]}</button>`).join('')}</div>
+    <div class="in-body"><div class="sh"></div><div class="in-says" aria-live="polite"></div></div>
+    <div class="cw-bar"><button type="button" class="btn sh-next">Next step</button><button type="button" class="btn ghost sh-off">⚡ Cut the power</button><button type="button" class="small-btn sh-new">Start again</button></div>`;
+  const draw = () => {
+    const s = SH_START(), steps = SH[how][1];
+    steps.slice(0, n).forEach((x) => x[1](s));
+    const used = Object.values(s.t[s.p]), found = shRead(s), lost = found.some((x) => x[1] === null), done = s.p === 1;
+    $('.sh', el).innerHTML = `<p class="sh-ptr">Pointer <b>→ table ${s.p + 1}</b></p>
+      <div class="sh-tabs">${s.t.map((t, i) => `<div class="sh-tab${i === s.p ? ' sh-on' : ''}"><b>Table ${i + 1}</b>${t ? Object.entries(t).map(([x, at]) => `<span>${x} → ${at}</span>`).join('') : '<span>free</span>'}</div>`).join('')}</div>
+      <ol class="sh-disk" aria-label="Places on the disk">${s.d.map((d, i) => `<li class="${used.includes(i + 1) ? 'sh-on' : ''}"><small>${i + 1}</small><b>${d ? `${d[0]} = ${d[1]}` : '–'}</b><small>${used.includes(i + 1) ? (d ? 'in use' : 'empty!') : d ? 'not in use' : 'free'}</small></li>`).join('')}</ol>`;
+    const read = found.map(([x, v]) => `${x}&nbsp;=&nbsp;${v === null ? '?' : v}`).join(', ');
+    $('.in-says', el).innerHTML = off
+      ? `<p><b>⚡ The power fails, and comes back.</b> The database follows the pointer to table ${s.p + 1} and reads: <b>${read}</b>.</p><p>${lost
+        ? '✗ The table leads to a place where nothing was written yet. The new state is not complete, and the pointer no longer leads to the old one.'
+        : done ? '✓ The transaction is there, completely. Nothing must be done again.'
+          : '✓ It is as if the transaction had never begun. Nothing must be taken back.'}${!lost && s.d.filter(Boolean).length > 3 ? ' The places that are not in use can be filled again.' : ''}</p>`
+      : `<p>${n ? `<b>Step ${n} of ${steps.length}.</b> ${steps[n - 1][0]}` : 'A transaction wants to move 30 € from A to B. The pointer leads to table 1, and table 1 says where each page lies.'}</p>`;
+    el.querySelectorAll('[data-k]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.k === how)));
+    $('.sh-next', el).disabled = off || n === steps.length;
+    $('.sh-off', el).disabled = off;
+  };
+  const go = (f) => () => { f(); draw(); };
+  el.querySelectorAll('[data-k]').forEach((x) => x.addEventListener('click', go(() => { how = x.dataset.k; n = 0; off = false; })));
+  $('.sh-next', el).addEventListener('click', go(() => { n++; }));
+  $('.sh-off', el).addEventListener('click', go(() => { off = true; }));
+  $('.sh-new', el).addEventListener('click', go(() => { n = 0; off = false; }));
+  draw();
 }

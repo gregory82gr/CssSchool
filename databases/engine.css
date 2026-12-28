@@ -100,3 +100,11 @@ textarea.sq-edit.er-edit, .ex textarea.sq-edit.er-edit { min-height: 12rem; max-
 .co-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; } .co-line > b { min-width: 3.5rem; font-family: var(--mono); font-size: 0.9rem; } .co-line small { color: var(--muted); }
 .co-line span { padding: 0.15rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; font-size: 0.85rem; } .co-line .co-run { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 .in-body .table-scroll + p { margin-top: 0.8rem; }
+
+/* Shadow paging: a pointer, two page tables and the places on the disk */
+.sh { display: grid; gap: 0.7rem; } .in-body .sh-ptr { margin: 0; justify-self: center; padding: 0.4rem 1rem; border: 2px solid var(--accent); border-radius: 999px; }
+.sh-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; } .sh-tab { display: grid; gap: 0.15rem; align-content: start; justify-items: center; min-height: 7.4rem; box-sizing: border-box; padding: 0.6rem; } .sh-tab span { font-family: var(--mono); font-size: 0.9rem; }
+.sh-disk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0; padding: 0; list-style: none; } .sh-disk li { display: grid; justify-items: center; margin: 0; padding: 0.4rem 0.2rem; } .sh-disk small { font-size: 0.78rem; }
+.sh-tab, .sh-disk li { border: 2px dashed var(--line); border-radius: 10px; transition: background 0.3s, border-color 0.3s; } .sh .sh-on { border: 2px solid var(--accent); background: var(--accent-soft); }
+.sh + .in-says { min-height: 6.5rem; margin-top: 0.8rem; }
+@media (min-width: 720px) { .sh-disk { grid-template-columns: repeat(6, 1fr); } .sh + .in-says { min-height: 4.5rem; } }
