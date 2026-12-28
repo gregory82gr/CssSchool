@@ -1,0 +1,13 @@
+{
+  "name": "kaiki",
+  "version": "1.0.0",
+  "description": "Project 11 of Web School: ferry bookings with a database, an API and a page",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node start.js",
+    "dev": "node --watch start.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22.13" }
+}

@@ -3,9 +3,9 @@ name: Node.js exercises
 on:
   push:
     branches: [main]
-    paths: ['node-exercises/**', 'node-exercises-solutions/**', 'tools/**', '.github/workflows/node-exercises.yml']
+    paths: ['node-exercises/**', 'node-exercises-solutions/**', 'tools/**', 'databases/project-11-code.js', '.github/workflows/node-exercises.yml']
   pull_request:
-    paths: ['node-exercises/**', 'node-exercises-solutions/**', 'tools/**', '.github/workflows/node-exercises.yml']
+    paths: ['node-exercises/**', 'node-exercises-solutions/**', 'tools/**', 'databases/project-11-code.js', '.github/workflows/node-exercises.yml']
 
 jobs:
   check:
@@ -20,6 +20,8 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Starter code fails, solutions pass
         run: node tools/check-node-exercises.mjs
+      - name: Project 11 shows the same solutions as its folder
+        run: node tools/build-project-11.mjs --check
       - name: The download zip is up to date
         run: |
           python3 tools/build-node-zip.py
