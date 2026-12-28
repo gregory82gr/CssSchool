@@ -663,16 +663,16 @@ Object.assign(window.GUIDED, {
   db19: {
     motion: {
       title: 'A report that reads the past', before: 'Versions instead of waiting',
-      html: `<div class="lg-vs"><div class="lg-v1"><small>version 1 · T1</small><b>100 €</b></div><div class="lg-v2"><small class="lg-by">version 2 · T7</small><b>50 €</b></div></div><div class="lg-two"><div class="lg-r"><b>Report</b><span class="lg-rs">…</span></div><div class="lg-w"><b>T7</b><span class="lg-ws">…</span></div></div><div class="mv-out lg-out">One row: the account of Anna</div>`,
+      html: `<div class="lg-vs"><div class="lg-v1"><small>version 1</small><b>100 €</b></div><div class="lg-v2"><small class="lg-by">version 2 · T2</small><b>50 €</b></div></div><div class="lg-two"><div class="lg-r"><b>T1: a report</b><span class="lg-rs">…</span></div><div class="lg-w"><b>T2: a transfer</b><span class="lg-ws">…</span></div></div><div class="mv-out lg-out">One row: the account of Anna</div>`,
       css: `& { width: min(23rem, 80vw); margin: 0 auto; display: grid; gap: 1rem; } .lg-vs, .lg-two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; } .lg-vs > div, .lg-two > div { display: grid; gap: .2rem; padding: .55rem .7rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); } .lg-two span { min-height: 2.6rem; font-size: .88rem; } .lg-v2 { opacity: 0; } .lg-out { min-height: 3.2rem; }`,
       steps: [
-        { say: 'The report begins. It gets a snapshot: everything that is committed now.', text: { '.lg-rs': 'snapshot: version 1' }, on: ['.lg-r', '.lg-v1'] },
-        { say: 'T7 changes the row. The old version is **not** overwritten. A new one is put next to it.', set: { '.lg-v2': 'opacity:1' }, text: { '.lg-ws': 'writes 50 €' }, on: ['.lg-w', '.lg-v2'] },
-        { say: 'The report reads the row. Version 2 is not in its snapshot, so it sees 100. It does not wait.', text: { '.lg-rs': 'reads 100 €', '.lg-out': 'Nobody waits for anybody' }, on: ['.lg-r', '.lg-v1'] },
-        { say: 'T7 commits.', text: { '.lg-ws': 'committed ✓' }, on: ['.lg-w'] },
-        { say: 'The report reads the row again. It still sees 100, because its snapshot does not change.', text: { '.lg-rs': 'reads 100 € again', '.lg-out': 'The whole report fits together ✓' }, on: ['.lg-r', '.lg-v1'] },
-        { say: 'Whoever begins now sees version 2.', text: { '.lg-out': 'A new snapshot sees 50 €' }, on: ['.lg-v2'] },
-        { say: 'When the report is finished, nobody needs version 1 any more. Now it can be cleaned up.', set: { '.lg-v1': 'opacity:.35' }, text: { '.lg-rs': 'finished' }, on: ['.lg-v1'] },
+        { say: 'T1 begins, a long report. It gets a snapshot: everything that is committed now.', text: { '.lg-rs': 'snapshot: version 1' }, on: ['.lg-r', '.lg-v1'] },
+        { say: 'T2 changes the row. The old version is **not** overwritten. A new one is put next to it.', set: { '.lg-v2': 'opacity:1' }, text: { '.lg-ws': 'writes 50 €' }, on: ['.lg-w', '.lg-v2'] },
+        { say: 'T1 reads the row. Version 2 is not in its snapshot, so it sees 100. It does not wait.', text: { '.lg-rs': 'reads 100 €', '.lg-out': 'Nobody waits for anybody' }, on: ['.lg-r', '.lg-v1'] },
+        { say: 'T2 commits.', text: { '.lg-ws': 'committed ✓' }, on: ['.lg-w'] },
+        { say: 'T1 reads the row again. It still sees 100, because its snapshot does not change.', text: { '.lg-rs': 'reads 100 € again', '.lg-out': 'The whole report fits together ✓' }, on: ['.lg-r', '.lg-v1'] },
+        { say: 'T3 begins now. It sees version 2.', text: { '.lg-out': 'T3 sees 50 €' }, on: ['.lg-v2'] },
+        { say: 'When T1 is finished, nobody needs version 1 any more. Now it can be cleaned up.', set: { '.lg-v1': 'opacity:.35' }, text: { '.lg-rs': 'finished' }, on: ['.lg-v1'] },
       ],
     },
     warmup: [

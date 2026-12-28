@@ -152,15 +152,15 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'trap', title: 'Not every BEGIN … END is a transaction', html: 'In SQL Server, <code>BEGIN … END</code> without the word <code>TRANSACTION</code> only puts commands together, like <code>{ }</code> in JavaScript. If one of them fails, the ones before it stay. The same pair stands around the commands of a trigger (<a href="#db07">chapter 124</a>), and around the body of a procedure in MySQL. That is why you write <code>START TRANSACTION</code> inside such a procedure.' },
 
       { type: 'h', text: 'The word IMMEDIATE' },
-      { type: 'p', html: 'All or nothing does not yet close the gap. It needs one more thing: nobody else may write between looking and booking. In SQLite, only one connection can hold the right to write. The question is <b>when</b> you ask for it.' },
+      { type: 'p', html: 'All or nothing does not yet close the gap. It needs one more thing: nobody else may write between looking and booking. Take two transactions at the same time: <b>T1</b> books for Eleni, and <b>T2</b> for Nikos. In SQLite, only one connection can hold the right to write. The question is <b>when</b> you ask for it.' },
       { type: 'table', head: ['', '<code>BEGIN</code>', '<code>BEGIN IMMEDIATE</code>'], rows: [
         ['Takes the right to write', 'Only with the first change', 'At once'],
-        ['Two people look at the same time', 'Both see one free seat', 'The second one waits until the first has finished, and then sees zero'],
+        ['T1 and T2 look at the same time', 'Both see one free seat', 'T2 waits until T1 has finished, and then sees zero'],
         ['Then both want to write', 'One of them gets the error <i>database is locked</i>, at once, and must start again', 'This cannot happen'],
         ['Use it for', 'Reading several things that must fit together', 'Everything that looks first and then writes'],
       ] },
       { type: 'p', html: 'So also with the simple <code>BEGIN</code>, SQLite does not sell the seat twice. It stops one of the two. But then you need code that tries again. With <code>IMMEDIATE</code>, they simply stand in a queue.' },
-      { type: 'trap', title: 'In other databases, BEGIN alone is not enough', html: 'PostgreSQL and MySQL let many people write at the same time. There, two transactions in the normal mode really can sell the last seat twice, both with <code>COMMIT</code>. You lock the row of the ferry first, with <code>SELECT … FOR UPDATE</code>, or you ask for a stricter mode. <a href="#db17">Chapters 134 to 136</a> explain why.' },
+      { type: 'trap', title: 'In other databases, BEGIN alone is not enough', html: 'PostgreSQL and MySQL let many people write at the same time. There, T1 and T2 in the normal mode really can sell the last seat twice, both with <code>COMMIT</code>. You lock the row of the ferry first, with <code>SELECT … FOR UPDATE</code>, or you ask for a stricter mode. <a href="#db17">Chapters 134 to 136</a> explain why.' },
 
       { type: 'h', text: 'Look and book in one command' },
       { type: 'p', html: 'Sometimes you do not need a transaction at all. If the condition stands <b>in</b> the command, there is no gap:' },

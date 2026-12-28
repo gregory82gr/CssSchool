@@ -24,7 +24,7 @@
          keep: every transaction must still do the same things in the same order as in `text`
    level: for locklab a policy of LK_POLICY, for mvcclab a level of MV_LEVELS, for loglab 'wal' or 'nowal'. */
 
-const txT = (t) => `T<sub>${t}</sub>`;
+const txT = (t) => `T${t}`;
 const txOp = (o) => `${o.k}${o.t}${o.x ? `(${o.x})` : ''}`;
 const txNames = (list) => [...new Set(list)].sort((a, b) => a - b);
 
@@ -505,9 +505,9 @@ function mountShadowLab(el, b) {
     $('.in-says', el).innerHTML = off
       ? `<p><b>⚡ The power fails, and comes back.</b> The database follows the pointer to table ${s.p + 1} and reads: <b>${read}</b>.</p><p>${lost
         ? '✗ The table leads to a place where nothing was written yet. The new state is not complete, and the pointer no longer leads to the old one.'
-        : done ? '✓ The transaction is there, completely. Nothing must be done again.'
-          : '✓ It is as if the transaction had never begun. Nothing must be taken back.'}${!lost && s.d.filter(Boolean).length > 3 ? ' The places that are not in use can be filled again.' : ''}</p>`
-      : `<p>${n ? `<b>Step ${n} of ${steps.length}.</b> ${steps[n - 1][0]}` : 'A transaction wants to move 30 € from A to B. The pointer leads to table 1, and table 1 says where each page lies.'}</p>`;
+        : done ? '✓ T1 is there, completely. Nothing must be done again.'
+          : '✓ It is as if T1 had never begun. Nothing must be taken back.'}${!lost && s.d.filter(Boolean).length > 3 ? ' The places that are not in use can be filled again.' : ''}</p>`
+      : `<p>${n ? `<b>Step ${n} of ${steps.length}.</b> ${steps[n - 1][0]}` : 'T1 wants to move 30 € from A to B. The pointer leads to table 1, and table 1 says where each page lies.'}</p>`;
     el.querySelectorAll('[data-k]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.k === how)));
     $('.sh-next', el).disabled = off || n === steps.length;
     $('.sh-off', el).disabled = off;
