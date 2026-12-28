@@ -25,3 +25,21 @@ export function departure(db, from, to, day, depart) {
 // Seats of all valid bookings of a departure
 export const sold = (db, id) => db.prepare('SELECT COALESCE(SUM(seats), 0) AS n FROM bookings WHERE departure_id = ? AND cancelled_at IS NULL').get(id).n;
 export const plain = (value) => JSON.parse(JSON.stringify(value ?? null));
+
+// Steps 4 and 6: starts the server on a free port. call(path, { method, body }) sends a request.
+export async function startApp({ clock = () => NOW, store } = {}) {
+  const { openStore } = await import('./store.js');
+  const { createApp } = await import('./server.js');
+  const db = openDb();
+  const server = createApp({ store: store ?? openStore(db, clock) });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const call = (path, { method = 'GET', body, headers = {} } = {}) => fetch(base + path, {
+    method,
+    headers: body === undefined ? headers : { 'Content-Type': 'application/json', ...headers },
+    body: body === undefined || typeof body === 'string' ? body : JSON.stringify(body),
+    signal: AbortSignal.timeout(3000),
+  });
+  const stop = () => new Promise((resolve) => { server.closeAllConnections(); server.close(() => { db.close(); resolve(); }); });
+  return { call, stop, db, base };
+}

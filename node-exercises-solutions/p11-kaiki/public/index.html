@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaiki · Book a ferry to the islands</title>
+  <meta name="description" content="Find a ferry from Piraeus, Rafina or Lavrio to the Greek islands, and book your seats in a minute. No password needed.">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <p class="logo">Kaiki</p>
+    <a href="#mine-title">My booking</a>
+  </header>
+  <main>
+    <h1>Where do you want to go?</h1>
+    <form id="search" class="search">
+      <div class="field">
+        <label for="from">From</label>
+        <select id="from" name="from" required></select>
+      </div>
+      <div class="field">
+        <label for="to">To</label>
+        <select id="to" name="to" required></select>
+      </div>
+      <div class="field">
+        <label for="day">Day</label>
+        <input id="day" name="day" type="date" required>
+      </div>
+      <button>Search</button>
+    </form>
+
+    <section aria-labelledby="results-title">
+      <h2 id="results-title">Ferries</h2>
+      <p id="status" role="status">Choose two ports and a day.</p>
+      <ul id="results" class="ferries">
+      </ul>
+    </section>
+
+    <section class="mine" aria-labelledby="mine-title">
+      <h2 id="mine-title" tabindex="-1">My booking</h2>
+      <form id="find" class="find">
+        <div class="field">
+          <label for="code">Your booking code</label>
+          <input id="code" name="code" required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </div>
+        <button>Show</button>
+      </form>
+      <p id="mine-status" role="status"></p>
+      <div id="mine"></div>
+    </section>
+  </main>
+
+  <dialog id="book-dialog" aria-labelledby="book-title">
+    <form id="book" novalidate>
+      <h2 id="book-title">Book your seats</h2>
+      <p id="book-ferry"></p>
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" autocomplete="name" aria-describedby="name-error">
+        <p id="name-error" class="error"></p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error">
+        <p id="email-error" class="error"></p>
+      </div>
+      <div class="field">
+        <label for="seats">Seats (1 to 9)</label>
+        <input id="seats" name="seats" type="number" min="1" max="9" value="1" inputmode="numeric" aria-describedby="seats-error">
+        <p id="seats-error" class="error"></p>
+      </div>
+      <p id="book-status" class="error" role="alert"></p>
+      <div class="buttons">
+        <button>Book</button>
+        <button type="button" class="quiet" id="book-close">Close</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
