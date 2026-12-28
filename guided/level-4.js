@@ -392,17 +392,17 @@ Object.assign(window.GUIDED, {
   sql09: {
     motion: {
       title: 'Two visitors, one seat', before: 'All or nothing',
-      html: `<div class="ki-seat">Free seats: <b class="ki-n">1</b></div><div class="ki-two"><div class="ki-p ki-e"><small>Eleni</small><b class="ki-et">…</b></div><div class="ki-p ki-k"><small>Nikos</small><b class="ki-kt">…</b></div></div><div class="mv-out ki-out">Without a transaction</div>`,
+      html: `<div class="ki-seat">Free seats: <b class="ki-n">1</b></div><div class="ki-two"><div class="ki-p ki-e"><small class="ki-en">Eleni</small><b class="ki-et">…</b></div><div class="ki-p ki-k"><small class="ki-kn">Nikos</small><b class="ki-kt">…</b></div></div><div class="mv-out ki-out">Without a transaction</div>`,
       css: `& { width: min(24rem, 78vw); margin: 0 auto; display: grid; gap: .8rem; } .ki-seat { text-align: center; padding: .6rem; border-radius: 12px; background: var(--accent-soft); font-weight: 700; } .ki-seat b { font: 700 1.2rem var(--mono); } .ki-two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; } .ki-p { display: grid; gap: .25rem; align-content: start; min-height: 5.6rem; padding: .6rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); } .ki-p b { font: 700 .82rem var(--mono); overflow-wrap: anywhere; } .ki-out { text-align: center; }`,
       steps: [
         { say: 'Eleni’s request counts the free seats. There is one.', text: { '.ki-et': 'sees 1' }, on: ['.ki-e'] },
         { say: 'In the same moment, the request of Nikos counts too. Nothing is booked yet, so he also sees one.', text: { '.ki-kt': 'sees 1' }, on: ['.ki-k'] },
         { say: 'Eleni’s request books the seat.', text: { '.ki-et': 'INSERT ✓', '.ki-n': '0' }, on: ['.ki-e'] },
         { say: 'The request of Nikos does not look again. It books too.', text: { '.ki-kt': 'INSERT ✓', '.ki-n': '-1' }, set: { '.ki-seat': 'background:#ffdad6;color:#7a1410' }, on: ['.ki-k', '.ki-seat'] },
-        { say: 'Again from the beginning, now with `BEGIN IMMEDIATE`. Eleni gets the right to write **before** she looks.', text: { '.ki-out': 'With BEGIN IMMEDIATE', '.ki-n': '1', '.ki-et': '🔒 BEGIN, sees 1', '.ki-kt': '…' }, set: { '.ki-seat': 'background:var(--accent-soft);color:inherit' }, on: ['.ki-e'] },
-        { say: 'Nikos wants it too. Only one can have it, so his request waits.', text: { '.ki-kt': '⏳ BEGIN …' }, on: ['.ki-k'] },
-        { say: 'Eleni books and says `COMMIT`. Now the right to write is free again.', text: { '.ki-et': 'INSERT, COMMIT ✓', '.ki-n': '0' }, on: ['.ki-e', '.ki-seat'] },
-        { say: 'It is the turn of Nikos. He looks only now, and sees the truth.', text: { '.ki-kt': '🔒 BEGIN, sees 0' }, on: ['.ki-k'] },
+        { say: 'Again from the beginning, now with two transactions: T1 for Eleni, T2 for Nikos. T1 says `BEGIN IMMEDIATE` and gets the right to write **before** it looks.', text: { '.ki-en': 'T1 · Eleni', '.ki-kn': 'T2 · Nikos', '.ki-out': 'With BEGIN IMMEDIATE', '.ki-n': '1', '.ki-et': '🔒 BEGIN, sees 1', '.ki-kt': '…' }, set: { '.ki-seat': 'background:var(--accent-soft);color:inherit' }, on: ['.ki-e'] },
+        { say: 'T2 wants it too. Only one can have it, so T2 waits.', text: { '.ki-kt': '⏳ BEGIN …' }, on: ['.ki-k'] },
+        { say: 'T1 books and says `COMMIT`. Now the right to write is free again.', text: { '.ki-et': 'INSERT, COMMIT ✓', '.ki-n': '0' }, on: ['.ki-e', '.ki-seat'] },
+        { say: 'It is the turn of T2. It looks only now, and sees the truth.', text: { '.ki-kt': '🔒 BEGIN, sees 0' }, on: ['.ki-k'] },
         { say: '`ROLLBACK`, and a friendly answer. The ferry has exactly as many passengers as seats.', text: { '.ki-kt': 'ROLLBACK → 409' }, on: ['.ki-k'] },
       ],
     },
