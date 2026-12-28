@@ -11,7 +11,8 @@
          ordered  the order of the rows counts too
          probe    for exercises that change data: a query that shows what must be the same afterwards
          tries    for exercises that make tables: [[SQL, allowed, message]], tried on the tables of the learner,
-                  who may solve it in many ways; there is no comparison with the solution then
+                  who may solve it in many ways; there is no comparison with the solution then. A fourth value,
+                  a RegExp, is for a refusal by a trigger: its message must fit
          need     something the text of the answer must contain
          setup    more SQL for the start; test  SQL that makes the second, hidden set of data
    An answer is right when it gives the same rows as the solution, on the data the learner sees and on
@@ -342,12 +343,12 @@ async function checkTries(b, sql) {
     await box.open(dbStart(b));
     const { error } = await box.run(sql);
     res.push({ ok: !error, msg: error ? `Your SQL runs without an error. Now: <code>${esc(error.message)}</code>` : 'Your SQL runs without an error.' });
-    for (const [text, allowed, msg] of b.tries) {
+    for (const [text, allowed, msg, why = /constraint|cannot store/] of b.tries) {
       await box.run('SAVEPOINT one_try');
       const { error: e, results } = await box.run(text);
       await box.run('ROLLBACK TO one_try; RELEASE one_try');
       /* A row must be refused by a rule, and not because a table or a column is missing */
-      const ok = allowed ? !e && results.every((r) => !r.columns.length || r.rows.length) : !!e && /constraint|cannot store/.test(e.message);
+      const ok = allowed ? !e && results.every((r) => !r.columns.length || r.rows.length) : !!e && why.test(e.message);
       res.push({ ok, msg: msg + (allowed && e ? ` Now: <code>${esc(e.message)}</code>` : '') });
     }
   } catch (e) {

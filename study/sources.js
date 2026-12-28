@@ -607,4 +607,22 @@ window.SOURCES = {
     ['PostgreSQL: Constraints', 'https://www.postgresql.org/docs/current/ddl-constraints.html'],
     ['SQLite: Foreign key support', 'https://www.sqlite.org/foreignkeys.html'],
   ],
+  db05: [
+    ['Codd: A relational model of data for large shared data banks (1970)', 'https://doi.org/10.1145/362384.362685'],
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['Abiteboul, Hull, Vianu: Foundations of Databases (free online)', 'https://webdam.di.ens.fr/Alice/'],
+    ['Aho, Ullman: Universality of data retrieval languages (1979)', 'https://doi.org/10.1145/567752.567763'],
+  ],
+  db06: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['PostgreSQL: Subquery expressions', 'https://www.postgresql.org/docs/current/functions-subquery.html'],
+    ['PostgreSQL: Combining queries', 'https://www.postgresql.org/docs/current/queries-union.html'],
+    ['SQLite: NULL handling', 'https://www.sqlite.org/nulls.html'],
+  ],
+  db07: [
+    ['SQLite: The WITH clause', 'https://www.sqlite.org/lang_with.html'],
+    ['SQLite: Window functions', 'https://www.sqlite.org/windowfunctions.html'],
+    ['SQLite: CREATE TRIGGER', 'https://www.sqlite.org/lang_createtrigger.html'],
+    ['PostgreSQL: WITH queries', 'https://www.postgresql.org/docs/current/queries-with.html'],
+  ],
 };

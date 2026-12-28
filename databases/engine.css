@@ -50,3 +50,19 @@ textarea.sq-edit.er-edit, .ex textarea.sq-edit.er-edit { min-height: 12rem; max-
 .er-out .er-max { dominant-baseline: central; fill: var(--text); font: 700 14px var(--font); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; pointer-events: none; } .er-role { font: italic 400 12px var(--font); }
 .er-notes ul { list-style: none; margin: 0; padding: 0.6rem 1rem; border-top: 1px solid var(--line); font-size: 0.9rem; } .er-notes li + li { margin-top: 0.3rem; } .er-notes .bad b { color: var(--warn); }
 .er-words { margin: 0; } .er-box { border-bottom: 1px solid var(--line); }
+/* The expression trees of databases/ra.js */
+.ra-signs { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.7rem 1rem; } .cw .sq-ex + .ra-box { margin-top: 0.7rem; border-top: 1px solid var(--line); }
+.ra-signs .small-btn { min-width: 2.75rem; padding-inline: 0.4rem; font-size: 1.05rem; }
+.ra-box .sq-io, .ra-box .cw-bar { border-top: 1px solid var(--line); } textarea.sq-edit.ra-edit, .ex textarea.sq-edit.ra-edit { white-space: pre-wrap; font-size: 1rem; }
+.ra-out:not(:empty) { padding: 0.7rem 1rem; border-top: 1px solid var(--line); } .ra-say { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.ra-tree { overflow-x: auto; padding: 0.8rem 0; }
+.ra-tree ul { display: flex; justify-content: center; margin: 0; padding: 0; list-style: none; } .ra-tree > ul { width: max-content; min-width: 100%; }
+.ra-tree li { position: relative; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0 0.3rem; }
+.ra-tree li > ul { position: relative; padding-top: 1.6rem; } .ra-tree li > ul::before { content: ''; position: absolute; top: 0; left: 50%; height: 0.8rem; border-left: 2px solid var(--muted); }
+.ra-tree li li::before { content: ''; position: absolute; top: -0.8rem; left: 50%; height: 0.8rem; border-left: 2px solid var(--muted); }
+.ra-tree li li:not(:only-child)::after { content: ''; position: absolute; top: -0.8rem; left: 0; right: 0; border-top: 2px solid var(--muted); }
+.ra-tree li li:first-child:not(:only-child)::after { left: 50%; } .ra-tree li li:last-child:not(:only-child)::after { right: 50%; }
+.ra-node { display: grid; justify-items: center; gap: 0.1rem; max-width: 15rem; min-height: 44px; padding: 0.35rem 0.8rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); font: 600 1.05rem var(--font); cursor: pointer; }
+.ra-node sub { font-weight: 400; font-size: 0.82rem; vertical-align: baseline; overflow-wrap: anywhere; } .ra-node small { font-weight: 400; font-size: 0.78rem; color: var(--muted); } .ra-rel sub { vertical-align: baseline; font-size: 0.95em; }
+.ra-node:hover { border-color: var(--muted); } .ra-node[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.ra-sql { margin-top: 0.6rem; } .ra-sql summary { min-height: 44px; padding: 0.6rem 0; box-sizing: border-box; cursor: pointer; font-weight: 600; } .ra-sql pre.code { margin: 0; }
