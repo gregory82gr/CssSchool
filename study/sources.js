@@ -681,4 +681,31 @@ window.SOURCES = {
     ['PostgreSQL: Row estimation examples', 'https://www.postgresql.org/docs/current/row-estimation-examples.html'],
     ['SQLite: ANALYZE', 'https://www.sqlite.org/lang_analyze.html'],
   ],
+  db17: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['Bernstein, Hadzilacos, Goodman: Concurrency Control and Recovery in Database Systems (free online)', 'https://www.microsoft.com/en-us/research/people/philbe/book/'],
+    ['SQLite: Transactions', 'https://www.sqlite.org/lang_transaction.html'],
+    ['Papadimitriou: The serializability of concurrent database updates (1979)', 'https://doi.org/10.1145/322154.322158'],
+  ],
+  db18: [
+    ['Bernstein, Hadzilacos, Goodman: Concurrency Control and Recovery in Database Systems (free online)', 'https://www.microsoft.com/en-us/research/people/philbe/book/'],
+    ['Eswaran, Gray, Lorie, Traiger: The notions of consistency and predicate locks in a database system (1976)', 'https://doi.org/10.1145/360363.360369'],
+    ['Rosenkrantz, Stearns, Lewis: System level concurrency control for distributed database systems (1978)', 'https://doi.org/10.1145/320251.320260'],
+    ['PostgreSQL: Explicit locking', 'https://www.postgresql.org/docs/current/explicit-locking.html'],
+    ['MySQL: InnoDB locking', 'https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html'],
+  ],
+  db19: [
+    ['PostgreSQL: Transaction isolation', 'https://www.postgresql.org/docs/current/transaction-iso.html'],
+    ['Berenson and others: A critique of ANSI SQL isolation levels (1995)', 'https://doi.org/10.1145/568271.223785'],
+    ['Fekete and others: Making snapshot isolation serializable (2005)', 'https://doi.org/10.1145/1071610.1071615'],
+    ['Cahill, Röhm, Fekete: Serializable isolation for snapshot databases (2008)', 'https://doi.org/10.1145/1376616.1376690'],
+    ['MySQL: InnoDB transaction isolation levels', 'https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html'],
+  ],
+  db20: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['Mohan and others: ARIES, a transaction recovery method (1992)', 'https://doi.org/10.1145/128765.128770'],
+    ['PostgreSQL: Write-ahead logging', 'https://www.postgresql.org/docs/current/wal-intro.html'],
+    ['SQLite: Atomic commit', 'https://www.sqlite.org/atomiccommit.html'],
+    ['SQLite: Write-ahead logging', 'https://www.sqlite.org/wal.html'],
+  ],
 };

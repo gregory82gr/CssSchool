@@ -1321,6 +1321,7 @@ h2, h3 { font-weight: 600; }
 <script src="databases/fd.js"></script>
 <script src="databases/grant.js"></script>
 <script src="databases/inside.js"></script>
+<script src="databases/trans.js"></script>
 <script src="databases/level-1.js"></script>
 <script src="databases/level-2.js"></script>
 <script src="databases/level-3.js"></script>
@@ -1558,10 +1559,10 @@ const COURSE = [
       { id: 'db14', n: 131, title: 'Indexes: B+ trees and hashing', min: 70, ready: true },
       { id: 'db15', n: 132, title: 'How a query runs', min: 65, ready: true },
       { id: 'db16', n: 133, title: 'The query optimizer', min: 60, ready: true },
-      { id: 'db17', n: 134, title: 'Transactions and schedules', min: 65, ready: false },
-      { id: 'db18', n: 135, title: 'Locking', min: 60, ready: false },
-      { id: 'db19', n: 136, title: 'Versions and isolation levels', min: 65, ready: false },
-      { id: 'db20', n: 137, title: 'Recovery', min: 65, ready: false },
+      { id: 'db17', n: 134, title: 'Transactions and schedules', min: 65, ready: true },
+      { id: 'db18', n: 135, title: 'Locking', min: 60, ready: true },
+      { id: 'db19', n: 136, title: 'Versions and isolation levels', min: 65, ready: true },
+      { id: 'db20', n: 137, title: 'Recovery', min: 65, ready: true },
       { id: 'db21', n: 138, title: 'Distributed databases', min: 60, ready: false },
       { id: 'db22', n: 139, title: 'Beyond tables: NoSQL', min: 70, ready: false },
       { id: 'db23', n: 140, title: 'Data warehouses', min: 50, ready: false },
@@ -21886,7 +21887,7 @@ function renderBlock(b) {
     case 'costlab': return `<section class="cw cl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'defencelab': return `<section class="cw dl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'gitsim': return `<section class="cw gl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
-    case 'fdlab': case 'grantlab': return `<section class="cw fdl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'schedlab': case 'locklab': case 'mvcclab': case 'loglab': case 'fdlab': case 'grantlab': return `<section class="cw fdl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'slotlab': case 'bufferlab': case 'btreelab': case 'iolab': return `<section class="cw inside" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'ralab': return `<section class="cw ral" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'erlab': return `<section class="cw erl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
@@ -24977,7 +24978,7 @@ new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
 
 /* Buttons at the top of a chapter that jump to its interactive parts */
 const JUMPS = [['motion', '▶ See it move', '.mv'], ['buildalong', '🧱 Build along', '.ba'], ['playground', '🧪 Playground', '.pg'], ['warmup', '👆 Warm-up', '.wu'],
-  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['ralab', '🧮 Calculate', '.ral'], ['fdlab', '🔑 Analyse', '.fdl'], ['bufferlab', '🧺 Look inside', '.inside'], ['btreelab', '🌳 Look inside', '.inside'], ['iolab', '🧾 Count pages', '.inside'], ['quiz', '✅ Quiz', '.quiz']];
+  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['ralab', '🧮 Calculate', '.ral'], ['fdlab', '🔑 Analyse', '.fdl'], ['bufferlab', '🧺 Look inside', '.inside'], ['btreelab', '🌳 Look inside', '.inside'], ['iolab', '🧾 Count pages', '.inside'], ['schedlab', '🔀 Simulate', '.fdl'], ['locklab', '🔒 Simulate', '.fdl'], ['mvcclab', '🕰️ Simulate', '.fdl'], ['loglab', '💥 Simulate', '.fdl'], ['quiz', '✅ Quiz', '.quiz']];
 function renderJumps(blocks) {
   const has = JUMPS.filter(([type]) => blocks.some((b) => b.type === type));
   return has.length < 2 ? '' : `<nav class="jump" aria-label="In this chapter">${has.map(([, label, sel]) => `<button type="button" class="small-btn" data-jump="${sel}">${label}</button>`).join('')}</nav>`;
@@ -25181,12 +25182,13 @@ function mountAll(root) {
     const b = RT[+el.dataset.rt];
     if (b.type === 'playground') mountPlayground(el, b);
     else if (b.type === 'buildalong') mountBuildAlong(el, b);
-    else if (b.type === 'exercise') (b.lang === 'sql' ? mountSqlExercise : b.lang === 'er' ? mountErExercise : b.lang === 'ra' ? mountRaExercise : b.lang === 'fd' ? mountFdExercise : b.lang === 'grant' ? mountGrantExercise : b.lang === 'calc' ? mountCalcExercise : mountExercise)(el, b);
+    else if (b.type === 'exercise') (b.lang === 'sql' ? mountSqlExercise : b.lang === 'er' ? mountErExercise : b.lang === 'ra' ? mountRaExercise : b.lang === 'fd' ? mountFdExercise : b.lang === 'grant' ? mountGrantExercise : b.lang === 'calc' ? mountCalcExercise : b.lang === 'tx' ? mountTxExercise : mountExercise)(el, b);
     else if (b.type === 'sqllab') mountSqlLab(el, b);
     else if (b.type === 'erlab') mountErLab(el, b);
     else if (b.type === 'ralab') mountRaLab(el, b);
     else if (b.type === 'fdlab') mountFdLab(el, b);
     else if (b.type === 'grantlab') mountGrantLab(el, b);
+    else if (['schedlab', 'locklab', 'mvcclab', 'loglab'].includes(b.type)) mountTxLab(el, b);
     else if (b.type === 'slotlab') mountSlotLab(el, b);
     else if (b.type === 'bufferlab') mountBufferLab(el, b);
     else if (b.type === 'btreelab') mountBtreeLab(el, b);
@@ -25712,6 +25714,19 @@ const GLOSSARY = [
   ['external sort', 'Sorting more than fits into memory: sorted runs are written to the disk and merged.', 'db15'],
   ['query optimizer', 'The part of a database that makes several plans, estimates their costs and takes the cheapest.', 'db16'],
   ['selectivity', 'The part of the rows that a condition leaves, between 0 and 1.', 'db16'],
+  ['ACID', 'Four promises of a transaction: atomicity, consistency, isolation, durability.', 'db17'],
+  ['schedule', 'The order in which the reads, writes, commits and aborts of several transactions happen.', 'db17'],
+  ['serialisable', 'A mixture of transactions that does the same as some order, one after the other.', 'db17'],
+  ['precedence graph', 'An arrow for each conflict between two transactions. Without a circle, the schedule is conflict serialisable.', 'db17'],
+  ['shared and exclusive lock', 'S for reading, which many can have at the same time, and X for writing, which only one can have.', 'db18'],
+  ['two-phase locking', 'A transaction takes no new lock after it has given one back. Every such schedule is serialisable.', 'db18'],
+  ['deadlock', 'Transactions that wait for each other in a circle. The database rolls one of them back.', 'db18'],
+  ['MVCC', 'Multiversion concurrency control: old versions of rows are kept, so readers and writers do not wait for each other.', 'db19'],
+  ['isolation level', 'How much a transaction may notice of others: read uncommitted, read committed, repeatable read, serializable.', 'db19'],
+  ['write skew', 'Two transactions read the same rows and change different ones. Each one is right, and both together break a rule.', 'db19'],
+  ['write-ahead log', 'A file with all changes. A record goes to the disk before its page, and a commit is done when its record is there.', 'db20'],
+  ['redo and undo', 'After a crash: do committed changes again, and take back those of unfinished transactions.', 'db20'],
+  ['checkpoint', 'A mark in the log that says what is still open, so that recovery need not begin at the start.', 'db20'],
   ['staging area', 'The changes that will go into the next commit, chosen with git add.', 'git01'],
   ['branch (Git)', 'A named line of commits, so you can work on something without touching main.', 'sh02'],
   ['merge', 'Bring the commits of one branch into another. Both changed the same lines? That is a merge conflict.', 'sh02'],

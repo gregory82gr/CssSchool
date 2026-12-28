@@ -337,10 +337,10 @@ function mountFdExercise(el, b) {
   const check = () => {
     const res = (b.check || checkFd)(b, ed.get()), allOk = res.every((r) => r.ok);
     report.innerHTML = `<p class="results-summary ${allOk ? 'ok' : 'bad'}">${allOk ? '🎉 Well done! Everything is right.' : `${res.filter((r) => r.ok).length} of ${res.length} checks pass. Fix the ones marked ✗ and check again.`}</p>
-      <ul class="results">${res.map((r) => `<li><span class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓' : '✗'}</span><span>${r.msg}</span></li>`).join('')}</ul>`;
+      <ul class="results">${res.map((r) => `<li><span class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓' : '✗'}</span><span>${r.msg}</span></li>`).join('')}</ul>${b.show ? b.show(ed.get()) : ''}`;
     if (allOk) { state.ex = state.ex || {}; state.ex[b.id] = Date.now(); save(); paintSolved(); }
   };
-  const ed = sqlEditor($('.fd-in', el), FD_ASK[b.ask], check);
+  const ed = sqlEditor($('.fd-in', el), b.label || FD_ASK[b.ask], check);
   if (!b.sql) $('textarea', el).classList.add('ra-edit');
   ed.set(b.text || '');
   $('.check', el).addEventListener('click', check);
