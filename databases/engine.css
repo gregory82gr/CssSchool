@@ -66,3 +66,11 @@ textarea.sq-edit.er-edit, .ex textarea.sq-edit.er-edit { min-height: 12rem; max-
 .ra-node sub { font-weight: 400; font-size: 0.82rem; vertical-align: baseline; overflow-wrap: anywhere; } .ra-node small { font-weight: 400; font-size: 0.78rem; color: var(--muted); } .ra-rel sub { vertical-align: baseline; font-size: 0.95em; }
 .ra-node:hover { border-color: var(--muted); } .ra-node[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .ra-sql { margin-top: 0.6rem; } .ra-sql summary { min-height: 44px; padding: 0.6rem 0; box-sizing: border-box; cursor: pointer; font-weight: 600; } .ra-sql pre.code { margin: 0; }
+/* Dependencies and normal forms (databases/fd.js), rights (databases/grant.js) */
+.fdl > .sq-ex + .fd-in { margin-top: 0.7rem; border-top: 1px solid var(--line); }
+.fd-part + .fd-part { margin-top: 0.9rem; padding-top: 0.7rem; border-top: 1px solid var(--line); } .fd-part h4 { margin: 0 0 0.3rem; } .fd-out p { margin: 0.4rem 0; max-width: none; }
+.fd-list { display: grid; gap: 0.35rem; margin: 0.5rem 0; padding-left: 1.2rem; } .fd-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.4rem 0; }
+.fd-chips .small-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.fd-more summary { min-height: 44px; padding: 0.6rem 0; box-sizing: border-box; cursor: pointer; font-weight: 600; } .gr-tables { padding: 0 1rem; border-top: 1px solid var(--line); }
+.fd-chase { width: auto; margin: 0; } .fd-chase :is(th, td) { padding: 0.3rem 0.7rem; text-align: center; font-family: var(--mono); font-size: 0.9rem; } .fd-chase .fd-a { background: var(--accent-soft); font-weight: 700; }
+.fd-given { margin: 0.6rem 0 0; white-space: pre-wrap; } .fd-given code { white-space: inherit; } .gr-who { margin-top: 0.7rem; }

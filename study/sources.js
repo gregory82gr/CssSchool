@@ -625,4 +625,30 @@ window.SOURCES = {
     ['SQLite: CREATE TRIGGER', 'https://www.sqlite.org/lang_createtrigger.html'],
     ['PostgreSQL: WITH queries', 'https://www.postgresql.org/docs/current/queries-with.html'],
   ],
+  db08: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['Abiteboul, Hull, Vianu: Foundations of Databases (free online)', 'https://webdam.di.ens.fr/Alice/'],
+    ['Beeri, Bernstein: Computational problems related to the design of normal form relational schemas (1979)', 'https://doi.org/10.1145/320064.320066'],
+  ],
+  db09: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['Kent: A simple guide to five normal forms in relational database theory (1983)', 'https://doi.org/10.1145/358024.358054'],
+  ],
+  db10: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['Abiteboul, Hull, Vianu: Foundations of Databases (free online)', 'https://webdam.di.ens.fr/Alice/'],
+    ['Bernstein: Synthesizing third normal form relations from functional dependencies (1976)', 'https://doi.org/10.1145/320493.320489'],
+    ['Aho, Beeri, Ullman: The theory of joins in relational databases (1979)', 'https://doi.org/10.1145/320083.320091'],
+  ],
+  db11: [
+    ['Fagin: Multivalued dependencies and a new normal form for relational databases (1977)', 'https://doi.org/10.1145/320557.320571'],
+    ['Kent: A simple guide to five normal forms in relational database theory (1983)', 'https://doi.org/10.1145/358024.358054'],
+    ['PostgreSQL: Materialized views', 'https://www.postgresql.org/docs/current/rules-materializedviews.html'],
+  ],
+  db12: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['PostgreSQL: GRANT', 'https://www.postgresql.org/docs/current/sql-grant.html'],
+    ['PostgreSQL: Database roles', 'https://www.postgresql.org/docs/current/user-manag.html'],
+    ['SQLite: Query planning', 'https://www.sqlite.org/queryplanner.html'],
+  ],
 };

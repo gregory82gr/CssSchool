@@ -276,4 +276,174 @@ Object.assign(window.GUIDED, {
         hints: ['The word that allows a query to use itself.', 'The start.', 'It stands between the start and the step.', 'The step reads the table that is being built.', 'From 10 no further number is made.'] },
     ],
   },
+
+  db08: {
+    motion: {
+      title: 'What else do we know?', before: 'The closure',
+      html: `<div class="kv-attrs"><span class="kv-t">ticket</span><span class="kv-d">day</span><span class="kv-c">customer</span><span class="kv-r">route</span><span class="kv-e">email</span><span class="kv-i">island</span></div><div class="kv-deps"><code class="kv-f1">ticket → day, customer, route</code><code class="kv-f2">customer → email</code><code class="kv-f3">route → island</code></div><div class="mv-out kv-out">{ticket}⁺ = ?</div>`,
+      css: `& { width: min(22rem, 78vw); margin: 0 auto; display: grid; gap: 1rem; } .kv-attrs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; } .kv-attrs span { padding: .45rem .3rem; border: 2px solid var(--line); border-radius: 99px; background: var(--panel); text-align: center; font-size: .9rem; opacity: .4; } .kv-deps { display: grid; gap: .35rem; justify-items: start; } .kv-deps code { padding: .25rem .5rem; } .kv-out { min-height: 3.2rem; }`,
+      steps: [
+        { say: 'We know a ticket. What else do we know? The three rules stand below.', set: { '.kv-t': 'opacity:1;background:var(--accent-soft);border-color:var(--accent)' }, text: { '.kv-out': '{ticket}' }, on: ['.kv-t'] },
+        { say: 'Which left side do we have completely? The one of the first rule. So we add its right side.', set: { '.kv-d': 'opacity:1;background:var(--accent-soft);border-color:var(--accent)', '.kv-c': 'opacity:1;background:var(--accent-soft);border-color:var(--accent)', '.kv-r': 'opacity:1;background:var(--accent-soft);border-color:var(--accent)' }, text: { '.kv-out': '{ticket, day, customer, route}' }, on: ['.kv-f1'] },
+        { say: 'Now we know the customer as well, so the second rule helps, too.', set: { '.kv-e': 'opacity:1;background:var(--accent-soft);border-color:var(--accent)' }, text: { '.kv-out': '{ticket, day, customer, route, email}' }, on: ['.kv-f2', '.kv-c'] },
+        { say: 'And we know the route, so we know the island.', set: { '.kv-i': 'opacity:1;background:var(--accent-soft);border-color:var(--accent)' }, text: { '.kv-out': '{ticket, day, customer, route, email, island}' }, on: ['.kv-f3', '.kv-r'] },
+        { say: 'Nothing new can come. The closure contains **all** attributes, so `ticket` is a key.', text: { '.kv-out': '{ticket}⁺ = everything: a key ✓' }, on: ['.kv-attrs'] },
+        { say: 'If we begin with `customer` instead, only the email follows. That is not everything, so it is no key.', set: { '.kv-t': 'opacity:.4', '.kv-d': 'opacity:.4', '.kv-r': 'opacity:.4', '.kv-i': 'opacity:.4' }, text: { '.kv-out': '{customer}⁺ = {customer, email} ✗' }, on: ['.kv-c', '.kv-e'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'True or not?', task: 'A school: every student has one class, every class has one teacher. One teacher can have several classes. Which arrows are true?',
+        groups: [['y', 'True'], ['n', 'Not true']],
+        items: [
+          ['student → class', 'y', 'One class per student.'],
+          ['class → student', 'n', 'A class has many students.'],
+          ['class → teacher', 'y', 'One teacher per class.'],
+          ['teacher → class', 'n', 'A teacher can have several.'],
+          ['student → teacher', 'y', 'By way of the class: transitivity.'],
+          ['student, teacher → teacher', 'y', 'Trivial: it stands on the left already.'],
+        ] },
+      { kind: 'order', title: 'A minimal cover', task: 'In which order do you work?',
+        items: [
+          ['One attribute on every right side', 'First everything is cut into small pieces.'],
+          ['Leave out what is not needed on the left sides', 'Then the left sides become short.'],
+          ['Remove dependencies that follow from the others', 'Short left sides can make others superfluous, so this comes last.'],
+        ] },
+    ],
+  },
+
+  db09: {
+    motion: {
+      title: 'One fact, three rows', before: 'Three anomalies',
+      html: `<table class="kw-t"><thead><tr><th>ticket</th><th>customer</th><th class="kw-h">email</th></tr></thead><tbody><tr class="kw-1"><td>1</td><td>Eleni</td><td class="kw-e1">eleni@old</td></tr><tr class="kw-2"><td>2</td><td>Nikos</td><td class="kw-e2">nikos@web</td></tr><tr class="kw-3"><td>3</td><td>Eleni</td><td class="kw-e3">eleni@old</td></tr></tbody></table><table class="kw-t kw-new"><thead><tr><th>customer</th><th>email</th></tr></thead><tbody><tr class="kw-n1"><td>Eleni</td><td class="kw-n1e">eleni@old</td></tr><tr class="kw-n2"><td>Nikos</td><td>nikos@web</td></tr></tbody></table><div class="mv-out kw-out">One table for everything</div>`,
+      css: `& { width: min(20rem, 78vw); margin: 0 auto; display: grid; gap: .9rem; } .kw-t { width: 100%; margin: 0; border-collapse: collapse; font-size: .85rem; } .kw-t :is(th, td) { padding: .35rem .5rem; border: 1px solid var(--line); background: var(--panel); text-align: left; } .kw-new { opacity: 0; } .kw-out { min-height: 3.2rem; }`,
+      steps: [
+        { say: 'Each ticket carries the email of its customer. Eleni has two tickets, so her address is stored twice.', on: ['.kw-1', '.kw-3'] },
+        { say: 'Eleni has a new address. The clerk looks at ticket 3 and changes it there.', text: { '.kw-e3': 'eleni@new', '.kw-out': 'UPDATE … WHERE ticket = 3' }, on: ['.kw-e3'] },
+        { say: 'Now the table contradicts itself. Which address is right? Nobody can tell. This is an **update anomaly**.', text: { '.kw-out': 'customer → email is broken ✗' }, on: ['.kw-e1', '.kw-e3'] },
+        { say: 'If Nikos cancels ticket 2, we also lose his address. This is a **delete anomaly**.', set: { '.kw-2': 'opacity:.3' }, text: { '.kw-out': 'And where is nikos@web now?' }, on: ['.kw-2'] },
+        { say: 'The cure: `customer → email` gets a table of its own, with the customer as its key.', set: { '.kw-2': 'opacity:1', '.kw-new': 'opacity:1', '.kw-h': 'opacity:.15', '.kw-e1': 'opacity:.15', '.kw-e2': 'opacity:.15', '.kw-e3': 'opacity:.15' }, text: { '.kw-out': 'Two tables, one fact each' }, on: ['.kw-new'] },
+        { say: 'A new address is now one change in one row. A contradiction is impossible, because the key allows each customer only once.', text: { '.kw-n1e': 'eleni@new', '.kw-out': 'One fact in one place ✓' }, on: ['.kw-n1'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Which anomaly?', task: 'A list holds for each lesson: student, course, teacher and the room of the teacher.',
+        groups: [['u', 'Update'], ['i', 'Insert'], ['d', 'Delete']],
+        items: [
+          ['A teacher moves to another room, and 40 rows must change', 'u', 'One fact in 40 places.'],
+          ['A new teacher has no lessons yet and cannot be entered', 'i', 'The fact needs another fact.'],
+          ['The last student leaves a course, and nobody knows any more who teaches it', 'd', 'One fact takes another one along.'],
+          ['Two rows name different rooms for the same teacher', 'u', 'Somebody has changed only one of them.'],
+        ] },
+      { kind: 'sort', title: 'What breaks?', task: 'The key is {order, product}. Which normal form does each one break?',
+        groups: [['1', 'First'], ['2', 'Second'], ['3', 'Third'], ['0', 'None']],
+        items: [
+          ['A cell holds “red, blue, green”', '1', 'A list in a cell.'],
+          ['product → weight', '2', 'It depends on only a part of the key.'],
+          ['order, product → amount', '0', 'It depends on the whole key.'],
+          ['driver → phone, and the driver depends on the whole key', '3', 'A chain: key, driver, phone.'],
+          ['order → day', '2', 'Again only a part of the key.'],
+        ] },
+    ],
+  },
+
+  db10: {
+    motion: {
+      title: 'Cut in the wrong place', before: 'A split can invent rows',
+      html: `<table class="kx-t kx-old"><thead><tr><th>ticket</th><th>day</th><th>customer</th></tr></thead><tbody><tr class="kx-o1"><td>1</td><td>2 July</td><td>Eleni</td></tr><tr class="kx-o2"><td>2</td><td>2 July</td><td>Nikos</td></tr></tbody></table><div class="kx-two"><table class="kx-t kx-a"><thead><tr><th>ticket</th><th>day</th></tr></thead><tbody><tr><td>1</td><td>2 July</td></tr><tr><td>2</td><td>2 July</td></tr></tbody></table><table class="kx-t kx-b"><thead><tr><th>day</th><th>customer</th></tr></thead><tbody><tr><td>2 July</td><td>Eleni</td></tr><tr><td>2 July</td><td>Nikos</td></tr></tbody></table></div><table class="kx-t kx-j"><tbody><tr class="kx-j1"><td>1</td><td>2 July</td><td>Eleni</td></tr><tr class="kx-j2"><td>1</td><td>2 July</td><td>Nikos</td></tr><tr class="kx-j3"><td>2</td><td>2 July</td><td>Eleni</td></tr><tr class="kx-j4"><td>2</td><td>2 July</td><td>Nikos</td></tr></tbody></table>`,
+      css: `& { width: min(21rem, 80vw); margin: 0 auto; display: grid; gap: .8rem; } .kx-t { width: 100%; margin: 0; border-collapse: collapse; font-size: .82rem; } .kx-t :is(th, td) { padding: .3rem .45rem; border: 1px solid var(--line); background: var(--panel); text-align: left; } .kx-two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; } .kx-a, .kx-b, .kx-j, .kx-j1, .kx-j2, .kx-j3, .kx-j4 { opacity: 0; }`,
+      steps: [
+        { say: 'Two tickets on the same day. Ticket 1 belongs to Eleni, and ticket 2 to Nikos.', on: ['.kx-old'] },
+        { say: 'Somebody cuts the table into two parts. What the parts have in common is the **day**.', set: { '.kx-a': 'opacity:1', '.kx-b': 'opacity:1' }, on: ['.kx-a', '.kx-b'] },
+        { say: 'Every single value is still there. But can we get the old table back? We join at the day.', set: { '.kx-old': 'opacity:.35' }, on: ['.kx-two'] },
+        { say: 'Ticket 1 is on 2 July. On 2 July there are Eleni **and** Nikos. So the join gives two rows.', set: { '.kx-j': 'opacity:1', '.kx-j1': 'opacity:1', '.kx-j2': 'opacity:1' }, on: ['.kx-j1', '.kx-j2'] },
+        { say: 'The same happens with ticket 2. Now there are four rows.', set: { '.kx-j3': 'opacity:1', '.kx-j4': 'opacity:1' }, on: ['.kx-j3', '.kx-j4'] },
+        { say: 'Two of them were never true. And from the parts alone, nobody can say which ones. **More rows, less knowledge.** The day is a key in neither of the parts.', set: { '.kx-old': 'opacity:1' }, on: ['.kx-j2', '.kx-j3'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Lossless?', task: 'R(A, B, C) with the only dependency A → B. Is the split lossless?',
+        groups: [['y', 'Lossless'], ['n', 'Not lossless']],
+        items: [
+          ['(A, B) and (A, C)', 'y', 'A is common, and it is the key of (A, B).'],
+          ['(A, B) and (B, C)', 'n', 'B is common, and it determines nothing.'],
+          ['(A, C) and (B, C)', 'n', 'C is common, and it determines nothing.'],
+          ['(A, B, C) and (A, B)', 'y', 'One part is still the whole table.'],
+          ['(A) and (B, C)', 'n', 'They have nothing in common, so the join pairs everything.'],
+        ] },
+      { kind: 'order', title: 'The synthesis', task: 'How do you build tables in 3NF from dependencies?',
+        items: [
+          ['Calculate a minimal cover', 'First remove everything that is said twice.'],
+          ['Make one relation for each left side', 'Each arrow finds its place.'],
+          ['Add a relation with a key, if no relation contains one', 'So that the parts hold together.'],
+          ['Remove relations that lie inside others', 'At the end, tidy up.'],
+        ] },
+    ],
+  },
+
+  db11: {
+    motion: {
+      title: 'Two lists that multiply', before: 'Two lists in one table',
+      html: `<div class="ky-two"><div class="ky-l"><b>speaks</b><span class="ky-g">Greek</span><span class="ky-e">English</span><span class="ky-f">French</span></div><div class="ky-l"><b>works on</b><span class="ky-n">Naxos</span><span class="ky-p">Paros</span></div></div><div class="ky-rows"><span class="ky-r1">Greek · Naxos</span><span class="ky-r2">Greek · Paros</span><span class="ky-r3">English · Naxos</span><span class="ky-r4">English · Paros</span><span class="ky-r5">French · Naxos</span><span class="ky-r6">French · Paros</span></div><div class="mv-out ky-out">What we know about Anna</div>`,
+      css: `& { width: min(22rem, 78vw); margin: 0 auto; display: grid; gap: 1rem; } .ky-two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; } .ky-l { display: grid; gap: .3rem; align-content: start; } .ky-l span, .ky-rows span { padding: .3rem .5rem; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); font-size: .88rem; } .ky-rows { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; } .ky-rows span { opacity: 0; } .ky-f { opacity: 0; } .ky-out { min-height: 3.2rem; }`,
+      steps: [
+        { say: 'Anna speaks two languages and works on two islands. These are four facts, and they have nothing to do with each other.', text: { '.ky-out': '2 + 2 = 4 facts' }, on: ['.ky-two'] },
+        { say: 'In **one** table with the columns language and island, each language needs a row with each island.', set: { '.ky-r1': 'opacity:1', '.ky-r2': 'opacity:1' }, on: ['.ky-g', '.ky-n', '.ky-p'] },
+        { say: 'So the table has 2 × 2 rows. Every language is written twice.', set: { '.ky-r3': 'opacity:1', '.ky-r4': 'opacity:1' }, text: { '.ky-out': '2 × 2 = 4 rows' }, on: ['.ky-r1', '.ky-r2', '.ky-r3', '.ky-r4'] },
+        { say: 'Why must all four be there? If “English · Paros” was missing, it would look as if she spoke no English on Paros.', on: ['.ky-r4'] },
+        { say: 'Anna learns French. That is **one** new fact.', set: { '.ky-f': 'opacity:1' }, text: { '.ky-out': '3 + 2 = 5 facts' }, on: ['.ky-f'] },
+        { say: 'But the table needs **two** new rows. With ten islands it would need ten. Two small tables need only one.', set: { '.ky-r5': 'opacity:1', '.ky-r6': 'opacity:1' }, text: { '.ky-out': '3 × 2 = 6 rows' }, on: ['.ky-r5', '.ky-r6'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Repeat it, or not?', task: 'Is it right to store the value a second time?',
+        groups: [['h', 'Yes, it is history'], ['r', 'No, it is redundancy'], ['d', 'Perhaps, after measuring']],
+        items: [
+          ['The price of a product, in the order from last year', 'h', 'It must stay, even if the product gets more expensive.'],
+          ['The name of the customer, in each of their open orders', 'r', 'If the name changes, all of them must change.'],
+          ['The number of likes, next to a post that a million people read', 'd', 'Counting each time could be too slow.'],
+          ['The address to which a parcel was sent', 'h', 'It was sent there, whatever happens later.'],
+          ['The region of an island, in each ferry', 'r', 'The island knows it.'],
+          ['The sum of a day, in a report that is read every second', 'd', 'A copy for speed. Somebody must keep it right.'],
+        ] },
+      { kind: 'order', title: 'A query is too slow', task: 'What do you try, one after the other?',
+        items: [
+          ['Measure which query it is', 'Without numbers, you repair the wrong thing.'],
+          ['Look at its plan, and add an index', 'This cannot contradict anything.'],
+          ['Let the system keep a materialised view', 'A copy, but the system takes care of it.'],
+          ['Store a copy yourself, with triggers', 'The last way, because now you must keep it right.'],
+        ] },
+    ],
+  },
+
+  db12: {
+    motion: {
+      title: 'What happens to a sentence', before: 'The way',
+      html: `<div class="kz-c kz-1"><small>The client</small><b>“Nobody can sell the same seat twice.”</b></div><div class="kz-c kz-2"><small>Diagram</small><b class="kz-t2">…</b></div><div class="kz-c kz-3"><small>Dependency</small><b class="kz-t3">…</b></div><div class="kz-c kz-4"><small>Table</small><b class="kz-t4">…</b></div><div class="mv-out kz-out">A sentence</div>`,
+      css: `& { width: min(24rem, 80vw); margin: 0 auto; display: grid; gap: .55rem; } .kz-c { display: grid; gap: .2rem; min-height: 3.9rem; padding: .5rem .8rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); } .kz-c b { font-size: .9rem; overflow-wrap: anywhere; } .kz-out { min-height: 3.2rem; }`,
+      steps: [
+        { say: 'The owner of the cinema says one sentence. Watch what becomes of it on the way to the database.', on: ['.kz-1'] },
+        { say: 'In the diagram, a ticket belongs to one showing and one seat.', text: { '.kz-t2': 'SHOWING 1 — N TICKET N — 1 SEAT' }, on: ['.kz-2'] },
+        { say: 'The diagram does not say “not twice”. The dependency does: showing and seat together determine the ticket.', text: { '.kz-t3': 'showing, row, seat → ticket' }, on: ['.kz-3'] },
+        { say: 'A left side that determines everything is a candidate key. In the table, this becomes one line.', text: { '.kz-t4': 'UNIQUE (showing_id, row_no, seat_no)' }, on: ['.kz-4'] },
+        { say: 'Two clerks click at the same moment. The database lets one of them win.', text: { '.kz-out': 'UNIQUE constraint failed' }, on: ['.kz-out'] },
+        { say: 'Do this with **every** sentence. If one does not arrive at the bottom, write it down.', on: ['.kz-1', '.kz-4'], text: { '.kz-out': 'A sentence that nobody can break ✓' } },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Which step?', task: 'To which part of the work does it belong?',
+        groups: [['r', 'Requirements'], ['c', 'Diagram'], ['l', 'Tables'], ['p', 'Indexes'], ['s', 'Rights']],
+        items: [
+          ['“How often do you need this list?”', 'r', 'A question to the client.'],
+          ['TICKET is an entity and not a relationship', 'c', 'There are no tables yet.'],
+          ['The N:M relationship gets two foreign keys', 'l', 'The recipe of chapter 121.'],
+          ['Search by member, sorted by date', 'p', 'About speed.'],
+          ['The website may read only the view', 's', 'Who may do what.'],
+          ['“Can a ticket be returned?”', 'r', 'Again a question to the client.'],
+        ] },
+      { kind: 'gaps', title: 'Rights for a job', task: 'The bar may read the products and enter what is sold. Petra works there. Complete the SQL for PostgreSQL.', lang: 'sql',
+        code: 'CREATE [[ROLE]] bar;\nGRANT [[SELECT]] ON products TO bar;\nGRANT [[INSERT]] ON sold TO bar;\nCREATE ROLE petra LOGIN;\nGRANT [[bar]] TO petra;',
+        extra: ['ALL', 'REVOKE', 'products'],
+        hints: ['A group for a job is one, and a person, too.', 'Reading.', 'Entering new rows.', 'Petra gets the job, and with it all its rights.'] },
+    ],
+  },
 });
