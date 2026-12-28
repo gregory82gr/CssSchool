@@ -1,0 +1,217 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --surface: #eef3f8;
+  --line: #7b8796;
+  --text: #14202c;
+  --muted: #465362;
+  --brand: #075a80;
+  --on-brand: #ffffff;
+  --error: #a3160f;
+  --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f151d;
+    --surface: #1a2430;
+    --line: #7f8c9b;
+    --text: #e8edf3;
+    --muted: #b1bcc9;
+    --brand: #7dcdf2;
+    --on-brand: #0b1a24;
+    --error: #ffb1a8;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.0625rem/1.5 system-ui, sans-serif;
+}
+h1, h2, h3, p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem);
+  line-height: 1.2;
+}
+a {
+  color: var(--brand);
+}
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* The page: one column, never wider than comfortable */
+.top, main {
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: 1rem;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.top a {
+  padding-block: 0.6rem;
+}
+.logo {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+main {
+  display: grid;
+  gap: 2rem;
+}
+section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Fields and buttons: easy to hit with a thumb */
+.field {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+label {
+  font-weight: 600;
+}
+input, select, button {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+input[aria-invalid="true"] {
+  border: 2px solid var(--error);
+}
+button {
+  width: auto;
+  padding-inline: 1.5rem;
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 600;
+  cursor: pointer;
+}
+button.quiet {
+  background: transparent;
+  color: var(--brand);
+}
+button:disabled {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: default;
+}
+.error {
+  color: var(--error);
+}
+
+/* The search: one below the other, then in one row */
+.search, .find {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* One card for each ferry */
+.ferries {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ferry {
+  display: grid;
+  gap: 0.25rem 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.ferry h3 {
+  font-size: 1.3rem;
+}
+.ferry__price {
+  font-weight: 600;
+}
+.ferry button {
+  margin-top: 0.5rem;
+}
+
+/* My booking */
+.ticket {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+}
+.ticket dt {
+  color: var(--muted);
+}
+.ticket dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.code {
+  font: 700 1.3rem ui-monospace, monospace;
+  letter-spacing: 0.1em;
+}
+
+dialog {
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+dialog form {
+  display: grid;
+  gap: 1rem;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (min-width: 40rem) {
+  .find {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+  .ferry {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .ferry button {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin-top: 0;
+  }
+}
+@media (min-width: 48rem) {
+  .search {
+    grid-template-columns: 1fr 1fr 1fr auto;
+    align-items: end;
+  }
+}

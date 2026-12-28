@@ -805,4 +805,10 @@ window.GOALS = {
     'Find them again with a B+ tree',
     'Bring the file back to a correct state after a crash',
   ] },
+  p11: { needs: ['p4', 'p6', 'p9'], can: [
+    'Turn a client’s words into a design, tables and a list of rules',
+    'Build a store, an API and a page that work together and can be changed one by one',
+    'Sell the last seat once, also when two people press at the same moment',
+    'Hand over an app that a stranger can use on a phone, without your help',
+  ] },
 };

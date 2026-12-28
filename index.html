@@ -1333,6 +1333,8 @@ h2, h3 { font-weight: 600; }
 <script src="databases/level-5.js"></script>
 <script src="databases/level-6.js"></script>
 <script src="databases/level-7.js"></script>
+<script src="databases/project-11-code.js"></script>
+<script src="databases/project-11.js"></script>
 <script src="study/goals.js"></script>
 <script src="study/sources.js"></script>
 <script src="study/tests.js"></script>
@@ -1542,7 +1544,7 @@ const COURSE = [
       { id: 'p8', n: 'P8', title: 'Project 8 · Ask Kaiki', min: 180, project: true, ready: true },
     ]},
   ]},
-  { id: 'L7', name: 'Level 7 · Databases', goal: 'Two university courses in one: design a database that cannot contradict itself, and find out how a database system stores, finds and protects what you give it.', parts: [
+  { id: 'L7', name: 'Level 7 · Databases', goal: 'Two university courses in one: design a database that cannot contradict itself, and find out how a database system stores, finds and protects what you give it. Then one last project brings all seven levels together.', parts: [
     { name: 'Part W · Databases I: design and languages', items: [
       { id: 'db01', n: 118, title: 'Why a DBMS: seven things files cannot do', min: 55, ready: true },
       { id: 'db02', n: 119, title: 'The ER model: boxes before tables', min: 60, ready: true },
@@ -1576,6 +1578,9 @@ const COURSE = [
       { id: 'db22', n: 144, title: 'NoSQL: documents instead of tables', min: 70, ready: true },
       { id: 'db23', n: 145, title: 'Data warehouses: questions about years', min: 50, ready: true },
       { id: 'p10', n: 'P10', title: 'Project 10 · A small database engine', min: 360, project: true, ready: true },
+    ]},
+    { name: 'Part Y · Everything together', items: [
+      { id: 'p11', n: 'P11', title: 'Project 11 · Kaiki, from an empty folder', min: 780, project: true, ready: true },
     ]},
   ]},
 ];
@@ -21351,7 +21356,7 @@ data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"outpu
 
       { type: 'h', text: 'You finished Level 6' },
       { type: 'p', html: 'You can now work with AI without giving the decisions away: you know how a model writes, how to ask, how to check what comes back, and how to build it into an app that strangers can use. To go deeper, give your assistant a <b>tool</b>, for example a search in the timetable, and read how the loop of chapter 113 works with the real API.' },
-      { type: 'p', html: 'One level is left. <a href="#db01">Level 7 · Databases</a> goes under the hood of the data: how to design it so that it cannot contradict itself, how a database finds one row among millions, and why your data is still there after a power failure. At the end, you build a small database engine yourself.' },
+      { type: 'p', html: 'One level is left. <a href="#db01">Level 7 · Databases</a> goes under the hood of the data: how to design it so that it cannot contradict itself, how a database finds one row among millions, and why your data is still there after a power failure. You build a small database engine yourself. And at the very end, <a href="#p11">Project 11</a> brings everything together: the whole of Kaiki, from a client’s words and an empty folder.' },
       { type: 'takeaways', items: [
         'An AI feature is mostly ordinary code: checks, limits, errors and tests around one request.',
         'Your rules and data go into <code>system</code>. What others wrote goes into the message, and is never trusted.',
@@ -21690,7 +21695,7 @@ function renderOverview() {
       <li><b>Level 4</b> leaves the browser: with Node.js you build a REST API, the server side of a web app, and connect your pages to it. Then it ships your work: finding bugs with the developer tools, more Git, security basics, and putting it online. It needs a computer with Node.js (<a href="#node-setup">how to set it up</a>).</li>
       <li><b>Level 5</b> goes under the hood: how the internet really carries your pages, from layers and IP addresses to TCP packets and encryption, with live 3D models you can turn and step through.</li>
       <li><b>Level 6</b> is about building with AI: how models such as Claude work, how to write a good prompt, how to turn an idea into a spec, how to check the code you get, how to build a feature with an agent such as Claude Code, and how to build an AI assistant into your own app, safely. Its first two chapters need only a little JavaScript for the exercises; the others use what you learn in Levels 1 to 4.</li>
-      <li><b>Level 7</b> is about databases, at the level of two university courses: why a DBMS exists, how to draw and design a database, normal forms, hard questions in SQL, views, triggers and rights, and then the inside of the system: indexes, query plans, transactions, recovery, distributed databases and NoSQL. The first part needs only the SQL chapters of Levels 1 and 2 (<a href="#sql01">18, 19</a> and <a href="#sql03">51 to 53</a>). The second part ends with a small database engine that you build yourself.</li>
+      <li><b>Level 7</b> is about databases, at the level of two university courses: why a DBMS exists, how to draw and design a database, normal forms, hard questions in SQL, views, triggers and rights, and then the inside of the system: indexes, query plans, transactions, recovery, distributed databases and NoSQL. The first part needs only the SQL chapters of Levels 1 and 2 (<a href="#sql01">18, 19</a> and <a href="#sql03">51 to 53</a>). The second part ends with a small database engine that you build yourself. The last project, <a href="#p11">Kaiki from an empty folder</a>, needs all seven levels but not this second part: a client talks, and you deliver the database, the API and the page.</li>
     </ul>
   </details>
 
@@ -22603,7 +22608,7 @@ function mountExercise(el, b) {
   el.innerHTML = `<div class="ex-head"><span class="ex-kind ${cls}">${kindName}</span><h3>${esc(b.title)}</h3><span class="solved-slot"></span></div>
     <div class="ex-task">${b.task}</div>
     <div class="ex-views">
-      ${b.kind === 'target' || b.kind === 'project' ? `<div class="tv-wrap"><div class="pg-label">🎯 Target · make yours look like this</div><div class="target-view"></div></div>` : ''}
+      ${b.kind === 'target' || b.kind === 'project' ? `<div class="tv-wrap"><div class="pg-label">🎯 ${b.target || 'Target · make yours look like this'}</div><div class="target-view"></div></div>` : ''}
       <div class="code-wrap"><div class="pg-head"><span class="title">Your code</span><span class="tabs-slot"></span></div><div class="editors"></div>
       <div class="pg-label res">Your page</div><div class="preview res"></div></div>
     </div>
@@ -26160,11 +26165,11 @@ function renderTeachers() {
   <h2>Planning a course</h2>
   <ul>
     <li><b>Take what fits.</b> Levels 1 and 2 together are a first course in web pages, Level 3 a second one, and Level 4 a course on the server side. Level 5 also works as practice next to a lecture on computer networks: it can be read at any time, and only its exercises need the JavaScript and Node.js of Levels 3 and 4. Level 7 goes with a first and a second course on databases. The first of the two needs only the SQL chapters of Levels 1 and 2, and no HTML or CSS. The last column of the table and the line “Know first” of every chapter show what your students need before.</li>
-    <li><b>In class or at home.</b> Every chapter has an animation for the explanation, a short warm-up, exercises and a quiz with reasons. The projects take several hours, and suit a week of homework or a small team.</li>
+    <li><b>In class or at home.</b> Every chapter has an animation for the explanation, a short warm-up, exercises and a quiz with reasons. The projects take several hours, and suit a week of homework or a small team. <a href="#p11">Project 11</a>, about 13 hours, can be the final work of a course: it begins with the words of a client, and its checks look at what the app does, so every student can solve it in another way.</li>
     <li><b>At the start and at the end.</b> Every level has a <a href="#tests">test</a> with 20 to 30 questions (Level 7: 77) that ask for thinking: what does this code print, and why? Use it to find out what a new class knows already, or as revision. The questions work well for a discussion in class, too.</li>
     <li><b>Link to a chapter.</b> Every chapter has its own address, for example <code>#net04</code>. Copy it from the address bar.</li>
     <li><b>Sources.</b> Every chapter ends with the official documentation and standards behind it, and in Level 7 also with the textbooks and research papers.</li>
-    <li><b>Devices.</b> Levels 1 to 3 need only a browser. The exercises of Levels 4 to 7 that are marked 💻 need a computer with <a href="#node-setup">Node.js</a>. Level 7 runs in the browser, too; only its last project, a small database engine, needs Node.js. There is no account, and an AI account is not needed either.</li>
+    <li><b>Devices.</b> Levels 1 to 3 need only a browser. The exercises of Levels 4 to 7 that are marked 💻 need a computer with <a href="#node-setup">Node.js</a>. Level 7 runs in the browser, too; only its last two projects, a small database engine and the whole Kaiki app, need Node.js. There is no account, and an AI account is not needed either.</li>
   </ul>
 
   <h2>What it is not</h2>
@@ -26203,7 +26208,7 @@ function renderHelp() {
 
   <h2>Finding your way</h2>
   <ul>
-    <li>The menu lists every chapter, grouped in <b>seven levels</b> and twenty-four parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
+    <li>The menu lists every chapter, grouped in <b>seven levels</b> and twenty-five parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
     <li>The bar at the side (on a wide screen) or at the bottom (on a phone) takes you to <b>Home</b>, <b>Learn</b> (the chapter you are on, or the next one to do), the <b>Lab</b>, the <b>Glossary</b> and <b>Help</b>. On a phone it hides while you read down and comes back when you scroll up.</li>
     <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
     <li>The box at the top of a chapter says what you will be able to do, and which chapters to <b>know first</b>. If you can already do everything in the box, go on to the next chapter.</li>
@@ -26289,6 +26294,7 @@ function renderHelp() {
     <li>For chapter 17, and from chapter 96 on, you also need <b>Git</b>; the same setup page shows how to install it. Chapter 17 has a practice terminal on the page, so you can learn the commands before you install anything.</li>
     <li>The network exercises of Level 5 (folders <code>102-…</code> to <code>107-…</code>) talk to small servers that the tests start on your own computer, so they need no internet. <b>Project 7</b>, <code>p7-kaiki-packets</code>, has tests for steps 2 and 3; step 1 is checked on the page, and step 4 is a trip report you write yourself.</li>
     <li><b>Project 10</b>, <code>p10-engine</code>, has a test file for each of its four steps, and two programs to play with at the end: <code>demo.js</code> and <code>crash.js</code>.</li>
+    <li><b>Project 11</b> is done in two places. Its diagram, its tables and its page are made here, and the rest in the folder <code>p11-kaiki</code>, with tests for steps 3, 4 and 6. Its last step is a checklist, as in Project 6.</li>
     <li>On a phone or tablet you can still read Levels 4 to 7, and do their quizzes and in-page exercises.</li>
   </ul>
 
@@ -26380,7 +26386,7 @@ function renderAbout() {
   <p><a class="btn" href="${AUTHOR_PAGE}">All ${AUTHOR_BOOKS.length} books on Leanpub</a></p>
 
   <h2>Who it is for</h2>
-  <p>For anyone who wants to build web pages: complete beginners, people who know a little and want to do it properly, and people whose English is a second language. For Levels 1 to 3 you need only a browser. For the server side in Levels 4 to 6 and for the last project of Level 7, you also need a computer with Node.js, which is free (<a href="#node-setup">how to set it up</a>).</p>
+  <p>For anyone who wants to build web pages: complete beginners, people who know a little and want to do it properly, and people whose English is a second language. For Levels 1 to 3 you need only a browser. For the server side in Levels 4 to 6 and for the last two projects of Level 7, you also need a computer with Node.js, which is free (<a href="#node-setup">how to set it up</a>).</p>
 
   <h2>What is inside</h2>
   <div class="table-wrap"><table>
@@ -26397,6 +26403,7 @@ function renderAbout() {
     <li><b>Then under the hood.</b> Level 5 explains how the internet carries all of it, with live 3D models of real packets and real headers, byte by byte, true to the standards (the RFCs).</li>
     <li><b>And with AI, without giving up control.</b> Level 6 shows how language models work and how to use them well. At the end you build an assistant into the Kaiki app, with tests that prove how it behaves. You need no account and no payment: the answers and pages in the labs are saved examples, the exercises on your computer use a pretend Claude, and nothing you write in the labs is sent anywhere. If you want to try the real Claude, you use your own key, on your own computer (<a href="#ai07">chapter 115</a>).</li>
     <li><b>And the theory behind the data.</b> SQL begins in Level 1 and grows in every level. Level 7 covers the subjects of two university courses about databases. SQL runs for real in your browser (SQLite), the diagrams are drawn from your own text, and what cannot run in a browser is a simulation that says so. What goes beyond such courses stands in closed boxes with the title “Under the hood”.</li>
+    <li><b>At the end, everything together.</b> In the last project nobody tells you which part comes next. You read what a client says, and build the app from an empty folder: design, tables, API, page, and online.</li>
     <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
   </ul>
 

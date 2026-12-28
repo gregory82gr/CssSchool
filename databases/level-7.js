@@ -1,4 +1,5 @@
 /* Level 7, Databases. Part W is a first university course about databases, Part X a second one.
+   Project 11, which closes the course, is in project-11.js.
    Their animations and warm-ups are in guided/level-7.js. `sqllab`: see engine.js. `erlab`: see er.js.
    What goes beyond such a course stands in closed boxes: { type: 'deeper', tag: 'Under the hood', … }. */
 Object.assign(window.DB_CHAPTERS, {
@@ -2097,7 +2098,7 @@ Object.assign(window.DB_CHAPTERS, {
         'The tables refuse nonsense for every program that will ever write to them.',
         'A design is finished when somebody else can read why it is like this.',
       ] },
-      { type: 'tip', title: 'Databases I is complete', html: 'You can now design a database and ask it anything. The second part opens the machine: how does it find one row among millions, and what happens to your data when the power fails?' },
+      { type: 'tip', title: 'Databases I is complete', html: 'You can now design a database and ask it anything. The second part opens the machine: how does it find one row among millions, and what happens to your data when the power fails? If you would rather build something now, go straight to <a href="#p11">Project 11</a>: a whole app around a database, from a client’s words to a phone. You can come back later.' },
     ],
   },
 
@@ -3691,7 +3692,7 @@ Object.assign(window.DB_CHAPTERS, {
   p10: {
     sub: 'Rows in pages, a B+ tree and a log: about 200 lines of Node.js that survive a power failure',
     blocks: [
-      { type: 'lead', html: 'You have read how a database works inside. Now you build one. It keeps thousands of ferries in one file, finds one of them after a few pages, takes back a transaction that fails, and has everything in order after a crash. No packages, only Node.js. It is the last project of the course. Plan about six hours, and not on one day.' },
+      { type: 'lead', html: 'You have read how a database works inside. Now you build one. It keeps thousands of ferries in one file, finds one of them after a few pages, takes back a transaction that fails, and has everything in order after a crash. No packages, only Node.js. Plan about six hours, and not on one day.' },
 
       { type: 'h', text: 'The plan' },
       { type: 'table', head: ['Step', 'You write', 'Chapters'], rows: [
@@ -3757,9 +3758,9 @@ Object.assign(window.DB_CHAPTERS, {
       ] },
       { type: 'p', html: 'And there is one large thing that your engine does not try: two programs at the same time. For this, it would need the locks or the versions of chapters <a href="#db18">139</a> and <a href="#db19">140</a>. Do not use it for real data. For that there is SQLite, with more than 25 years of work and many millions of tests.' },
 
-      { type: 'h', text: 'You finished Web School' },
-      { type: 'p', html: 'Look back at the whole road. You wrote your first tag, made pages that fit every screen, gave them behaviour in JavaScript and safety in TypeScript. You built the Kaiki app and the server behind it, put it in Git, made it safe and put it online. You followed one visit all the way down, to the bytes on the wire. You can work with AI without giving the decisions away. And now you also know what lies below nearly every program: how data is designed so that it cannot contradict itself, how it is found among millions, and why it is still there after the light went out. <b>Congratulations, and thank you for learning with Web School!</b>' },
-      { type: 'p', html: 'Where to go next: try a server framework such as Express or Fastify, a front-end framework such as React, Vue or Svelte, and a database server such as PostgreSQL. They will feel familiar, because they are built on everything you learnt here. For more about databases, watch the free lectures of Carnegie Mellon University (CMU 15-445), and read <i>Designing Data-Intensive Applications</i> by Martin Kleppmann. But the best next step is a page that somebody around you needs. Write the spec, and begin.' },
+      { type: 'h', text: 'Part X is complete' },
+      { type: 'p', html: 'You know now what lies below nearly every program: how a row is found among millions, how thousands of transactions run at once without harm, and why the data is still there after the light went out. If you want more of it, watch the free lectures of Carnegie Mellon University (CMU 15-445), and read <i>Designing Data-Intensive Applications</i> by Martin Kleppmann.' },
+      { type: 'tip', title: 'Next: everything together', html: 'One project is left, and it is about all seven levels at once. In <a href="#p11">Project 11</a>, a client talks, and you build the whole of Kaiki from an empty folder: database, API and page.' },
       { type: 'takeaways', items: [
         'A database is a file of pages, and some clever rules about the order of writing.',
         'Slots let rows move inside a page, and their addresses stay the same.',
