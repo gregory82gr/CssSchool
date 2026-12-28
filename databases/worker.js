@@ -41,7 +41,7 @@ function run(sql) {
       st.reset();
       const changes = one('SELECT total_changes()') - before;
       if (changes || !ONLY_READS.test(text)) changed = true;
-      results.push({ word: (text.match(/^(?:(?:CREATE|DROP|ALTER)\s+)?\w+/i) || [''])[0].toUpperCase(), columns, rows, more, changes });
+      results.push({ word: (text.match(/^(?:(?:CREATE|DROP|ALTER)\s+)?\w+/i) || [''])[0].toUpperCase(), columns, rows, more, changes: changes && one('SELECT changes()') }); /* without the rows that ON DELETE CASCADE took along */
     }
   } catch (e) {
     error = { message: e.message, n };
