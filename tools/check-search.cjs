@@ -24,7 +24,7 @@ const EXPECT = {
   specificity: 'ch16', 'dark mode': 'ch38', 'css variables': 'ch38', animation: 'ch37', localstorage: 'js12', 'local storage': 'js12', promise: 'js14', fetch: 'js14', modules: 'js13', loops: 'js21', closure: 'js23', classes: 'js26', inheritance: 'ch17', this: 'js25',
   forms: 'ch13', tables: 'ch12', generics: 'ts05', 'rest api': 'nd05', git: 'sh02', 'git commit': 'git01', 'merge conflict': 'sh02', 'subnet mask': 'net03', traceroute: 'net03', xss: 'sh03', https: 'net07', 'tcp header': 'net04', dns: 'net09', prompts: 'ai02', 'claude code': 'ai05',
   '<a>': 'ch04', '@media': 'ch28', '::before': 'ch19', '<nav>': 'ch05', '<form>': 'ch13', 'chapter 25': 'ch17', 'project 3': 'p3', flexbxo: 'ch22', 'acessible html': 'ch41',
-  'begin transaction': 'sql09', 'start transaction': 'sql09', rollback: 'sql09', 'left join': 'sql05', 'er diagram': 'db02', 'relational algebra': 'db05', 'normal forms': 'db09', bcnf: 'db10', 'b+ tree': 'db14', deadlock: 'db18', 'isolation level': 'db19', 'shadow paging': 'db20', 'write-ahead log': 'db20', 'cap theorem': 'db21', nosql: 'db22', mongodb: 'db22',
+  'begin transaction': 'sql09', 'start transaction': 'sql09', rollback: 'sql09', 'left join': 'sql05', 'er diagram': 'db02', 'relational algebra': 'db05', 'normal forms': 'db09', bcnf: 'db10', 'b+ tree': 'db14', deadlock: 'db18', 'parallel transactions': 'db17', 'concurrent transactions': 'db17', 'isolation level': 'db19', 'shadow paging': 'db20', 'write-ahead log': 'db20', 'cap theorem': 'db21', nosql: 'db22', mongodb: 'db22',
 };
 const problems = [];
 

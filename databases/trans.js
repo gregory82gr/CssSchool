@@ -119,6 +119,27 @@ function scOut(text) {
       ${li(r.strict, 'Strict.', r.loose ? `No: ${op(r.loose[1])} comes after ${op(r.loose[0])}, and ${txT(r.loose[0].t)} is not finished yet.` : 'Nobody touches a value before its writer has finished.')}</ul>`;
 }
 
+/* ---------- The same time for everybody: one lane per transaction, from top to bottom ----------
+   steps: [{ o, kind, held: [[object, transaction, 'S' or 'X']], waits: [transactions] }]
+   say(step): [text, small text, 'commit' or 'rollback' if the transaction ends here] */
+function txLanes(steps, legend, say) {
+  const all = txNames(steps.map((s) => s.o.t)), says = steps.map(say);
+  const from = (t) => steps.findIndex((s) => s.o.t === t), end = (t) => { const i = steps.findIndex((s, n) => s.o.t === t && says[n][2]); return i < 0 ? Infinity : i; };
+  const things = (t) => [...new Set(steps.flatMap((s) => s.held.filter((h) => h[1] === t).map((h) => h[0])))].sort();
+  const lane = (t) => {
+    const a = from(t), z = end(t), mine = things(t), mode = (i, x) => { const h = steps[i] && i < z && steps[i].held.find((l) => l[0] === x && l[1] === t); return h ? h[2] : ''; };
+    return steps.map((s, i) => {
+      const live = i >= a && i <= z, wait = live && s.waits.includes(t), [text, small, last] = s.o.t === t ? says[i] : [];
+      const rails = live ? mine.map((x) => { const m = mode(i, x), first = m && m !== mode(i - 1, x); return `<i class="${m ? `ln-${m}${first ? ' ln-first' : ''}${mode(i + 1, x) === m ? '' : ' ln-last'}` : ''}${x.length > 2 ? ' ln-long' : ''}">${first ? esc(x) : ''}</i>`; }).join('') : '';
+      return `<div class="ln-c${live ? ' ln-live' : ''}${wait ? ' ln-wait' : ''}${i === a ? ' ln-from' : ''}${i === z ? ' ln-to' : ''}">${rails}<span>${text ? (last ? `<b class="ln-end ln-${last}">${text}</b>` : s.kind === 'skip' ? `<s>${esc(text)}</s>` : `<b>${esc(text)}</b>`) : ''}${small ? `<small>${esc(small)}</small>` : ''}</span></div>`;
+    });
+  };
+  const lanes = all.map(lane), wide = Math.max(...all.map((t) => things(t).length));
+  return `<div class="table-scroll ln-box" tabindex="0" role="region" aria-label="Time diagram, one lane for each transaction"><div class="ln" role="img" aria-label="Time diagram. The table under it says the same in words." style="grid-template-columns: 1.6rem repeat(${all.length}, minmax(${6.1 + wide * 1.1}rem, 1fr))">
+      <div class="ln-h">time</div>${all.map((t) => `<div class="ln-h">${txT(t)}</div>`).join('')}${steps.map((s, i) => `<div class="ln-n">${i + 1}</div>${lanes.map((l) => l[i]).join('')}`).join('')}</div></div>
+    <p class="ln-key">${legend.map(([c, text]) => `<span><i class="${c}"></i>${text}</span>`).join('')}</p>`;
+}
+
 /* ---------- Strict two-phase locking ---------- */
 const LK_POLICY = {
   detect: ['Look for cycles', 'Whoever cannot get a lock waits. If the waiting makes a circle, the youngest transaction in it is rolled back.'],
@@ -131,7 +152,7 @@ function lkRun(ops, policy = 'detect') {
   const locks = new Map(), queue = [], pending = new Map(age.map((t) => [t, []])), dead = new Set(), done = [], steps = [], deadlocks = [];
   let waited = false;
   const held = () => [...locks].filter(([, h]) => h.size).map(([x, h]) => `${x}: ${[...h].map(([t, m]) => `${m}${t}`).join(' ')}`);
-  const log = (o, kind, note) => steps.push({ o, kind, note, held: held(), waits: queue.map((q) => q.t) });
+  const log = (o, kind, note, short) => steps.push({ o, kind, note, short, locks: held(), held: [...locks].flatMap(([x, h]) => [...h].map(([t, m]) => [x, t, m])), waits: queue.map((q) => q.t) });
   const mode = (o) => (o.k === 'w' ? 'X' : 'S');
   const blockers = (o, before = queue.length) => {
     const h = locks.get(o.x) || new Map(), up = h.has(o.t), out = [...h].filter(([t, m]) => t !== o.t && (m === 'X' || o.k === 'w')).map(([t]) => t);
@@ -140,7 +161,7 @@ function lkRun(ops, policy = 'detect') {
   };
   const waitsFor = () => queue.flatMap((q, i) => blockers(q, i).map((t) => [q.t, t]));
   const free = (t) => { locks.forEach((h) => h.delete(t)); const i = queue.findIndex((q) => q.t === t); if (i >= 0) queue.splice(i, 1); };
-  const kill = (t, why) => { dead.add(t); free(t); pending.set(t, []); done.push({ k: 'a', t }); log({ k: 'a', t }, 'bad', why); };
+  const kill = (t, why, short) => { dead.add(t); free(t); pending.set(t, []); done.push({ k: 'a', t }); log({ k: 'a', t }, 'bad', why, short); };
   const grant = (o, after) => {
     const had = locks.has(o.x) && locks.get(o.x).get(o.t);
     if (!locks.has(o.x)) locks.set(o.x, new Map());
@@ -163,24 +184,24 @@ function lkRun(ops, policy = 'detect') {
     if (queue.some((q) => q.t === o.t)) { pending.get(o.t).push(o); log(o, 'skip', `T${o.t} is still waiting, so this has to wait, too.`); return; }
     if (!o.x) { done.push(o); free(o.t); log(o, 'ok', `T${o.t} ${o.k === 'c' ? 'commits' : 'is rolled back'} and gives all its locks back.`); wake(); return; }
     let by = blockers(o);
-    if (policy === 'wound') { const young = by.filter((t) => older(o.t, t)); if (young.length) { young.forEach((t) => kill(t, `T${o.t} is older and wants ${o.x}. So T${t} is rolled back.`)); wake(); by = blockers(o); } }
+    if (policy === 'wound') { const young = by.filter((t) => older(o.t, t)); if (young.length) { young.forEach((t) => kill(t, `T${o.t} is older and wants ${o.x}. So T${t} is rolled back.`, `T${o.t} is older`)); wake(); by = blockers(o); } }
     if (!by.length) { grant(o); return; }
-    if (policy === 'die' && by.some((t) => older(t, o.t))) { kill(o.t, `T${o.t} wants ${o.x}, but T${by.find((t) => older(t, o.t))} is older. So T${o.t} is rolled back.`); wake(); return; }
-    queue.push(o); waited = true; log(o, 'wait', `T${o.t} must wait for ${by.map((t) => `T${t}`).join(' and ')}.`);
+    if (policy === 'die' && by.some((t) => older(t, o.t))) { kill(o.t, `T${o.t} wants ${o.x}, but T${by.find((t) => older(t, o.t))} is older. So T${o.t} is rolled back.`, `T${by.find((t) => older(t, o.t))} is older`); wake(); return; }
+    queue.push(o); waited = true; log(o, 'wait', `T${o.t} must wait for ${by.map((t) => `T${t}`).join(' and ')}.`, `waits for ${by.map((t) => `T${t}`).join(', ')}`);
   }
   /* Until nobody waits in vain: when locks change hands, a new circle or a forbidden wait can appear */
   function settle() {
     for (;;) {
-      let v = null, why;
+      let v = null, why, short = 'deadlock';
       if (policy === 'detect') {
         const c = txCycle(age, waitsFor());
         if (c) { deadlocks.push(c); v = [...c].sort((a, b) => (older(a, b) ? 1 : -1))[0]; why = `Deadlock: ${[...c, c[0]].map((t) => `T${t}`).join(' waits for ')}. T${v} is the youngest and is rolled back.`; }
       } else {
         const e = waitsFor().find(([a, b]) => (policy === 'wound' ? older(a, b) : older(b, a)));
-        if (e) { v = policy === 'wound' ? e[1] : e[0]; why = `T${e[0]} would now wait for T${e[1]}, and T${policy === 'wound' ? e[0] : e[1]} is older. So T${v} is rolled back.`; }
+        if (e) { v = policy === 'wound' ? e[1] : e[0]; why = `T${e[0]} would now wait for T${e[1]}, and T${policy === 'wound' ? e[0] : e[1]} is older. So T${v} is rolled back.`; short = `T${policy === 'wound' ? e[0] : e[1]} is older`; }
       }
       if (!v) return;
-      kill(v, why); wake();
+      kill(v, why, short); wake();
     }
   }
   ops.forEach((o) => { step(o); settle(); });
@@ -188,7 +209,9 @@ function lkRun(ops, policy = 'detect') {
 }
 function lkOut(text, policy) {
   const r = lkRun(scParse(text), policy), all = txNames(r.ops.map((o) => o.t)), open = all.filter((t) => !r.done.some((o) => o.t === t && !o.x));
-  return `<p>${LK_POLICY[policy][1]}</p><div class="table-scroll" tabindex="0" role="region" aria-label="What happens with each request"><table class="tx-log"><thead><tr><th scope="col">Request</th><th scope="col">What happens</th><th scope="col">Locks</th></tr></thead><tbody>${r.steps.map((s) => `<tr class="tx-${s.kind}"><th scope="row"><code>${esc(txOp(s.o))}</code></th><td>${esc(s.note)}</td><td>${s.held.map(fdCode).join('<br>') || '∅'}</td></tr>`).join('')}</tbody></table></div>
+  const say = ({ o, kind, short }) => (o.x ? [`${o.k === 'r' ? 'read' : 'write'} ${o.x}`, kind === 'skip' && !r.dead.includes(o.t) ? 'later' : short] : kind === 'skip' ? [o.k === 'c' ? 'commit' : 'rollback', r.dead.includes(o.t) ? '' : 'later'] : [o.k === 'c' ? 'COMMIT' : 'ROLLBACK', short, o.k === 'c' ? 'commit' : 'rollback']);
+  return `<p>${LK_POLICY[policy][1]}</p>${txLanes(r.steps, [['ln-S', 'has a shared lock (S)'], ['ln-X', 'has an exclusive lock (X)'], ['ln-wait', 'waits']], say)}
+    <h4>Step by step</h4><div class="table-scroll" tabindex="0" role="region" aria-label="What happens with each request"><table class="tx-log"><thead><tr><th scope="col">Time</th><th scope="col">Request</th><th scope="col">What happens</th><th scope="col">Locks</th></tr></thead><tbody>${r.steps.map((s, i) => `<tr class="tx-${s.kind}"><th scope="row">${i + 1}</th><td><code>${esc(txOp(s.o))}</code></td><td>${esc(s.note)}</td><td>${s.locks.map(fdCode).join('<br>') || '∅'}</td></tr>`).join('')}</tbody></table></div>
     <p>S1 is a shared lock of ${txT(1)}, X1 an exclusive one.</p>
     ${open.length ? `<p>${open.map(txT).join(', ')} never ${open.length > 1 ? 'end' : 'ends'}, so the locks stay. Add for example ${fdCode(`c${open[0]}`)}.</p>` : ''}
     <section class="fd-part"><h4>What was really done</h4><p class="tx-done">${r.done.map((o) => fdCode(txOp(o))).join(' ')}</p>${(() => { const c = r.done.length ? scCheck(r.done) : null; return c ? `<p>Conflict serialisable: <b>${c.serialisable ? 'yes' : 'no'}</b>${c.order && c.order.length ? `, like ${txWay(c.order)}` : ''}. Strict: <b>${c.strict ? 'yes' : 'no'}</b>.</p>` : ''; })()}</section>`;
@@ -246,7 +269,7 @@ function mvRun({ start, ops }, level = 'rc') {
   const mine = (v, t) => v.by === t.t && v.at === null;
   const newest = (x) => versions.filter((v) => v.x === x && v.at !== null).at(-1);
   const see = (x, t) => { const c = versions.filter((v) => v.x === x && (mine(v, t) || (level === 'ru' && v.at === null) || (v.at !== null && (!snap || v.at <= t.snap)))); return c.find((v) => mine(v, t)) || (level === 'ru' ? c.filter((v) => v.at === null).at(-1) : null) || c.at(-1); };
-  const log = (o, kind, out) => steps.push({ o, kind, out });
+  const log = (o, kind, out) => steps.push({ o, kind, out, held: [...locks].map(([x, t]) => [x, t, 'X']), waits: queue.map((q) => q.t) });
   const rows = () => [...new Set(versions.map((v) => v.x))];
   const finish = (t, ok) => {
     const cl = ok ? ++clock : null;
@@ -323,7 +346,18 @@ function mvSerial(p, r) {
 function mvOut(text, level) {
   const p = mvParse(text), r = mvRun(p, level), order = mvSerial(p, r), good = [...r.T.values()].filter((t) => t.state === 'committed'), open = [...r.T.values()].filter((t) => t.state === 'open');
   const names = [...new Set(r.versions.map((v) => v.x))].sort();
-  return `<p>${MV_LEVELS[level][1]}</p><div class="table-scroll" tabindex="0" role="region" aria-label="What each command does"><table class="tx-log"><thead><tr><th scope="col"></th><th scope="col">Command</th><th scope="col">Result</th></tr></thead><tbody>${r.steps.map((s) => `<tr class="tx-${s.kind} tx-of${s.o.t}"><th scope="row">${txT(s.o.t)}</th><td><code>${esc(s.o.text)}</code></td><td>${esc(s.out)}</td></tr>`).join('')}</tbody></table></div>
+  const snap = level === 'si' || level === 'ser', first = (s) => r.steps.find((x) => x.o.t === s.o.t) === s;
+  const say = (s) => {
+    const { o, kind, out } = s, name = { read: `read ${o.x}`, count: 'count', write: `write ${o.x}` }[o.k] || o.k;
+    if (kind === 'skip') return [name, r.T.get(o.t).error ? '' : 'later'];
+    if (kind === 'bad') return ['ROLLBACK', out.includes('deadlock') ? 'deadlock' : `${name}: error`, 'rollback'];
+    if (kind === 'wait') return [name, out.match(/^waits, because (T\d)/) ? `waits for ${out.match(/T\d/)[0]}` : 'waits'];
+    if (o.k === 'commit' || o.k === 'abort') return o.k === 'commit' ? ['COMMIT', '', 'commit'] : ['ROLLBACK', '', 'rollback'];
+    const note = o.k === 'write' ? (out.startsWith('the condition') ? 'not written' : 'new version') : out.includes('dirty read') ? `${name}: dirty!` : name;
+    return [o.k === 'write' ? (note === 'not written' ? name : out.replace('goes on: ', '')) : out.split(/,| \(/)[0], `${note}${snap && first(s) ? ' 📷' : ''}`];
+  };
+  return `<p>${MV_LEVELS[level][1]}</p>${txLanes(r.steps, [['ln-X', 'has changed or locked this row'], ['ln-wait', 'waits'], ...(snap ? [['ln-cam', 'takes its snapshot']] : [])], say)}
+    <h4>Step by step</h4><div class="table-scroll" tabindex="0" role="region" aria-label="What each command does"><table class="tx-log"><thead><tr><th scope="col">Time</th><th scope="col"></th><th scope="col">Command</th><th scope="col">Result</th></tr></thead><tbody>${r.steps.map((s, i) => `<tr class="tx-${s.kind} tx-of${s.o.t}"><th scope="row">${i + 1}</th><td>${txT(s.o.t)}</td><td><code>${esc(s.o.text)}</code></td><td>${esc(s.out)}</td></tr>`).join('')}</tbody></table></div>
     <section class="fd-part"><h4>Versions of the rows</h4><ul class="fd-list">${names.map((x) => `<li><code>${esc(x)}</code>: ${r.versions.filter((v) => v.x === x).map((v) => `<b>${v.val}</b> (${v.by ? `${txT(v.by)}${v.at === null ? ', not committed' : ''}` : 'at the beginning'})`).join(' → ')}</li>`).join('')}</ul></section>
     ${open.length ? `<p>${open.map((t) => txT(t.t)).join(', ')} never ${open.length > 1 ? 'commit' : 'commits'}.</p>` : good.length ? `<ul class="results tx-res"><li><span class="${order ? 'ok' : 'bad'}">${order ? '✓' : '✗'}</span><span>${order ? `The same as ${txWay(order)}, one after the other.` : '<b>An anomaly.</b> There is no order of these transactions, one after the other, that gives these results.'}</span></li></ul>` : ''}`;
 }

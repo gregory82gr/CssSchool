@@ -108,3 +108,15 @@ textarea.sq-edit.er-edit, .ex textarea.sq-edit.er-edit { min-height: 12rem; max-
 .sh-tab, .sh-disk li { border: 2px dashed var(--line); border-radius: 10px; transition: background 0.3s, border-color 0.3s; } .sh .sh-on { border: 2px solid var(--accent); background: var(--accent-soft); }
 .sh + .in-says { min-height: 6.5rem; margin-top: 0.8rem; }
 @media (min-width: 720px) { .sh-disk { grid-template-columns: repeat(6, 1fr); } .sh + .in-says { min-height: 4.5rem; } }
+
+/* Transactions at the same time: one lane each, time from top to bottom. A rail inside a lane is a lock. */
+.ln { display: grid; min-width: max-content; } .ln-box { padding: 0.2rem 0 0.4rem; }
+.ln-h { padding: 0.3rem 0.4rem; text-align: center; font-weight: 700; } .ln-h:first-child { padding-inline: 0; font-size: 0.75rem; font-weight: 500; align-self: end; } .ln-n { align-self: center; font-size: 0.8rem; color: var(--muted); text-align: center; }
+.ln-c { display: flex; gap: 0.1rem; box-sizing: border-box; min-height: 2.9rem; margin: 0 0.15rem; padding: 0 0.2rem; border: solid transparent; border-width: 0 2px; } .ln-c span { display: grid; flex: 1; align-content: center; gap: 0.05rem; padding: 0.2rem 0.1rem 0.2rem 0.25rem; font-size: 0.88rem; line-height: 1.25; } .ln-c small { font-size: 0.76rem; } .ln-c s { opacity: 0.75; }
+.ln-live { border-color: var(--muted); background: var(--panel); } .ln-from { border-top-width: 2px; border-radius: 10px 10px 0 0; } .ln-to { border-bottom-width: 2px; border-radius: 0 0 10px 10px; } .ln-from.ln-to { border-radius: 10px; }
+.ln-wait { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--warn) 26%, var(--panel)) 0 6px, var(--panel) 6px 14px); } .ln-wait span > * { justify-self: start; padding: 0 0.25rem; border-radius: 4px; background: var(--panel); }
+.ln-c i { flex: none; box-sizing: border-box; width: 1rem; font: 700 0.78rem/1.5 var(--mono); text-align: center; } .ln-c i.ln-long { writing-mode: vertical-rl; line-height: 1rem; font-size: 0.68rem; padding-top: 0.25rem; text-align: start; white-space: nowrap; }
+.ln-S { border: solid var(--accent); border-width: 0 2px; background: var(--accent-soft); color: var(--text); } .ln-X { background: var(--accent); color: var(--panel); }
+.ln-S.ln-first { border-top-width: 2px; } .ln-S.ln-last { border-bottom-width: 2px; } .ln-c .ln-first { margin-top: 0.25rem; border-top-left-radius: 6px; border-top-right-radius: 6px; } .ln-c .ln-last { margin-bottom: 0.25rem; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
+.ln-end { justify-self: start; padding: 0.1rem 0.35rem; border-radius: 6px; font-size: 0.74rem; color: var(--panel); } .ln-commit { background: var(--good); } .ln-rollback { background: var(--warn); }
+.ln-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.85rem; } .ln-key span { display: inline-flex; align-items: center; gap: 0.4rem; } .ln-key i { width: 1.1rem; height: 1.1rem; box-sizing: border-box; border-radius: 4px; } .ln-key .ln-S { border-width: 2px; } .ln-key .ln-wait { border: 1px solid var(--warn); } .ln-key .ln-cam::before { content: '📷'; font-style: normal; font-size: 0.85rem; }

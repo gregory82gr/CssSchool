@@ -2313,6 +2313,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['The lost update', 'r1(A) r2(A) w1(A) w2(A) c1 c2'],
         ['Different rows', 'r1(A) w1(A) r2(B) w2(B) c1 c2'],
       ] },
+      { type: 'p', html: 'Read the diagram from top to bottom. <b>Each transaction has its own lane</b>, and a line shows the same moment in all of them. A bar inside a lane is a lock: light for shared, dark for exclusive. Where the lane is striped, the transaction waits. In “A queue”, T2 and T3 wait side by side for T1. In “Different rows”, both work at the same time, and nobody waits.' },
 
       { type: 'h', text: 'Deadlock' },
       { type: 'p', html: 'Take the second example. T1 has A and wants B. T2 has B and wants A. Both wait, forever. This is a <b>deadlock</b>. It is no mistake of the database. It is the price for locks. There are three ways to live with it:' },
@@ -2427,7 +2428,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['Lost update', 'x = 10\n1 a = read x\n2 b = read x\n1 write x a - 2\n1 commit\n2 write x b - 3\n2 commit', 'rc'],
         ['Write skew', 'anna = 1, ben = 1\n1 a = read anna\n1 b = read ben\n2 c = read anna\n2 d = read ben\n1 write anna 0 if a + b > 1\n2 write ben 0 if c + d > 1\n1 commit\n2 commit', 'si'],
       ] },
-      { type: 'p', html: 'Run each example, then change the level and look at the result again. The simulation behaves in the main points like PostgreSQL.' },
+      { type: 'p', html: 'Again, each transaction has its own lane, and time goes from top to bottom. Compare the values of two reads in one lane, and look what the other lane did in between. Reading takes no lock here, so you see bars only for rows that were changed. Run each example, then change the level and look at the result again. Where a transaction takes one snapshot for its whole life, there is a 📷 at its first command. The simulation behaves in the main points like PostgreSQL.' },
 
       { type: 'h', text: 'Four levels' },
       { type: 'p', html: 'Full isolation costs something. So SQL lets you choose: <code>SET TRANSACTION ISOLATION LEVEL …</code>. The standard describes the levels by the <b>anomalies</b> that they forbid:' },
