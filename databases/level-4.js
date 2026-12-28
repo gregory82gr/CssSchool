@@ -108,6 +108,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Give every test its own <code>:memory:</code> database.',
         'The file is precious: not in Git, on a disk that stays, with backups that you have tried.',
       ] },
+      { type: 'tip', title: 'Next: two people, one seat', html: 'With a server, two people can click at the same moment. <a href="#sql09">Chapter 94</a> shows how the last seat is sold twice, and how to prevent it.' },
     ],
   },
 
@@ -149,7 +150,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['SQL Server', '<code class="nb">BEGIN TRANSACTION</code>, or short <code class="nb">BEGIN TRAN</code>', '<code class="nb">COMMIT TRANSACTION</code>', '<code class="nb">ROLLBACK TRANSACTION</code>'],
       ] },
       { type: 'p', html: 'The SQL standard says <code>START TRANSACTION</code>, <code>COMMIT</code> and <code>ROLLBACK</code>. The word <code>COMMIT</code> works in all four, and everybody understands it. So prefer it to <code>END</code>.' },
-      { type: 'trap', title: 'Not every BEGIN … END is a transaction', html: 'In SQL Server, <code>BEGIN … END</code> without the word <code>TRANSACTION</code> only puts commands together, like <code>{ }</code> in JavaScript. If one of them fails, the ones before it stay. The same pair stands around the commands of a trigger (<a href="#db07">chapter 124</a>), and around the body of a procedure in MySQL. That is why you write <code>START TRANSACTION</code> inside such a procedure.' },
+      { type: 'trap', title: 'Not every BEGIN … END is a transaction', html: 'In SQL Server, <code>BEGIN … END</code> without the word <code>TRANSACTION</code> only puts commands together, like <code>{ }</code> in JavaScript. If one of them fails, the ones before it stay. The same pair stands around the commands of a trigger (<a href="#db26">chapter 127</a>), and around the body of a procedure in MySQL. That is why you write <code>START TRANSACTION</code> inside such a procedure.' },
 
       { type: 'h', text: 'The word IMMEDIATE' },
       { type: 'p', html: 'All or nothing does not yet close the gap. It needs one more thing: nobody else may write between looking and booking. Take two transactions at the same time: <b>T1</b> books for Eleni, and <b>T2</b> for Nikos. In SQLite, only one connection can hold the right to write. The question is <b>when</b> you ask for it.' },
@@ -160,7 +161,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['Use it for', 'Reading several things that must fit together', 'Everything that looks first and then writes'],
       ] },
       { type: 'p', html: 'So also with the simple <code>BEGIN</code>, SQLite does not sell the seat twice. It stops one of the two. But then you need code that tries again. With <code>IMMEDIATE</code>, they simply stand in a queue.' },
-      { type: 'trap', title: 'In other databases, BEGIN alone is not enough', html: 'PostgreSQL and MySQL let many people write at the same time. There, T1 and T2 in the normal mode really can sell the last seat twice, both with <code>COMMIT</code>. You lock the row of the ferry first, with <code>SELECT … FOR UPDATE</code>, or you ask for a stricter mode. <a href="#db17">Chapters 134 to 136</a> explain why.' },
+      { type: 'trap', title: 'In other databases, BEGIN alone is not enough', html: 'PostgreSQL and MySQL let many people write at the same time. There, T1 and T2 in the normal mode really can sell the last seat twice, both with <code>COMMIT</code>. You lock the row of the ferry first, with <code>SELECT … FOR UPDATE</code>, or you ask for a stricter mode. <a href="#db17">Chapters 138 to 140</a> explain why.' },
 
       { type: 'h', text: 'Look and book in one command' },
       { type: 'p', html: 'Sometimes you do not need a transaction at all. If the condition stands <b>in</b> the command, there is no gap:' },
@@ -170,7 +171,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'h', text: '“database is locked”' },
       { type: 'p', html: 'What does a program do when somebody else is writing? In <code>node:sqlite</code>, it does not wait. It throws <code>database is locked</code>, with <code>errcode</code> 5 (<code>SQLITE_BUSY</code>). Two settings make this error rare:' },
       { type: 'code', lang: 'js', code: "const db = new DatabaseSync('kaiki.db', { timeout: 2000 });   // wait up to 2 seconds\ndb.exec('PRAGMA journal_mode = WAL');                         // once is enough, the file remembers it" },
-      { type: 'p', html: '<b>WAL</b> means <i>write-ahead log</i>. New data goes into a second file first, <code>kaiki.db-wal</code>, and so those who read and the one who writes no longer stand in each other’s way. There is still only one writer at a time. <a href="#db20">Chapter 137</a> shows how such a log also saves your data when the computer stops.' },
+      { type: 'p', html: '<b>WAL</b> means <i>write-ahead log</i>. New data goes into a second file first, <code>kaiki.db-wal</code>, and so those who read and the one who writes no longer stand in each other’s way. There is still only one writer at a time. <a href="#db20">Chapter 141</a> shows how such a log also saves your data when the computer stops.' },
       { type: 'p', html: 'If it is still locked after the timeout, your program has made no mistake. Say so with a <b>503</b> and the header <code>Retry-After</code>. And keep your transactions short. All others wait, so there must be no <code>await</code> between <code>BEGIN</code> and <code>COMMIT</code>: no email, no payment, and never a person who thinks.' },
       { type: 'deeper', title: 'Then how do shops keep my seat while I pay?', blocks: [{ type: 'p', html: 'They do not leave a transaction open. They write a <b>reservation</b> with a time: a booking with the status <code>held</code> and a column <code>held_until</code>, ten minutes from now. That is one short transaction. When you count free seats, held ones count too, unless their time is over. After the payment, a second short transaction changes the status to <code>paid</code>, if the reservation is still valid.' }] },
       { type: 'tip', title: 'The double click', html: 'One visitor alone can also book twice: the network is slow, so they press again. A transaction does not help, because two bookings are allowed. Let the page make a random key once for each form (<code>crypto.randomUUID()</code>) and send it with the booking. A column with <code>UNIQUE</code> keeps it. The second request then breaks the rule, and your server answers with the booking that exists already.' },
@@ -203,7 +204,7 @@ Object.assign(window.DB_CHAPTERS, {
         test: "INSERT INTO bookings (route_id, customer_id, day, seats) VALUES (5, 2, '2027-07-20', 1), (5, 3, '2027-07-20', 1);",
         need: [[/^\s*begin\b[\s\S]*\b(commit|end)(\s+transaction)?\s*;?\s*$/i, 'The two commands stand between <code>BEGIN</code> and <code>COMMIT</code>.']],
         hint: 'A booking points to its customer, so the bookings must go first. Then <code>BEGIN;</code> at the beginning and <code>COMMIT;</code> at the end.',
-        explain: 'With <code>ON DELETE CASCADE</code> in the table (<a href="#sql05">chapter 53</a>), one <code>DELETE</code> would do both. A real shop often may not delete invoices. Then it removes the name and the address, and keeps the rest.' },
+        explain: 'With <code>ON DELETE CASCADE</code> in the table (<a href="#db04">chapter 121</a>), one <code>DELETE</code> would do both. A real shop often may not delete invoices. Then it removes the name and the address, and keeps the rest.' },
       { type: 'local', id: 'sql09-e3', kind: 'practice', title: 'The last seat', folder: '94-last-seat',
         task: '<p>Write <code>book()</code> in <b>book.js</b>: find or add the customer, count the free seats, book. All in one transaction, and with nothing left behind if there are not enough seats. The tests really open a second connection that tries to push in. In the last one, four programs fight for five seats.</p>',
         example: "$ node --test\n✔ a new customer books, and later books again\n✔ too many seats: a clear message, and nothing is left behind\n✔ an error of the database also ends the transaction\n✔ nobody can push in between counting and booking\n✔ four programs sell the last five seats, and not one more",
@@ -234,6 +235,7 @@ Object.assign(window.DB_CHAPTERS, {
         '<code>database is locked</code> means wait: with a <code>timeout</code>, with WAL, and with a 503 if it takes too long.',
         'Keep transactions short, and never wait for the network or for a person inside one.',
       ] },
+      { type: 'tip', title: 'Where this goes on', html: 'Why can one row be found so fast? <a href="#sql10">Chapter 108</a> opens the file and shows it. And how does a database let thousands of transactions run at once without harm? That is a part of Level 7, from <a href="#db17">chapter 138</a> on.' },
     ],
   },
 });

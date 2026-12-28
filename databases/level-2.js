@@ -123,6 +123,7 @@ Object.assign(window.DB_CHAPTERS, {
         '<code>NULL</code> means that there is no value. Ask for it with <code>IS NULL</code>, never with <code>=</code>.',
         'Dates are text in the form <code>2027-07-04</code>, and money is whole cents.',
       ] },
+      { type: 'tip', title: 'Next: from many rows to one number', html: 'Your table is full of good rows. “How many?” and “how much?” are the next questions, and <a href="#sql04">chapter 52</a> answers them with one word each.' },
     ],
   },
 
@@ -217,6 +218,7 @@ Object.assign(window.DB_CHAPTERS, {
         '<code>WHERE</code> chooses rows before grouping, <code>HAVING</code> chooses groups after it.',
         'Whole number divided by whole number drops the rest.',
       ] },
+      { type: 'tip', title: 'Next: more than one table', html: 'All of this worked on a single table. Real data lies in several, and <a href="#sql05">chapter 53</a> puts them together again. Do you remember <code>filter</code> and <code>sort</code> from <a href="#js08">chapter 46</a>? <code>WHERE</code> and <code>ORDER BY</code> are the same ideas, but the data stays where it is.' },
     ],
   },
 
@@ -277,7 +279,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['3. Read them together', 'SELECT c.name, b.day, r.to_island, b.seats * r.price AS total\nFROM bookings AS b\nJOIN customers AS c ON c.id = b.customer_id\nJOIN routes AS r ON r.id = b.route_id;'],
         ['Delete a customer', "DELETE FROM customers\nWHERE email = 'ioanna@example.com';"],
       ] },
-      { type: 'p', html: 'In the second example, a small query in brackets finds the number of the customer, so you do not have to look it up. Such a query inside another one is a <b>subquery</b>. <a href="#db07">Chapter 124</a> has more of them.' },
+      { type: 'p', html: 'In the second example, a small query in brackets finds the number of the customer, so you do not have to look it up. Such a query inside another one is a <b>subquery</b>. <a href="#db25">Chapter 125</a> has more of them.' },
       { type: 'tip', title: 'Should everything be split?', html: 'No. Ask: is this the same fact, or only the same value? If the price of a ferry changes next year, what Eleni paid last summer must not change with it. So a real shop also writes the price that was paid into the booking. It looks like a repetition, but it is a different fact: the price today, and the price then.' },
 
       { type: 'h', text: 'Exercises' },

@@ -613,6 +613,12 @@ window.SOURCES = {
     ['PostgreSQL: Constraints', 'https://www.postgresql.org/docs/current/ddl-constraints.html'],
     ['SQLite: Foreign key support', 'https://www.sqlite.org/foreignkeys.html'],
   ],
+  db24: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['Teorey, Yang, Fry: A logical design methodology for relational databases using the extended entity-relationship model (1986)', 'https://doi.org/10.1145/7474.7475'],
+    ['PostgreSQL: CREATE TABLE, with deferrable constraints', 'https://www.postgresql.org/docs/current/sql-createtable.html'],
+    ['SQLite: Foreign key support', 'https://www.sqlite.org/foreignkeys.html'],
+  ],
   db05: [
     ['Codd: A relational model of data for large shared data banks (1970)', 'https://doi.org/10.1145/362384.362685'],
     ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
@@ -621,15 +627,27 @@ window.SOURCES = {
   ],
   db06: [
     ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['SQLite: NULL handling', 'https://www.sqlite.org/nulls.html'],
+    ['PostgreSQL: Comparison functions and operators', 'https://www.postgresql.org/docs/current/functions-comparison.html'],
+    ['PostgreSQL: Table expressions, with ON and WHERE', 'https://www.postgresql.org/docs/current/queries-table-expressions.html'],
+  ],
+  db25: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
     ['PostgreSQL: Subquery expressions', 'https://www.postgresql.org/docs/current/functions-subquery.html'],
     ['PostgreSQL: Combining queries', 'https://www.postgresql.org/docs/current/queries-union.html'],
-    ['SQLite: NULL handling', 'https://www.sqlite.org/nulls.html'],
+    ['Kim: On optimizing an SQL-like nested query (1982)', 'https://doi.org/10.1145/319732.319745'],
   ],
   db07: [
     ['SQLite: The WITH clause', 'https://www.sqlite.org/lang_with.html'],
     ['SQLite: Window functions', 'https://www.sqlite.org/windowfunctions.html'],
-    ['SQLite: CREATE TRIGGER', 'https://www.sqlite.org/lang_createtrigger.html'],
     ['PostgreSQL: WITH queries', 'https://www.postgresql.org/docs/current/queries-with.html'],
+    ['PostgreSQL: Window functions', 'https://www.postgresql.org/docs/current/tutorial-window.html'],
+  ],
+  db26: [
+    ['PostgreSQL: CREATE VIEW, with updatable views', 'https://www.postgresql.org/docs/current/sql-createview.html'],
+    ['MySQL: Updatable and insertable views', 'https://dev.mysql.com/doc/refman/8.4/en/view-updatability.html'],
+    ['SQLite: CREATE TRIGGER', 'https://www.sqlite.org/lang_createtrigger.html'],
+    ['PostgreSQL: Materialized views', 'https://www.postgresql.org/docs/current/rules-materializedviews.html'],
   ],
   db08: [
     ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
@@ -653,9 +671,15 @@ window.SOURCES = {
   ],
   db12: [
     ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
-    ['PostgreSQL: GRANT', 'https://www.postgresql.org/docs/current/sql-grant.html'],
-    ['PostgreSQL: Database roles', 'https://www.postgresql.org/docs/current/user-manag.html'],
+    ['PostgreSQL: Constraints', 'https://www.postgresql.org/docs/current/ddl-constraints.html'],
     ['SQLite: Query planning', 'https://www.sqlite.org/queryplanner.html'],
+  ],
+  db27: [
+    ['PostgreSQL: GRANT', 'https://www.postgresql.org/docs/current/sql-grant.html'],
+    ['PostgreSQL: REVOKE', 'https://www.postgresql.org/docs/current/sql-revoke.html'],
+    ['PostgreSQL: Database roles', 'https://www.postgresql.org/docs/current/user-manag.html'],
+    ['PostgreSQL: Row security policies', 'https://www.postgresql.org/docs/current/ddl-rowsecurity.html'],
+    ['Griffiths, Wade: An authorization mechanism for a relational database system (1976)', 'https://doi.org/10.1145/320473.320482'],
   ],
   db13: [
     ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
@@ -720,10 +744,17 @@ window.SOURCES = {
   ],
   db21: [
     ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
+    ['Karger and others: Consistent hashing and random trees (1997)', 'https://doi.org/10.1145/258533.258660'],
+    ['PostgreSQL: High availability, load balancing and replication', 'https://www.postgresql.org/docs/current/high-availability.html'],
+    ['PostgreSQL: Table partitioning', 'https://www.postgresql.org/docs/current/ddl-partitioning.html'],
+  ],
+  db28: [
+    ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],
     ['Gilbert, Lynch: Brewer’s conjecture and the feasibility of consistent, available, partition-tolerant web services (2002)', 'https://doi.org/10.1145/564585.564601'],
     ['Abadi: Consistency tradeoffs in modern distributed database system design, PACELC (2012)', 'https://cs.umd.edu/~abadi/papers/abadi-pacelc.pdf'],
     ['Ongaro, Ousterhout: In search of an understandable consensus algorithm, Raft (2014)', 'https://www.cs.princeton.edu/courses/archive/spring22/cos418/papers/raft.pdf'],
     ['Fischer, Lynch, Paterson: Impossibility of distributed consensus with one faulty process (1985)', 'https://doi.org/10.1145/3149.214121'],
+    ['Garcia-Molina, Salem: Sagas (1987)', 'https://doi.org/10.1145/38713.38742'],
   ],
   db22: [
     ['MongoDB: Documents', 'https://www.mongodb.com/docs/manual/core/document/'],

@@ -156,6 +156,7 @@ function toBytes(text) {
           'Names of columns cannot be parameters. Take them from a list that you wrote.',
           'A database in the page is a private copy. Shared or secret data belongs on a server.',
         ] },
+        { type: 'tip', title: 'Next: it should still be there tomorrow', html: 'Reload the page, and your database is gone: it lived in memory. <a href="#sql07">Chapter 79</a> saves it in the browser, with the <code>localStorage</code> that you know from <a href="#js12">chapter 50</a>.' },
       ],
     },
 
@@ -261,6 +262,7 @@ function toBytes(text) {
           'Keep a version in <code>PRAGMA user_version</code>, and bring old databases up to date step by step. Never change a step that is online.',
           'What is in a browser can be lost, so offer a download.',
         ] },
+        { type: 'tip', title: 'Next: one database for everybody', html: 'This database belongs to one visitor. If all visitors should see the same data, it must move to a server. After you have built one with Node.js, <a href="#sql08">chapter 93</a> puts SQLite behind it.' },
       ],
     },
   });
