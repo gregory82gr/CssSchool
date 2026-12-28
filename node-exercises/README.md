@@ -4,7 +4,7 @@ These are the exercises for **Level 4 · Server side (Node.js)**, **Level 5 · U
 
 ## What you need
 
-- **Node.js 22 or newer** (Web School uses Node.js 26 LTS). See *Set up your computer* in Web School.
+- **Node.js 22.13 or newer** (Web School uses Node.js 26 LTS; the exercises with a database need at least 22.13). See *Set up your computer* in Web School.
 - **Git**, for the exercises of chapter 96 (`96-…`). The same page shows how to install it.
 - A code editor, for example Visual Studio Code.
 - No AI account or key for the exercises of Level 6: you can do them alone, or with an agent if you have one. If you want to try the real Claude in `115-ask` or `p8-ask-kaiki`, use your own key: their `README.md` shows how.

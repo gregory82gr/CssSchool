@@ -1,4 +1,4 @@
-# 80 · Practice: write a package.json
+# 87 · Practice: write a package.json
 
 **package.json** describes a project: its name, its version, how to run it and what it needs. This one is almost empty. Change it so that it has:
 

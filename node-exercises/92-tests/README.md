@@ -1,4 +1,4 @@
-# 85 · Practice: tests that catch bugs
+# 92 · Practice: tests that catch bugs
 
 **price.js** works. Your job is to write the tests that keep it working: if someone breaks a rule later, a test must fail.
 

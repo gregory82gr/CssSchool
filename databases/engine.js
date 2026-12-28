@@ -53,6 +53,24 @@ INSERT INTO routes (from_port, to_island, depart, hours, price, company) VALUES
   ('Rafina', 'Syros', '16:20', 2.25, 24, 'Fast Ferries'),
   ('Lavrio', 'Kythnos', '18:15', 1.75, 12, 'Hellenic');`,
   },
+  /* Level 5: large enough that a plan matters */
+  tickets: {
+    sql: `CREATE TABLE tickets (
+  id INTEGER PRIMARY KEY,
+  day TEXT NOT NULL,
+  island TEXT NOT NULL,
+  seats INTEGER NOT NULL,
+  price INTEGER NOT NULL
+) STRICT;
+WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20000)
+INSERT INTO tickets (day, island, seats, price)
+SELECT date('2025-01-01', '+' || (i * 7919 % 1000) || ' days'),
+  CASE i * 31 % 10 WHEN 0 THEN 'Naxos' WHEN 1 THEN 'Paros' WHEN 2 THEN 'Santorini' WHEN 3 THEN 'Syros' WHEN 4 THEN 'Mykonos'
+    WHEN 5 THEN 'Crete' WHEN 6 THEN 'Andros' WHEN 7 THEN 'Tinos' WHEN 8 THEN 'Kea' ELSE 'Ikaria' END,
+  1 + i % 4, 10 + i * 37 % 60
+FROM n;`,
+    test: "DELETE FROM tickets WHERE id % 3 = 0; INSERT INTO tickets (day, island, seats, price) VALUES ('2027-07-01', 'Kea', 3, 12), ('2027-07-31', 'Kea', 2, 14), ('2027-08-01', 'Kea', 4, 11);",
+  },
   empty: { sql: '', test: '' },
   /* Level 2: all bookings in one table that repeats itself, before it is split */
   sales: {

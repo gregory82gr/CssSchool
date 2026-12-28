@@ -1,4 +1,4 @@
-# 79 · Fix it: numbers from the terminal
+# 86 · Fix it: numbers from the terminal
 
 **stats.js** should add up the numbers given in the terminal:
 

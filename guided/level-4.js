@@ -353,4 +353,78 @@ Object.assign(window.GUIDED, {
         hints: ['The host puts the number into this variable.', 'On your own computer it is not set, so take 3000.', 'The address that the host asks again and again.', 'The signal that means “please stop”.', 'Take no new visitors, and finish the open requests.'] },
     ],
   },
+
+  /* ---------- SQL on the server ---------- */
+  sql08: {
+    motion: {
+      title: 'One request, three layers', before: 'One file knows SQL',
+      html: `<div class="kh-l kh-a"><small>server.js · knows HTTP</small><b class="kh-t1">…</b></div><div class="kh-l kh-b"><small>store.js · knows SQL</small><b class="kh-t2">…</b></div><div class="kh-l kh-c"><small>kaiki.db · knows the rules</small><b class="kh-t3">…</b></div>`,
+      css: `& { width: min(24rem, 78vw); margin: 0 auto; display: grid; gap: .8rem; } .kh-l { display: grid; gap: .25rem; padding: .6rem .8rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); min-height: 4.4rem; } .kh-l b { font: 700 .84rem var(--mono); overflow-wrap: anywhere; }`,
+      steps: [
+        { say: 'A request arrives. The server reads the address and finds the number 5.', text: { '.kh-t1': 'GET /api/bookings/5' }, on: ['.kh-a'] },
+        { say: 'It calls a function of the store. It does not say how to find the booking.', text: { '.kh-t1': 'store.getBooking(5)' }, on: ['.kh-a'] },
+        { say: 'The store has the query, and sends the 5 as a parameter.', text: { '.kh-t2': '… WHERE id = ?   ← 5' }, on: ['.kh-b'] },
+        { say: 'SQLite finds the row in the file.', text: { '.kh-t3': '5 | 1 | 1 | 2027-07-04 | 2' }, on: ['.kh-c'] },
+        { say: 'The store gives an object to the server. It knows nothing about status codes.', text: { '.kh-t2': '{ id: 5, seats: 2, … }' }, on: ['.kh-b'] },
+        { say: 'The server decides: there is a booking, so the answer is 200 and JSON.', text: { '.kh-t1': '200 { "id": 5, … }' }, on: ['.kh-a'] },
+        { say: 'Next, somebody asks for booking 99. There is no such row, so the store gives `null`.', text: { '.kh-t3': 'no row', '.kh-t2': 'null', '.kh-t1': 'GET /api/bookings/99' }, on: ['.kh-b', '.kh-c'] },
+        { say: 'The database has made no mistake. What “nothing” means for a visitor is again the business of the server.', text: { '.kh-t1': '404 { "error": … }' }, on: ['.kh-a'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Whose job is it?', task: 'Three layers: the server, the store, and the rules of the tables. Who does it best?',
+        groups: [['h', 'server.js'], ['s', 'store.js'], ['t', 'The table']],
+        items: [
+          ['Answer 404', 'h', 'Status codes are HTTP.'],
+          ['Join the bookings with the names of the islands', 's', 'This is a query.'],
+          ['Make sure that no email address is there twice, even if two people sign up at the same moment', 't', 'Only `UNIQUE` is checked at the moment of writing.'],
+          ['Read `?sort=price` from the address', 'h', 'The address belongs to the request.'],
+          ['Turn `NULL` into 0 when nothing is booked', 's', '`COALESCE` in the query.'],
+          ['Refuse a booking for a ferry that does not exist, whoever writes it', 't', 'The foreign key also holds for other programs.'],
+        ] },
+      { kind: 'gaps', title: 'Look up and answer', task: 'Fill in the calls.', lang: 'js',
+        code: "const db = new DatabaseSync('kaiki.db');\n\nconst booking = db.[[prepare]]('SELECT * FROM bookings WHERE id = ?').[[get]](id);\nif ([[!booking]]) return send(res, 404, { error: 'Not found' });\n\nconst { changes } = db.prepare('DELETE FROM bookings WHERE id = ?').[[run]](id);",
+        extra: ['all', 'exec', 'booking === null'],
+        hints: ['One command, with a place for a value.', 'You want one row, not a list.', 'For no row, you get `undefined`.', 'This command changes something, and has no rows.'] },
+    ],
+  },
+
+  sql09: {
+    motion: {
+      title: 'Two visitors, one seat', before: 'All or nothing',
+      html: `<div class="ki-seat">Free seats: <b class="ki-n">1</b></div><div class="ki-two"><div class="ki-p ki-e"><small>Eleni</small><b class="ki-et">…</b></div><div class="ki-p ki-k"><small>Nikos</small><b class="ki-kt">…</b></div></div><div class="mv-out ki-out">Without a transaction</div>`,
+      css: `& { width: min(24rem, 78vw); margin: 0 auto; display: grid; gap: .8rem; } .ki-seat { text-align: center; padding: .6rem; border-radius: 12px; background: var(--accent-soft); font-weight: 700; } .ki-seat b { font: 700 1.2rem var(--mono); } .ki-two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; } .ki-p { display: grid; gap: .25rem; align-content: start; min-height: 5.6rem; padding: .6rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); } .ki-p b { font: 700 .82rem var(--mono); overflow-wrap: anywhere; } .ki-out { text-align: center; }`,
+      steps: [
+        { say: 'Eleni’s request counts the free seats. There is one.', text: { '.ki-et': 'sees 1' }, on: ['.ki-e'] },
+        { say: 'In the same moment, the request of Nikos counts too. Nothing is booked yet, so he also sees one.', text: { '.ki-kt': 'sees 1' }, on: ['.ki-k'] },
+        { say: 'Eleni’s request books the seat.', text: { '.ki-et': 'INSERT ✓', '.ki-n': '0' }, on: ['.ki-e'] },
+        { say: 'The request of Nikos does not look again. It books too.', text: { '.ki-kt': 'INSERT ✓', '.ki-n': '-1' }, set: { '.ki-seat': 'background:#ffdad6;color:#7a1410' }, on: ['.ki-k', '.ki-seat'] },
+        { say: 'Again from the beginning, now with `BEGIN IMMEDIATE`. Eleni gets the right to write **before** she looks.', text: { '.ki-out': 'With BEGIN IMMEDIATE', '.ki-n': '1', '.ki-et': '🔒 BEGIN, sees 1', '.ki-kt': '…' }, set: { '.ki-seat': 'background:var(--accent-soft);color:inherit' }, on: ['.ki-e'] },
+        { say: 'Nikos wants it too. Only one can have it, so his request waits.', text: { '.ki-kt': '⏳ BEGIN …' }, on: ['.ki-k'] },
+        { say: 'Eleni books and says `COMMIT`. Now the right to write is free again.', text: { '.ki-et': 'INSERT, COMMIT ✓', '.ki-n': '0' }, on: ['.ki-e', '.ki-seat'] },
+        { say: 'It is the turn of Nikos. He looks only now, and sees the truth.', text: { '.ki-kt': '🔒 BEGIN, sees 0' }, on: ['.ki-k'] },
+        { say: '`ROLLBACK`, and a friendly answer. The ferry has exactly as many passengers as seats.', text: { '.ki-kt': 'ROLLBACK → 409' }, on: ['.ki-k'] },
+      ],
+    },
+    warmup: [
+      { kind: 'order', title: 'A safe booking', task: 'Put the steps in the right order.',
+        items: [
+          ['`BEGIN IMMEDIATE`', 'Take the right to write before you look.'],
+          ['Count the free seats', 'Now nobody can change this number.'],
+          ['Too few? Throw an error', 'Decide before you write.'],
+          ['`INSERT` the booking', 'There is room.'],
+          ['`COMMIT`', 'Everything becomes valid at once.'],
+          ['Answer 201', 'Only now is it true.'],
+        ] },
+      { kind: 'sort', title: 'Inside or outside?', task: 'Does it belong between `BEGIN` and `COMMIT`?',
+        groups: [['in', 'Inside'], ['out', 'Outside']],
+        items: [
+          ['Counting the free seats', 'in', 'The number must stay true until you have booked.'],
+          ['Checking whether the email has an @', 'out', 'This needs no database, so do it before.'],
+          ['Sending the confirmation by email', 'out', 'It takes time, and you cannot take an email back.'],
+          ['Inserting the new customer', 'in', 'Without a booking, there should be no customer.'],
+          ['Waiting for the payment', 'out', 'It can take minutes, and everybody else would wait.'],
+        ] },
+    ],
+  },
 });
