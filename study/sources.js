@@ -2,9 +2,12 @@
    who want to check a fact or read further. window.SOURCES[chapter id] = [[title, address], …].
    renderSources() in index.html shows them at the end of the chapter. The chapters of Level 6 keep
    theirs in their own text (block "aifacts"), because facts about AI products change faster.
-   When you open the links again to check them, change CHECKED. */
+   When you open the links again to check them, change CHECKED: `web` counts for all chapters, and
+   `databases` for the chapters about SQL and databases (sql… and db…). Their doi.org links
+   (research papers) could not be opened from the tools of that day, so the page promises only the
+   documentation. */
 window.SOURCES = {
-  CHECKED: '25 December 2026',
+  CHECKED: { web: '25 December 2026', databases: '28 December 2026' },
   ch01: [
     ["MDN: How the web works", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works"],
     ["MDN: How browsers load websites", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_browsers_load_websites"],

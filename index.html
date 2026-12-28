@@ -24956,7 +24956,7 @@ function renderSources(id) {
   if (!list) return '';
   return `<section class="sources"><h2>Sources and further reading</h2>
     <ul>${list.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>
-    <p>Links checked on ${window.SOURCES.CHECKED}.</p></section>`;
+    <p>${/^(sql|db)/.test(id) ? `Links to documentation checked on ${window.SOURCES.CHECKED.databases}` : `Links checked on ${window.SOURCES.CHECKED.web}`}.</p></section>`;
 }
 
 /* Every “RFC 9293” in a text becomes a link to the official document. Some texts appear only after
