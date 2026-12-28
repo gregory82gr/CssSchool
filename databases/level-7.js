@@ -2538,7 +2538,7 @@ Object.assign(window.DB_CHAPTERS, {
   },
 
   db20: {
-    sub: 'What happens if the power fails in the middle of a write, and why a small notebook saves everything',
+    sub: 'What happens if the power fails in the middle of a write: the log, the checkpoint, and shadow paging',
     blocks: [
       { type: 'lead', html: 'Pull the plug while a database is working. Some pages are on the disk, others were only in memory. Some changes on the disk belong to transactions that never finished. It looks hopeless. But at the next start, everything that was committed is there, and nothing else. This chapter shows how, and you will repair a crashed database yourself.' },
 
@@ -2600,6 +2600,32 @@ Object.assign(window.DB_CHAPTERS, {
         { type: 'p', html: 'ARIES: Mohan, Haderle, Lindsay, Pirahesh, Schwarz (1992).' },
       ] },
 
+      { type: 'h', text: 'Another way: shadow paging' },
+      { type: 'p', html: 'A log is needed because pages are changed <b>in their place</b>. What if we never do that? This idea is called <b>shadow paging</b> (Lorie, 1977). A <b>page table</b> says where each page lies on the disk, and one small <b>pointer</b> says which page table counts.' },
+      { type: 'flow', items: [
+        'A changed page is written to a <b>free place</b>. The old page, the <b>shadow</b>, stays as it is.',
+        'A new page table is written, which leads to the new pages.',
+        'When all of this is really on the disk (<code>fsync</code>), the pointer changes to the new table. <b>This one write is the commit.</b>',
+        'The old pages are free for the next transaction.',
+      ] },
+      { type: 'shadowlab', title: 'Move the pointer' },
+      { type: 'p', html: 'Cut the power after each step. Before the pointer changes, you find the complete old state, and afterwards the complete new one. There is no redo and no undo. Then choose “Pointer too early” and cut the power after step 2 or 3: everything depends on the order, exactly as with the log.' },
+      { type: 'p', html: 'It sounds perfect. Why do most large relational databases use a log?' },
+      { type: 'table', head: ['', 'Write-ahead log', 'Shadow paging'], rows: [
+        ['<b>To commit</b>', 'Write a few short records, one after the other', 'Write all changed pages and the table, in many places, and then the pointer'],
+        ['<b>After a crash</b>', 'Read the log: redo and undo', 'Follow the pointer. Nothing to repair.'],
+        ['<b>Order on the disk</b>', 'A page keeps its place', 'Pages move at each change, so neighbours are soon far apart'],
+        ['<b>Many writers at once</b>', 'Each one has its own records in the same log', 'Difficult: one pointer commits everything together'],
+        ['<b>Old data</b>', 'Old parts of the log are deleted', 'The database must find out which pages nobody needs any more'],
+      ] },
+      { type: 'p', html: 'IBM’s <b>System R</b>, the first big test of SQL, used both: shadow pages for its checkpoints, and a log for the single transactions. Later, its builders described these costs themselves.' },
+      { type: 'p', html: 'The idea is not dead. Its close relative today is called <b>copy-on-write</b>. Instead of a page table, there is usually a tree. A changed leaf gets a new place, so its parent must change, too, and so on up to the root. The rest of the tree is shared by the old and the new version.' },
+      { type: 'ul', items: [
+        '<b>LMDB</b>, a small key-value database inside other programs, keeps a B+ tree in this way. Two root pages are used in turn, and the newer one counts. It has one writer at a time, many readers who never wait, and no log.',
+        '<b>ZFS</b>, a file system, never overwrites a block that is in use. It collects the changes of some seconds and commits them with a new root. For a program that calls <code>fsync</code>, this would be too slow, so ZFS has a small log as well.',
+      ] },
+      { type: 'tip', title: 'Do not mix them up', html: 'The rollback journal of SQLite also copies pages, but the other way round: it saves the <b>old</b> page and then changes the original. With shadow paging, the original stays, and the <b>new</b> page is the copy.' },
+
       { type: 'h', text: 'Exercises' },
       { type: 'exercise', lang: 'calc', id: 'db20-e1', kind: 'practice', title: 'Repair it by hand',
         task: '<p>After a crash, this log is on the disk. There was no checkpoint.</p><ol><li>T1 changes A: 10 → 15</li><li>T2 changes B: 20 → 25</li><li>T1 changes C: 30 → 35</li><li>T1 commits</li><li>T3 changes A: 15 → 18</li><li>T2 changes D: 40 → 45</li></ol><p>And these pages: A = 18 (LSN 5), B = 20 (LSN 0), C = 30 (LSN 0), D = 45 (LSN 6).</p>',
@@ -2646,12 +2672,23 @@ Object.assign(window.DB_CHAPTERS, {
         ],
         hint: 'One second has 1,000 milliseconds.',
         explain: 'That is the reason why many small inserts are so slow, and why <code>BEGIN</code> and <code>COMMIT</code> around them help so much.' },
+      { type: 'exercise', lang: 'calc', id: 'db20-e5', kind: 'practice', title: 'Copy on write',
+        task: '<p>A B+ tree has three levels: a root, inner pages and leaves. Changed pages are never overwritten: each one is written to a new place, together with every page above it. At the end, a small pointer changes to the new root.</p>',
+        fields: [
+          { label: 'One leaf changes. How many new tree pages are written?', answer: 3, hint: 'The parent must know the new place of the leaf. And who must know the new place of the parent?' },
+          { label: 'One transaction changes two leaves under the same inner page. How many new tree pages?', answer: 4, hint: 'Two leaves. The pages above them are written once.' },
+          { label: 'And if the two leaves are under different inner pages?', answer: 5 },
+          { label: 'The power fails when all these pages are written, but not the pointer. How many pages must recovery bring back to their old state?', answer: 0, hint: 'Has any old page changed?' },
+        ],
+        hint: 'Draw the tree, and mark the way from each changed leaf to the root.',
+        explain: 'With a log, a change of one row is one short record. Here it is at least three pages. That is the price for a start without recovery.' },
 
       { type: 'quiz', questions: [
         { q: 'When may the database say “your commit is done”?', options: ['When all changed pages are on the disk', 'When the commit record of the log is on the disk', 'When the change is in memory'], a: 1, why: 'With the log, everything else can be done again.' },
         { q: 'What does write-ahead logging demand?', options: ['The log record is on the disk before the page', 'The page is on the disk before the log record', 'Both are written at the same moment'], a: 0, why: 'Otherwise a change could be on the disk, and nobody would know the old value.' },
         { q: 'A transaction had not committed at the crash, but one of its pages was written. What happens?', options: ['It is committed later', 'The change stays, because it is on the disk', 'Undo writes the old value back'], a: 2, why: 'All or nothing. The old value is in the log.' },
         { q: 'What is a checkpoint good for?', options: ['After a crash, less of the log must be read', 'It replaces the backup', 'It makes commits unnecessary'], a: 0, why: 'And the older part of the log can be deleted.' },
+        { q: 'With shadow paging, what is the moment of the commit?', options: ['When the first new page is written', 'When the old pages are deleted', 'When the pointer changes to the new page table'], a: 2, why: 'Before it, the old state counts, and afterwards the new one. It is one single write.' },
         { q: 'Somebody has deleted all customers by mistake, and committed. What helps?', options: ['Recovery at the next start', 'A backup, and the log since then', 'A checkpoint'], a: 1, why: 'For the database, this was a correct transaction. Recovery would even repeat it.' },
       ] },
       { type: 'takeaways', items: [
@@ -2660,6 +2697,7 @@ Object.assign(window.DB_CHAPTERS, {
         'ARIES: analysis, then redo everything, then undo those who had not finished.',
         'LSNs tell which change a page has already. So recovery can be repeated.',
         'A checkpoint keeps the log short. A long transaction keeps it long.',
+        'Shadow paging writes changed pages to new places. One pointer decides, so there is nothing to repair. It costs more writing and is difficult with many writers.',
         'The log is no backup. Test your backups.',
       ] },
     ],

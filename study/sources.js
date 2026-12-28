@@ -713,6 +713,10 @@ window.SOURCES = {
     ['PostgreSQL: Write-ahead logging', 'https://www.postgresql.org/docs/current/wal-intro.html'],
     ['SQLite: Atomic commit', 'https://www.sqlite.org/atomiccommit.html'],
     ['SQLite: Write-ahead logging', 'https://www.sqlite.org/wal.html'],
+    ['Lorie: Physical integrity in a large segmented database (1977), shadow paging', 'https://doi.org/10.1145/320521.320540'],
+    ['Chamberlin and others: A history and evaluation of System R (1981)', 'https://doi.org/10.1145/358769.358784'],
+    ['Howard Chu: The Lightning Memory-mapped Database, slides (2015)', 'https://www.snia.org/sites/default/files/SDC15_presentations/database/HowardChu_The_Lighting_Memory_Database.pdf'],
+    ['OpenZFS: Copy-on-write', 'https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Copy-on-write.html'],
   ],
   db21: [
     ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],

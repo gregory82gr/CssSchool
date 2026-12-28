@@ -759,6 +759,7 @@ window.GOALS = {
     'Explain why the log is written before the data',
     'Repair a database after a crash with redo and undo, step by step',
     'Say what a checkpoint is good for',
+    'Explain how shadow paging works, and why most databases prefer a log',
   ] },
   db21: { needs: ['db20', 'db19'], can: [
     'Divide a table over several computers, and say what it costs',

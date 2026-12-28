@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Web School · Learn HTML, CSS, JavaScript, TypeScript and Node.js, step by step</title>
-<meta name="description" content="A free course that teaches HTML, CSS, JavaScript, TypeScript and Node.js in clear, simple English, with responsive design at its heart.">
+<title>Web School · Learn HTML, CSS, JavaScript, TypeScript, Node.js and SQL, step by step</title>
+<meta name="description" content="A free course that teaches HTML, CSS, JavaScript, TypeScript, Node.js, SQL and databases in clear, simple English, with responsive design at its heart.">
 <meta name="author" content="Agathangelidis Grigorios">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -12,18 +12,18 @@
 <link rel="canonical" href="https://gregory82gr.github.io/CssSchool/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Web School">
-<meta property="og:title" content="Web School · Learn HTML, CSS, JavaScript, TypeScript and Node.js">
-<meta property="og:description" content="Learn to build web pages that work on every screen, and the server behind them. Free, step by step, in simple English.">
+<meta property="og:title" content="Web School · Learn HTML, CSS, JavaScript, TypeScript, Node.js and SQL">
+<meta property="og:description" content="Learn to build web pages that work on every screen, and the server and the database behind them. Free, step by step, in simple English.">
 <meta property="og:url" content="https://gregory82gr.github.io/CssSchool/">
-<meta property="og:image" content="https://gregory82gr.github.io/CssSchool/icons/og-image.png?v=2">
+<meta property="og:image" content="https://gregory82gr.github.io/CssSchool/icons/og-image.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Web School logo with the words HTML, CSS, JavaScript, TypeScript and Node.js">
+<meta property="og:image:alt" content="Web School logo with the words HTML, CSS, JavaScript, TypeScript, Node.js and SQL">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Web School · Learn HTML, CSS, JavaScript, TypeScript and Node.js">
-<meta name="twitter:description" content="Learn to build web pages that work on every screen, and the server behind them. Free, step by step, in simple English.">
-<meta name="twitter:image" content="https://gregory82gr.github.io/CssSchool/icons/og-image.png?v=2">
+<meta name="twitter:title" content="Web School · Learn HTML, CSS, JavaScript, TypeScript, Node.js and SQL">
+<meta name="twitter:description" content="Learn to build web pages that work on every screen, and the server and the database behind them. Free, step by step, in simple English.">
+<meta name="twitter:image" content="https://gregory82gr.github.io/CssSchool/icons/og-image.png?v=3">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#fbf8ff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)">
@@ -349,7 +349,8 @@ pre.code {
 @keyframes try-mark { from { opacity: 0.35; } to { opacity: 0; } }
 .try-note { margin: 0; padding: 0.55rem 1rem; font-size: 0.88rem; color: var(--muted); }
 .shots { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 1rem; }
-@media (min-width: 720px) { .shots { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 560px) { .shots { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .shots { grid-template-columns: repeat(4, 1fr); } }
 .shots a { display: flex; flex-direction: column; gap: 0.2rem; height: 100%; padding-bottom: 0.9rem; border-radius: 16px; overflow: hidden; background: var(--panel); box-shadow: var(--elev-1); color: var(--text); text-decoration: none; transition: box-shadow 0.2s; }
 .shots a:hover { box-shadow: var(--elev-2); }
 .shots img { display: block; width: 100%; height: auto; margin-bottom: 0.5rem; }
@@ -1564,7 +1565,7 @@ const COURSE = [
       { id: 'db17', n: 134, title: 'Transactions and schedules', min: 65, ready: true },
       { id: 'db18', n: 135, title: 'Locking', min: 60, ready: true },
       { id: 'db19', n: 136, title: 'Versions and isolation levels', min: 65, ready: true },
-      { id: 'db20', n: 137, title: 'Recovery', min: 65, ready: true },
+      { id: 'db20', n: 137, title: 'Recovery', min: 80, ready: true },
       { id: 'db21', n: 138, title: 'Distributed databases', min: 60, ready: true },
       { id: 'db22', n: 139, title: 'Beyond tables: NoSQL', min: 70, ready: true },
       { id: 'db23', n: 140, title: 'Data warehouses', min: 50, ready: true },
@@ -21644,9 +21645,9 @@ function renderOverview() {
   return `
   <section class="hero home-hero">
     <div>
-    <div class="eyebrow">Free course · HTML, CSS, JavaScript, TypeScript and Node.js</div>
-    <h1>Learn to build for the web, from your first page to servers and AI</h1>
-    <p class="sub">Web School teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, one small step at a time, and then Node.js, to build the server your pages talk to. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
+    <div class="eyebrow">Free course · HTML, CSS, JavaScript, TypeScript, Node.js and SQL</div>
+    <h1>Learn to build for the web, from your first page to servers, databases and AI</h1>
+    <p class="sub">Web School teaches HTML, CSS, JavaScript and TypeScript in clear, simple English, one small step at a time, and then Node.js, to build the server your pages talk to. SQL grows along with them, from your first query to the inside of a database. Responsive design, pages that fit a phone, a tablet and a desktop, is part of every chapter.</p>
     <div class="hero-actions">
       <a class="btn" href="#${next.id}">${started ? 'Continue' : 'Start'}: ${esc(next.title)}</a>
       <a class="btn ghost" href="#ch26">Jump to responsive design</a>
@@ -21670,6 +21671,7 @@ function renderOverview() {
     <li><a href="#p3"><img src="images/home-kaiki.jpg" width="960" height="600" alt="The Kaiki page: the words Ferry tickets in your pocket, next to a small boat on a blue sea"><span class="eyebrow">You build it · Project 3</span><b>A page for Kaiki, a ferry app</b><span>Responsive, with light and dark mode and a live search.</span></a></li>
     <li><a href="#net05"><img src="images/home-tcp.jpg" width="960" height="600" alt="3D model: a packet travels from a laptop to a server through three routers, each drawn as a stack of layers"><span class="eyebrow">You explore it · Level 5</span><b>The internet in 3D</b><span>Follow every packet between your laptop and a server.</span></a></li>
     <li><a href="#p8"><img src="images/home-ask.jpg" width="960" height="600" alt="The Ask Kaiki page: a question about the cheapest ferry to Naxos, and the answer with time and price"><span class="eyebrow">You build it · Project 8</span><b>An AI assistant</b><span>It answers questions about ferries, from your own data.</span></a></li>
+    <li><a href="#db02"><img src="images/home-db.jpg" width="960" height="600" alt="An ER diagram: companies run routes, and each route goes to an island. Under it, an SQL query and the words Commit, all or nothing"><span class="eyebrow">You explore it · Level 7</span><b>The inside of a database</b><span>Draw a design, run real SQL, and pull the plug.</span></a></li>
   </ul>
 
   <h2>Seven levels</h2>
@@ -21890,7 +21892,7 @@ function renderBlock(b) {
     case 'defencelab': return `<section class="cw dl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'gitsim': return `<section class="cw gl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'mongolab': case 'schedlab': case 'locklab': case 'mvcclab': case 'loglab': case 'fdlab': case 'grantlab': return `<section class="cw fdl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
-    case 'partlab': case 'quorumlab': case 'twopclab': case 'columnlab': case 'slotlab': case 'bufferlab': case 'btreelab': case 'iolab': return `<section class="cw inside" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
+    case 'shadowlab': case 'partlab': case 'quorumlab': case 'twopclab': case 'columnlab': case 'slotlab': case 'bufferlab': case 'btreelab': case 'iolab': return `<section class="cw inside" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'ralab': return `<section class="cw ral" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'erlab': return `<section class="cw erl" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
     case 'sqllab': return `<section class="cw sq" data-rt="${rt(b)}" aria-label="${esc(b.title)}"></section>`;
@@ -24980,7 +24982,7 @@ new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
 
 /* Buttons at the top of a chapter that jump to its interactive parts */
 const JUMPS = [['motion', '▶ See it move', '.mv'], ['buildalong', '🧱 Build along', '.ba'], ['playground', '🧪 Playground', '.pg'], ['warmup', '👆 Warm-up', '.wu'],
-  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['ralab', '🧮 Calculate', '.ral'], ['fdlab', '🔑 Analyse', '.fdl'], ['bufferlab', '🧺 Look inside', '.inside'], ['btreelab', '🌳 Look inside', '.inside'], ['iolab', '🧾 Count pages', '.inside'], ['schedlab', '🔀 Simulate', '.fdl'], ['locklab', '🔒 Simulate', '.fdl'], ['mvcclab', '🕰️ Simulate', '.fdl'], ['loglab', '💥 Simulate', '.fdl'], ['mongolab', '🍃 Try it', '.fdl'], ['partlab', '🧩 Divide keys', '.inside'], ['quorumlab', '🗳️ Count votes', '.inside'], ['twopclab', '🤝 Simulate', '.inside'], ['columnlab', '🏛️ By column', '.inside'], ['quiz', '✅ Quiz', '.quiz']];
+  ['exercise', '🎯 Exercises', '.ex'], ['local', '💻 On your computer', '.lx'], ['sqllab', '🗄️ Try SQL', '.sq'], ['erlab', '📐 Draw a model', '.erl'], ['ralab', '🧮 Calculate', '.ral'], ['fdlab', '🔑 Analyse', '.fdl'], ['bufferlab', '🧺 Look inside', '.inside'], ['btreelab', '🌳 Look inside', '.inside'], ['iolab', '🧾 Count pages', '.inside'], ['schedlab', '🔀 Simulate', '.fdl'], ['locklab', '🔒 Simulate', '.fdl'], ['mvcclab', '🕰️ Simulate', '.fdl'], ['loglab', '💥 Simulate', '.fdl'], ['mongolab', '🍃 Try it', '.fdl'], ['shadowlab', '🌓 Cut the power', '.inside'], ['partlab', '🧩 Divide keys', '.inside'], ['quorumlab', '🗳️ Count votes', '.inside'], ['twopclab', '🤝 Simulate', '.inside'], ['columnlab', '🏛️ By column', '.inside'], ['quiz', '✅ Quiz', '.quiz']];
 function renderJumps(blocks) {
   const has = JUMPS.filter(([type]) => blocks.some((b) => b.type === type));
   return has.length < 2 ? '' : `<nav class="jump" aria-label="In this chapter">${has.map(([, label, sel]) => `<button type="button" class="small-btn" data-jump="${sel}">${label}</button>`).join('')}</nav>`;
@@ -25191,6 +25193,7 @@ function mountAll(root) {
     else if (b.type === 'fdlab') mountFdLab(el, b);
     else if (b.type === 'grantlab') mountGrantLab(el, b);
     else if (['schedlab', 'locklab', 'mvcclab', 'loglab'].includes(b.type)) mountTxLab(el, b);
+    else if (b.type === 'shadowlab') mountShadowLab(el, b);
     else if (b.type === 'mongolab') mountMongoLab(el, b);
     else if (b.type === 'partlab') mountPartLab(el, b);
     else if (b.type === 'quorumlab') mountQuorumLab(el, b);
@@ -25667,7 +25670,10 @@ const GLOSSARY = [
   ['prepared statement', 'An SQL command that the database has read once, with places for values. You can run it many times.', 'sql08'],
   ['race condition', 'A mistake that appears only when two things happen at the same time, and the faster one decides the result.', 'sql09'],
   ['transaction', 'Several SQL commands that count as one: all of them become valid, or none.', 'sql09'],
+  ['BEGIN', 'Starts a transaction. In other databases, the command is START TRANSACTION or BEGIN TRANSACTION.', 'sql09'],
+  ['COMMIT', 'Ends a transaction and makes all its changes valid.', 'sql09'],
   ['ROLLBACK', 'Ends a transaction and takes back everything that it has changed.', 'sql09'],
+  ['autocommit', 'Without BEGIN, each SQL command is a transaction of its own, and is committed at once.', 'sql09'],
   ['ACID', 'Four promises of a transaction: atomicity, consistency, isolation and durability.', 'sql09'],
   ['WAL', 'Write-ahead log: changes go into a log file first. In SQLite, readers and the writer then do not block each other.', 'sql09'],
   ['page (database)', 'A block of fixed size, often 4096 bytes. A database reads and writes its file only in whole pages.', 'sql10'],
@@ -25733,6 +25739,9 @@ const GLOSSARY = [
   ['write skew', 'Two transactions read the same rows and change different ones. Each one is right, and both together break a rule.', 'db19'],
   ['write-ahead log', 'A file with all changes. A record goes to the disk before its page, and a commit is done when its record is there.', 'db20'],
   ['redo and undo', 'After a crash: do committed changes again, and take back those of unfinished transactions.', 'db20'],
+  ['shadow paging', 'A way to commit without a log: changed pages go to new places, and one pointer changes from the old page table to the new one.', 'db20'],
+  ['copy-on-write', 'Data that is in use is never overwritten: a change makes a copy, and then the copy is used. LMDB and ZFS work like this.', 'db20'],
+  ['fsync', 'Asks the operating system to write a file really to the disk, and waits until it is there.', 'db20'],
   ['checkpoint', 'A mark in the log that says what is still open, so that recovery need not begin at the start.', 'db20'],
   ['replication', 'The same data on several computers, for safety and for faster reading.', 'db21'],
   ['partitioning (sharding)', 'Different parts of the data on different computers. A key decides where a row lies.', 'db21'],
@@ -26060,8 +26069,8 @@ function renderTeachers() {
     <li><b>In class or at home.</b> Every chapter has an animation for the explanation, a short warm-up, exercises and a quiz with reasons. The projects take several hours, and suit a week of homework or a small team.</li>
     <li><b>At the start and at the end.</b> Every level has a <a href="#tests">test</a> with about 20 questions that ask for thinking: what does this code print, and why? Use it to find out what a new class knows already, or as revision. The questions work well for a discussion in class, too.</li>
     <li><b>Link to a chapter.</b> Every chapter has its own address, for example <code>#net04</code>. Copy it from the address bar.</li>
-    <li><b>Sources.</b> Every chapter ends with the official documentation and standards behind it.</li>
-    <li><b>Devices.</b> Levels 1 to 3 need only a browser. The exercises of Levels 4 to 7 that are marked 💻 need a computer with <a href="#node-setup">Node.js</a>. There is no account, and an AI account is not needed either.</li>
+    <li><b>Sources.</b> Every chapter ends with the official documentation and standards behind it, and in Level 7 also with the textbooks and research papers.</li>
+    <li><b>Devices.</b> Levels 1 to 3 need only a browser. The exercises of Levels 4 to 7 that are marked 💻 need a computer with <a href="#node-setup">Node.js</a>. Level 7 runs in the browser, too; only its last project, a small database engine, needs Node.js. There is no account, and an AI account is not needed either.</li>
   </ul>
 
   <h2>What it is not</h2>
@@ -26100,7 +26109,7 @@ function renderHelp() {
 
   <h2>Finding your way</h2>
   <ul>
-    <li>The menu lists every chapter, grouped in <b>seven levels</b> and twenty-three parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
+    <li>The menu lists every chapter, grouped in <b>seven levels</b> and twenty-four parts. On a phone or tablet, open it with the <b>☰</b> button at the top.</li>
     <li>The bar at the side (on a wide screen) or at the bottom (on a phone) takes you to <b>Home</b>, <b>Learn</b> (the chapter you are on, or the next one to do), the <b>Lab</b>, the <b>Glossary</b> and <b>Help</b>. On a phone it hides while you read down and comes back when you scroll up.</li>
     <li>Every chapter ends with a link to the next one. You can also jump to any chapter at any time: nothing is locked.</li>
     <li>The box at the top of a chapter says what you will be able to do, and which chapters to <b>know first</b>. If you can already do everything in the box, go on to the next chapter.</li>
@@ -26118,7 +26127,7 @@ function renderHelp() {
 
   <h2>Sources</h2>
   <ul>
-    <li>Every chapter ends with links to the official documentation and standards behind it: <b>MDN</b> explains, the standards of <b>WHATWG</b>, <b>W3C</b> and <b>ECMAScript</b> give the exact rules, and the <b>RFCs</b> are the documents that define the internet. Each RFC in a text is a link too.</li>
+    <li>Every chapter ends with links to the official documentation and standards behind it: <b>MDN</b> explains, the standards of <b>WHATWG</b>, <b>W3C</b> and <b>ECMAScript</b> give the exact rules, and the <b>RFCs</b> are the documents that define the internet. Each RFC in a text is a link too. The database chapters link to the manuals of <b>SQLite</b>, <b>PostgreSQL</b> and <b>MongoDB</b>, and to the books and papers in which the ideas first appeared.</li>
     <li>These pages open in a new tab and need the internet. Some are long and written for experts: you do not need them to follow the course.</li>
   </ul>
 
@@ -26140,6 +26149,14 @@ function renderHelp() {
     <li><b>Download the database</b> gives you a file that other programs for SQLite can open. The browser has only a little space for it, about two megabytes, which is enough for many thousands of rows.</li>
     <li>In an SQL exercise, your answer is right when it gives the right rows. It does not have to look like the solution. The check also runs it on a second set of data, so that a lucky result does not count.</li>
     <li>A query that does not come to an end is stopped after five seconds.</li>
+  </ul>
+
+  <h2>Database tools (Level 7)</h2>
+  <ul>
+    <li>In <b>📐 Draw a model</b>, you write entities and relationships as short lines of text, and the ER diagram is drawn from them. In <b>🧮 Calculate</b>, you write relational algebra and see the resulting table. In <b>🔑 Analyse</b>, you write functional dependencies and get closures, keys and normal forms. Each box starts with an example: change it, and see what happens.</li>
+    <li>A box with <b>(simulation)</b> or <b>(a model)</b> in its title is not a real database. SQLite lets only one transaction write at a time, so locks, isolation levels, recovery after a crash and databases on several computers are shown with small programs that follow the real rules.</li>
+    <li>In the exercises with these tools, any correct answer counts: another order or other names of your own are fine where the task leaves them open. In a calculation, write only the numbers or names that the question asks for.</li>
+    <li>The <b>MongoDB</b> queries of chapter 139 run in your browser, too, with a small library that understands the query language. There is no MongoDB server behind them.</li>
   </ul>
 
   <h2>Install it as an app</h2>
@@ -26191,7 +26208,7 @@ function renderHelp() {
   <p>The <a href="#lab">Responsive Lab</a> is a free workbench for HTML, CSS and JavaScript. It shows your code at three widths at once, checks for sideways scrolling, small text and small tap targets, and saves your work in this browser. You can download the result as an <code>.html</code> file.</p>
 
   <h2>Your progress</h2>
-  <p>Chapters you marked as done, solved exercises, your test results, your Lab code, your theme your own database and anything your own scripts save with <code>localStorage</code> are kept <b>in this browser only</b>. Nothing is sent anywhere and there is no account. Another browser or device starts fresh, and clearing your browser data removes it.</p>
+  <p>Chapters you marked as done, solved exercises, your test results, your Lab code, your theme, your own database and anything your own scripts save with <code>localStorage</code> are kept <b>in this browser only</b>. Nothing is sent anywhere and there is no account. Another browser or device starts fresh, and clearing your browser data removes it.</p>
   <p><button type="button" class="btn ghost" id="resetProgress">Reset all my progress</button> <span class="reset-msg" role="status"></span></p>
 
   <h2>Something does not work?</h2>
@@ -26254,7 +26271,7 @@ function renderAbout() {
   return `
   <div class="eyebrow">More</div>
   <h1>About Web School</h1>
-  <p class="sub">A free course in HTML, CSS, JavaScript, TypeScript and Node.js, in clear and simple English, with responsive design in every chapter.</p>
+  <p class="sub">A free course in HTML, CSS, JavaScript, TypeScript, Node.js, SQL and databases, in clear and simple English, with responsive design in every chapter.</p>
 
   <div class="card creator">
     <span class="creator-mark" aria-hidden="true">AG</span>
@@ -26267,7 +26284,7 @@ function renderAbout() {
   <p><a class="btn" href="${AUTHOR_PAGE}">All ${AUTHOR_BOOKS.length} books on Leanpub</a></p>
 
   <h2>Who it is for</h2>
-  <p>For anyone who wants to build web pages: complete beginners, people who know a little and want to do it properly, and people whose English is a second language. For Levels 1 to 3 you need only a browser. For Level 4 you also need a computer with Node.js, which is free (<a href="#node-setup">how to set it up</a>).</p>
+  <p>For anyone who wants to build web pages: complete beginners, people who know a little and want to do it properly, and people whose English is a second language. For Levels 1 to 3 you need only a browser. For the server side in Levels 4 to 6 and for the last project of Level 7, you also need a computer with Node.js, which is free (<a href="#node-setup">how to set it up</a>).</p>
 
   <h2>What is inside</h2>
   <div class="table-wrap"><table>
@@ -26283,7 +26300,7 @@ function renderAbout() {
     <li><b>Then the other side.</b> Level 4 uses Node.js to build the server and the REST API that the pages of Levels 1 to 3 talk to, with real tests run on your computer, and ends by shipping it: developer tools, Git, security and going online.</li>
     <li><b>Then under the hood.</b> Level 5 explains how the internet carries all of it, with live 3D models of real packets and real headers, byte by byte, true to the standards (the RFCs).</li>
     <li><b>And with AI, without giving up control.</b> Level 6 shows how language models work and how to use them well. At the end you build an assistant into the Kaiki app, with tests that prove how it behaves. You need no account and no payment: the answers and pages in the labs are saved examples, the exercises on your computer use a pretend Claude, and nothing you write in the labs is sent anywhere. If you want to try the real Claude, you use your own key, on your own computer (<a href="#ai07">chapter 115</a>).</li>
-    <li><b>And the theory behind the data.</b> Level 7 covers the subjects of two university courses about databases. SQL runs for real in your browser (SQLite), the diagrams are drawn from your own text, and what cannot run in a browser is a simulation that says so. What goes beyond such courses stands in closed boxes with the title “Under the hood”.</li>
+    <li><b>And the theory behind the data.</b> SQL begins in Level 1 and grows in every level. Level 7 covers the subjects of two university courses about databases. SQL runs for real in your browser (SQLite), the diagrams are drawn from your own text, and what cannot run in a browser is a simulation that says so. What goes beyond such courses stands in closed boxes with the title “Under the hood”.</li>
     <li><b>Accessibility everywhere,</b> not as an extra: real buttons, labels, contrast, focus and motion settings.</li>
   </ul>
 

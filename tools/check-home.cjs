@@ -1,4 +1,4 @@
-// Checks the home page in a real browser: the live example changes the ticket, the three
+// Checks the home page in a real browser: the live example changes the ticket, the four
 // pictures load, every link leads to a page, and nothing sticks out on a phone.
 //
 //   npm install --no-save playwright && npx playwright install chromium
@@ -84,7 +84,7 @@ const check = (ok, text) => { if (!ok) problems.push(text); };
     check(await code.inputValue() === start, `${width}px: Reset does not bring the HTML back, or the arrow keys do not change tab`);
 
     const broken = await page.$$eval('.shots img', (list) => Promise.all(list.map((i) => i.decode().then(() => '', () => i.src))));
-    check(broken.length === 3 && !broken.some(Boolean), `${width}px: missing pictures: ${broken.filter(Boolean)}`);
+    check(broken.length === 4 && !broken.some(Boolean), `${width}px: missing pictures: ${broken.filter(Boolean)}`);
     const dead = await page.$$eval('.page a[href^="#"]', (list) => list.map((a) => a.hash.slice(1)).filter((id) => !(findItem(id) && findItem(id).ready) && !EXTRA.some((x) => x.id === id) && !/^test-[1-7]$/.test(id)));
     check(!dead.length, `${width}px: links to nowhere: ${dead}`);
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px: the page scrolls sideways`);
