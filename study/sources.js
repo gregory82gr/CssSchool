@@ -572,9 +572,13 @@ window.SOURCES = {
     ["Chrome DevTools", "https://developer.chrome.com/docs/devtools"],
   ],
   sh02: [
-    ["Pro Git, the book", "https://git-scm.com/book/en/v2"],
-    ["Git reference", "https://git-scm.com/docs"],
-    ["GitHub: Get started", "https://docs.github.com/en/get-started"],
+    ["GitHub: Building and testing Node.js", "https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs"],
+    ["GitHub: Workflow syntax for GitHub Actions", "https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions"],
+    ["GitHub: Secure use of GitHub Actions", "https://docs.github.com/en/actions/reference/security/secure-use"],
+    ["GitHub: Creating rulesets for a repository", "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository"],
+    ["GitHub: Managing releases in a repository", "https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository"],
+    ["Semantic Versioning 2.0.0", "https://semver.org/"],
+    ["Git reference: git tag", "https://git-scm.com/docs/git-tag"],
   ],
   sh03: [
     ["MDN: Security", "https://developer.mozilla.org/en-US/docs/Web/Security"],
@@ -644,6 +648,14 @@ window.SOURCES = {
     ['SQLite: EXPLAIN QUERY PLAN', 'https://www.sqlite.org/eqp.html'],
     ['SQLite: Query planning', 'https://www.sqlite.org/queryplanner.html'],
     ['Use The Index, Luke: a guide to indexes for developers', 'https://use-the-index-luke.com/'],
+  ],
+  git10: [
+    ["Pro Git: Git Objects", "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"],
+    ["Pro Git: Git References", "https://git-scm.com/book/en/v2/Git-Internals-Git-References"],
+    ["Pro Git: Packfiles", "https://git-scm.com/book/en/v2/Git-Internals-Packfiles"],
+    ["Git reference: git cat-file", "https://git-scm.com/docs/git-cat-file"],
+    ["Git: Upcoming breaking changes, with SHA-256", "https://git-scm.com/docs/BreakingChanges"],
+    ["SHAttered: the first collision for full SHA-1", "https://shattered.io/"],
   ],
   db01: [
     ['Silberschatz, Korth, Sudarshan: Database System Concepts', 'https://www.db-book.com/'],

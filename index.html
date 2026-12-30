@@ -1334,6 +1334,8 @@ h2, h3 { font-weight: 600; }
 <script src="git/level-1.js"></script>
 <script src="git/level-2.js"></script>
 <script src="git/level-3.js"></script>
+<script src="git/level-4.js"></script>
+<script src="git/level-5.js"></script>
 <script src="study/goals.js"></script>
 <script src="study/sources.js"></script>
 <script src="study/tests.js"></script>
@@ -1499,7 +1501,7 @@ const COURSE = [
       { id: 'p4', n: 'P4', title: 'Project 4 · Ferry timetable app', min: 210, project: true, ready: true },
     ]},
   ]},
-  { id: 'L4', name: 'Level 4 · Server side', goal: 'Build the server side and ship it: write a REST API for your pages, then find bugs, keep your work in Git, make it safe and put it online.', parts: [
+  { id: 'L4', name: 'Level 4 · Server side', goal: 'Build the server side and ship it: write a REST API for your pages, then find bugs, let GitHub check every change, make it safe and put it online.', parts: [
     { name: 'Part R · Node.js and APIs', items: [
       { id: 'nd01', n: 94, title: 'What Node.js is', min: 35, ready: true },
       { id: 'nd02', n: 95, title: 'Modules, npm and package.json', min: 35, ready: true },
@@ -1514,7 +1516,7 @@ const COURSE = [
     ]},
     { name: 'Part S · Ship it', items: [
       { id: 'sh01', n: 103, title: 'Finding bugs with DevTools', min: 40, ready: true },
-      { id: 'sh02', n: 104, title: 'Git and GitHub', min: 45, ready: true },
+      { id: 'sh02', n: 104, title: 'Git in a real project: checks, rules, releases', min: 65, ready: true },
       { id: 'sh03', n: 105, title: 'Security basics', min: 50, ready: true },
       { id: 'sh04', n: 106, title: 'Put it online', min: 45, ready: true },
       { id: 'p6', n: 'P6', title: 'Project 6 · Kaiki goes live', min: 180, project: true, ready: true },
@@ -1535,7 +1537,7 @@ const COURSE = [
     ]},
     { name: 'Part U · Inside the data', items: [
       { id: 'sql10', n: 116, title: 'Inside the database file: four pages to any row', min: 50, ready: true },
-      { id: 'git10', n: 117, title: 'Inside .git: blobs, trees and commits', min: 50, ready: false },
+      { id: 'git10', n: 117, title: 'Inside .git: blobs, trees and commits', min: 60, ready: true },
     ]},
   ]},
   { id: 'L6', name: 'Level 6 · Build with AI', goal: 'Work with an AI model such as Claude and stay in charge: write prompts that work, check the code you get, and build an AI feature into your own app.', parts: [
@@ -18424,100 +18426,6 @@ console.log({ seats, price })               // in your code: names and values to
       ] },
     ],
   },
-  sh02: {
-    sub: 'Keep the history of your work with Git: commits, .gitignore, branches and merges, and share it on GitHub',
-    blocks: [
-      { type: 'lead', html: 'You change a file, it breaks, and you cannot remember what it looked like when it worked. Or two people change the same page and one overwrites the other. <b>Git</b> solves both. It keeps every saved version of your project, with who changed what and why, and lets you go back, compare, and work on new ideas without risk. <b>GitHub</b> keeps a copy online, so you can share it, work together, and, in chapter 106, publish it. Almost every software team in the world uses Git.' },
-
-      { type: 'p', html: 'You made your first commits in <a href="#git01">chapter 19</a>. This chapter repeats those steps quickly, because everything else stands on them, and then goes further: files that must stay out, undoing an old commit, branches and merges, and working with others on GitHub.' },
-
-      { type: 'h', text: 'Words you need' },
-      { type: 'table', head: ['Word', 'Means'], rows: [
-        ['<b>repository</b> (repo)', 'A project folder that Git looks after. Its history lives in a hidden <code>.git</code> folder inside it.'],
-        ['<b>commit</b>', 'One saved version of the whole project, with a message that says what changed. A commit is like a photo you can always go back to.'],
-        ['<b>staging area</b>', 'The list of changes that will go into the next commit. You choose them with <code>git add</code>.'],
-        ['<b>branch</b>', 'A line of commits with a name. <code>main</code> is the usual main line; a new branch lets you try something without touching it.'],
-        ['<b>merge</b>', 'Bring the commits of one branch into another.'],
-        ['<b>remote</b>', 'A copy of the repository somewhere else, usually on GitHub, called <code>origin</code>.'],
-      ] },
-
-      { type: 'h', text: 'Three places: your folder, the staging area, the history' },
-      { type: 'p', html: 'You change files in your folder as always. When a piece of work is done, you <b>add</b> the changes you want to the staging area, then <b>commit</b> them to the history. Two steps, so you can commit only what belongs together: the fix of the menu, without the half-finished footer.' },
-      { type: 'code', lang: 'sh', code: '$ git init                      # once: make this folder a repository\n$ git status                    # what changed? (use it all the time)\n$ git add index.html style.css  # put these changes in the staging area\n$ git add .                     # or: every change in this folder\n$ git commit -m "Add the opening hours"\n[main 3f2a9c1] Add the opening hours\n 1 file changed, 4 insertions(+)\n$ git log --oneline             # the history, newest first\n3f2a9c1 Add the opening hours\n8b41e07 Add the ferry page' },
-      { type: 'tip', title: 'A good commit message', html: 'Say <b>what</b> the commit does, as a short command: “Add the opening hours”, “Fix the menu on small phones”, “Remove the old banner”. One commit, one idea. “update” and “fix” say nothing to the person reading the history next year, which is often you.' },
-      { type: 'p', html: 'Before your first commit, Git needs your name and email (it writes them into every commit). The <a href="#node-setup">Set up your computer</a> page shows how to install Git and set them, once.' },
-
-      { type: 'h', text: 'Keep some files out: .gitignore' },
-      { type: 'p', html: 'Some files must never go into the repository: <code>node_modules/</code> (huge, and <code>npm install</code> makes it again), <code>.env</code> (passwords and keys, chapter 100), and files your computer makes, such as <code>.DS_Store</code>. List them in a file called <code>.gitignore</code>, and <code>git add .</code> skips them:' },
-      { type: 'code', lang: 'sh', code: '# .gitignore\nnode_modules/\n.env\n.DS_Store\n*.log' },
-      { type: 'trap', title: 'Common mistake: committing a secret', html: 'Once a password is in a commit, it stays in the history, even if a later commit deletes the file. If it was pushed to GitHub, treat it as public: make a new key and stop using the old one (chapter 105). Write <code>.gitignore</code> <b>before</b> the first <code>git add .</code>, and commit a <code>.env.example</code> with the names of the settings and no values.' },
-
-      { type: 'h', text: 'Look back, and undo' },
-      { type: 'table', head: ['Command', 'Does'], rows: [
-        ['<code>git diff</code>', 'Shows, line by line, what you changed and have not staged yet. <code>git diff --staged</code> shows what is staged for the next commit.'],
-        ['<code>git log --oneline</code>', 'The list of commits. Add <code>-- style.css</code> to see only the commits that changed one file.'],
-        ['<code>git show 3f2a9c1</code>', 'Everything one commit changed.'],
-        ['<code>git restore style.css</code>', 'Throws away the changes you have not staged: the file goes back to its staged version, or to the last commit if nothing is staged. Careful, this cannot be undone.'],
-        ['<code>git restore --staged style.css</code>', 'Takes the file out of the staging area; your changes stay in the file.'],
-        ['<code>git revert 3f2a9c1</code>', 'Makes a new commit that undoes an old one. Safe, even after you pushed.'],
-      ] },
-      { type: 'tip', title: 'Git in your editor', html: 'VS Code has Git built in: the <b>Source Control</b> panel (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>) shows the changed files, the <b>+</b> button adds them, and a box takes the commit message. Learn the commands first, so you know what the buttons do.' },
-
-      { type: 'h', text: 'Branches: try something without risk' },
-      { type: 'p', html: 'A branch is a separate line of work. On a new branch you can commit as much as you like, and <code>main</code> stays exactly as it was. When the work is good, you merge it. If it is not, you just switch back and delete the branch.' },
-      { type: 'code', lang: 'sh', code: '$ git switch -c dark-mode        # make a branch and switch to it\n  … change style.css …\n$ git commit -am "Add a dark mode"  # -a: add every changed file that Git already knows\n$ git switch main                 # back to main: your files change back too!\n$ git merge dark-mode             # bring the dark mode into main\n$ git branch -d dark-mode         # the branch is merged: delete it\n$ git log --oneline --graph --all # see the branches as a picture' },
-      { type: 'trap', title: 'A merge conflict is not a disaster', html: 'If both branches changed the <b>same lines</b>, Git cannot choose and stops with a <i>merge conflict</i>. The file then holds both versions:<br><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> … your line … <code>=======</code> … their line … <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; dark-mode</code>.<br>Edit the file so it is right (keep one, the other, or both), delete the three marker lines, then <code>git add</code> the file and <code>git commit</code>. VS Code shows buttons for each choice.' },
-
-      { type: 'h', text: 'GitHub: your repository online' },
-      { type: 'p', html: 'Make a free account on <a href="https://github.com" target="_blank" rel="noopener">github.com</a> and create a <b>new repository</b> (the <b>+</b> at the top), with no README, so it is empty. GitHub then shows its address. Connect your folder to it and <b>push</b> your commits:' },
-      { type: 'code', lang: 'sh', code: '$ git remote add origin https://github.com/eleni/kaiki.git\n$ git push -u origin main    # the first time: -u remembers where main goes\n$ git push                   # every time after that\n\n$ git pull                   # get the commits others pushed\n$ git clone https://github.com/eleni/kaiki.git   # a copy of a repository on another computer' },
-      { type: 'p', html: 'The first push asks you to sign in. On Windows and macOS, a browser window opens for it; or install the <a href="https://cli.github.com" target="_blank" rel="noopener">GitHub CLI</a> and run <code>gh auth login</code> once. GitHub no longer accepts your account password in the terminal.' },
-      { type: 'p', html: 'In a team, nobody pushes straight to <code>main</code>. You push a branch, and on GitHub open a <b>pull request</b>: a page that shows your changes, where others comment and approve, and where tests can run automatically. When it is approved, the branch is merged. This course itself is built that way.' },
-      { type: 'phone', title: 'GitHub on a phone', html: 'The GitHub app lets you read code, review pull requests and answer comments from a phone. Writing and committing code is for the computer.' },
-
-      { type: 'h', text: 'Exercises' },
-      { type: 'p', html: 'These exercises are in the download of <a href="#node-setup">Set up your computer</a>, and need Git installed. The tests read your repository with Git commands, so they can check your commits and branches.' },
-      { type: 'local', id: 'sh02-e1', kind: 'practice', title: 'Your first repository', folder: '104-first-repo',
-        task: '<p>The folder has a small page, a <code>.env</code> with a pretend secret, and a <code>node_modules/</code> folder. Make it a repository, write a <code>.gitignore</code> that keeps <code>.env</code> and <code>node_modules/</code> out, commit everything else, then change <code>index.html</code> and commit again. Every message says what changed, in at least three words, and at the end <code>git status</code> is clean.</p>',
-        example: '$ git status\nOn branch main\nnothing to commit, working tree clean\n$ git log --oneline\n5d0e2b4 Add the opening hours\n9a7c113 Add the ferry page',
-        hint: '<code>git init</code>, then write <code>.gitignore</code> with the two lines <code>node_modules/</code> and <code>.env</code>. Check with <code>git status</code> before <code>git add .</code>: the two must not be listed.',
-        solution: { file: 'the terminal', lang: 'sh', code: '$ git init\n$ printf "node_modules/\\n.env\\n" > .gitignore   # or write it in your editor\n$ git status          # .env and node_modules/ are not listed\n$ git add .\n$ git commit -m "Add the ferry page"\n  … add a paragraph to index.html …\n$ git commit -am "Add the opening hours"' },
-        explain: 'Write <code>.gitignore</code> first, then add. <code>git commit -am</code> adds every changed file Git already knows, so it is quick for the second commit.' },
-      { type: 'local', id: 'sh02-e2', kind: 'practice', title: 'A branch for dark mode', folder: '104-branch',
-        task: '<p>Run <code>node setup.js</code> to make the repository. Then make a branch <code>dark-mode</code>, add a <code>@media (prefers-color-scheme: dark)</code> block to <code>style.css</code> that gives <code>body</code> a dark background and a light colour, commit it on the branch, switch back to <code>main</code> and merge it.</p>',
-        example: '$ git log --oneline --graph --all\n* 2c81f0a (HEAD -> main, dark-mode) Add a dark mode\n* 61b9e3d Start the Kaiki page',
-        hint: '<code>git switch -c dark-mode</code>, edit, <code>git commit -am "Add a dark mode"</code>, <code>git switch main</code>, <code>git merge dark-mode</code>.',
-        solution: { file: 'the terminal', lang: 'sh', code: '$ node setup.js\n$ git switch -c dark-mode\n  … add to style.css:\n    @media (prefers-color-scheme: dark) {\n      body { background: #121820; color: #e8edf3; }\n    }\n$ git commit -am "Add a dark mode"\n$ git switch main\n$ git merge dark-mode' },
-        explain: 'Main had no new commits, so Git could simply move <code>main</code> forward to the branch (a <i>fast-forward</i>). With commits on both sides, it makes a merge commit instead.' },
-      { type: 'local', id: 'sh02-e3', kind: 'fix', title: 'A secret in the repository', folder: '104-secret',
-        task: '<p>Run <code>node setup.js</code>: it makes a repository in which <code>.env</code>, with an API key, was committed by mistake. Take <code>.env</code> out of the repository but keep it on your disk, add it to <code>.gitignore</code>, commit a <code>.env.example</code> with <code>API_KEY=</code> and <code>PORT=</code> and no values, and commit the fix.</p>',
-        hint: '<code>git rm --cached .env</code> takes it out of Git and leaves the file. Then write <code>.gitignore</code> and <code>.env.example</code>, <code>git add</code> them and commit.',
-        solution: { file: 'the terminal', lang: 'sh', code: '$ node setup.js\n$ git ls-files          # .env is listed: the mistake\n$ git rm --cached .env\n  … write .gitignore with the line .env\n  … write .env.example with API_KEY= and PORT=\n$ git add .gitignore .env.example\n$ git commit -m "Stop tracking the .env file"' },
-        explain: 'The key is still in the first commit. In a real project, ask for a new key now: removing a secret from the history is hard, and copies may already exist.' },
-
-      { type: 'quiz', questions: [
-        { q: 'What does <code>git add</code> do?', options: ['Saves a new version of the project in the history', 'Puts changes in the staging area, ready for the next commit', 'Sends the changes to GitHub, so that your team can see them at once'], a: 1,
-          why: '<code>add</code> chooses what goes into the next commit; <code>commit</code> saves it; <code>push</code> sends commits to GitHub.' },
-        { q: 'Which files belong in <code>.gitignore</code>?', options: ['index.html and style.css', 'node_modules/ and .env', 'README.md'], a: 1,
-          why: 'Files that can be made again (node_modules) or that hold secrets (.env) stay out of the repository.' },
-        { q: 'You want to try a new menu without any risk to the working site. What do you do?', options: ['Copy the folder to menu-test', 'Make a branch with <code>git switch -c new-menu</code>', 'Commit it on main, and undo it if it fails'], a: 1,
-          why: 'A branch is made for this: main stays as it was, and you merge only when the menu is good.' },
-        { q: 'A merge stops with a conflict. What does that mean?', options: ['The repository is damaged, and you must clone it again', 'Both branches changed the same lines, and you must choose', 'You must start again'], a: 1,
-          why: 'Edit the file to the right result, remove the markers, then add and commit.' },
-        { q: 'You pushed a commit with a password in it, then deleted the file in a new commit. Is it safe now?', options: ['Yes: Git also removes the file from the old commits', 'No: the old commit still has it. Make a new password', 'Only if the repository is private'], a: 1,
-          why: 'The history keeps every version. Treat a pushed secret as public and replace it.' },
-      ] },
-
-      { type: 'takeaways', items: [
-        'Git keeps every version of your project: <code>git init</code> once, then <code>git status</code>, <code>git add</code>, <code>git commit -m "…"</code>, again and again.',
-        'One commit, one idea, with a message that says what it does.',
-        'Write <code>.gitignore</code> before the first add: <code>node_modules/</code>, <code>.env</code>. A committed secret stays in the history: replace it.',
-        '<code>git diff</code>, <code>git log</code> and <code>git show</code> look back; <code>git restore</code> and <code>git revert</code> undo.',
-        'Branches let you work without risk: <code>git switch -c</code>, then <code>git merge</code>. A conflict means: choose the right lines, then commit.',
-        'GitHub keeps your repository online: <code>git remote add origin …</code>, <code>git push</code>, <code>git pull</code>, <code>git clone</code>; teams use pull requests.',
-      ] },
-    ],
-  },
   sh03: {
     sub: 'Protect the people who use your site and the data on your server: XSS, untrusted input, quiet errors, secrets, HTTPS and your packages',
     blocks: [
@@ -18843,7 +18751,7 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:5500';` },
       { type: 'h', text: 'Step 4 · Online' },
       { type: 'p', html: 'This step has no tests: it happens on GitHub and Render, with your own free accounts. If you do not want accounts, you can stop here: your app is ready, and the steps below are what you would do.' },
       { type: 'flow', items: [
-        'On GitHub, make a new, empty repository <code>kaiki</code>. Connect your folder and push: <code>git remote add origin https://github.com/&lt;you&gt;/kaiki.git</code>, then <code>git push -u origin main</code> (chapter 104).',
+        'On GitHub, make a new, empty repository <code>kaiki</code>. Connect your folder and push: <code>git remote add origin https://github.com/&lt;you&gt;/kaiki.git</code>, then <code>git push -u origin main</code> (chapter 25). Let GitHub run your tests at every push (chapter 104).',
         'On Render: <b>New → Web Service</b>, your <code>kaiki</code> repository, Build <code>npm install</code>, Start <code>npm start</code>, Free, Health Check Path <code>/health</code> (chapter 106).',
         'Leave <code>DATA_DIR</code> and <code>ALLOWED_ORIGIN</code> unset: the server sends the page itself, so page and API share one origin.',
         'Deploy, and watch the Logs until you see “Kaiki is running”.',
@@ -20390,7 +20298,7 @@ age: 37` },
       { type: 'p', html: 'If you already have a page, paste the part of its HTML and CSS that the new part must fit. The model copies the style of what it sees much better than the style you describe. Do not ask it to copy another site: its text, pictures and design belong to somebody.' },
 
       { type: 'h', text: 'Build in steps' },
-      { type: 'p', html: 'One big request gives you one big answer, and if something is wrong in it, you have to look everywhere. Take steps small enough to check in a minute, and save each good one with a Git commit (chapter 104):' },
+      { type: 'p', html: 'One big request gives you one big answer, and if something is wrong in it, you have to look everywhere. Take steps small enough to check in a minute, and save each good one with a Git commit (chapter 19):' },
       { type: 'table', head: ['Step', 'You ask for', 'You check'], rows: [
         ['1', 'Only the HTML, with the real content', 'Headings, list, labels. Is everything true? Does it make sense without CSS?'],
         ['2', 'The CSS for a phone, then for wider screens', '320, 768 and 1280 px; contrast; focus'],
@@ -20500,7 +20408,7 @@ Find the cause and fix only that. Do not change the colours or the HTML.` },
         ['<b>Only the normal case</b>', 'An empty list gives <code>NaN</code>; a failed request leaves an empty page', 'Try it with nothing, with one, with many, and without a network.'],
         ['<b>Holes in security</b>', '<code>innerHTML</code> with text from visitors; a key in the page', 'Search the code for the dangerous names in chapter 105.'],
         ['<b>Not for everybody</b>', 'A <code>div</code> that acts as a button, a field without a label', 'Put the mouse away and use Tab and Enter.'],
-        ['<b>More than you asked for</b>', 'A new library, a changed function in another file', 'Read the <b>diff</b> (chapter 104), not only the new code.'],
+        ['<b>More than you asked for</b>', 'A new library, a changed function in another file', 'Read the <b>diff</b> (chapter 20), not only the new code.'],
         ['<b>Old ways</b>', 'A pattern from years ago, or an old version of a library', 'Compare with the current documentation.'],
       ] },
 
@@ -20670,7 +20578,7 @@ $ claude
       { type: 'trap', title: 'A rule is not a wall', html: 'The rule above stops the agent’s own tools from reading <code>.env</code>, and also a simple <code>cat .env</code>. It does not stop a <b>script</b> that opens the file, such as your own server. So keep real passwords out of the project folder that an agent works in: use test values there (chapter 105).' },
 
       { type: 'h', text: 'Git is your safety net' },
-      { type: 'p', html: 'Start with a clean <code>git status</code> and a new branch (chapter 104). Then <code>git diff</code> shows exactly what the agent changed, and one command takes it all back. Claude Code also keeps <b>checkpoints</b> of the files that it edits, and pressing <kbd>Esc</kbd> twice brings you back to one. They are handy, but they cover only its own edits to files: not what a command did, not a database, not something that was sent. A commit is the copy you can rely on.' },
+      { type: 'p', html: 'Start with a clean <code>git status</code> and a new branch (chapter 23). Then <code>git diff</code> shows exactly what the agent changed, and one command takes it all back. Claude Code also keeps <b>checkpoints</b> of the files that it edits, and pressing <kbd>Esc</kbd> twice brings you back to one. They are handy, but they cover only its own edits to files: not what a command did, not a database, not something that was sent. A commit is the copy you can rely on.' },
 
       { type: 'h', text: 'CLAUDE.md: what the code does not say' },
       { type: 'p', html: 'Every session starts with an empty context. The file <code>CLAUDE.md</code> in your project is read at the start of each one. That makes it tempting to write everything into it, but each line takes a little attention away from the task. Two questions decide: could the agent <b>find</b> this in the code, and would it <b>look</b>? If both answers are yes, leave it out.' },
@@ -20803,7 +20711,7 @@ $ git add -p             # look at each part again before it is committed` },
         ['It goes in the wrong direction', '<kbd>Esc</kbd>, and say what is different. Do not wait until it has finished.'],
         ['The last change was bad, the rest is good', 'Go back to the checkpoint before it (<kbd>Esc</kbd> twice)'],
         ['It fails at the same place again and again', 'Stop. Look for the cause yourself, or start a new session with what you have learned'],
-        ['Everything is a mess', '<code>git restore .</code> takes back the changed files. <code>git clean -n</code> shows which <b>new</b> files are left; look at the list before you delete them.'],
+        ['Everything is a mess', '<code>git restore .</code> takes back the changed files. <code>git clean -n</code> shows which <b>new</b> files are left; look at the list before you delete them. More first aid is in chapter 83.'],
         ['“Done, all tests pass”', 'Ask for the command and its output, or run the tests yourself'],
       ] },
       { type: 'tip', title: 'A second opinion', html: 'Ask for a review in a <b>new</b> session, or with the command <code>/code-review</code>, which uses a fresh context: “Compare the diff of this branch with SPEC.md. Is each point there, and does each have a test? Report only what is wrong, with an input that shows it. Skip style.” Then try the inputs yourself (chapter 121).' },
@@ -25579,6 +25487,19 @@ const GLOSSARY = [
   ['review', 'A second person reads a change and approves it, or asks for corrections, before it is merged.', 'git08'],
   ['fork', 'Your own copy of somebody else’s repository on GitHub, from which you can open pull requests.', 'git08'],
   ['squash', 'Make one commit out of several. GitHub offers it as “Squash and merge”.', 'git08'],
+  ['CI (continuous integration)', 'A fresh computer runs your tests at every push or pull request, for example with GitHub Actions.', 'sh02'],
+  ['GitHub Actions', 'GitHub’s service that runs commands for your repository. The files are in .github/workflows/.', 'sh02'],
+  ['ruleset', 'Rules for a branch on GitHub, for example: into main only through a pull request with a green check.', 'sh02'],
+  ['tag (Git)', 'A name for one commit that never moves, such as v1.2.0.', 'sh02'],
+  ['release', 'A version with a number that you give to others. On GitHub it is a page made from a tag.', 'sh02'],
+  ['semantic versioning', 'Three numbers: a repair raises the last one, something new the middle one, a break the first one.', 'sh02'],
+  ['git blame', 'Shows for each line of a file who changed it last, and in which commit.', 'sh02'],
+  ['npm ci', 'Installs exactly the versions of package-lock.json. Right for servers and automatic checks.', 'sh02'],
+  ['blob (Git)', 'The object in .git that holds the content of one file, without its name.', 'git10'],
+  ['tree (Git)', 'The object in .git that describes one folder: names, and the ids that belong to them.', 'git10'],
+  ['content-addressed', 'Things are found by a name that is computed from their content, as in Git.', 'git10'],
+  ['Merkle tree', 'Hashes that contain other hashes, so that one id at the top stands for everything below it.', 'git10'],
+  ['packfile', 'A file in which Git keeps many objects together, compressed.', 'git10'],
   ['git reset', 'Moves a branch to another commit. --soft keeps the work staged, --hard also puts your files back.', 'git09'],
   ['reflog', 'Git’s list of all places where HEAD has been. With it you find commits that no branch shows any more.', 'git09'],
   ['git stash', 'Puts changes that are not committed aside, and gives you a clean folder. git stash pop brings them back.', 'git09'],

@@ -1214,6 +1214,19 @@ Object.assign(GIT_CMDS, {
     const walk = (of, dir) => store[of].list.map(([mode, type, x, n]) => (deep && type === 'tree' ? walk(x, dir + n + '/') : `${mode} ${type} ${x}\t${dir}${n}\n`)).join('');
     return walk(id, '');
   },
+  /* What no name leads to any more: not a branch, a tag, the staging area or the reflog */
+  fsck(st) {
+    const store = gitStore(st), seen = new Set(), walk = (id) => {
+      const x = store[id]; if (!x || seen.has(id)) return; seen.add(id);
+      if (x.type === 'tree') x.list.forEach((e) => walk(e[2]));
+      if (x.type === 'commit' || x.type === 'tag') [...x.text.split('\n\n')[0].matchAll(/^(?:tree|parent|object) ([0-9a-f]{40})/gm)].forEach((m) => walk(m[1]));
+    };
+    [...gitNamed(st), gitHeadId(st), st.orig, ...st.reflog.map((x) => x.id), ...st.stash.map((x) => x.base), ...Object.values(st.tags).map((t) => t.tag), ...Object.values(st.index).map((t) => gitSha('blob', t))].filter(Boolean).forEach(walk);
+    const lost = Object.keys(store).filter((id) => !seen.has(id)), under = new Set();
+    lost.forEach((id) => [...(store[id].type === 'tree' ? store[id].list.map((e) => e[2]) : store[id].type === 'blob' ? [] : [...store[id].text.split('\n\n')[0].matchAll(/^(?:tree|parent|object) ([0-9a-f]{40})/gm)].map((m) => m[1]))].forEach((x) => under.add(x)));
+    st.did.fsck = true;
+    return lost.filter((id) => !under.has(id)).sort().map((id) => `dangling ${store[id].type} ${id}\n`).join('');
+  },
   'rev-parse'(st, args) {
     const names = args.filter((a) => !a.startsWith('-')), short = args.includes('--short');
     if (!names.length) return '(Give it a name: git rev-parse HEAD)\n';
@@ -1441,7 +1454,7 @@ function gitRun(st, line) {
   words = words.map((w) => w.replace(/"([^"]*)"|'([^']*)'/g, (m, a, b) => a ?? b));
   if (!words.length) return '';
   if (words[0] === '$') return '(The $ stands at the beginning of every line in the terminal. Type only what comes after it.)\n';
-  if (Object.hasOwn(GIT_SHELL, words[0])) return to && words[0] !== 'echo' ? '(In this practice terminal, only echo can write into a file.)\n' : GIT_SHELL[words[0]](st, words.slice(1), to);
+  if (Object.hasOwn(GIT_SHELL, words[0])) { if (st.repo && words.some((w) => /^(\.\/)?\.git(\/|$)/.test(w))) st.did.look = `${words[0]} ${gitPath(words.find((w) => /\.git/.test(w)))}`; return to && words[0] !== 'echo' ? '(In this practice terminal, only echo can write into a file.)\n' : GIT_SHELL[words[0]](st, words.slice(1), to); }
   if (words[0] !== 'git') return `${words[0]}: command not found\n(This practice terminal knows git, ls, cat, echo, touch, rm and cd. Every command of Git starts with the word git.)\n`;
   const [, cmd, ...args] = words;
   if (!cmd || cmd === 'help' || cmd === '--help') return `(This practice Git knows: ${gitKnows()}.)\n`;
