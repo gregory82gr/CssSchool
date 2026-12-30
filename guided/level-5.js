@@ -347,4 +347,39 @@ Object.assign(window.GUIDED, {
         ] },
     ],
   },
+
+  git10: {
+    motion: {
+      title: 'The second commit costs little', before: 'One changed letter changes everything after it',
+      html: `<div class="ob-g"><div class="ob-r"><small>commit</small><b class="ob-c1">6447e48</b><b class="ob-c2 ob-n">a92bc8d</b></div><div class="ob-r"><small>tree</small><b class="ob-t1">1c021c1</b><b class="ob-t2 ob-n">8e0f3b7</b></div><div class="ob-r"><small>blob</small><b class="ob-h">c030e00</b><b class="ob-s1">433e28e</b><b class="ob-s2 ob-n">9d1c6aa</b></div></div><p class="ob-p">main → <b class="ob-m">6447e48</b></p><div class="mv-out ob-o">index.html, style.css</div>`,
+      css: `.ob-g { display: grid; gap: .6rem; } .ob-r { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; } .ob-r small { flex: 0 0 3.6rem; } .ob-r b { padding: .4rem .5rem; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); font: 700 .84rem var(--mono); } .ob-n { opacity: 0; } .ob-p { margin: .7rem 0; text-align: center; font-family: var(--mono); } .ob-o { text-align: center; }`,
+      steps: [
+        { say: 'The first commit. Two files, so two blobs. One tree holds their names, and one commit leads to the tree.', on: ['.ob-c1', '.ob-t1', '.ob-h', '.ob-s1'] },
+        { say: 'You change `style.css`. `git add` writes one new blob. The old one stays.', set: { '.ob-s2': 'opacity:1' }, text: { '.ob-o': 'git add style.css' }, on: ['.ob-s2'] },
+        { say: '`git commit` writes a new tree. It holds the new id for `style.css`, and the **old** one for `index.html`.', set: { '.ob-t2': 'opacity:1' }, text: { '.ob-o': 'index.html → c030e00, style.css → 9d1c6aa' }, on: ['.ob-t2', '.ob-h', '.ob-s2'] },
+        { say: 'Then the commit. In it are the id of the new tree, and the id of its parent.', set: { '.ob-c2': 'opacity:1' }, text: { '.ob-o': 'parent 6447e48' }, on: ['.ob-c2', '.ob-c1'] },
+        { say: 'At last, the file of the branch gets the new id. Everything old is still there: three new objects, and a line that was written again.', text: { '.ob-m': 'a92bc8d', '.ob-o': 'main has moved' }, on: ['.ob-m'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Where does it stand?', task: 'In which object do you find this?',
+        groups: [['b', 'blob'], ['t', 'tree'], ['c', 'commit']],
+        items: [
+          ['The text of `index.html`', 'b', 'A blob is the content of a file.'],
+          ['The name `index.html`', 't', 'A tree is a folder, and folders have the names.'],
+          ['The message “Add a menu”', 'c', 'It belongs to the whole step.'],
+          ['The id of the commit before', 'c', 'So the history is a chain.'],
+          ['That `app` is a folder in the project', 't', 'The entry leads to another tree.'],
+          ['Who did it, and when', 'c', 'With a name, an email address and a time.'],
+        ] },
+      { kind: 'order', title: 'From HEAD to the text', task: 'Git shows `index.html` as it is in the last commit. What does it read, one after the other?',
+        items: [
+          ['The file `HEAD`', 'On which branch are we?'],
+          ['The file of the branch', 'There is one id in it.'],
+          ['The commit', 'It leads to one tree.'],
+          ['The tree', 'Here it finds the name `index.html`.'],
+          ['The blob', 'Here is the text.'],
+        ] },
+    ],
+  },
 });

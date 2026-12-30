@@ -122,7 +122,7 @@ for (let n = 0; n < SERIES + 8 && problems.length < 5; n++) {
     const out = [real.stdout, real.stderr].map((x) => x.replaceAll(hub, URL).replaceAll(hub.replace(/\.git$/, ''), URL.replace(/\.git$/, '')));
     let a = same(line.startsWith('git commit') || !out[1] ? out.join('') : out.reverse().join(''));
     let b = same(ours);
-    if (exact && /find|cat|rev-parse|ls-tree|hash-object/.test(line)) { a = lineSort(out.join('')); b = lineSort(ours); }
+    if (exact && /find|cat|rev-parse|ls-tree|hash-object|fsck/.test(line)) { a = lineSort(out.join('')); b = lineSort(ours); }
     if (/^(warning: Not a git repository|error: unknown option)/.test(a) && b.startsWith('warning: Not a git repository')) a = b; // the rest is the manual of git diff
     if (st.stash.length && /--all/.test(line)) a = b; // the real Git also draws the two commits of every stash
     if (/ls-files/.test(line)) a = [...new Set(a.split('\n'))].join('\n'); // a file with a conflict has two or three versions there
@@ -165,7 +165,7 @@ for (let n = 0; n < SERIES + 8 && problems.length < 5; n++) {
     for (let k = 0; ok && k < 12; k++) {
       put(pick(names), pick(texts) + k);
       ok = play('git add .') && play(pick(['git commit -m "Change"', 'git commit -m "Change"', 'git commit --amend -m "Better: ü"', `git tag -a v${k} -m "Version ${k}"`]))
-        && [`git hash-object ${Object.keys(st.work)[0]}`, 'git ls-tree -r HEAD', 'git ls-tree HEAD', 'git rev-parse HEAD', 'git cat-file -p HEAD', 'git cat-file -s HEAD', 'git cat-file -s HEAD^{tree}', 'git cat-file -t HEAD:app', 'git cat-file -p HEAD^{tree}', 'git cat-file -p v2', 'find .git/objects -type f', 'cat .git/HEAD', 'cat .git/refs/heads/main'].every((line) => gitHas(st, line) ? play(line) : true);
+        && [`git hash-object ${Object.keys(st.work)[0]}`, 'git ls-tree -r HEAD', 'git ls-tree HEAD', 'git rev-parse HEAD', 'git cat-file -p HEAD', 'git cat-file -s HEAD', 'git cat-file -s HEAD^{tree}', 'git cat-file -t HEAD:app', 'git cat-file -p HEAD^{tree}', 'git cat-file -p v2', 'find .git/objects -type f', 'cat .git/HEAD', 'cat .git/refs/heads/main', 'git fsck'].every((line) => gitHas(st, line) ? play(line) : true);
     }
     exact = false;
     fs.rmSync(root, { recursive: true, force: true });

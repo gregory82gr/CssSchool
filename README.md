@@ -44,7 +44,7 @@ The files `guided/level-1.js` to `guided/level-7.js` hold one animation and one 
 
 ## The practice Git
 
-Level 1 has a whole part about Git. Two more chapters come in Levels 2 and 3: pull requests, and rescue. All of them (`git/level-*.js`) have a terminal, an editor and a drawing of the history, so that beginners can learn the commands before they install anything.
+Level 1 has a whole part about Git. Each of Levels 2 to 5 adds one more chapter: pull requests, rescue, Git in a real project, and the inside of `.git`. All of them (`git/level-*.js`) have a terminal, an editor and a drawing of the history, so that beginners can learn the commands before they install anything.
 
 - `git/run.js` is the pretend Git: `gitRun(state, line)` answers one command. It needs no browser and changes only the state it is given.
 - `git/panel.js` draws the folder, the staging area and the history, and runs the guided labs (`type: 'gitlab'`) and the exercises (`lang: 'git'`). The formats are described at its top.

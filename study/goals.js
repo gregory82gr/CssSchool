@@ -560,11 +560,11 @@ window.GOALS = {
     'Stop a script and follow it step by step',
     'Read a request in the Network panel, and test a slow or broken network',
   ] },
-  sh02: { needs: ['git01', 'nd02'], can: [
-    'Keep generated files and secrets out of the repository',
-    'Look back, and undo a change, also an old commit',
-    'Work on a branch, merge it, and solve a conflict',
-    'Share a repository on GitHub',
+  sh02: { needs: ['git08', 'nd07'], can: [
+    'Say what belongs in the repository of a server and what stays out',
+    'Let GitHub run your tests at every pull request',
+    'Protect `main` with rules, and give a version its number',
+    'Bring the old version back when a release is bad',
   ] },
   sh03: { needs: ['nd05', 'js06'], can: [
     'Explain how a cross-site scripting attack works, and close the hole',
@@ -642,6 +642,12 @@ window.GOALS = {
     'Follow a search through the pages of an index',
     'Compare the plans of a query with and without an index',
   ] },
+  git10: { needs: ['git05', 'git09'], can: [
+    'Follow the way from HEAD to the content of a file, by hand',
+    'Explain why the same content is stored only once, and why a branch costs nothing',
+    'Say why an old commit cannot be changed without new ids',
+    'Find a text that was added but never committed',
+  ] },
 
   /* ---------- Level 6 ---------- */
   ai01: { needs: ['ch01'], can: [
@@ -664,7 +670,7 @@ window.GOALS = {
     'Test it with values from the spec, on both sides of every limit',
     'Use AI honestly in your studies and at work',
   ] },
-  ai05: { needs: ['ai04', 'sh02'], can: [
+  ai05: { needs: ['ai04', 'git05'], can: [
     'Describe the loop of a coding agent',
     'Decide what an agent may do without asking',
     'Write a short CLAUDE.md with what the code does not show',
