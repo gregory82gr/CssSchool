@@ -956,6 +956,43 @@ Object.assign(window.GUIDED, {
     ],
   },
 
+  git08: {
+    motion: {
+      title: 'The way of one change', before: 'Do it once from the beginning to the end',
+      html: `<div class="pr-g"><div class="pr-b"><small>main</small><div class="pr-d"><i>A</i><i>B</i><i class="pr-m">M</i></div></div><div class="pr-b pr-w"><small>phone-link</small><div class="pr-d"><i class="pr-c">C</i><i class="pr-e">D</i></div></div></div><div class="pr-p"><b>Pull request #2</b><span class="pr-t">…</span></div><div class="mv-out pr-o">Issue #1: no phone link</div>`,
+      css: `.pr-g { display: grid; gap: .6rem; } .pr-b { padding: .5rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); text-align: center; } .pr-d { display: flex; justify-content: center; gap: .7rem; margin-top: .3rem; } .pr-d i { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border: 2px solid var(--accent); border-radius: 50%; font: 700 1rem var(--mono); } .pr-w, .pr-c, .pr-e, .pr-m, .pr-p { opacity: 0; } .pr-p { display: grid; gap: .2rem; margin-top: .7rem; padding: .6rem; border: 2px solid var(--accent); border-radius: 12px; text-align: center; } .pr-o { margin-top: .7rem; text-align: center; }`,
+      steps: [
+        { say: 'Somebody writes an issue. `main` works, and everybody can use the page.', on: ['.pr-o'] },
+        { say: 'You make a branch for this one thing, and commit C there. `main` does not notice.', set: { '.pr-w': 'opacity:1', '.pr-c': 'opacity:1' }, text: { '.pr-o': 'git switch -c, git commit, git push' }, on: ['.pr-w', '.pr-c'] },
+        { say: 'You open a pull request: “Please look at my branch.” Now there is a place to talk.', set: { '.pr-p': 'opacity:1' }, text: { '.pr-t': 'waiting for a review', '.pr-o': 'on GitHub' }, on: ['.pr-p'] },
+        { say: 'The review finds a wrong number.', text: { '.pr-t': '✗ changes requested' }, on: ['.pr-p'] },
+        { say: 'You correct it with commit D in the same branch, and push. The pull request shows it at once.', set: { '.pr-e': 'opacity:1' }, text: { '.pr-t': '✓ approved', '.pr-o': 'git commit, git push' }, on: ['.pr-e', '.pr-p'] },
+        { say: 'The button makes the merge commit M in `main`. The issue is closed, and the branch can go.', set: { '.pr-m': 'opacity:1', '.pr-w': 'opacity:.35' }, text: { '.pr-t': 'merged', '.pr-o': 'Issue #1: closed' }, on: ['.pr-m', '.pr-o'] },
+      ],
+    },
+    warmup: [
+      { kind: 'order', title: 'From the idea to main', task: 'Tap the steps of one change in order.',
+        items: [
+          ['Get the newest `main`', 'Where does the new branch begin?'],
+          ['Make a branch', 'Nobody works on `main`.'],
+          ['Commit and push the branch', 'The others can only see what is on GitHub.'],
+          ['Open a pull request', 'Now you ask for something.'],
+          ['Correct what the review found', 'In the same branch.'],
+          ['Merge', 'Only when it is approved.'],
+          ['Delete the branch', 'It has done its job.'],
+        ] },
+      { kind: 'sort', title: 'A helpful comment?', task: 'You get this comment in a review. Does it help you?',
+        groups: [['yes', 'It helps'], ['no', 'It does not help']],
+        items: [
+          ['“On my phone the button is behind the photo.”', 'yes', 'You know what is wrong, and where to look.'],
+          ['“Ugly.”', 'no', 'What is ugly, and what would be better?'],
+          ['“I do not understand this line. Can you explain it?”', 'yes', 'Often the line can become simpler.'],
+          ['“Everybody knows that you do not do this.”', 'no', 'It hurts, and says nothing about the code.'],
+          ['“Good idea with the `dialog`. I did not know that.”', 'yes', 'It is good to know what should stay.'],
+        ] },
+    ],
+  },
+
   sql03: {
     motion: {
       title: 'The table guards its door', before: 'Rules',

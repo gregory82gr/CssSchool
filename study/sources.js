@@ -320,6 +320,13 @@ window.SOURCES = {
     ["MDN, JavaScript reference: JSON", "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON"],
     ["MDN: Same-origin policy", "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy"],
   ],
+  git08: [
+    ["GitHub: GitHub flow", "https://docs.github.com/en/get-started/using-github/github-flow"],
+    ["GitHub: Linking a pull request to an issue", "https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue"],
+    ["GitHub: Reviewing proposed changes in a pull request", "https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request"],
+    ["GitHub: Merging a pull request", "https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request"],
+    ["GitHub: Creating a pull request from a fork", "https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request-from-a-fork"],
+  ],
   sql03: [
     ['SQLite: CREATE TABLE', 'https://www.sqlite.org/lang_createtable.html'],
     ['SQLite: STRICT Tables', 'https://www.sqlite.org/stricttables.html'],
@@ -453,6 +460,14 @@ window.SOURCES = {
     ["MDN: JavaScript debugging and error handling", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Debugging_JavaScript"],
     ["MDN, JavaScript reference: debugger", "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/debugger"],
     ["ESLint documentation", "https://eslint.org/docs/latest/"],
+  ],
+  git09: [
+    ["Pro Git: Reset Demystified", "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified"],
+    ["Pro Git: Rewriting History", "https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History"],
+    ["Pro Git: Rebasing, with “The Perils of Rebasing”", "https://git-scm.com/book/en/v2/Git-Branching-Rebasing"],
+    ["Git reference: git reflog", "https://git-scm.com/docs/git-reflog"],
+    ["Git reference: git stash", "https://git-scm.com/docs/git-stash"],
+    ["Git reference: git bisect", "https://git-scm.com/docs/git-bisect"],
   ],
   js19: [
     ["MDN: Client-side form validation", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation"],

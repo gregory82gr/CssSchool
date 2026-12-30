@@ -774,6 +774,46 @@ Object.assign(window.GUIDED, {
     ],
   },
 
+  git09: {
+    motion: [{
+      title: 'Lost, and found again', before: 'Stash: put work aside',
+      html: `<div class="rl-d"><i>A</i><i>B</i><i class="rl-c">C</i><i class="rl-e">D</i></div><div class="rl-n"><span class="mv-tag rl-m">main → D</span></div><div class="rl-l"><b>git reflog</b><span class="rl-0">HEAD@{0} D</span><span class="rl-1">…</span></div><div class="mv-out rl-o">git log: D, C, B, A</div>`,
+      css: `.rl-d { display: flex; justify-content: center; gap: .7rem; } .rl-d i { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 2px solid var(--accent); border-radius: 50%; font: 700 1rem var(--mono); } .rl-n { margin: .6rem 0; text-align: center; } .rl-l { display: grid; gap: .3rem; padding: .7rem; border-radius: 12px; border: 2px solid var(--line); font: 600 .9rem var(--mono); text-align: center; } .rl-o { margin-top: .7rem; text-align: center; }`,
+      steps: [
+        { say: 'Four commits. `main` is a name that points to the last one, D. The reflog writes down where you are.' },
+        { say: '`git reset --hard HEAD~2` moves the name to B. C and D are not deleted. Only nobody points to them.', set: { '.rl-c': 'opacity:.35;border-style:dashed', '.rl-e': 'opacity:.35;border-style:dashed' }, text: { '.rl-m': 'main → B', '.rl-0': 'HEAD@{0} B', '.rl-1': 'HEAD@{1} D', '.rl-o': 'git log: B, A' }, on: ['.rl-m'] },
+        { say: 'The history begins at `main`, so it shows only B and A. That is why they seem to be gone.', on: ['.rl-o'] },
+        { say: 'The reflog knows better: one step before, you were at D.', on: ['.rl-1'] },
+        { say: '`git reset --hard HEAD@{1}` moves the name back. Everything is as before.', set: { '.rl-c': 'opacity:1;border-style:solid', '.rl-e': 'opacity:1;border-style:solid' }, text: { '.rl-m': 'main → D', '.rl-0': 'HEAD@{0} D', '.rl-1': 'HEAD@{1} B', '.rl-o': 'git log: D, C, B, A' }, on: ['.rl-m', '.rl-c', '.rl-e'] },
+      ],
+    }, {
+      title: 'What rebase does', before: 'Bisect: which commit broke it?',
+      html: `<div class="rb-r"><small>main</small><i>A</i><i class="rb-n">N</i><i class="rb-x1">C′</i><i class="rb-y1">D′</i></div><div class="rb-r rb-old"><small>menu</small><b>↳</b><i class="rb-x">C</i><i class="rb-y">D</i></div><div class="mv-out rb-o">Monday: you begin at A</div>`,
+      css: `.rb-r { display: grid; grid-template-columns: 3.4rem repeat(4, 2.5rem); gap: .5rem; align-items: center; justify-content: center; margin-bottom: .7rem; } .rb-r i, .rb-r b { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; font: 700 1rem var(--mono); } .rb-r i { border: 2px solid var(--accent); border-radius: 50%; } .rb-n, .rb-x1, .rb-y1 { opacity: 0; } .rb-x1, .rb-y1 { background: var(--accent-soft); } .rb-o { text-align: center; }`,
+      steps: [
+        { say: 'On Monday you made the branch `menu` at A, and since then the commits C and D.', on: ['.rb-x', '.rb-y'] },
+        { say: 'In the meantime somebody else brought N into `main`.', set: { '.rb-n': 'opacity:1' }, text: { '.rb-o': 'Thursday: main has moved on' }, on: ['.rb-n'] },
+        { say: '`git rebase` takes the change of C and makes it once more, after N. The copy C′ has a new parent, so it gets a new id.', set: { '.rb-x1': 'opacity:1', '.rb-x': 'opacity:.35;border-style:dashed' }, text: { '.rb-o': 'copy C' }, on: ['.rb-x1'] },
+        { say: 'The same with D.', set: { '.rb-y1': 'opacity:1', '.rb-y': 'opacity:.35;border-style:dashed' }, text: { '.rb-o': 'copy D' }, on: ['.rb-y1'] },
+        { say: 'Now `menu` points to D′: one straight line. If somebody else still works with C and D, they have a problem. So do it only with your own branch.', text: { '.rb-o': 'menu → D′' }, on: ['.rb-o'] },
+      ],
+    }],
+    warmup: [
+      { kind: 'sort', title: 'Can you get it back?', task: 'What is safe in Git, and what is gone?',
+        groups: [['yes', 'You can get it back'], ['no', 'Gone']],
+        items: [
+          ['Two commits, after `git reset --hard HEAD~2`', 'yes', 'The reflog knows where they are.'],
+          ['A change that you never added, after `git restore .`', 'no', 'Git never had it.'],
+          ['A branch with commits, deleted this morning', 'yes', 'Find its last commit in the reflog, and give it a name.'],
+          ['Half a line that you did not save in the editor', 'no', 'Not even the file has it. Perhaps the editor does, with Undo.'],
+          ['Work in `git stash`', 'yes', '`git stash pop` brings it back.'],
+        ] },
+      { kind: 'gaps', title: 'The right tool', task: 'Complete the commands.', lang: 'sh',
+        code: '$ git [[stash]]                  # aside, only for a moment\n$ git stash [[pop]]              # and back again\n$ git [[reflog]]                 # where have I been?\n$ git [[cherry-pick]] 3f2a9c1    # copy this one commit\n$ git rebase [[--abort]]         # stop, everything as before', extra: ['revert', '--force', 'log'],
+        hints: ['The pile for unfinished work.', 'It takes the top one from the pile.', 'The black box.', 'You take one from the tree.', 'It means “break off”.'] },
+    ],
+  },
+
   js19: {
     motion: {
       title: 'The right moment for a message', before: 'Every rule, with its own message',

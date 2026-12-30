@@ -54,7 +54,8 @@ function gitPicture(st, lost) {
   const chip = (c) => {
     const names = Object.keys(st.refs).filter((b) => st.refs[b] === c.id).sort((a, b) => (a === st.head.branch ? -1 : b === st.head.branch ? 1 : a < b ? -1 : 1));
     const far = Object.keys(st.track || {}).filter((b) => st.track[b] === c.id).sort().map((b) => `<b class="gl-chip far">${esc(b)}</b>`).join('');
-    return (!st.head.branch && st.head.id === c.id ? '<b class="gl-chip head">HEAD</b>' : '') + names.map((b) => `<b class="gl-chip${b === st.head.branch ? ' head' : ''}">${b === st.head.branch ? 'HEAD → ' : ''}${esc(b)}</b>`).join('') + far;
+    const tags = Object.keys(st.tags || {}).filter((t) => st.tags[t].id === c.id).sort().map((t) => `<b class="gl-chip tag">🏷 ${esc(t)}</b>`).join('');
+    return (!st.head.branch && st.head.id === c.id ? '<b class="gl-chip head">HEAD</b>' : '') + names.map((b) => `<b class="gl-chip${b === st.head.branch ? ' head' : ''}">${b === st.head.branch ? 'HEAD → ' : ''}${esc(b)}</b>`).join('') + tags + far;
   };
   return `<div class="gl-hist" style="--w:${wide * W + 10}px"><svg aria-hidden="true" width="${wide * W + 10}" height="${all.length * H}">${lines.join('')}${dots.join('')}</svg>
     <ul>${all.map((c) => `<li class="${here.has(c.id) ? '' : 'gone'}"><span><button type="button" class="gl-id" title="Put this id into the command">${gitShort(c.id)}</button>${chip(c)}${here.has(c.id) ? '' : '<small>no branch holds it</small>'}</span><span class="gl-msg" title="${esc(gitSubject(c))}">${esc(gitSubject(c))}</span></li>`).join('')}</ul></div>`;
@@ -69,6 +70,7 @@ function gitPanel(el, o) {
       <section><h3>1 · Your folder</h3><ul class="gl-work"></ul></section>
       <section><h3>2 · Staging area</h3><ul class="gl-index"></ul></section>
       <section><h3>3 · History</h3><div class="gl-commits"></div></section>
+      <section class="gl-stash" hidden><h3>Put aside with git stash</h3><ul></ul></section>
       <section class="gl-hub" hidden><h3>4 · On GitHub</h3><div class="gl-far"></div></section>
     </div>
     <div class="gl-io">
@@ -92,7 +94,9 @@ function gitPanel(el, o) {
     $('.gl-commits', el).innerHTML = Object.keys(st.objs).length ? gitPicture(st, o.lost) : `<p class="gl-none">${st.repo ? 'no commits yet' : 'not there yet'}</p>`;
     const url = Object.values(st.remotes)[0] || Object.keys(st.net)[0], server = st.net[url];
     $('.gl-hub', el).hidden = !server;
-    if (server) $('.gl-far', el).innerHTML = `<p class="gl-url">${esc(url.replace(/^https:\/\/|\.git$/g, ''))}</p>${Object.keys(server.refs).length ? gitPicture({ refs: server.refs, objs: server.objs, track: {}, head: { id: null } }) : '<p class="gl-none">an empty repository</p>'}`;
+    if (server) $('.gl-far', el).innerHTML = `<p class="gl-url">${esc(url.replace(/^https:\/\/|\.git$/g, ''))}</p>${server.note ? `<p class="gl-pr">${mini(server.note)}</p>` : ''}${Object.keys(server.refs).length ? gitPicture({ refs: server.refs, objs: server.objs, track: {}, tags: server.tags, head: { id: null } }) : '<p class="gl-none">an empty repository</p>'}`;
+    $('.gl-stash', el).hidden = !st.stash.length;
+    $('.gl-stash ul', el).innerHTML = st.stash.map((x, n) => li(`stash@{${n}}`, x.text)).join('');
     $('.gl-files', el).innerHTML = names.map((f) => `<button type="button" class="small-btn" data-file="${esc(f)}" aria-pressed="${f === file}">${esc(f)}</button>`).join('') + (o.newFiles || []).filter((f) => !(f in st.work)).map((f) => `<button type="button" class="small-btn gl-new" data-new="${esc(f)}">+ ${esc(f)}</button>`).join('');
     edit.disabled = !file;
     const text = (st.work[file] || '').replace(/\n$/, '');

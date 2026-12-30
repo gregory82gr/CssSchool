@@ -299,6 +299,12 @@ window.GOALS = {
     'Turn objects into JSON and back, with a default for the first visit',
     'Say what must never be saved in the browser',
   ] },
+  git08: { needs: ['git06', 'git07'], can: [
+    'Bring a change from an issue to a merged pull request',
+    'Read the change of somebody else, and write comments that help',
+    'Solve a conflict with `main` in your own branch',
+    'Propose a change to a project that is not yours, from a fork',
+  ] },
   p2: { needs: ['ch32', 'ch34', 'js09', 'js10'], can: [
     'Build a complete website for a small business in nine steps',
     'Combine layouts that need no media query with a few breakpoints',
@@ -430,6 +436,12 @@ window.GOALS = {
     'Find the cause of a bug with a fixed method instead of guessing',
     'Stop a program at a breakpoint and read its values',
     'Write a first test that compares a result with what it should be',
+  ] },
+  git09: { needs: ['git05', 'git08'], can: [
+    'Get back commits and branches that seem to be lost',
+    'Choose between reset, revert and restore, and say what each one does to your files',
+    'Tidy a branch before a review, and say when that is forbidden',
+    'Find the commit that broke something with `git bisect`',
   ] },
   js19: { needs: ['js09'], can: [
     'Decide when to check a field: while typing, on leaving it, or on Send',

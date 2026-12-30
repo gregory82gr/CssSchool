@@ -1332,6 +1332,8 @@ h2, h3 { font-weight: 600; }
 <script src="git/run.js"></script>
 <script src="git/panel.js"></script>
 <script src="git/level-1.js"></script>
+<script src="git/level-2.js"></script>
+<script src="git/level-3.js"></script>
 <script src="study/goals.js"></script>
 <script src="study/sources.js"></script>
 <script src="study/tests.js"></script>
@@ -1437,7 +1439,7 @@ const COURSE = [
       { id: 'js10', n: 54, title: 'Accessible components', min: 35, ready: true },
       { id: 'js11', n: 55, title: 'Responsive JavaScript', min: 30, ready: true },
       { id: 'js12', n: 56, title: 'Saving in the browser', min: 25, ready: true },
-      { id: 'git08', n: 57, title: 'Pull requests: working with others', min: 50, ready: false },
+      { id: 'git08', n: 57, title: 'Pull requests: working with others', min: 60, ready: true },
       { id: 'p2', n: 'P2', title: 'Project 2 · Responsive small business site', min: 210, project: true, ready: true },
     ]},
     { name: 'Part J · SQL: tables that belong together', items: [
@@ -1478,7 +1480,7 @@ const COURSE = [
       { id: 'js16', n: 80, title: 'Performance', min: 25, ready: true },
       { id: 'js17', n: 81, title: 'JavaScript and accessibility', min: 30, ready: true },
       { id: 'js18', n: 82, title: 'Debugging and quality', min: 30, ready: true },
-      { id: 'git09', n: 83, title: 'Rescue and tidy: when Git goes wrong', min: 55, ready: false },
+      { id: 'git09', n: 83, title: 'Rescue and tidy: when Git goes wrong', min: 75, ready: true },
       { id: 'js19', n: 84, title: 'Form validation I: rules and messages', min: 40, ready: true },
       { id: 'js20', n: 85, title: 'Form validation II: real-world forms', min: 45, ready: true },
       { id: 'p3', n: 'P3', title: 'Project 3 · Landing page', min: 160, project: true, ready: true },
@@ -25572,7 +25574,17 @@ const GLOSSARY = [
   ['.gitignore', 'A file that lists what Git must leave out, such as passwords and very big files.', 'git04'],
   ['remote', 'A copy of a repository somewhere else, usually on GitHub, named origin.', 'git07'],
   ['push / pull', 'Send your commits to the remote / get the commits others sent and merge them.', 'git07'],
-  ['pull request', 'A page on GitHub that proposes the changes of a branch, for review before they are merged.', 'sh02'],
+  ['pull request', 'A page on GitHub that proposes the changes of a branch, for review before they are merged.', 'git08'],
+  ['issue (GitHub)', 'A note with a number in a repository: something is wrong or missing. “Closes #1” in a pull request closes it.', 'git08'],
+  ['review', 'A second person reads a change and approves it, or asks for corrections, before it is merged.', 'git08'],
+  ['fork', 'Your own copy of somebody else’s repository on GitHub, from which you can open pull requests.', 'git08'],
+  ['squash', 'Make one commit out of several. GitHub offers it as “Squash and merge”.', 'git08'],
+  ['git reset', 'Moves a branch to another commit. --soft keeps the work staged, --hard also puts your files back.', 'git09'],
+  ['reflog', 'Git’s list of all places where HEAD has been. With it you find commits that no branch shows any more.', 'git09'],
+  ['git stash', 'Puts changes that are not committed aside, and gives you a clean folder. git stash pop brings them back.', 'git09'],
+  ['cherry-pick', 'Copies one commit to the branch where you are.', 'git09'],
+  ['rebase', 'Makes the commits of a branch again on top of another commit. They get new ids, so never do it with commits that others have.', 'git09'],
+  ['git bisect', 'Finds the commit that broke something: Git takes you to the middle, and you answer good or bad.', 'git09'],
   ['XSS', 'Cross-site scripting: text from a person is put into a page as HTML, so code in it runs for every visitor.', 'sh03'],
   ['escape', 'Turn the special characters of HTML (& < > " \') into entities, so they are shown and not read as code.', 'sh03'],
   ['path traversal', 'Reading files outside a public folder with .. in the address. Check the final path.', 'sh03'],

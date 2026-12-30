@@ -14,6 +14,10 @@
      remotes  { origin: url }                      the names of other copies
      track    { 'origin/main': id }                where their branches were when this folder last asked
      up       { main: 'origin/main' }              the upstream of each branch
+     tags     { 'v1.0': { id, message, who, at } } names that do not move
+     stash    [{ base, work, index, extra, on }]   work put aside, the newest first
+     orig     id                                   ORIG_HEAD: where you were before the last big step
+     bisect   { bad, good: [], from }              the search for a bad commit
      net      { url: { refs, objs } }              the repositories on GitHub, shared by all folders
      folders  { dir: … }                           other folders on this computer, while you are not in them (cd)
      did      { diff: true }                       what was already used, for the steps of a lab */
@@ -23,7 +27,7 @@ const GIT_START = {
   'style.css': 'body { font-family: sans-serif; }\nh1 { color: navy; }\n',
 };
 const GIT_ELENI = { name: 'Eleni Pappa', email: 'eleni@example.com' };
-const gitNew = (files = GIT_START) => ({ repo: false, dir: '/home/eleni/profile', me: GIT_ELENI, work: { ...files }, index: {}, objs: {}, refs: {}, head: { branch: 'main' }, before: null, op: null, unmerged: {}, reflog: [], remotes: {}, track: {}, up: {}, conf: {}, net: {}, folders: {}, clock: 0, did: {} });
+const gitNew = (files = GIT_START) => ({ repo: false, dir: '/home/eleni/profile', me: GIT_ELENI, work: { ...files }, index: {}, objs: {}, refs: {}, head: { branch: 'main' }, before: null, op: null, unmerged: {}, reflog: [], remotes: {}, track: {}, up: {}, tags: {}, stash: [], orig: null, bisect: null, kept: {}, conf: {}, net: {}, folders: {}, clock: 0, did: {} });
 
 /* ---------- small helpers ---------- */
 const gitHeadId = (st) => (st.head.branch ? st.refs[st.head.branch] : st.head.id) || null;
@@ -40,7 +44,7 @@ function gitHistory(st, from) {
   return [...seen].map((id) => st.objs[id]).sort((a, b) => b.at - a.at);
 }
 /* Every commit that has a name: branches, and the branches of other copies */
-const gitNamed = (st) => [...Object.values(st.refs), ...Object.values(st.track)];
+const gitNamed = (st) => [...Object.values(st.refs), ...Object.values(st.track), ...Object.values(st.tags || {}).map((t) => t.id)];
 const gitIsIn = (st, id, of) => gitHistory(st, of).some((c) => c.id === id);
 /* The newest commit that both have */
 function gitBase(st, a, b) {
@@ -48,16 +52,46 @@ function gitBase(st, a, b) {
   const c = gitHistory(st, b).find((x) => have.has(x.id));
   return c ? c.id : null;
 }
-/* 40 hex digits that depend on the text: they only look like a real commit id */
-function gitId(text) {
-  let id = '';
-  for (let k = 0; id.length < 40; k++) {
-    let h = 2166136261 ^ (k * 40503);
-    for (const c of text + k) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
-    id += ((h ^ (h >>> 15)) >>> 0).toString(16).padStart(8, '0');
+/* The ids are the real ones: SHA-1 of the type, the length, and the content, as in the .git folder of the real Git */
+const gitShaKnown = new Map();
+function gitSha(type, body) {
+  const key = typeof body === 'string' ? `${type}\0${body}` : null;
+  if (key && gitShaKnown.has(key)) return gitShaKnown.get(key);
+  const data = typeof body === 'string' ? gitBytes(body) : body, all = [...gitBytes(`${type} ${data.length}\0`), ...data], bits = all.length * 8;
+  all.push(0x80); while (all.length % 64 !== 56) all.push(0);
+  for (let k = 7; k >= 0; k--) all.push(Math.floor(bits / 2 ** (8 * k)) & 255);
+  const turn = (x, n) => (x << n) | (x >>> (32 - n)), h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0], w = [];
+  for (let at = 0; at < all.length; at += 64) {
+    for (let t = 0; t < 80; t++) w[t] = t < 16 ? (all[at + 4 * t] << 24) | (all[at + 4 * t + 1] << 16) | (all[at + 4 * t + 2] << 8) | all[at + 4 * t + 3] : turn(w[t - 3] ^ w[t - 8] ^ w[t - 14] ^ w[t - 16], 1);
+    let [a, b, c, d, e] = h;
+    for (let t = 0; t < 80; t++) {
+      const f = t < 20 ? ((b & c) | (~b & d)) + 0x5a827999 : t < 40 ? (b ^ c ^ d) + 0x6ed9eba1 : t < 60 ? ((b & c) | (b & d) | (c & d)) + 0x8f1bbcdc : (b ^ c ^ d) + 0xca62c1d6;
+      [a, b, c, d, e] = [(turn(a, 5) + f + e + w[t]) | 0, a, turn(b, 30), c, d];
+    }
+    [a, b, c, d, e].forEach((x, k) => { h[k] = (h[k] + x) | 0; });
   }
-  return id.slice(0, 40);
+  const id = h.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  if (key) { if (gitShaKnown.size > 5000) gitShaKnown.clear(); gitShaKnown.set(key, id); }
+  return id;
 }
+/* Text as UTF-8, without TextEncoder, so that it also runs where that is missing */
+function gitBytes(text) { return unescape(encodeURIComponent(text)).split('').map((c) => c.charCodeAt(0)); }
+/* The tree of some files, with the trees of its folders: { id, list: [[mode, type, id, name]] }. all collects them by id */
+function gitTree(files, all = {}) {
+  const list = [], folders = {};
+  for (const [f, text] of Object.entries(files)) {
+    const cut = f.indexOf('/');
+    if (cut < 0) list.push(['100644', 'blob', gitSha('blob', text), f]); else (folders[f.slice(0, cut)] = folders[f.slice(0, cut)] || {})[f.slice(cut + 1)] = text;
+  }
+  for (const [name, inside] of Object.entries(folders)) list.push(['040000', 'tree', gitTree(inside, all).id, name]);
+  const sort = (x) => x[3] + (x[1] === 'tree' ? '/' : '');
+  list.sort((a, b) => (sort(a) < sort(b) ? -1 : 1));
+  const id = gitSha('tree', list.flatMap(([mode, , of, name]) => [...gitBytes(`${mode.replace(/^0/, '')} ${name}\0`), ...of.match(/../g).map((x) => parseInt(x, 16))]));
+  all[id] = list; return { id, list };
+}
+const gitWho = (who, at) => `${who.name} <${who.email}> ${who.when || at} +0000`;
+const gitCommitText = (c) => `tree ${gitTree(c.files).id}\n${c.parents.map((p) => `parent ${p}\n`).join('')}author ${gitWho(c.who, c.at)}\ncommitter ${gitWho({ ...(c.by || c.who), when: 0 }, c.at)}\n\n${c.message}\n`;
+const gitTagText = (name, t) => `object ${t.id}\ntype commit\ntag ${name}\ntagger ${gitWho(t.who, t.at)}\n\n${t.message}\n`;
 class GitStop extends Error { constructor(say) { super(say); this.say = say; } }
 const gitStop = (say) => { throw new GitStop(say); };
 const gitUnknown = (rev) => gitStop(`fatal: ambiguous argument '${rev}': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n`);
@@ -68,6 +102,9 @@ function gitFind(st, rev) {
   let id = null;
   const name = m[1] || 'HEAD';
   if (name === 'HEAD' || name === '@') id = gitHeadId(st);
+  else if (/^(HEAD)?@\{\d+\}$/.test(name)) { const n = +/\d+/.exec(name)[0]; if (!st.reflog[n]) gitStop(`fatal: log for 'HEAD' only has ${st.reflog.length} entries\n`); id = st.reflog[n].id; }
+  else if (name === 'ORIG_HEAD') id = st.orig;
+  else if (st.tags[name]) id = st.tags[name].id;
   else if (st.refs[name]) id = st.refs[name];
   else if (st.track[name]) id = st.track[name];
   else if (/^[0-9a-f]{4,40}$/.test(name)) { const hit = Object.keys(st.objs).filter((x) => x.startsWith(name)); if (hit.length === 1) id = hit[0]; }
@@ -158,6 +195,7 @@ function gitIgnored(st, path) {
   return null;
 }
 /* Files that Git does not follow. A folder without a followed file is one entry, as in git status */
+const gitFreshAll = (st) => Object.keys(st.work).sort().filter((f) => !(f in st.index) && !(f in st.unmerged) && !gitIgnored(st, f));
 function gitFresh(st) {
   const fresh = new Set(), ignored = new Set(), tracked = Object.keys(st.index);
   for (const f of Object.keys(st.work).sort()) {
@@ -263,8 +301,9 @@ function gitStopAt(st, m, op) {
 function gitGiveUp(st) {
   const head = gitHead(st), files = [...new Set([...gitChanged(head, st.index), ...Object.keys(st.unmerged)])].sort();
   const mine = files.find((f) => !st.unmerged[f] && f in st.work && st.work[f] !== st.index[f]);
-  if (mine) return `error: Entry '${mine}' not uptodate. Cannot merge.\nfatal: Could not reset index file to revision 'HEAD'.\n`;
+  if (mine) return `error: ${mine in st.index ? `Entry '${mine}' not uptodate. Cannot merge.` : `Untracked working tree file '${mine}' would be overwritten by merge.`}\nfatal: Could not reset index file to revision '${st.op && st.op.kind !== 'merge' ? gitHeadId(st) : 'HEAD'}'.\n`;
   for (const f of files) { if (f in head) st.work[f] = head[f]; else delete st.work[f]; }
+  if (st.op && st.op.kind !== 'merge') st.reflog.unshift({ id: gitHeadId(st), why: `reset: moving to ${gitHeadId(st)}` });
   st.index = { ...head }; st.unmerged = {}; st.op = null;
   return '';
 }
@@ -277,8 +316,8 @@ function gitMove(st, id, why) {
   st.reflog.unshift({ id, why });
 }
 function gitCommit(st, message, parents, files, why, who = st.me) {
-  const c = { message, files: { ...files }, parents, who, at: gitNow(st) };
-  c.id = gitId(JSON.stringify([message, files, parents, Object.keys(st.objs).length]));
+  const at = gitNow(st), c = { message, files: { ...files }, parents, who: { when: at, ...who }, by: st.me, at };
+  c.id = gitSha('commit', gitCommitText(c));
   st.objs[c.id] = c;
   gitMove(st, c.id, `${why}: ${gitSubject(c)}`);
   return c;
@@ -286,7 +325,7 @@ function gitCommit(st, message, parents, files, why, who = st.me) {
 const gitWhere = (st) => (st.head.branch ? st.head.branch : 'detached HEAD');
 function gitSaid(st, c, date) {
   const from = c.parents.length ? st.objs[c.parents[0]].files : {};
-  const line = `[${gitWhere(st)} ${c.parents.length || date ? '' : '(root-commit) '}${gitShort(c.id)}] ${gitSubject(c)}\n${date ? ` Date: ${gitDate(c.at)}\n` : ''}`;
+  const line = `[${gitWhere(st)} ${c.parents.length || date ? '' : '(root-commit) '}${gitShort(c.id)}] ${gitSubject(c)}\n${date ? ` Date: ${gitDate(c.who.when || c.at)}\n` : ''}`;
   return c.parents.length > 1 ? line : `${line}${gitChanged(from, c.files).length ? gitSum(from, c.files) : ''}${gitModes(from, c.files)}`;
 }
 function gitDate(at) {
@@ -314,19 +353,26 @@ function gitApartText(st, advice = true) {
 }
 const GIT_OP_STATUS = {
   merge: (st, open) => (open ? 'You have unmerged paths.\n  (fix conflicts and run "git commit")\n  (use "git merge --abort" to abort the merge)\n\n' : 'All conflicts fixed but you are still merging.\n  (use "git commit" to conclude merge)\n\n'),
+  'cherry-pick': (st, open) => `You are currently cherry-picking commit ${gitShort(st.op.id)}.\n  (${open ? 'fix conflicts and run "git cherry-pick --continue"' : 'all conflicts fixed: run "git cherry-pick --continue"'})\n  (use "git cherry-pick --skip" to skip this patch)\n  (use "git cherry-pick --abort" to cancel the cherry-pick operation)\n\n`,
+  rebase: (st, open) => {
+    const { done, todo, onto, branch } = st.op, row = (id) => `   pick ${gitShort(id)} ${gitSubject(st.objs[id])}\n`, n = done.length, m = todo.length;
+    return `interactive rebase in progress; onto ${gitShort(onto)}\n${n ? `Last command${n > 1 ? 's' : ''} done (${gitN(n, 'command')} done):\n${done.slice(-2).map(row).join('')}${n > 2 ? '  (see more in file .git/rebase-merge/done)\n' : ''}` : ''}${m ? `Next command${m > 1 ? 's' : ''} to do (${m} remaining command${m > 1 ? 's' : ''}):\n${todo.slice(0, 2).map(row).join('')}  (use "git rebase --edit-todo" to view and edit)\n` : 'No commands remaining.\n'}You are currently ${st.op.edit ? 'editing a commit while ' : ''}rebasing${branch ? ` branch '${branch}' on '${gitShort(onto)}'` : ''}.\n${open ? '  (fix conflicts and then run "git rebase --continue")\n  (use "git rebase --skip" to skip this patch)\n  (use "git rebase --abort" to check out the original branch)\n\n' : '  (all conflicts fixed: run "git rebase --continue")\n\n'}`;
+  },
   revert: (st, open) => `You are currently reverting commit ${gitShort(st.op.id)}.\n  (${open ? 'fix conflicts and run "git revert --continue"' : 'all conflicts fixed: run "git revert --continue"'})\n  (use "git revert --skip" to skip this patch)\n  (use "git revert --abort" to cancel the revert operation)\n\n`,
 };
 function gitStatus(st, none = 'No commits yet', withIgnored = false) {
   const head = gitHead(st), first = !gitHeadId(st), open = Object.keys(st.unmerged);
   const staged = gitChanged(head, st.index).filter((f) => !open.includes(f)), changed = Object.keys(st.index).sort().filter((f) => !open.includes(f) && st.index[f] !== st.work[f]), { fresh, ignored } = gitFresh(st);
   const word = (from, to, f) => (!(f in from) ? 'new file:   ' : !(f in to) ? 'deleted:    ' : 'modified:   ');
-  let out = (st.head.branch ? `On branch ${st.head.branch}\n` : `${gitDetached(st)}\n`) + (first ? `\n${none}\n\n` : '');
+  let out = (st.op && st.op.kind === 'rebase' ? '' : st.head.branch ? `On branch ${st.head.branch}\n` : `${gitDetached(st)}\n`) + (first ? `\n${none}\n\n` : '');
   const apart = gitApartText(st, none !== 'Initial commit'); if (apart) out += apart + '\n';
   if (st.op) out += GIT_OP_STATUS[st.op.kind](st, open.length > 0);
-  if (staged.length) out += `Changes to be committed:\n${st.op && st.op.kind === 'merge' ? '' : `  (use "${first ? 'git rm --cached <file>...' : 'git restore --staged <file>...'}" to unstage)\n`}${staged.map((f) => `\t${word(head, st.index, f)}${f}\n`).join('')}\n`;
+  if (st.bisect) out += `You are currently bisecting, started from branch '${st.bisect.from}'.\n  (use "git bisect reset" to get back to the original branch)\n\n`;
+  const joins = st.op && /merge|cherry/.test(st.op.kind);
+  if (staged.length) out += `Changes to be committed:\n${joins ? '' : `  (use "${first ? 'git rm --cached <file>...' : 'git restore --staged <file>...'}" to unstage)\n`}${staged.map((f) => `\t${word(head, st.index, f)}${f}\n`).join('')}\n`;
   if (open.length) {
     const gone = open.some((f) => st.unmerged[f].startsWith('deleted'));
-    out += `Unmerged paths:\n${st.op && st.op.kind === 'merge' ? '' : '  (use "git restore --staged <file>..." to unstage)\n'}  (use "git ${gone ? 'add/rm <file>..." as appropriate' : 'add <file>..."'} to mark resolution)\n${open.sort().map((f) => `\t${`${st.unmerged[f]}:`.padEnd(17)}${f}\n`).join('')}\n`;
+    out += `Unmerged paths:\n${joins ? '' : '  (use "git restore --staged <file>..." to unstage)\n'}  (use "git ${gone ? 'add/rm <file>..." as appropriate' : 'add <file>..."'} to mark resolution)\n${open.sort().map((f) => `\t${`${st.unmerged[f]}:`.padEnd(17)}${f}\n`).join('')}\n`;
   }
   if (changed.length) out += `Changes not staged for commit:\n  (use "git add${changed.some((f) => !(f in st.work)) ? '/rm' : ''} <file>..." to update what will be committed)\n  (use "git restore <file>..." to discard changes in working directory)\n${changed.map((f) => `\t${f in st.work ? 'modified:   ' : 'deleted:    '}${f}\n`).join('')}\n`;
   if (fresh.length) out += `Untracked files:\n  (use "git add <file>..." to include in what will be committed)\n${fresh.map((f) => `\t${f}\n`).join('')}\n`;
@@ -335,7 +381,7 @@ function gitStatus(st, none = 'No commits yet', withIgnored = false) {
   if (changed.length || open.length) return out + 'no changes added to commit (use "git add" and/or "git commit -a")\n';
   if (fresh.length) return out + 'nothing added to commit but untracked files present (use "git add" to track)\n';
   if (first) return out + 'nothing to commit (create/copy files and use "git add" to track)\n';
-  return st.op ? out.replace(/\n\n$/, '\n\n') : out + 'nothing to commit, working tree clean\n';
+  return st.op && st.op.kind === 'merge' ? out : out + 'nothing to commit, working tree clean\n';
 }
 function gitStatusShort(st) {
   const head = gitHead(st), rows = [];
@@ -354,7 +400,8 @@ function gitNames(st, id) {
   const here = gitHeadId(st) === id, own = Object.keys(st.refs).filter((b) => st.refs[b] === id && b !== (here && st.head.branch)).sort().reverse();
   const far = Object.keys(st.track).filter((b) => st.track[b] === id);
   if (st.farHead && st.track[st.farHead] === id) far.push('origin/HEAD');
-  const names = [...(here ? [st.head.branch ? `HEAD -> ${st.head.branch}` : 'HEAD'] : []), ...far.sort().reverse(), ...own];
+  const tags = Object.keys(st.tags).filter((t) => st.tags[t].id === id).sort().reverse().map((t) => `tag: ${t}`);
+  const names = [...(here ? [st.head.branch ? `HEAD -> ${st.head.branch}` : 'HEAD'] : []), ...tags, ...far.sort().reverse(), ...own];
   return names.length ? ` (${names.join(', ')})` : '';
 }
 /* Children before parents, and one line of work after the other: the order of git log --graph */
@@ -451,7 +498,7 @@ function gitGraph(list, inside) {
   }
   return out;
 }
-const gitHeader = (st, c, names = '') => `commit ${c.id}${names}\n${c.parents.length > 1 ? `Merge: ${c.parents.map(gitShort).join(' ')}\n` : ''}Author: ${c.who.name} <${c.who.email}>\nDate:   ${gitDate(c.at)}\n\n${c.message.split('\n').map((l) => `    ${l}\n`).join('')}`;
+const gitHeader = (st, c, names = '') => `commit ${c.id}${names}\n${c.parents.length > 1 ? `Merge: ${c.parents.map(gitShort).join(' ')}\n` : ''}Author: ${c.who.name} <${c.who.email}>\nDate:   ${gitDate(c.who.when || c.at)}\n\n${c.message.split('\n').map((l) => `    ${l}\n`).join('')}`;
 
 /* ---------- the commands ---------- */
 /* Options are checked against the ones that the practice Git knows, so nothing is ignored in silence */
@@ -478,7 +525,7 @@ const gitClean = (st) => !gitChanged(gitHead(st), st.index).length && Object.key
 function gitGuard(st, to, what, advice) {
   const head = gitHead(st), touched = gitChanged(head, to);
   // First what is staged, then what is only in the folder
-  const staged = touched.filter((f) => st.index[f] !== to[f] && st.index[f] !== head[f]), open = touched.filter((f) => !staged.includes(f) && f in st.index && f in st.work && st.work[f] !== st.index[f]);
+  const staged = touched.filter((f) => st.index[f] !== to[f] && st.index[f] !== head[f]), open = touched.filter((f) => !staged.includes(f) && st.index[f] !== to[f] && f in st.index && f in st.work && st.work[f] !== st.index[f]);
   const lost = touched.filter((f) => f in to && !(f in head) && !(f in st.index) && f in st.work && st.work[f] !== to[f]);
   const say = [staged, open].filter((x) => x.length).map((x) => `error: Your local changes to the following files would be overwritten by ${what}:\n${x.map((f) => `\t${f}\n`).join('')}Please commit your changes or stash them before you ${advice}.\n`).join('')
     + (lost.length ? `error: The following untracked working tree files would be overwritten by ${what}:\n${lost.map((f) => `\t${f}\n`).join('')}Please move or remove them before you ${advice}.\n` : '');
@@ -488,7 +535,7 @@ const gitInTheWay = (dirty, lost) => (dirty.length ? `error: Your local changes 
 /* Takes the files of another commit, and carries local changes in other files along */
 function gitGo(st, to) {
   const head = gitHead(st);
-  for (const f of gitChanged(head, to)) { if (f in to) { st.work[f] = to[f]; st.index[f] = to[f]; } else { delete st.work[f]; delete st.index[f]; } }
+  for (const f of gitChanged(head, to)) { if (f in to) { if (st.index[f] !== to[f] || !gitHeadId(st)) st.work[f] = to[f]; st.index[f] = to[f]; } else { delete st.work[f]; delete st.index[f]; } }
 }
 
 /* The local changes that come along, as git switch lists them */
@@ -504,6 +551,7 @@ function gitLeave(st, from, to) {
   return `Warning: you are leaving ${gitN(lost.length, 'commit')} behind, not connected to\nany of your branches:\n\n${lost.slice(0, 4).map((c) => `  ${gitShort(c.id)} ${gitSubject(c)}\n`).join('')}${lost.length > 4 ? ` ... and ${lost.length - 4} more.\n` : ''}\nIf you want to keep ${one ? 'it' : 'them'} by creating a new branch, this may be a good time\nto do so with:\n\n git branch <new-branch-name> ${gitShort(from)}\n\n`;
 }
 
+const GIT_EMPTY = "The previous cherry-pick is now empty, possibly due to conflict resolution.\nIf you wish to commit it anyway, use:\n\n    git commit --allow-empty\n\nOtherwise, please use 'git cherry-pick --skip'\n";
 const GIT_CMDS = {
   status(st, args) {
     const o = gitArgs(args, 'status', { '-s': 0, '--short': 0, '--ignored': 0 });
@@ -550,13 +598,14 @@ const GIT_CMDS = {
       return gitSaid(st, gitCommit(st, message.trim(), old.parents, st.index, 'commit (amend)', old.who), true);
     }
     const op = st.op;
-    if ((!op || op.kind !== 'merge') && !gitChanged(gitHead(st), st.index).length) return gitStatus(st, 'Initial commit');
+    if ((!op || op.kind !== 'merge') && !gitChanged(gitHead(st), st.index).length) return gitStatus(st, 'Initial commit') + (op && op.kind === 'cherry-pick' ? GIT_EMPTY : '');
     if (said === undefined && !op && o['--no-edit']) return 'Aborting commit due to empty commit message.\n';
     if (said === undefined && !op) return '(Now the real Git opens a text editor for the message. Here, write it in the command: git commit -m "Say what changed")\n';
     const message = said ?? op.message;
     if (!message.trim()) return 'Aborting commit due to empty commit message.\n';
-    const c = gitCommit(st, message.trim(), [...(head ? [head] : []), ...(op && op.kind === 'merge' ? [op.id] : [])], st.index, op && op.kind === 'merge' ? 'commit (merge)' : head ? 'commit' : 'commit (initial)');
-    st.op = null;
+    const c = gitCommit(st, message.trim(), [...(head ? [head] : []), ...(op && op.kind === 'merge' ? [op.id] : [])], st.index, op && op.kind === 'merge' ? 'commit (merge)' : op && op.kind === 'cherry-pick' ? 'commit (cherry-pick)' : head ? 'commit' : 'commit (initial)', (op && op.who) || st.me);
+    if (!op || op.kind !== 'rebase') st.op = null;
+    if (op && op.who) return gitSaid(st, c, true);
     if (c.parents.length > 1) st.did.merged = true;
     return gitSaid(st, c);
   },
@@ -602,10 +651,10 @@ const GIT_CMDS = {
     }
     const id = gitFind(st, what);
     if (!id) { if (what === 'HEAD') gitStop(`fatal: your current branch '${st.head.branch}' does not have any commits yet\n`); gitUnknown(what); }
-    const c = st.objs[id], before = gitFiles(st, c.parents[0]);
+    const c = st.objs[id], before = gitFiles(st, c.parents[0]), t = st.tags[what], head = t && t.message ? `tag ${what}\nTagger: ${t.who.name} <${t.who.email}>\nDate:   ${gitDate(t.at)}\n\n${t.message}\n\n` : '';
     const body = o['--stat'] ? gitStat(before, c.files) : c.parents.length > 1 ? '' : gitDiff(before, c.files, gitChanged(before, c.files));
-    if (o['--oneline']) return `${gitShort(id)}${gitNames(st, id)} ${gitSubject(c)}\n${body}`;
-    return `${gitHeader(st, c, gitNames(st, id))}${body ? '\n' + body : ''}`;
+    if (o['--oneline']) return `${head}${gitShort(id)}${gitNames(st, id)} ${gitSubject(c)}\n${body}`;
+    return `${head}${gitHeader(st, c, gitNames(st, id))}${body ? '\n' + body : ''}`;
   },
 
   diff(st, args) {
@@ -771,7 +820,9 @@ const GIT_CMDS = {
     const o = gitArgs(args, 'switch', { '-c': 1, '--create': 1, '--detach': 0, '-d': 0 }), fresh = o['-c'] ?? o['--create'], detach = o['--detach'] || o['-d'];
     let [name] = o.names;
     if (!fresh && !name) return detach ? '' : 'fatal: missing branch or commit argument\n';
-    if (st.op) return `fatal: cannot switch branch while ${{ merge: 'merging', revert: 'reverting', 'cherry-pick': 'cherry-picking', rebase: 'rebasing' }[st.op.kind]}\nConsider "git ${st.op.kind} --quit" or "git worktree add".\n`;
+    const known = fresh ? !st.refs[fresh] && (!name || gitFind(st, name)) : name === '-' || gitFind(st, name) || st.track[`origin/${name}`];
+    if (known && !(fresh && !name) && !st.op && Object.keys(st.unmerged).length) return `${Object.keys(st.unmerged).sort().map((f) => `${f}: needs merge\n`).join('')}error: you need to resolve your current index first\n`;
+    if (st.op && known) return `fatal: cannot switch branch while ${{ merge: 'merging', revert: 'reverting', 'cherry-pick': 'cherry-picking', rebase: 'rebasing' }[st.op.kind]}\nConsider "git ${st.op.kind} --quit" or "git worktree add".\n`;
     if (fresh) {
       gitBranchName(fresh);
       if (st.refs[fresh]) return `fatal: a branch named '${fresh}' already exists\n`;
@@ -796,7 +847,7 @@ const GIT_CMDS = {
     const old = st.head, oldId = gitHeadId(st), to = st.objs[id].files;
     gitGuard(st, to, 'checkout', 'switch branches');
     const kept = gitKept(st, to);
-    if (name === old.branch && !detach) st.before = old;
+    if (name === old.branch && !detach) { st.before = old; st.reflog.unshift({ id, why: `checkout: moving from ${name} to ${name}` }); }
     if (name === old.branch && !detach) return `${kept}Already on '${name}'\n${gitApartText(st)}`;
     gitGo(st, to);
     st.before = old;
@@ -821,7 +872,8 @@ const GIT_CMDS = {
     }
     if (o['--continue']) return st.op && st.op.kind === 'merge' ? GIT_CMDS.commit(st, ['--no-edit']) : 'fatal: There is no merge in progress (MERGE_HEAD missing).\n';
     if (Object.keys(st.unmerged).length) return `error: Merging is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.\n`;
-    if (st.op) return 'fatal: You have not concluded your merge (MERGE_HEAD exists).\nPlease, commit your changes before you merge.\n';
+    if (st.op && st.op.kind === 'cherry-pick') return 'fatal: You have not concluded your cherry-pick (CHERRY_PICK_HEAD exists).\nPlease, commit your changes before you merge.\n';
+    if (st.op && st.op.kind === 'merge') return 'fatal: You have not concluded your merge (MERGE_HEAD exists).\nPlease, commit your changes before you merge.\n';
     const name = o.names[0] || st.up[st.head.branch];
     if (!name && !st.head.branch) return 'fatal: No current branch.\n';
     if (!name) return 'fatal: No remote for the current branch.\n(Name the branch: git merge dark-mode)\n';
@@ -847,11 +899,13 @@ function gitJoin(st, theirs, label, what, o, why) {
     const to = st.objs[theirs].files, base = gitBase(st, ours, theirs);
     if (base === ours && !o['--no-ff']) {
       const from = gitHead(st), start = `Updating ${gitShort(ours)}..${gitShort(theirs)}\n`;
+      st.orig = ours;
       try { gitGuard(st, to, 'merge', 'merge'); } catch (e) { if (e.say) e.say = start + e.say; throw e; }
       gitGo(st, to); gitMove(st, theirs, `${why}: Fast-forward`); st.did.ff = true;
       return `${start}Fast-forward\n${gitStat(from, to)}${gitModes(from, to)}`;
     }
     if (o['--ff-only']) return 'hint: Diverging branches can\'t be fast-forwarded, you need to either:\nhint:\nhint: \tgit merge --no-ff\nhint:\nhint: or:\nhint:\nhint: \tgit rebase\nfatal: Not possible to fast-forward, aborting.\n';
+    st.orig = ours;
     if (!base) return 'fatal: refusing to merge unrelated histories\n';
     const staged = gitChanged(gitHead(st), st.index);
     if (staged.length) return `error: Your local changes to the following files would be overwritten by merge:\n  ${staged.join(' ')}\nMerge with strategy ort failed.\n`;
@@ -859,6 +913,7 @@ function gitJoin(st, theirs, label, what, o, why) {
     const message = o['-m'] || `Merge ${what}${st.head.branch === 'main' || st.head.branch === 'master' ? '' : ` into ${st.head.branch || 'HEAD'}`}`;
     const touched = gitChanged(from, m.work), dirty = touched.filter((f) => f in st.index && f in st.work && st.work[f] !== st.index[f]), lost = touched.filter((f) => !(f in st.index) && f in st.work);
     if (dirty.length || lost.length) return `${gitInTheWay(dirty, lost)}Aborting\nMerge with strategy ort failed.\n`;
+    if (m.bad && st.op) return `(A merge with a conflict in the middle of a ${st.op.kind}: this practice terminal cannot do that. Finish the ${st.op.kind} first, or stop it with git ${st.op.kind} --abort.)\n`;
     if (m.bad) {
       gitStopAt(st, m, { kind: 'merge', id: theirs, name: label, message }); st.did.conflict = true;
       return `${m.say}Automatic merge failed; fix conflicts and then commit the result.\n`;
@@ -873,13 +928,307 @@ function gitBranchName(name) {
   if (/^[-.]|\.\.|[ ~^:?*[\\]|\/$|\.lock$|^@$|\/\//.test(name)) gitStop(`fatal: '${name}' is not a valid branch name\nhint: See \`man git check-ref-format\`\n`);
 }
 
+/* ---------- rescue and tidy ---------- */
+/* What is changed in the folder, compared with the staging area, in the form of git reset */
+const gitUnstaged = (st) => { const f = Object.keys({ ...st.index, ...st.unmerged }).sort().filter((x) => st.unmerged[x] || st.index[x] !== st.work[x]); return f.length ? `Unstaged changes after reset:\n${f.map((x) => `${st.unmerged[x] ? 'U' : x in st.work ? 'M' : 'D'}\t${x}\n`).join('')}` : ''; };
+function gitHard(st, to) {
+  for (const f of new Set([...Object.keys(gitHead(st)), ...Object.keys(st.index), ...Object.keys(st.unmerged), ...Object.keys(to)])) { if (f in to) st.work[f] = to[f]; else delete st.work[f]; }
+  st.index = { ...to }; st.unmerged = {};
+}
+const gitDirty = (st) => ({ staged: gitChanged(gitHead(st), st.index).length > 0 || Object.keys(st.unmerged).length > 0, open: Object.keys(st.index).some((f) => st.index[f] !== st.work[f]) || Object.keys(st.unmerged).length > 0 });
+/* The change of one commit, on top of where we are */
+function gitPickOne(st, id, label) {
+  const c = st.objs[id], from = gitHead(st), m = gitMergeFiles(st, gitFiles(st, c.parents[0]), from, c.files, 'HEAD', label);
+  const touched = gitChanged(from, m.work), dirty = touched.filter((f) => f in st.index && f in st.work && st.work[f] !== st.index[f]), lost = touched.filter((f) => !(f in st.index) && f in st.work);
+  return { c, m, touched, way: dirty.length || lost.length ? gitInTheWay(dirty, lost) : '' };
+}
+/* Goes on with a rebase, until it is finished or a conflict stops it */
+function gitRebaseOn(st, say = '') {
+  const op = st.op;
+  while (op.todo.length) {
+    const id = op.todo.shift(), c = st.objs[id];
+    op.done.push(id);
+    if (c.parents[0] === gitHeadId(st)) { gitGo(st, c.files); gitMove(st, id, `rebase (pick): ${gitSubject(c)}`); continue; }
+    const { m, touched } = gitPickOne(st, id, `${gitShort(id)} (${gitSubject(c)})`);
+    if (m.bad) {
+      gitStopAt(st, m, op); op.message = c.message; op.who = c.who; st.did.conflict = true;
+      return `${say}${m.say}error: could not apply ${gitShort(id)}... ${gitSubject(c)}\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: "git add/rm <conflicted_files>", then run "git rebase --continue".\nhint: You can instead skip this commit: run "git rebase --skip".\nhint: To abort and get back to the state before "git rebase", run "git rebase --abort".\nCould not apply ${gitShort(id)}... ${gitSubject(c)}\n`;
+    }
+    say += m.say;
+    if (!touched.length) { say += `dropping ${id} ${gitSubject(c)} -- patch contents already upstream\n`; continue; }
+    gitGo(st, m.work);
+    gitCommit(st, c.message, [gitHeadId(st)], st.index, 'rebase (pick)', c.who);
+  }
+  const id = gitHeadId(st); st.op = null; st.did.rebased = true;
+  if (!op.branch) return `${say}Successfully rebased and updated detached HEAD.\n`;
+  st.refs[op.branch] = id; st.head = { branch: op.branch };
+  st.reflog.unshift({ id, why: `rebase (finish): returning to refs/heads/${op.branch}` });
+  return `${say}Successfully rebased and updated refs/heads/${op.branch}.\n`;
+}
+function gitRebase(st, upId, name) {
+  const d = gitDirty(st), head = gitHeadId(st), ours = gitHistory(st, head), known = new Set(gitHistory(st, upId).map((c) => c.id));
+  if (d.open || d.staged) return `${Object.keys(st.unmerged).sort().map((f) => `${f}: needs merge\n`).join('')}error: cannot rebase: ${d.open ? 'You have unstaged changes' : 'Your index contains uncommitted changes'}.\n${d.open && d.staged ? 'error: additionally, your index contains uncommitted changes.\n' : ''}error: Please commit or stash them.\n`;
+  const mine = ours.filter((c) => !known.has(c.id));
+  if (gitIsIn(st, upId, head) && mine.every((c) => c.parents.length === 1)) return st.head.branch ? `Current branch ${st.head.branch} is up to date.\n` : 'HEAD is up to date.\n';
+  // A commit whose change the other side already has is left out
+  const change = (c) => gitDiff(gitFiles(st, c.parents[0]), c.files, gitChanged(gitFiles(st, c.parents[0]), c.files)), have = new Set(gitHistory(st, upId).filter((c) => c.parents.length < 2 && !gitIsIn(st, c.id, head)).map(change));
+  const again = mine.filter((c) => c.parents.length < 2 && have.has(change(c)));
+  const todo = gitTopo(st, mine).reverse().filter((c) => c.parents.length < 2 && !again.includes(c)).map((c) => c.id);
+  gitGuard(st, st.objs[upId].files, 'checkout', 'switch branches');
+  st.op = { kind: 'rebase', branch: st.head.branch, orig: head, onto: upId, todo, done: [] }; st.orig = head;
+  gitGo(st, st.objs[upId].files);
+  st.head = { id: upId, from: upId }; st.reflog.unshift({ id: upId, why: `rebase (start): checkout ${name}` });
+  return gitRebaseOn(st, again.reverse().map((c) => `warning: skipped previously applied commit ${gitShort(c.id)}\n`).join('') + (again.length ? 'hint: use --reapply-cherry-picks to include skipped commits\n' : ''));
+}
+const gitStashAt = (st, name = '0') => { const n = /^(?:stash@\{)?(\d+)\}?$/.exec(name); if (!n) return gitStop(`error: ${name} is not a valid reference\n`); if (!st.stash.length) return gitStop('No stash entries found.\n'); if (!st.stash[+n[1]]) return gitStop(`error: stash@{${n[1]}} is not a valid reference\n`); return +n[1]; };
+Object.assign(GIT_CMDS, {
+  reset(st, args) {
+    const o = gitArgs(args, 'reset', { '--soft': 0, '--mixed': 0, '--hard': 0 }), names = [...o.names], rev = names.length && !(o.paths === null && !gitFind(st, names[0]) && gitPick(Object.keys({ ...st.index, ...gitHead(st) }), gitPath(names[0])).length) ? names.shift() : null;
+    const paths = [...names.map(gitPath), ...(o.paths || [])], id = gitFind(st, rev || 'HEAD'), kind = o['--soft'] ? 'soft' : o['--hard'] ? 'hard' : 'mixed';
+    if (rev && !id) gitUnknown(rev);
+    if (paths.length) {
+      if (kind !== 'mixed') return `fatal: Cannot do ${kind} reset with paths.\n`;
+      const to = gitFiles(st, id), all = Object.keys({ ...st.index, ...to, ...st.unmerged });
+      for (const p of paths) for (const f of gitPick(all, p)) { if (f in to) st.index[f] = to[f]; else delete st.index[f]; delete st.unmerged[f]; }
+      st.did.unstage = true;
+      return gitUnstaged(st);
+    }
+    if (kind === 'soft' && st.op && st.op.kind === 'merge') return 'fatal: Cannot do a soft reset in the middle of a merge.\n';
+    if (kind === 'soft' && Object.keys(st.unmerged).length) return 'fatal: Cannot do a soft reset in the middle of a merge.\n';
+    if (!id) { st.index = {}; return ''; }
+    const to = st.objs[id].files;
+    if (kind === 'hard') gitHard(st, to); else if (kind === 'mixed') { st.index = { ...to }; st.unmerged = {}; }
+    if (st.op && st.op.kind !== 'rebase') st.op = null;
+    st.orig = gitHeadId(st); gitMove(st, id, `reset: moving to ${rev || 'HEAD'}`); st.did.reset = kind;
+    return kind === 'hard' ? `HEAD is now at ${gitShort(id)} ${gitSubject(st.objs[id])}\n` : kind === 'mixed' ? gitUnstaged(st) : '';
+  },
+
+  reflog(st, args) {
+    const o = gitArgs(args, 'log', { '-n': 1 }); st.did.reflog = true;
+    return st.reflog.slice(0, o['-n'] === undefined ? undefined : +o['-n']).map((x, n) => `${gitShort(x.id)}${gitNames(st, x.id)} HEAD@{${n}}: ${x.why}\n`).join('');
+  },
+
+  stash(st, args) {
+    const [what, ...rest] = args[0] && !args[0].startsWith('-') ? args : ['push', ...args];
+    if (what === 'push') {
+      const o = gitArgs(rest, 'stash', { '-m': 1, '--message': 1, '-u': 0, '--include-untracked': 0 }), said = o['-m'] ?? o['--message'], head = gitHeadId(st), fresh = o['-u'] || o['--include-untracked'] ? gitFreshAll(st) : [];
+      if (o.names.length || o.paths) return '(In this practice Git, a stash takes all changes: git stash)\n';
+      if (!head) return 'You do not have the initial commit yet\n';
+      if (Object.keys(st.unmerged).length) return `${Object.keys(st.unmerged).sort().map((f) => `${f}: needs merge\n`).join('')}`;
+      const d = gitDirty(st);
+      if (!d.staged && !d.open && !fresh.length) return 'No local changes to save\n';
+      const work = {}, line = `${gitShort(head)} ${gitSubject(st.objs[head])}`, on = st.head.branch || '(no branch)';
+      for (const f of Object.keys({ ...gitHead(st), ...st.index })) if (f in st.work && (f in st.index)) work[f] = st.work[f];
+      st.stash.unshift({ id: gitSha('stash', JSON.stringify([work, st.clock, st.stash.length])), base: head, work, index: { ...st.index }, extra: Object.fromEntries(fresh.map((f) => [f, st.work[f]])), text: said ? `On ${on}: ${said}` : `WIP on ${on}: ${line}` });
+      fresh.forEach((f) => delete st.work[f]);
+      gitHard(st, gitHead(st)); st.did.stash = true; st.orig = head; if (st.op && st.op.kind !== 'rebase') st.op = null;
+      st.reflog.unshift({ id: head, why: 'reset: moving to HEAD' });
+      return `Saved working directory and index state ${st.stash[0].text}\n`;
+    }
+    if (what === 'list') { st.did.stashList = true; return st.stash.map((x, n) => `stash@{${n}}: ${x.text}\n`).join(''); }
+    if (what === 'clear') { st.stash = []; return ''; }
+    if (!['pop', 'apply', 'drop', 'show'].includes(what)) return '(In this practice Git: git stash, git stash -u, git stash list, show, pop, apply, drop, clear.)\n';
+    const o = gitArgs(rest, 'stash', what === 'show' ? { '-p': 0, '--stat': 0 } : {}), n = gitStashAt(st, o.names[0]), x = st.stash[n];
+    const drop = () => { st.stash.splice(n, 1); return `Dropped refs/stash@{${n}} (${x.id})\n`; };
+    if (what === 'drop') return drop();
+    const base = st.objs[x.base].files;
+    if (what === 'show') return o['-p'] ? gitDiff(base, x.work, gitChanged(base, x.work)) : gitStat(base, x.work);
+    const kept = what === 'pop' ? 'The stash entry is kept in case you need it again.\n' : '';
+    if (Object.keys(st.unmerged).length) return `${Object.keys(st.unmerged).sort().map((f) => `${f}: needs merge\n`).join('')}${kept}`;
+    const ours = { ...st.index }, m = gitMergeFiles(st, base, ours, x.work, 'Updated upstream', 'Stashed changes'), touched = gitChanged(ours, m.work);
+    const dirty = touched.filter((f) => f in st.index && f in st.work && st.work[f] !== st.index[f]), lost = touched.filter((f) => !(f in st.index) && f in st.work);
+    const inWay = Object.keys(x.extra).filter((f) => f in st.work), extra = () => { for (const f of Object.keys(x.extra)) if (!inWay.includes(f)) st.work[f] = x.extra[f]; if (inWay.length) return `${inWay.map((f) => `${f} already exists, no checkout\n`).join('')}error: could not restore untracked files from stash\n`; return ''; };
+    if (dirty.length || lost.length) { const more = extra(); return `${gitInTheWay(dirty, lost)}Aborting\n${more}${gitStatus(st)}${kept}`; }
+    let say = gitChanged(base, x.work).length ? m.say : 'Already up to date.\n';
+    for (const f of touched) { if (f in m.work) st.work[f] = m.work[f]; else delete st.work[f]; }
+    if (m.bad) { for (const f of touched) if (!m.unmerged[f]) { if (f in m.work) st.index[f] = m.work[f]; else delete st.index[f]; } st.unmerged = { ...m.unmerged }; st.did.conflict = true; } else for (const f of touched) if (!(f in ours) && f in m.work) st.index[f] = m.work[f];
+    if (inWay.length) return say + extra() + gitStatus(st) + kept;
+    extra();
+    st.did.pop = true;
+    say += gitStatus(st);
+    return m.bad ? say + kept : what === 'pop' ? say + drop() : say;
+  },
+
+  'cherry-pick'(st, args) {
+    const o = gitArgs(args, 'cherry-pick', { '--abort': 0, '--continue': 0, '--skip': 0, '--no-edit': 0 });
+    if (o['--abort'] || o['--continue'] || o['--skip']) {
+      if (!st.op || !['cherry-pick', 'revert'].includes(st.op.kind)) return `error: no cherry-pick ${o['--skip'] ? '' : 'or revert '}in progress\nfatal: cherry-pick failed\n`;
+      return o['--continue'] ? GIT_CMDS.commit(st, ['--no-edit']) : gitGiveUp(st);
+    }
+    if (o.names.length !== 1) return '(In this practice Git, git cherry-pick takes one commit at a time.)\n';
+    const id = gitFind(st, o.names[0]);
+    if (!id) return `fatal: bad revision '${o.names[0]}'\n`;
+    if (Object.keys(st.unmerged).length) return "error: Cherry-picking is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: cherry-pick failed\n";
+    if (st.objs[id].parents.length > 1) return `error: commit ${id} is a merge but no -m option was given.\nfatal: cherry-pick failed\n`;
+    if (gitChanged(gitHead(st), st.index).length) return 'error: your local changes would be overwritten by cherry-pick.\nhint: commit your changes or stash them to proceed.\nfatal: cherry-pick failed\n';
+    const { c, m, touched, way } = gitPickOne(st, id, `${gitShort(id)} (${gitSubject(st.objs[id])})`);
+    if (way) return `${way}Aborting\nfatal: cherry-pick failed\n`;
+    const op = { kind: 'cherry-pick', id, message: c.message, who: c.who };
+    if (m.bad) {
+      gitStopAt(st, m, op); st.did.conflict = true;
+      return `${m.say}error: could not apply ${gitShort(id)}... ${gitSubject(c)}\nhint: After resolving the conflicts, mark them with\nhint: "git add/rm <pathspec>", then run\nhint: "git cherry-pick --continue".\nhint: You can instead skip this commit with "git cherry-pick --skip".\nhint: To abort and get back to the state before "git cherry-pick",\nhint: run "git cherry-pick --abort".\n`;
+    }
+    if (!touched.length) { st.op = op; return `${m.say}${GIT_EMPTY}${gitStatus(st)}`; }
+    gitGo(st, m.work); st.did.picked = true;
+    return m.say + gitSaid(st, gitCommit(st, c.message, [gitHeadId(st)], st.index, 'cherry-pick', c.who), true);
+  },
+
+  rebase(st, args) {
+    const o = gitArgs(args, 'rebase', { '--abort': 0, '--continue': 0, '--skip': 0, '-i': 0, '--interactive': 0 }), on = st.op && st.op.kind === 'rebase';
+    if (o['--abort'] || o['--continue'] || o['--skip']) {
+      if (!on) return 'fatal: no rebase in progress\n';
+      const op = st.op;
+      if (o['--abort']) {
+        gitHard(st, gitHead(st)); gitGo(st, st.objs[op.orig].files);
+        st.head = op.branch ? { branch: op.branch } : { id: op.orig, from: op.orig }; st.op = null; st.did.abort = true;
+        st.reflog.unshift({ id: op.orig, why: `rebase (abort): returning to ${op.branch ? `refs/heads/${op.branch}` : op.orig}` });
+        return '';
+      }
+      if (o['--skip']) { gitHard(st, gitHead(st)); return gitRebaseOn(st); }
+      const open = Object.keys(st.unmerged).sort();
+      if (open.length) return `${open.map((f) => `${f}: needs merge\n`).join('')}You must edit all merge conflicts and then\nmark them as resolved using git add\n`;
+      if (Object.keys(st.index).some((f) => st.index[f] !== st.work[f])) return 'error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them.\n(Add them first: git add)\n';
+      if (!gitChanged(gitHead(st), st.index).length) return gitRebaseOn(st);
+      const c = gitCommit(st, op.message, [gitHeadId(st)], st.index, 'rebase (continue)', op.who);
+      return gitRebaseOn(st, gitSaid(st, c));
+    }
+    if (on) return "fatal: It seems that there is already a rebase-merge directory, and\nI wonder if you are in the middle of another rebase.\n(Finish it with git rebase --continue, or go back with git rebase --abort.)\n";
+    if (o['-i'] || o['--interactive']) return '(git rebase -i opens a list of your commits in the text editor. This practice terminal has no editor for it. Here, use git rebase, or git reset --soft.)\n';
+    const name = o.names[0] || st.up[st.head.branch];
+    if (!name) return st.head.branch ? `There is no tracking information for the current branch.\nPlease specify which branch you want to rebase against.\nSee git-rebase(1) for details.\n\n    git rebase '<branch>'\n\nIf you wish to set tracking information for this branch you can do so with:\n\n    git branch --set-upstream-to=${Object.keys(st.remotes).length === 1 ? Object.keys(st.remotes)[0] : '<remote>'}/<branch> ${st.head.branch}\n\n` : "You are not currently on a branch.\nPlease specify which branch you want to rebase against.\nSee git-rebase(1) for details.\n\n    git rebase '<branch>'\n\n";
+    const id = gitFind(st, name);
+    if (!id) return `fatal: invalid upstream '${name}'\n`;
+    if (o.names.length > 1) return '(In this practice Git: go to your branch, then git rebase and the name of the other branch.)\n';
+    return gitRebase(st, id, name);
+  },
+
+  bisect(st, args) {
+    const [what, ...revs] = args, b = st.bisect;
+    const go = () => {
+      const x = st.bisect;
+      if (!x.bad && !x.good.length) return 'status: waiting for both good and bad commits\n';
+      if (!x.bad) return `status: waiting for bad commit, ${x.good.length === 1 ? '1 good commit' : `${x.good.length} good commits`} known\n`;
+      if (!x.good.length) return 'status: waiting for good commit(s), bad commit known\n';
+      const out = new Set(gitHistory(st, x.good).map((c) => c.id)), list = gitHistory(st, x.bad).filter((c) => !out.has(c.id)).reverse(), n = list.length;
+      if (!n) return '(The bad commit is older than the good one. Start again: git bisect reset)\n';
+      const visit = (id) => { gitGuard(st, st.objs[id].files, 'checkout', 'switch branches'); const from = st.head.branch || st.head.id; gitGo(st, st.objs[id].files); st.head = { id, from: id }; st.reflog.unshift({ id, why: `checkout: moving from ${from} to ${id}` }); };
+      if (n === 1) { const c = list[0]; st.did.found = c.id; const from = gitFiles(st, c.parents[0]); return `${c.id} is the first bad commit\n${gitHeader(st, c)}\n${gitStat(from, c.files)}${gitModes(from, c.files)}`; }
+      const reach = (c) => gitHistory(st, c.id).filter((y) => !out.has(y.id)).length, mid = list.find((c) => reach(c) > 1 && Math.abs(2 * reach(c) - n) <= 1) || list[Math.floor((n - 1) / 2)], rest = Math.max(0, n - reach(mid) - 1);
+      const e = Math.floor(Math.log2(n)), steps = n < 3 ? 0 : (2 ** e < 3 * (n - 2 ** e) ? e : e - 1);
+      visit(mid.id);
+      return `Bisecting: ${rest === 1 ? '1 revision' : `${rest} revisions`} left to test after this (roughly ${steps === 1 ? '1 step' : `${steps} steps`})\n[${mid.id}] ${gitSubject(mid)}\n`;
+    };
+    const ids = revs.map((r) => gitFind(st, r) || gitStop(`error: Bad rev input: ${r}\n`));
+    if (what === 'start') {
+      if (b) return '(You are already searching. To begin again: git bisect reset)\n';
+      st.bisect = { bad: ids[0] || null, good: ids.slice(1), from: st.head.branch || st.head.id }; st.did.bisect = true;
+      return go();
+    }
+    if (!b) return what === 'reset' ? 'We are not bisecting.\n' : 'You need to start by "git bisect start"\n';
+    if (what === 'bad' || what === 'new') { b.bad = ids[0] || gitHeadId(st); return go(); }
+    if (what === 'good' || what === 'old') { b.good.push(...(ids.length ? ids : [gitHeadId(st)])); return go(); }
+    if (what === 'reset') {
+      const say = gitHeadId(st), old = st.objs[say]; st.bisect = null; const back = st.refs[b.from] ? b.from : null;
+      if (st.head.branch === back) return `Already on '${back}'\n`;
+      const said = back ? GIT_CMDS.switch(st, [back]) : GIT_CMDS.switch(st, ['--detach', b.from]);
+      return said || `Previous HEAD position was ${gitShort(say)} ${gitSubject(old)}\n`;
+    }
+    return '(In this practice Git: git bisect start, bad, good and reset.)\n';
+  },
+
+  tag(st, args) {
+    const o = gitArgs(args, 'tag', { '-a': 0, '-m': 1, '-d': 0, '--delete': 0, '-l': 0, '--list': 0, '-n': 0 }), [name, rev] = o.names;
+    if (o['-d'] || o['--delete']) return o.names.map((t) => { if (!st.tags[t]) return `error: tag '${t}' not found.\n`; const x = st.tags[t]; delete st.tags[t]; return `Deleted tag '${t}' (was ${gitShort(x.tag || x.id)})\n`; }).join('');
+    if (!name) return Object.keys(st.tags).sort().map((t) => `${o['-n'] ? `${t.padEnd(15)} ${(st.tags[t].message || gitSubject(st.objs[st.tags[t].id])).split('\n')[0]}` : t}\n`).join('');
+    if (o['-l'] || o['--list']) return Object.keys(st.tags).sort().filter((t) => new RegExp(`^${name.replace(/[.]/g, '\\.').replace(/\*/g, '.*')}$`).test(t)).map((t) => t + '\n').join('');
+    const id = gitFind(st, rev || 'HEAD');
+    if (!id) return `fatal: Failed to resolve '${rev || 'HEAD'}' as a valid ref.\n`;
+    if (st.tags[name]) return `fatal: tag '${name}' already exists\n`;
+    if (/^[-.]|\.\.|[ ~^:?*[\\]/.test(name)) return `fatal: '${name}' is not a valid tag name.\n`;
+    if (o['-a'] && o['-m'] === undefined) return '(Now the real Git opens a text editor for the message. Here, write it in the command: git tag -a v1.0 -m "What is new")\n';
+    const at = gitNow(st); st.did.tag = true;
+    st.tags[name] = { id };
+    if (o['-m'] !== undefined) { Object.assign(st.tags[name], { message: o['-m'], who: st.me, at }); st.tags[name].tag = gitSha('tag', gitTagText(name, st.tags[name])); }
+    return '';
+  },
+});
+
+/* ---------- inside .git ---------- */
+/* Everything that Git has stored: { id: { type, text } }, for a tree with list */
+function gitStore(st) {
+  const all = {}, trees = {};
+  const blob = (text) => { all[gitSha('blob', text)] = { type: 'blob', text }; };
+  Object.values(st.kept).forEach(blob);
+  for (const c of Object.values(st.objs)) { Object.values(c.files).forEach(blob); gitTree(c.files, trees); all[c.id] = { type: 'commit', text: gitCommitText(c) }; }
+  for (const [id, list] of Object.entries(trees)) all[id] = { type: 'tree', list, text: list.map(([mode, type, of, name]) => `${mode} ${type} ${of}\t${name}\n`).join(''), size: list.reduce((n, [mode, , , name]) => n + mode.replace(/^0/, '').length + gitBytes(name).length + 22, 0) };
+  for (const [name, t] of Object.entries(st.tags)) if (t.tag) all[t.tag] = { type: 'tag', text: gitTagText(name, t) };
+  return all;
+}
+/* The files in .git that the practice shows: { path: text }. An empty text stands for a compressed file */
+function gitInside(st) {
+  const out = { '.git/HEAD': st.head.branch ? `ref: refs/heads/${st.head.branch}\n` : `${st.head.id}\n`, '.git/config': `[core]\n\trepositoryformatversion = 0\n${Object.entries(st.remotes).map(([n, url]) => `[remote "${n}"]\n\turl = ${url}\n\tfetch = +refs/heads/*:refs/remotes/${n}/*\n`).join('')}${Object.entries(st.up).map(([b, t]) => `[branch "${b}"]\n\tremote = ${t.split('/')[0]}\n\tmerge = refs/heads/${t.split('/').slice(1).join('/')}\n`).join('')}` };
+  for (const [b, id] of Object.entries(st.refs)) if (id) out[`.git/refs/heads/${b}`] = `${id}\n`;
+  for (const [b, id] of Object.entries(st.track)) out[`.git/refs/remotes/${b}`] = `${id}\n`;
+  for (const [t, x] of Object.entries(st.tags)) out[`.git/refs/tags/${t}`] = `${x.tag || x.id}\n`;
+  if (Object.keys(st.index).length || gitHeadId(st)) out['.git/index'] = '';
+  for (const id of Object.keys(gitStore(st))) out[`.git/objects/${id.slice(0, 2)}/${id.slice(2)}`] = '';
+  return out;
+}
+/* The id behind a name: HEAD, a branch, a tag, HEAD^{tree}, HEAD:index.html, or the beginning of an id */
+function gitName(st, name, store = gitStore(st)) {
+  const tree = (id) => { const c = st.objs[gitTagged(st, id)]; return c ? gitTree(c.files).id : store[id] && store[id].type === 'tree' ? id : null; };
+  const at = name.indexOf(':');
+  if (at > 0) {
+    let id = tree(gitName(st, name.slice(0, at), store));
+    for (const part of name.slice(at + 1).split('/').filter(Boolean)) { const hit = id && store[id] && store[id].list && store[id].list.find((x) => x[3] === part); id = hit ? hit[2] : null; }
+    return id;
+  }
+  const m = /^(.+)\^\{(tree|commit)\}$/.exec(name);
+  if (m) { const id = gitName(st, m[1], store); return m[2] === 'tree' ? tree(id) : gitTagged(st, id); }
+  if (st.tags[name] && st.tags[name].tag) return st.tags[name].tag;
+  if (/^[0-9a-f]{4,40}$/.test(name) && !st.refs[name]) { const hit = Object.keys(store).filter((x) => x.startsWith(name)); if (hit.length) return hit.length === 1 ? hit[0] : null; }
+  return gitFind(st, name);
+}
+const gitTagged = (st, id) => { const t = Object.values(st.tags).find((x) => x.tag === id); return t ? t.id : id; };
+Object.assign(GIT_CMDS, {
+  'cat-file'(st, args) {
+    const how = args.find((a) => /^-[pts]$/.test(a)), name = args.find((a) => !a.startsWith('-'));
+    if (!how || !name) return '(Say what you want to know: git cat-file -t <id> for the type, -s for the size, -p for the content.)\n';
+    const store = gitStore(st), id = gitName(st, name, store), x = store[id];
+    if (!x) return `fatal: ${/^\w+:./.test(name) ? `path '${name.split(':')[1]}' does not exist in '${name.split(':')[0]}'` : `Not a valid object name ${name}`}\n`;
+    st.did.cat = { ...(st.did.cat || {}), [x.type]: true };
+    return how === '-t' ? `${x.type}\n` : how === '-s' ? `${x.size === undefined ? gitBytes(x.text).length : x.size}\n` : x.text;
+  },
+  'hash-object'(st, args) {
+    const names = args.filter((a) => !a.startsWith('-')), write = args.includes('-w');
+    if (!names.length) return '(Name a file: git hash-object index.html)\n';
+    st.did.hash = true;
+    return names.map((n) => { const f = gitPath(n); if (!(f in st.work)) return `fatal: could not open '${n}' for reading: No such file or directory\n`; const id = gitSha('blob', st.work[f]); if (write) st.kept[id] = st.work[f]; return `${id}\n`; }).join('');
+  },
+  'ls-tree'(st, args) {
+    const [name] = args.filter((a) => !a.startsWith('-')), deep = args.includes('-r'), store = gitStore(st);
+    if (!name) return '(Name a commit: git ls-tree HEAD)\n';
+    let id = gitName(st, name, store); const c = st.objs[gitTagged(st, id)]; if (c) id = gitTree(c.files).id;
+    if (!store[id] || !store[id].list) return `fatal: ${id ? 'not a tree object' : `Not a valid object name ${name}`}\n`;
+    st.did.cat = { ...(st.did.cat || {}), tree: true };
+    const walk = (of, dir) => store[of].list.map(([mode, type, x, n]) => (deep && type === 'tree' ? walk(x, dir + n + '/') : `${mode} ${type} ${x}\t${dir}${n}\n`)).join('');
+    return walk(id, '');
+  },
+  'rev-parse'(st, args) {
+    const names = args.filter((a) => !a.startsWith('-')), short = args.includes('--short');
+    if (!names.length) return '(Give it a name: git rev-parse HEAD)\n';
+    return names.map((n) => { const id = gitName(st, n); return id ? `${short ? gitShort(id) : id}\n` : `fatal: ambiguous argument '${n}': unknown revision or path not in the working tree.\n`; }).join('');
+  },
+});
+
 /* ---------- other copies: GitHub ---------- */
 const gitNoRemote = (name) => gitStop(`fatal: '${name}' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n`);
 function gitServer(st, remote) {
   const url = st.remotes[remote];
   if (!url) gitNoRemote(remote);
   if (!st.net[url]) gitStop(`remote: Repository not found.\nfatal: repository '${url.replace(/\/?$/, '/')}' not found\n`);
-  return { url, ...st.net[url] };
+  const s = st.net[url]; s.tags = s.tags || {};
+  return { url, ...s };
 }
 const gitRow = (flag, what, from, to, note = '') => ` ${flag} ${what.padEnd(17)} ${from} -> ${to}${note}\n`;
 /* Copies the commits that one side has and the other has not */
@@ -899,6 +1248,7 @@ function gitFetch(st, remote, prune, only) {
     else if (gitIsIn(st, old, id)) lines.push([' ', `${gitShort(old)}..${gitShort(id)}`, b, t]);
     else lines.push(['+', `${gitShort(old)}...${gitShort(id)}`, b, t, '  (forced update)']);
   }
+  for (const t of Object.keys(far.tags).sort()) if (!st.tags[t] && !only) { gitCopy(far.objs, far.tags[t].id, st.objs); st.tags[t] = far.tags[t]; lines.push(['*', '[new tag]', t, t]); }
   // Git lists the branches it knows already first
   lines.sort((a, b) => (a[0] === '*') - (b[0] === '*'));
   st.did.fetch = true;
@@ -915,6 +1265,7 @@ function gitClone(st, args) {
   if (!far) return `${say}remote: Repository not found.\nfatal: repository '${url.replace(/\/?$/, '/')}' not found\n`;
   const f = { ...GIT_OWN(), dir, repo: true, remotes: { origin: url } }, id = far.refs.main;
   for (const b of Object.keys(far.refs)) { gitCopy(far.objs, far.refs[b], f.objs); f.track[`origin/${b}`] = far.refs[b]; }
+  for (const t of Object.keys(far.tags || {})) { gitCopy(far.objs, far.tags[t].id, f.objs); f.tags[t] = far.tags[t]; }
   f.up.main = 'origin/main'; st.did.clone = true; st.folders[dir] = f;
   if (!id) return `${say}warning: You appear to have cloned an empty repository.\ndone.\n`;
   f.refs.main = id; f.farHead = 'origin/main'; f.work = { ...far.objs[id].files }; f.index = { ...f.work };
@@ -968,11 +1319,13 @@ Object.assign(GIT_CMDS, {
   },
 
   push(st, args) {
-    const o = gitArgs(args, 'push', { '-u': 0, '--set-upstream': 0, '-f': 0, '--force': 0, '--force-with-lease': 0, '--delete': 0, '-d': 0 });
+    const o = gitArgs(args, 'push', { '-u': 0, '--set-upstream': 0, '-f': 0, '--force': 0, '--force-with-lease': 0, '--delete': 0, '-d': 0, '--tags': 0 });
     const here = st.head.branch, remote = o.names[0] || gitDefaultRemote(st), force = o['-f'] || o['--force'];
     if (!o.names.length && !Object.keys(st.remotes).length) return 'fatal: No configured push destination.\nEither specify the URL from the command-line or configure a remote repository using\n\n    git remote add <name> <url>\n\nand then push using the remote name\n\n    git push <name>\n\n';
     if (!st.remotes[remote]) gitNoRemote(remote);
     let specs = o.names.slice(1);
+    if (o['--tags']) specs.push(...Object.keys(st.tags).sort());
+    if (!specs.length && o['--tags']) return 'Everything up-to-date\n';
     if (!specs.length) {
       if (o['--delete'] || o['-d']) return "fatal: --delete doesn't make sense without any refs\n";
       if (!here) return 'fatal: You are not currently on a branch.\nTo push the history leading to the current (detached HEAD)\nstate now, use\n\n    git push origin HEAD:<name-of-remote-branch>\n\n'.replace('origin', remote);
@@ -988,6 +1341,12 @@ Object.assign(GIT_CMDS, {
         if (!far.refs[b]) return `error: unable to delete '${b}': remote ref does not exist\n${failed}`;
         if (b === 'main') { bad = failed; rows.push(['!', '[remote rejected]', 'main', '', ' (refusing to delete the current branch: refs/heads/main)']); continue; }
         delete far.refs[b]; delete st.track[`${remote}/${b}`]; rows.push(['-', '[deleted]', b]); st.did.gone = true; continue;
+      }
+      if (st.tags[x]) {
+        const t = far.tags[x];
+        if (t && (t.tag || t.id) !== (st.tags[x].tag || st.tags[x].id) && !force) { rows.push(['!', '[rejected]', x, x, ' (already exists)']); bad = failed; hint = 'hint: Updates were rejected because the tag already exists in the remote.\n'; continue; }
+        if (!t || force) { gitCopy(st.objs, st.tags[x].id, far.objs); far.tags[x] = st.tags[x]; st.did.push = true; if (!t) rows.push(['*', '[new tag]', x, x]); }
+        continue;
       }
       let [from, b] = x.split(':');
       const id = gitFind(st, from), shown = from;
@@ -1017,17 +1376,22 @@ Object.assign(GIT_CMDS, {
 });
 
 /* ---------- the terminal around it ---------- */
-const GIT_REAL = ['reset', 'stash', 'tag', 'rebase', 'cherry-pick', 'bisect', 'blame', 'reflog', 'mv', 'clean', 'worktree', 'help', 'gc', 'cat-file', 'grep', 'describe'];
+const GIT_REAL = ['blame', 'mv', 'clean', 'worktree', 'help', 'gc', 'cat-file', 'hash-object', 'grep', 'describe', 'submodule', 'am', 'apply'];
 const gitKnows = () => ['init', 'clone', ...Object.keys(GIT_CMDS)].filter((c) => c !== 'config' && c !== 'checkout').join(', ');
 const GIT_SHELL = {
   ls: (st, args) => {
-    const all = args.some((a) => /^-\w*a/.test(a)), dir = args.find((a) => !a.startsWith('-')), names = new Set(st.repo && all && !dir ? ['.git'] : []);
+    const all = args.some((a) => /^-\w*a/.test(a)), dir = args.find((a) => !a.startsWith('-'));
+    if (st.repo && dir && /^(\.\/)?\.git(\/|$)/.test(dir)) {
+      const at = gitPath(dir).replace(/\/?$/, '/'), list = [...new Set(Object.keys(gitInside(st)).filter((f) => f.startsWith(at)).map((f) => f.slice(at.length).split('/')[0]))].sort();
+      return list.length ? list.join('  ') + '\n' : `ls: cannot access '${dir}': No such file or directory\n`;
+    }
+    const names = new Set(st.repo && all && !dir ? ['.git'] : []);
     for (const f of Object.keys(st.work)) { const rest = !dir || dir === '.' ? f : f.startsWith(dir.replace(/\/?$/, '/')) ? f.slice(dir.replace(/\/?$/, '/').length) : null; if (rest) names.add(rest.split('/')[0]); }
     if (!dir) Object.keys(st.folders).filter((d) => d.replace(/\/[^/]*$/, '') === st.dir).forEach((d) => names.add(d.split('/').pop()));
     const list = [...names].filter((n) => all || !n.startsWith('.')).sort();
     return list.length ? list.join('  ') + '\n' : dir ? `ls: cannot access '${dir}': No such file or directory\n` : '';
   },
-  cat: (st, args) => (args.length ? args.map((f) => (gitPath(f) in st.work ? st.work[gitPath(f)] : `cat: ${f}: No such file or directory\n`)).join('') : '(Name a file: cat style.css)\n'),
+  cat: (st, args) => (args.length ? args.map((f) => (gitPath(f) in st.work ? st.work[gitPath(f)] : st.repo && /^\.git\//.test(gitPath(f)) && gitInside(st)[gitPath(f)] !== undefined ? gitInside(st)[gitPath(f)] || (/index$/.test(f) ? '(This file is not a text. git ls-files shows what is in it.)\n' : '') || '(This file is compressed, so cat shows only signs that nobody can read. Use git cat-file -p.)\n' : `cat: ${f}: No such file or directory\n`)).join('') : '(Name a file: cat style.css)\n'),
   touch: (st, args) => { args.forEach((f) => { st.work[gitPath(f)] = st.work[gitPath(f)] ?? ''; }); return args.length ? '' : 'touch: missing file operand\n'; },
   rm: (st, args) => {
     const names = args.filter((a) => !a.startsWith('-')).map(gitPath), deep = args.some((a) => /^-\w*r/.test(a));
@@ -1056,12 +1420,17 @@ const GIT_SHELL = {
     gitLeaveFolder(st); Object.assign(st, st.folders[dir]); delete st.folders[dir];
     return '';
   },
+  find: (st, args) => {
+    if (!st.repo || !/^(\.\/)?\.git/.test(args[0] || '')) return '(In this practice terminal, find looks only into .git: find .git/objects -type f)\n';
+    const at = gitPath(args[0]).replace(/\/$/, '');
+    return Object.keys(gitInside(st)).filter((f) => f === at || f.startsWith(at + '/')).sort().map((f) => f + '\n').join('');
+  },
   clear: () => '\f',
   pwd: (st) => st.dir + '\n',
 };
 GIT_SHELL.dir = GIT_SHELL.ls;
 /* What belongs to one folder. The rest of the state (the people, GitHub, the clock) is shared */
-const GIT_OWN = () => ({ repo: false, work: {}, index: {}, objs: {}, refs: {}, head: { branch: 'main' }, before: null, op: null, unmerged: {}, reflog: [], remotes: {}, track: {}, up: {}, farHead: null });
+const GIT_OWN = () => ({ repo: false, work: {}, index: {}, objs: {}, refs: {}, head: { branch: 'main' }, before: null, op: null, unmerged: {}, reflog: [], remotes: {}, track: {}, up: {}, tags: {}, stash: [], orig: null, bisect: null, kept: {}, farHead: null });
 function gitLeaveFolder(st) { st.folders[st.dir] = Object.fromEntries(['dir', ...Object.keys(GIT_OWN())].map((k) => [k, st[k]])); }
 
 function gitRun(st, line) {
@@ -1087,19 +1456,26 @@ function gitRun(st, line) {
   if (cmd === 'clone') { try { return gitClone(st, args); } catch (e) { if (e instanceof GitStop) return e.say; throw e; } }
   if (!Object.hasOwn(GIT_CMDS, cmd)) return `${GIT_REAL.includes(cmd) ? `(git ${cmd} is a real command, but it is not part of this practice.)\n` : `git: '${cmd}' is not a git command. See 'git --help'.\n`}(This practice Git knows: ${gitKnows()}.)\n`;
   if (!st.repo) return cmd === 'diff' ? 'warning: Not a git repository. Use --no-index to compare two paths outside a working tree\n(Start with git init.)\n' : 'fatal: not a git repository (or any of the parent directories): .git\n';
-  try { return GIT_CMDS[cmd](st, args); } catch (e) { if (e instanceof GitStop) return e.say; throw e; }
+  try { return GIT_CMDS[cmd](st, args); } catch (e) { if (e instanceof GitStop) return e.say; throw e; } finally { for (const text of Object.values(st.index)) st.kept[gitSha('blob', text)] = text; }
 }
 
 /* Plays a list on a state: 'a command', ['style.css', 'a new text'], ['style.css', null] to delete the file,
+   (st) => … for anything else,
    { hub: url } for a new, empty repository on GitHub,
+   { accept: url, branch, n, title, by } for “Merge pull request” on GitHub (keep: true leaves the branch there),
    { as: { name, email }, run: [list] } for the work of somebody else in this folder,
    or { as, at: url, run: [list] } for somebody who clones the repository, works on another computer and pushes */
 function gitPlay(st, list) {
   let out = '';
   for (const x of list || []) {
-    if (typeof x === 'string') out += `$ ${x}\n${gitRun(st, x)}`;
+    if (typeof x === 'function') x(st);
+    else if (typeof x === 'string') out += `$ ${x}\n${gitRun(st, x)}`;
     else if (Array.isArray(x)) { if (x[1] === null) delete st.work[x[0]]; else st.work[x[0]] = x[1]; } else if (x.hub) st.net[x.hub] = { refs: {}, objs: {} };
-    else if (x.at) {
+    else if (x.accept) {
+      const s = st.net[x.accept], by = x.by || GIT_ELENI, base = gitBase({ ...s, objs: s.objs }, s.refs.main, s.refs[x.branch]), m = gitMergeFiles({}, s.objs[base].files, s.objs[s.refs.main].files, s.objs[s.refs[x.branch]].files, 'main', x.branch);
+      const c = { message: `Merge pull request #${x.n} from ${x.accept.split('/')[3]}/${x.branch}\n\n${x.title}`, files: m.work, parents: [s.refs.main, s.refs[x.branch]], who: by, at: gitNow(st) };
+      c.id = gitSha('commit', gitCommitText(c)); s.objs[c.id] = c; s.refs.main = c.id; if (!x.keep) delete s.refs[x.branch];
+    } else if (x.at) {
       const far = { ...gitNew({}), dir: '/home/far', net: st.net, clock: st.clock, past: st.past, me: x.as, conf: { pull: 'false' } };
       gitRun(far, `git clone ${x.at} work`); gitRun(far, 'cd work');
       gitPlay(far, x.run); st.clock = far.clock;

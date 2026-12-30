@@ -21,3 +21,4 @@
 .gl-hist path.gone { stroke: var(--muted); stroke-dasharray: 3 4; } .gl-hist circle.gone { fill: var(--panel); stroke: var(--muted); }
 @media (min-width: 760px) { .gl-places { grid-template-columns: 1fr 1fr 1.7fr; } }
 .gl-chip.far { border-style: dashed; } .gl-places .gl-hub { grid-column: 1 / -1; border-color: var(--accent); } .gl-places .gl-url { margin: 0 0 0.2rem; font: 0.85rem var(--mono); overflow-wrap: anywhere; } .gl-hub .gl-hist { max-height: 14rem; }
+.gl-chip.tag { border-color: var(--warn); } .gl-places .gl-stash { grid-column: 1 / -1; border-style: dotted; } .gl-places .gl-pr { margin: 0 0 0.4rem; padding: 0.4rem 0.6rem; border-radius: 8px; background: var(--accent-soft); font-size: 0.92rem; }
