@@ -74,7 +74,7 @@ const same = (text) => text
   .replace(/^index [0-9a-f]+\.\.[0-9a-f]+.*\n/gm, '')
   .replace(/\b[0-9a-f]{40}\b/g, 'ID').replace(/\b[0-9a-f]{7}\b/g, 'ID').replace(/^Date: .*$/gm, 'Date').replace(/^ Date: .*\n/gm, '')
   .replace(/in .*\/\.git\/$/m, 'in DIR').replace(/(used by worktree|checked out) at '.*'/, 'at DIR')
-  .replace('could not resolve HEAD', "could not resolve 'HEAD'") // older versions of git have no quotes here
+  .replace(/could not resolve '?([^'\n]+)'?$/gm, "could not resolve '$1'") // older versions of git have no quotes here
   .replace(/^hint: .*\n?/gm, '').replace(/^hint:\n/gm, '').replace(/^If you are sure you want to delete it.*\n?/gm, '').replace(/^\(.*\)\n/gm, '')
   .replace(/^error: [Tt]he branch '(\w+)' is not fully merged\.?/gm, "error: the branch '$1' is not fully merged").replace(/^error: Cannot delete/gm, 'error: cannot delete').replace(/^(fatal: )[aA] branch named/gm, '$1a branch named')
   .replace(/If you want to keep (it|them) by[^]*?<new-branch-name>.*\n/, '').replace(/^[^]*(?=You asked to amend)/, '')
