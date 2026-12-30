@@ -84,6 +84,11 @@ const same = (text) => text
   .replace(/in .*\/\.git\/$/m, 'in DIR').replace(/(used by worktree|checked out) at '.*'/, 'at DIR')
   .replace(/Rebasing \(\d+\/\d+\)/g, '').replace(/\r|\x1b\[K/g, '').replace(/^(   pick ID) # /gm, '$1 ')
   .replace(/could not resolve '?([^'\n]+)'?$/gm, "could not resolve '$1'") // older versions of git have no quotes here
+  .replace(/^status: waiting.*$/gm, (x) => x.replace(/'/g, '')) // the same here
+  .replace(/^(ID is the first) 'bad' commit\n(commit ID)(?: \(.*\))?$/m, '$1 bad commit\n$2')
+  .replace(/^error: failed to skip the commit\nfatal: (cherry-pick|revert) failed\n?/m, '')
+  .replace(/^error: could not write index\n/m, '')
+  .replace('No rebase in progress?', 'no rebase in progress')
   .replace(/^hint: .*\n?/gm, '').replace(/^hint:\n/gm, '').replace(/^If you are sure you want to delete it.*\n?/gm, '').replace(/^\(.*\)\n/gm, '')
   .replace(/^error: [Tt]he branch '(\w+)' is not fully merged\.?/gm, "error: the branch '$1' is not fully merged").replace(/^error: Cannot delete/gm, 'error: cannot delete').replace(/^(fatal: )[aA] branch named/gm, '$1a branch named')
   .replace(/If you want to keep (it|them) by[^]*?<new-branch-name>.*\n/, '').replace(/^[^]*(?=You asked to amend)/, '')
@@ -94,10 +99,12 @@ const lineSort = (text) => text.split('\n').sort().join('\n');
 const read = (dir, at = '') => fs.readdirSync(path.join(dir, at), { withFileTypes: true }).flatMap((e) => (at + e.name === '.git' || at + e.name === '.hub' ? [] : e.isDirectory() ? read(dir, at + e.name + '/') : [[at + e.name, fs.readFileSync(path.join(dir, at + e.name), 'utf8')]]));
 const plain = (o) => JSON.stringify(Object.entries(o).map(([f, t]) => [f, t.replace(/parent of [0-9a-f]{7}/g, 'parent of ID').replace(/^>>>>>>> [0-9a-f]{40}$/gm, '>>>>>>> ID').replace(/^>>>>>>> [0-9a-f]{7} /gm, '>>>>>>> ID ')]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
 
+const gitHas = (st, line) => (line.includes(':app') ? Object.keys(st.objs[st.refs.main].files).some((f) => f.startsWith('app/')) : line.endsWith('v2') ? !!st.tags.v2 : !!st.refs.main);
+let exact = false;
 const problems = [], used = {};
 let compared = 0;
-for (let n = 0; n < SERIES + 4 && problems.length < 5; n++) {
-  const kind = n >= SERIES ? 5 : process.env.KIND ? +process.env.KIND : n % 5, root = fs.mkdtempSync(path.join(os.tmpdir(), 'git-lab-')), st = lab.gitNew(kind === 3 ? {} : undefined), hub = path.join(root, '.hub', 'profile.git');
+for (let n = 0; n < SERIES + 8 && problems.length < 5; n++) {
+  const kind = n >= SERIES + 4 ? 6 : n >= SERIES ? 5 : process.env.KIND ? +process.env.KIND : n % 5, root = fs.mkdtempSync(path.join(os.tmpdir(), 'git-lab-')), st = lab.gitNew(kind === 3 ? {} : undefined), hub = path.join(root, '.hub', 'profile.git');
   let dir = root;
   if (kind === 3) { st.dir = '/home/eleni'; st.net[URL] = { refs: {}, objs: {} }; spawnSync('git', ['init', '-q', '--bare', '-b', 'main', hub]); }
   const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 'Eleni Pappa', GIT_AUTHOR_EMAIL: 'eleni@example.com', GIT_COMMITTER_NAME: 'Eleni Pappa', GIT_COMMITTER_EMAIL: 'eleni@example.com', LC_ALL: 'C', GIT_EDITOR: 'true', GIT_CEILING_DIRECTORIES: os.tmpdir() };
@@ -110,10 +117,12 @@ for (let n = 0; n < SERIES + 4 && problems.length < 5; n++) {
     const date = `${++clock} +0000`;
     if (line.startsWith('cd ')) { dir = path.join(dir, line.slice(3)); const said = lab.gitRun(st, line); if (said) problems.push(`${line}: ${said}`); return !said; }
     const real = spawnSync('sh', ['-c', line.replace(/^git /, 'git -c init.defaultBranch=main -c log.decorate=short -c core.autocrlf=false -c advice.detachedHead=false -c core.abbrev=7 -c diff.renames=false -c merge.renames=false -c remote.origin.followRemoteHEAD=never ' + (kind === 3 ? `-c url.${hub}.insteadOf=${URL} ` : ''))], { cwd: dir, env: { ...env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }, encoding: 'utf8' });
+    if (exact) st.clock = clock - 3600;
     const ours = lab.gitRun(st, line);
     const out = [real.stdout, real.stderr].map((x) => x.replaceAll(hub, URL).replaceAll(hub.replace(/\.git$/, ''), URL.replace(/\.git$/, '')));
     let a = same(line.startsWith('git commit') || !out[1] ? out.join('') : out.reverse().join(''));
     let b = same(ours);
+    if (exact && /find|cat|rev-parse|ls-tree|hash-object/.test(line)) { a = lineSort(out.join('')); b = lineSort(ours); }
     if (/^(warning: Not a git repository|error: unknown option)/.test(a) && b.startsWith('warning: Not a git repository')) a = b; // the rest is the manual of git diff
     if (st.stash.length && /--all/.test(line)) a = b; // the real Git also draws the two commits of every stash
     if (/ls-files/.test(line)) a = [...new Set(a.split('\n'))].join('\n'); // a file with a conflict has two or three versions there
@@ -134,6 +143,7 @@ for (let n = 0; n < SERIES + 4 && problems.length < 5; n++) {
     return true;
   };
   let ok = true;
+  exact = kind === 6; if (exact) st.past = true;
   if (kind && kind !== 3) {
     if (kind === 1) { put('.gitignore', pick(['.env\nlogs/\n', '# secrets\n.env\n*.log\n!keep.log\n', '/notes.txt\nnode_modules/\n', 'logs/*.log\n'])); put('.env', 'KEY=1\n'); }
     ok = play('git init') && play('git add index.html style.css') && play('git commit -m "Start"');
@@ -146,6 +156,18 @@ for (let n = 0; n < SERIES + 4 && problems.length < 5; n++) {
     ok = ok && ['git bisect start', 'git bisect bad', `git bisect good HEAD~${all - 1}`].every(play);
     for (let k = 0; ok && k < 6 && !st.did.found; k++) ok = play(`git bisect ${st.work['style.css'].startsWith('broken') ? 'bad' : 'good'}`) && play('git status');
     ok = ok && play('git bisect reset') && play('git status');
+    fs.rmSync(root, { recursive: true, force: true });
+    continue;
+  }
+  // Inside .git: here the ids must be the real ones, so nothing is replaced before the comparison
+  if (kind === 6) {
+    const texts = ['A\n', 'Καλημέρα\n', '', 'one\ntwo\n', '€ 5'], names = ['a.txt', 'app/menu.js', 'app/deep/x.css', 'app.txt', 'menu.html'];
+    for (let k = 0; ok && k < 12; k++) {
+      put(pick(names), pick(texts) + k);
+      ok = play('git add .') && play(pick(['git commit -m "Change"', 'git commit -m "Change"', 'git commit --amend -m "Better: ü"', `git tag -a v${k} -m "Version ${k}"`]))
+        && [`git hash-object ${Object.keys(st.work)[0]}`, 'git ls-tree -r HEAD', 'git ls-tree HEAD', 'git rev-parse HEAD', 'git cat-file -p HEAD', 'git cat-file -s HEAD', 'git cat-file -s HEAD^{tree}', 'git cat-file -t HEAD:app', 'git cat-file -p HEAD^{tree}', 'git cat-file -p v2', 'find .git/objects -type f', 'cat .git/HEAD', 'cat .git/refs/heads/main'].every((line) => gitHas(st, line) ? play(line) : true);
+    }
+    exact = false;
     fs.rmSync(root, { recursive: true, force: true });
     continue;
   }

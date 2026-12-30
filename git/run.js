@@ -27,7 +27,7 @@ const GIT_START = {
   'style.css': 'body { font-family: sans-serif; }\nh1 { color: navy; }\n',
 };
 const GIT_ELENI = { name: 'Eleni Pappa', email: 'eleni@example.com' };
-const gitNew = (files = GIT_START) => ({ repo: false, dir: '/home/eleni/profile', me: GIT_ELENI, work: { ...files }, index: {}, objs: {}, refs: {}, head: { branch: 'main' }, before: null, op: null, unmerged: {}, reflog: [], remotes: {}, track: {}, up: {}, tags: {}, stash: [], orig: null, bisect: null, conf: {}, net: {}, folders: {}, clock: 0, did: {} });
+const gitNew = (files = GIT_START) => ({ repo: false, dir: '/home/eleni/profile', me: GIT_ELENI, work: { ...files }, index: {}, objs: {}, refs: {}, head: { branch: 'main' }, before: null, op: null, unmerged: {}, reflog: [], remotes: {}, track: {}, up: {}, tags: {}, stash: [], orig: null, bisect: null, kept: {}, conf: {}, net: {}, folders: {}, clock: 0, did: {} });
 
 /* ---------- small helpers ---------- */
 const gitHeadId = (st) => (st.head.branch ? st.refs[st.head.branch] : st.head.id) || null;
@@ -52,16 +52,46 @@ function gitBase(st, a, b) {
   const c = gitHistory(st, b).find((x) => have.has(x.id));
   return c ? c.id : null;
 }
-/* 40 hex digits that depend on the text: they only look like a real commit id */
-function gitId(text) {
-  let id = '';
-  for (let k = 0; id.length < 40; k++) {
-    let h = 2166136261 ^ (k * 40503);
-    for (const c of text + k) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
-    id += ((h ^ (h >>> 15)) >>> 0).toString(16).padStart(8, '0');
+/* The ids are the real ones: SHA-1 of the type, the length, and the content, as in the .git folder of the real Git */
+const gitShaKnown = new Map();
+function gitSha(type, body) {
+  const key = typeof body === 'string' ? `${type}\0${body}` : null;
+  if (key && gitShaKnown.has(key)) return gitShaKnown.get(key);
+  const data = typeof body === 'string' ? gitBytes(body) : body, all = [...gitBytes(`${type} ${data.length}\0`), ...data], bits = all.length * 8;
+  all.push(0x80); while (all.length % 64 !== 56) all.push(0);
+  for (let k = 7; k >= 0; k--) all.push(Math.floor(bits / 2 ** (8 * k)) & 255);
+  const turn = (x, n) => (x << n) | (x >>> (32 - n)), h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0], w = [];
+  for (let at = 0; at < all.length; at += 64) {
+    for (let t = 0; t < 80; t++) w[t] = t < 16 ? (all[at + 4 * t] << 24) | (all[at + 4 * t + 1] << 16) | (all[at + 4 * t + 2] << 8) | all[at + 4 * t + 3] : turn(w[t - 3] ^ w[t - 8] ^ w[t - 14] ^ w[t - 16], 1);
+    let [a, b, c, d, e] = h;
+    for (let t = 0; t < 80; t++) {
+      const f = t < 20 ? ((b & c) | (~b & d)) + 0x5a827999 : t < 40 ? (b ^ c ^ d) + 0x6ed9eba1 : t < 60 ? ((b & c) | (b & d) | (c & d)) + 0x8f1bbcdc : (b ^ c ^ d) + 0xca62c1d6;
+      [a, b, c, d, e] = [(turn(a, 5) + f + e + w[t]) | 0, a, turn(b, 30), c, d];
+    }
+    [a, b, c, d, e].forEach((x, k) => { h[k] = (h[k] + x) | 0; });
   }
-  return id.slice(0, 40);
+  const id = h.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  if (key) { if (gitShaKnown.size > 5000) gitShaKnown.clear(); gitShaKnown.set(key, id); }
+  return id;
 }
+/* Text as UTF-8, without TextEncoder, so that it also runs where that is missing */
+function gitBytes(text) { return unescape(encodeURIComponent(text)).split('').map((c) => c.charCodeAt(0)); }
+/* The tree of some files, with the trees of its folders: { id, list: [[mode, type, id, name]] }. all collects them by id */
+function gitTree(files, all = {}) {
+  const list = [], folders = {};
+  for (const [f, text] of Object.entries(files)) {
+    const cut = f.indexOf('/');
+    if (cut < 0) list.push(['100644', 'blob', gitSha('blob', text), f]); else (folders[f.slice(0, cut)] = folders[f.slice(0, cut)] || {})[f.slice(cut + 1)] = text;
+  }
+  for (const [name, inside] of Object.entries(folders)) list.push(['040000', 'tree', gitTree(inside, all).id, name]);
+  const sort = (x) => x[3] + (x[1] === 'tree' ? '/' : '');
+  list.sort((a, b) => (sort(a) < sort(b) ? -1 : 1));
+  const id = gitSha('tree', list.flatMap(([mode, , of, name]) => [...gitBytes(`${mode.replace(/^0/, '')} ${name}\0`), ...of.match(/../g).map((x) => parseInt(x, 16))]));
+  all[id] = list; return { id, list };
+}
+const gitWho = (who, at) => `${who.name} <${who.email}> ${who.when || at} +0000`;
+const gitCommitText = (c) => `tree ${gitTree(c.files).id}\n${c.parents.map((p) => `parent ${p}\n`).join('')}author ${gitWho(c.who, c.at)}\ncommitter ${gitWho({ ...(c.by || c.who), when: 0 }, c.at)}\n\n${c.message}\n`;
+const gitTagText = (name, t) => `object ${t.id}\ntype commit\ntag ${name}\ntagger ${gitWho(t.who, t.at)}\n\n${t.message}\n`;
 class GitStop extends Error { constructor(say) { super(say); this.say = say; } }
 const gitStop = (say) => { throw new GitStop(say); };
 const gitUnknown = (rev) => gitStop(`fatal: ambiguous argument '${rev}': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n`);
@@ -286,8 +316,8 @@ function gitMove(st, id, why) {
   st.reflog.unshift({ id, why });
 }
 function gitCommit(st, message, parents, files, why, who = st.me) {
-  const c = { message, files: { ...files }, parents, who, at: gitNow(st) };
-  c.id = gitId(JSON.stringify([message, files, parents, Object.keys(st.objs).length]));
+  const at = gitNow(st), c = { message, files: { ...files }, parents, who: { when: at, ...who }, by: st.me, at };
+  c.id = gitSha('commit', gitCommitText(c));
   st.objs[c.id] = c;
   gitMove(st, c.id, `${why}: ${gitSubject(c)}`);
   return c;
@@ -295,7 +325,7 @@ function gitCommit(st, message, parents, files, why, who = st.me) {
 const gitWhere = (st) => (st.head.branch ? st.head.branch : 'detached HEAD');
 function gitSaid(st, c, date) {
   const from = c.parents.length ? st.objs[c.parents[0]].files : {};
-  const line = `[${gitWhere(st)} ${c.parents.length || date ? '' : '(root-commit) '}${gitShort(c.id)}] ${gitSubject(c)}\n${date ? ` Date: ${gitDate(c.at)}\n` : ''}`;
+  const line = `[${gitWhere(st)} ${c.parents.length || date ? '' : '(root-commit) '}${gitShort(c.id)}] ${gitSubject(c)}\n${date ? ` Date: ${gitDate(c.who.when || c.at)}\n` : ''}`;
   return c.parents.length > 1 ? line : `${line}${gitChanged(from, c.files).length ? gitSum(from, c.files) : ''}${gitModes(from, c.files)}`;
 }
 function gitDate(at) {
@@ -468,7 +498,7 @@ function gitGraph(list, inside) {
   }
   return out;
 }
-const gitHeader = (st, c, names = '') => `commit ${c.id}${names}\n${c.parents.length > 1 ? `Merge: ${c.parents.map(gitShort).join(' ')}\n` : ''}Author: ${c.who.name} <${c.who.email}>\nDate:   ${gitDate(c.at)}\n\n${c.message.split('\n').map((l) => `    ${l}\n`).join('')}`;
+const gitHeader = (st, c, names = '') => `commit ${c.id}${names}\n${c.parents.length > 1 ? `Merge: ${c.parents.map(gitShort).join(' ')}\n` : ''}Author: ${c.who.name} <${c.who.email}>\nDate:   ${gitDate(c.who.when || c.at)}\n\n${c.message.split('\n').map((l) => `    ${l}\n`).join('')}`;
 
 /* ---------- the commands ---------- */
 /* Options are checked against the ones that the practice Git knows, so nothing is ignored in silence */
@@ -989,7 +1019,7 @@ Object.assign(GIT_CMDS, {
       if (!d.staged && !d.open && !fresh.length) return 'No local changes to save\n';
       const work = {}, line = `${gitShort(head)} ${gitSubject(st.objs[head])}`, on = st.head.branch || '(no branch)';
       for (const f of Object.keys({ ...gitHead(st), ...st.index })) if (f in st.work && (f in st.index)) work[f] = st.work[f];
-      st.stash.unshift({ id: gitId(JSON.stringify([work, st.clock, st.stash.length])), base: head, work, index: { ...st.index }, extra: Object.fromEntries(fresh.map((f) => [f, st.work[f]])), text: said ? `On ${on}: ${said}` : `WIP on ${on}: ${line}` });
+      st.stash.unshift({ id: gitSha('stash', JSON.stringify([work, st.clock, st.stash.length])), base: head, work, index: { ...st.index }, extra: Object.fromEntries(fresh.map((f) => [f, st.work[f]])), text: said ? `On ${on}: ${said}` : `WIP on ${on}: ${line}` });
       fresh.forEach((f) => delete st.work[f]);
       gitHard(st, gitHead(st)); st.did.stash = true; st.orig = head; if (st.op && st.op.kind !== 'rebase') st.op = null;
       st.reflog.unshift({ id: head, why: 'reset: moving to HEAD' });
@@ -1046,7 +1076,7 @@ Object.assign(GIT_CMDS, {
   rebase(st, args) {
     const o = gitArgs(args, 'rebase', { '--abort': 0, '--continue': 0, '--skip': 0, '-i': 0, '--interactive': 0 }), on = st.op && st.op.kind === 'rebase';
     if (o['--abort'] || o['--continue'] || o['--skip']) {
-      if (!on) return 'fatal: No rebase in progress?\n';
+      if (!on) return 'fatal: no rebase in progress\n';
       const op = st.op;
       if (o['--abort']) {
         gitHard(st, gitHead(st)); gitGo(st, st.objs[op.orig].files);
@@ -1117,8 +1147,77 @@ Object.assign(GIT_CMDS, {
     if (/^[-.]|\.\.|[ ~^:?*[\\]/.test(name)) return `fatal: '${name}' is not a valid tag name.\n`;
     if (o['-a'] && o['-m'] === undefined) return '(Now the real Git opens a text editor for the message. Here, write it in the command: git tag -a v1.0 -m "What is new")\n';
     const at = gitNow(st); st.did.tag = true;
-    st.tags[name] = o['-m'] !== undefined ? { id, message: o['-m'], who: st.me, at, tag: gitId(name + o['-m'] + at) } : { id };
+    st.tags[name] = { id };
+    if (o['-m'] !== undefined) { Object.assign(st.tags[name], { message: o['-m'], who: st.me, at }); st.tags[name].tag = gitSha('tag', gitTagText(name, st.tags[name])); }
     return '';
+  },
+});
+
+/* ---------- inside .git ---------- */
+/* Everything that Git has stored: { id: { type, text } }, for a tree with list */
+function gitStore(st) {
+  const all = {}, trees = {};
+  const blob = (text) => { all[gitSha('blob', text)] = { type: 'blob', text }; };
+  Object.values(st.kept).forEach(blob);
+  for (const c of Object.values(st.objs)) { Object.values(c.files).forEach(blob); gitTree(c.files, trees); all[c.id] = { type: 'commit', text: gitCommitText(c) }; }
+  for (const [id, list] of Object.entries(trees)) all[id] = { type: 'tree', list, text: list.map(([mode, type, of, name]) => `${mode} ${type} ${of}\t${name}\n`).join(''), size: list.reduce((n, [mode, , , name]) => n + mode.replace(/^0/, '').length + gitBytes(name).length + 22, 0) };
+  for (const [name, t] of Object.entries(st.tags)) if (t.tag) all[t.tag] = { type: 'tag', text: gitTagText(name, t) };
+  return all;
+}
+/* The files in .git that the practice shows: { path: text }. An empty text stands for a compressed file */
+function gitInside(st) {
+  const out = { '.git/HEAD': st.head.branch ? `ref: refs/heads/${st.head.branch}\n` : `${st.head.id}\n`, '.git/config': `[core]\n\trepositoryformatversion = 0\n${Object.entries(st.remotes).map(([n, url]) => `[remote "${n}"]\n\turl = ${url}\n\tfetch = +refs/heads/*:refs/remotes/${n}/*\n`).join('')}${Object.entries(st.up).map(([b, t]) => `[branch "${b}"]\n\tremote = ${t.split('/')[0]}\n\tmerge = refs/heads/${t.split('/').slice(1).join('/')}\n`).join('')}` };
+  for (const [b, id] of Object.entries(st.refs)) if (id) out[`.git/refs/heads/${b}`] = `${id}\n`;
+  for (const [b, id] of Object.entries(st.track)) out[`.git/refs/remotes/${b}`] = `${id}\n`;
+  for (const [t, x] of Object.entries(st.tags)) out[`.git/refs/tags/${t}`] = `${x.tag || x.id}\n`;
+  if (Object.keys(st.index).length || gitHeadId(st)) out['.git/index'] = '';
+  for (const id of Object.keys(gitStore(st))) out[`.git/objects/${id.slice(0, 2)}/${id.slice(2)}`] = '';
+  return out;
+}
+/* The id behind a name: HEAD, a branch, a tag, HEAD^{tree}, HEAD:index.html, or the beginning of an id */
+function gitName(st, name, store = gitStore(st)) {
+  const tree = (id) => { const c = st.objs[gitTagged(st, id)]; return c ? gitTree(c.files).id : store[id] && store[id].type === 'tree' ? id : null; };
+  const at = name.indexOf(':');
+  if (at > 0) {
+    let id = tree(gitName(st, name.slice(0, at), store));
+    for (const part of name.slice(at + 1).split('/').filter(Boolean)) { const hit = id && store[id] && store[id].list && store[id].list.find((x) => x[3] === part); id = hit ? hit[2] : null; }
+    return id;
+  }
+  const m = /^(.+)\^\{(tree|commit)\}$/.exec(name);
+  if (m) { const id = gitName(st, m[1], store); return m[2] === 'tree' ? tree(id) : gitTagged(st, id); }
+  if (st.tags[name] && st.tags[name].tag) return st.tags[name].tag;
+  if (/^[0-9a-f]{4,40}$/.test(name) && !st.refs[name]) { const hit = Object.keys(store).filter((x) => x.startsWith(name)); if (hit.length) return hit.length === 1 ? hit[0] : null; }
+  return gitFind(st, name);
+}
+const gitTagged = (st, id) => { const t = Object.values(st.tags).find((x) => x.tag === id); return t ? t.id : id; };
+Object.assign(GIT_CMDS, {
+  'cat-file'(st, args) {
+    const how = args.find((a) => /^-[pts]$/.test(a)), name = args.find((a) => !a.startsWith('-'));
+    if (!how || !name) return '(Say what you want to know: git cat-file -t <id> for the type, -s for the size, -p for the content.)\n';
+    const store = gitStore(st), id = gitName(st, name, store), x = store[id];
+    if (!x) return `fatal: ${/^\w+:./.test(name) ? `path '${name.split(':')[1]}' does not exist in '${name.split(':')[0]}'` : `Not a valid object name ${name}`}\n`;
+    st.did.cat = { ...(st.did.cat || {}), [x.type]: true };
+    return how === '-t' ? `${x.type}\n` : how === '-s' ? `${x.size === undefined ? gitBytes(x.text).length : x.size}\n` : x.text;
+  },
+  'hash-object'(st, args) {
+    const names = args.filter((a) => !a.startsWith('-')), write = args.includes('-w');
+    if (!names.length) return '(Name a file: git hash-object index.html)\n';
+    st.did.hash = true;
+    return names.map((n) => { const f = gitPath(n); if (!(f in st.work)) return `fatal: could not open '${n}' for reading: No such file or directory\n`; const id = gitSha('blob', st.work[f]); if (write) st.kept[id] = st.work[f]; return `${id}\n`; }).join('');
+  },
+  'ls-tree'(st, args) {
+    const [name] = args.filter((a) => !a.startsWith('-')), deep = args.includes('-r'), store = gitStore(st);
+    if (!name) return '(Name a commit: git ls-tree HEAD)\n';
+    let id = gitName(st, name, store); const c = st.objs[gitTagged(st, id)]; if (c) id = gitTree(c.files).id;
+    if (!store[id] || !store[id].list) return `fatal: ${id ? 'not a tree object' : `Not a valid object name ${name}`}\n`;
+    st.did.cat = { ...(st.did.cat || {}), tree: true };
+    const walk = (of, dir) => store[of].list.map(([mode, type, x, n]) => (deep && type === 'tree' ? walk(x, dir + n + '/') : `${mode} ${type} ${x}\t${dir}${n}\n`)).join('');
+    return walk(id, '');
+  },
+  'rev-parse'(st, args) {
+    const names = args.filter((a) => !a.startsWith('-')), short = args.includes('--short');
+    if (!names.length) return '(Give it a name: git rev-parse HEAD)\n';
+    return names.map((n) => { const id = gitName(st, n); return id ? `${short ? gitShort(id) : id}\n` : `fatal: ambiguous argument '${n}': unknown revision or path not in the working tree.\n`; }).join('');
   },
 });
 
@@ -1281,13 +1380,18 @@ const GIT_REAL = ['blame', 'mv', 'clean', 'worktree', 'help', 'gc', 'cat-file', 
 const gitKnows = () => ['init', 'clone', ...Object.keys(GIT_CMDS)].filter((c) => c !== 'config' && c !== 'checkout').join(', ');
 const GIT_SHELL = {
   ls: (st, args) => {
-    const all = args.some((a) => /^-\w*a/.test(a)), dir = args.find((a) => !a.startsWith('-')), names = new Set(st.repo && all && !dir ? ['.git'] : []);
+    const all = args.some((a) => /^-\w*a/.test(a)), dir = args.find((a) => !a.startsWith('-'));
+    if (st.repo && dir && /^(\.\/)?\.git(\/|$)/.test(dir)) {
+      const at = gitPath(dir).replace(/\/?$/, '/'), list = [...new Set(Object.keys(gitInside(st)).filter((f) => f.startsWith(at)).map((f) => f.slice(at.length).split('/')[0]))].sort();
+      return list.length ? list.join('  ') + '\n' : `ls: cannot access '${dir}': No such file or directory\n`;
+    }
+    const names = new Set(st.repo && all && !dir ? ['.git'] : []);
     for (const f of Object.keys(st.work)) { const rest = !dir || dir === '.' ? f : f.startsWith(dir.replace(/\/?$/, '/')) ? f.slice(dir.replace(/\/?$/, '/').length) : null; if (rest) names.add(rest.split('/')[0]); }
     if (!dir) Object.keys(st.folders).filter((d) => d.replace(/\/[^/]*$/, '') === st.dir).forEach((d) => names.add(d.split('/').pop()));
     const list = [...names].filter((n) => all || !n.startsWith('.')).sort();
     return list.length ? list.join('  ') + '\n' : dir ? `ls: cannot access '${dir}': No such file or directory\n` : '';
   },
-  cat: (st, args) => (args.length ? args.map((f) => (gitPath(f) in st.work ? st.work[gitPath(f)] : `cat: ${f}: No such file or directory\n`)).join('') : '(Name a file: cat style.css)\n'),
+  cat: (st, args) => (args.length ? args.map((f) => (gitPath(f) in st.work ? st.work[gitPath(f)] : st.repo && /^\.git\//.test(gitPath(f)) && gitInside(st)[gitPath(f)] !== undefined ? gitInside(st)[gitPath(f)] || (/index$/.test(f) ? '(This file is not a text. git ls-files shows what is in it.)\n' : '') || '(This file is compressed, so cat shows only signs that nobody can read. Use git cat-file -p.)\n' : `cat: ${f}: No such file or directory\n`)).join('') : '(Name a file: cat style.css)\n'),
   touch: (st, args) => { args.forEach((f) => { st.work[gitPath(f)] = st.work[gitPath(f)] ?? ''; }); return args.length ? '' : 'touch: missing file operand\n'; },
   rm: (st, args) => {
     const names = args.filter((a) => !a.startsWith('-')).map(gitPath), deep = args.some((a) => /^-\w*r/.test(a));
@@ -1316,12 +1420,17 @@ const GIT_SHELL = {
     gitLeaveFolder(st); Object.assign(st, st.folders[dir]); delete st.folders[dir];
     return '';
   },
+  find: (st, args) => {
+    if (!st.repo || !/^(\.\/)?\.git/.test(args[0] || '')) return '(In this practice terminal, find looks only into .git: find .git/objects -type f)\n';
+    const at = gitPath(args[0]).replace(/\/$/, '');
+    return Object.keys(gitInside(st)).filter((f) => f === at || f.startsWith(at + '/')).sort().map((f) => f + '\n').join('');
+  },
   clear: () => '\f',
   pwd: (st) => st.dir + '\n',
 };
 GIT_SHELL.dir = GIT_SHELL.ls;
 /* What belongs to one folder. The rest of the state (the people, GitHub, the clock) is shared */
-const GIT_OWN = () => ({ repo: false, work: {}, index: {}, objs: {}, refs: {}, head: { branch: 'main' }, before: null, op: null, unmerged: {}, reflog: [], remotes: {}, track: {}, up: {}, tags: {}, stash: [], orig: null, bisect: null, farHead: null });
+const GIT_OWN = () => ({ repo: false, work: {}, index: {}, objs: {}, refs: {}, head: { branch: 'main' }, before: null, op: null, unmerged: {}, reflog: [], remotes: {}, track: {}, up: {}, tags: {}, stash: [], orig: null, bisect: null, kept: {}, farHead: null });
 function gitLeaveFolder(st) { st.folders[st.dir] = Object.fromEntries(['dir', ...Object.keys(GIT_OWN())].map((k) => [k, st[k]])); }
 
 function gitRun(st, line) {
@@ -1347,7 +1456,7 @@ function gitRun(st, line) {
   if (cmd === 'clone') { try { return gitClone(st, args); } catch (e) { if (e instanceof GitStop) return e.say; throw e; } }
   if (!Object.hasOwn(GIT_CMDS, cmd)) return `${GIT_REAL.includes(cmd) ? `(git ${cmd} is a real command, but it is not part of this practice.)\n` : `git: '${cmd}' is not a git command. See 'git --help'.\n`}(This practice Git knows: ${gitKnows()}.)\n`;
   if (!st.repo) return cmd === 'diff' ? 'warning: Not a git repository. Use --no-index to compare two paths outside a working tree\n(Start with git init.)\n' : 'fatal: not a git repository (or any of the parent directories): .git\n';
-  try { return GIT_CMDS[cmd](st, args); } catch (e) { if (e instanceof GitStop) return e.say; throw e; }
+  try { return GIT_CMDS[cmd](st, args); } catch (e) { if (e instanceof GitStop) return e.say; throw e; } finally { for (const text of Object.values(st.index)) st.kept[gitSha('blob', text)] = text; }
 }
 
 /* Plays a list on a state: 'a command', ['style.css', 'a new text'], ['style.css', null] to delete the file,
@@ -1365,7 +1474,7 @@ function gitPlay(st, list) {
     else if (x.accept) {
       const s = st.net[x.accept], by = x.by || GIT_ELENI, base = gitBase({ ...s, objs: s.objs }, s.refs.main, s.refs[x.branch]), m = gitMergeFiles({}, s.objs[base].files, s.objs[s.refs.main].files, s.objs[s.refs[x.branch]].files, 'main', x.branch);
       const c = { message: `Merge pull request #${x.n} from ${x.accept.split('/')[3]}/${x.branch}\n\n${x.title}`, files: m.work, parents: [s.refs.main, s.refs[x.branch]], who: by, at: gitNow(st) };
-      c.id = gitId(JSON.stringify([c.message, c.files, c.parents])); s.objs[c.id] = c; s.refs.main = c.id; if (!x.keep) delete s.refs[x.branch];
+      c.id = gitSha('commit', gitCommitText(c)); s.objs[c.id] = c; s.refs.main = c.id; if (!x.keep) delete s.refs[x.branch];
     } else if (x.at) {
       const far = { ...gitNew({}), dir: '/home/far', net: st.net, clock: st.clock, past: st.past, me: x.as, conf: { pull: 'false' } };
       gitRun(far, `git clone ${x.at} work`); gitRun(far, 'cd work');
