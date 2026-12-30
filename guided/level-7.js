@@ -528,7 +528,7 @@ Object.assign(window.GUIDED, {
         items: [
           ['“How often do you need this list?”', 'r', 'A question to the client.'],
           ['TICKET is an entity and not a relationship', 'c', 'There are no tables yet.'],
-          ['The N:M relationship gets two foreign keys', 'l', 'The recipe of chapter 122.'],
+          ['The N:M relationship gets two foreign keys', 'l', 'The recipe of chapter 131.'],
           ['Search by member, sorted by date', 'p', 'About speed.'],
           ['The website may read only the view', 's', 'Who may do what.'],
           ['“Can a ticket be returned?”', 'r', 'Again a question to the client.'],

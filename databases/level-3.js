@@ -4,7 +4,7 @@
   const LIB = '<script src="vendor/sql-wasm.js"></' + 'script>';
   const LOOK = 'body { font-family: system-ui, sans-serif; }\nlabel { display: block; font-weight: 600; }\ninput, select, button { font: inherit; min-height: 44px; padding: 0 0.6rem; }\nul { padding: 0; list-style: none; display: grid; gap: 0.4rem; }\nli { background: #eef3f8; border-radius: 8px; padding: 0.5rem 0.75rem; }';
 
-  /* The first lines of every page in chapter 78 */
+  /* The first lines of every page in chapter 86 */
   const OPEN = `async function openDatabase() {
   const SQL = await initSqlJs({ locateFile: (file) => 'vendor/' + file });
   const response = await fetch('data/kaiki.sql');
@@ -22,7 +22,7 @@ function all(sql, params = []) {
   return rows;
 }
 `;
-  /* The first lines of every page in chapter 79 */
+  /* The first lines of every page in chapter 87 */
   const KEEP = `// localStorage keeps only text, so the bytes are written as letters (Base64) and back
 function toText(bytes) {
   let text = '';
@@ -56,7 +56,7 @@ function toBytes(text) {
         { type: 'h', text: 'From rows to a page' },
         { type: 'p', html: 'In the result of <code>exec</code>, each row is an array: <code>row[1]</code>. Objects are easier to read: <code>row.name</code>. This small function makes them, and it is the only one you need for reading:' },
         { type: 'code', lang: 'js', code: ROWS.trim() },
-        { type: 'p', html: '<code>step()</code> goes to the next row and says whether there was one. <code>getAsObject()</code> gives that row, with the names of the columns as keys. <code>free()</code> gives the memory back. After that, it is an array of objects like any other, and you draw it as in <a href="#js15">chapter 72</a>.' },
+        { type: 'p', html: '<code>step()</code> goes to the next row and says whether there was one. <code>getAsObject()</code> gives that row, with the names of the columns as keys. <code>free()</code> gives the memory back. After that, it is an array of objects like any other, and you draw it as in <a href="#js15">chapter 79</a>.' },
         { type: 'buildalong', title: 'Ferries to one island', jsMode: true, height: 400,
           html: '<label for="island">Where to?</label>\n<select id="island"></select>\n<ul id="ferries"></ul>\n<p id="status" role="status">Loading…</p>\n' + LIB, css: LOOK,
           steps: [
@@ -88,7 +88,7 @@ function toBytes(text) {
         ] },
         { type: 'p', html: 'If visitors may choose how to sort, let them choose from a list that <b>you</b> wrote, and never put their text into the query:' },
         { type: 'code', lang: 'js', code: "const ORDER = { price: 'r.price', time: 'r.depart', duration: 'r.hours' };\nconst orderBy = Object.hasOwn(ORDER, chosen) ? ORDER[chosen] : ORDER.price;\n\nall(`SELECT r.depart, r.price FROM routes AS r ORDER BY ${orderBy}`);" },
-        { type: 'trap', title: 'Two different doors', html: 'Parameters protect the <b>database</b>. They do not protect the <b>page</b>: if a name in the table is <code>&lt;img src=x onerror=…&gt;</code> and you put it on the page with <code>innerHTML</code>, it runs. So use <code>textContent</code> for everything that comes from a database, as in all examples here. <a href="#sh03">Chapter 97</a> comes back to both.' },
+        { type: 'trap', title: 'Two different doors', html: 'Parameters protect the <b>database</b>. They do not protect the <b>page</b>: if a name in the table is <code>&lt;img src=x onerror=…&gt;</code> and you put it on the page with <code>innerHTML</code>, it runs. So use <code>textContent</code> for everything that comes from a database, as in all examples here. <a href="#sh03">Chapter 105</a> comes back to both.' },
 
         { type: 'h', text: 'When is this a good idea?' },
         { type: 'table', head: ['Database in the page', 'Database on a server'], rows: [
@@ -156,7 +156,7 @@ function toBytes(text) {
           'Names of columns cannot be parameters. Take them from a list that you wrote.',
           'A database in the page is a private copy. Shared or secret data belongs on a server.',
         ] },
-        { type: 'tip', title: 'Next: it should still be there tomorrow', html: 'Reload the page, and your database is gone: it lived in memory. <a href="#sql07">Chapter 79</a> saves it in the browser, with the <code>localStorage</code> that you know from <a href="#js12">chapter 50</a>.' },
+        { type: 'tip', title: 'Next: it should still be there tomorrow', html: 'Reload the page, and your database is gone: it lived in memory. <a href="#sql07">Chapter 87</a> saves it in the browser, with the <code>localStorage</code> that you know from <a href="#js12">chapter 56</a>.' },
       ],
     },
 
@@ -171,7 +171,7 @@ function toBytes(text) {
         { type: 'trap', title: 'export() starts the connection anew', html: 'After <code>export()</code>, settings such as <code>PRAGMA foreign_keys = ON</code> are back to normal, and an open transaction is lost. Set the PRAGMA again each time, best inside the function that saves.' },
 
         { type: 'h', text: 'Into localStorage' },
-        { type: 'p', html: 'You know <code>localStorage</code> from <a href="#js12">chapter 50</a>. It keeps only text, and bytes are not text. <b>Base64</b> writes any bytes with 64 harmless characters, so three bytes become four characters. The browser has <code>btoa</code> and <code>atob</code> for it:' },
+        { type: 'p', html: 'You know <code>localStorage</code> from <a href="#js12">chapter 56</a>. It keeps only text, and bytes are not text. <b>Base64</b> writes any bytes with 64 harmless characters, so three bytes become four characters. The browser has <code>btoa</code> and <code>atob</code> for it:' },
         { type: 'code', lang: 'js', code: KEEP.trim() },
         { type: 'playground', title: 'a packing list that stays', tab: 'js', height: 330, html: LIST_HTML, css: LOOK,
           js: "let SQL, db;\nconst list = document.querySelector('#list');\nconst status = document.querySelector('#status');\n\n" + KEEP + "\nfunction save() {\n  try {\n    const text = toText(db.export());\n    localStorage.setItem('packing', text);\n    status.textContent = `Saved: ${text.length} characters`;\n  } catch (error) {\n    status.textContent = 'This browser could not save your list.';\n  }\n}\n\nfunction draw() {\n  list.replaceChildren();\n  const [result] = db.exec('SELECT name FROM things ORDER BY id');\n  for (const [name] of result ? result.values : []) {\n    const li = document.createElement('li');\n    li.textContent = name;\n    list.append(li);\n  }\n}\n\nasync function start() {\n  SQL = await initSqlJs({ locateFile: (file) => 'vendor/' + file });\n  const saved = localStorage.getItem('packing');\n  if (saved) {\n    db = new SQL.Database(toBytes(saved));\n  } else {\n    db = new SQL.Database();\n    db.run('CREATE TABLE things (id INTEGER PRIMARY KEY, name TEXT NOT NULL) STRICT');\n  }\n  draw();\n}\nstart();\n\ndocument.querySelector('#add').addEventListener('submit', (event) => {\n  event.preventDefault();\n  db.run('INSERT INTO things (name) VALUES (?)', [event.target.thing.value]);\n  save();\n  draw();\n  event.target.reset();\n});\n" },
@@ -192,14 +192,14 @@ function toBytes(text) {
         { type: 'p', html: 'IndexedDB is itself a database in every browser, but not a relational one: it keeps objects under keys, and knows no SQL. Here it is only a large drawer for our one file. Its commands are old and answer with events, so you wrap them in a promise once:' },
         { type: 'code', lang: 'js', code: "function drawer(mode, work) {\n  return new Promise((resolve, reject) => {\n    const opening = indexedDB.open('my-app', 1);\n    opening.onupgradeneeded = () => opening.result.createObjectStore('files');\n    opening.onerror = () => reject(opening.error);\n    opening.onsuccess = () => {\n      const box = opening.result;\n      const change = box.transaction('files', mode);\n      const request = work(change.objectStore('files'));\n      change.oncomplete = () => { box.close(); resolve(request.result); };\n      change.onabort = () => { box.close(); reject(change.error); };\n    };\n  });\n}\n\nconst saveBytes = (bytes) => drawer('readwrite', (files) => files.put(bytes, 'packing'));\nconst loadBytes = () => drawer('readonly', (files) => files.get('packing'));" },
         { type: 'p', html: 'Then <code>await saveBytes(db.export())</code> takes the place of <code>localStorage.setItem</code>, and no Base64 is needed. <code>loadBytes()</code> gives <code>undefined</code> on a first visit.' },
-        { type: 'trap', title: 'Two tabs, one drawer', html: 'If the app is open in two tabs, each has its own copy of the database in memory. Whoever saves last wins, and the changes of the other tab are lost. That is the story of the two clerks from <a href="#sql01">chapter 18</a> again. The event <code>storage</code> on <code>window</code> tells the other tabs that something new is in <code>localStorage</code>, so that they can load it again. Larger apps keep a real database file in the browser instead (the <b>Origin Private File System</b>, for which SQLite has its own official build).' },
+        { type: 'trap', title: 'Two tabs, one drawer', html: 'If the app is open in two tabs, each has its own copy of the database in memory. Whoever saves last wins, and the changes of the other tab are lost. That is the story of the two clerks from <a href="#sql01">chapter 17</a> again. The event <code>storage</code> on <code>window</code> tells the other tabs that something new is in <code>localStorage</code>, so that they can load it again. Larger apps keep a real database file in the browser instead (the <b>Origin Private File System</b>, for which SQLite has its own official build).' },
 
         { type: 'h', text: 'Your app changes, the old data stays' },
         { type: 'p', html: 'Next month you want a tick for everything that is packed, so the table needs a column <code>done</code>. Your own computer is quickly repaired. But hundreds of visitors have a database of the old kind in their browsers. Your new code will open it, and <code>SELECT done</code> will fail.' },
         { type: 'p', html: 'You need a <b>migration</b>: a step that turns an old database into a new one. SQLite has a place for the version, a number that belongs to the file: <code>PRAGMA user_version</code>. In a new database it is 0.' },
         { type: 'code', lang: 'js', code: "const STEPS = [\n  // from version 0 to 1\n  'CREATE TABLE things (id INTEGER PRIMARY KEY, name TEXT NOT NULL) STRICT',\n  // from version 1 to 2\n  'ALTER TABLE things ADD COLUMN done INTEGER NOT NULL DEFAULT 0',\n];\n\nfunction migrate(db) {\n  let [[version]] = db.exec('PRAGMA user_version')[0].values;\n  for (; version < STEPS.length; version++) {\n    db.run(`BEGIN; ${STEPS[version]}; PRAGMA user_version = ${version + 1}; COMMIT;`);\n  }\n}" },
         { type: 'p', html: 'A new visitor goes through all steps, an old one only through those that are missing. So there is one way to the newest version, from wherever you start. Two rules make it work for years: <b>never change a step that is already online</b>, only add new ones at the end; and test with an old database, not only with an empty one.' },
-        { type: 'p', html: '<code>BEGIN</code> and <code>COMMIT</code> make one unit of the change and the new number: both happen, or neither. That is a <b>transaction</b>, and <a href="#sql09">chapter 94</a> is about it.' },
+        { type: 'p', html: '<code>BEGIN</code> and <code>COMMIT</code> make one unit of the change and the new number: both happen, or neither. That is a <b>transaction</b>, and <a href="#sql09">chapter 102</a> is about it.' },
 
         { type: 'h', text: 'A copy for the visitor' },
         { type: 'p', html: 'What is in a browser can disappear: people clear their data, or get a new phone. Give them a button to download the file. It is a normal SQLite database that other programs can open:' },
@@ -262,7 +262,7 @@ function toBytes(text) {
           'Keep a version in <code>PRAGMA user_version</code>, and bring old databases up to date step by step. Never change a step that is online.',
           'What is in a browser can be lost, so offer a download.',
         ] },
-        { type: 'tip', title: 'Next: one database for everybody', html: 'This database belongs to one visitor. If all visitors should see the same data, it must move to a server. After you have built one with Node.js, <a href="#sql08">chapter 93</a> puts SQLite behind it.' },
+        { type: 'tip', title: 'Next: one database for everybody', html: 'This database belongs to one visitor. If all visitors should see the same data, it must move to a server. After you have built one with Node.js, <a href="#sql08">chapter 101</a> puts SQLite behind it.' },
       ],
     },
   });

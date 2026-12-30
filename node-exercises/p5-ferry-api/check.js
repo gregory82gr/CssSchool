@@ -1,6 +1,6 @@
 import { validate } from './validate.js';
 
-// The rules for a booking: the same messages as on the page (chapters 77 and 91)
+// The rules for a booking: the same messages as on the page (chapters 85 and 99)
 export const rules = {
   name: [
     { test: (v) => v.trim() !== '', message: 'Enter your name.' },

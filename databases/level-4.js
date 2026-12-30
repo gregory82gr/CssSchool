@@ -4,7 +4,7 @@ Object.assign(window.DB_CHAPTERS, {
   sql08: {
     sub: 'Keep the bookings in SQLite behind your REST API, with all SQL in one file and a fresh database for every test',
     blocks: [
-      { type: 'lead', html: 'Your API of chapter 90 keeps its bookings in a list, and Project 5 will write the list into a JSON file. That works for one small server. But to change one booking, it writes the whole file again. To find one, it looks at all of them. And nothing checks that a booking belongs to a ferry that exists. You already know the tool that solves all three. In this chapter you move it to where it matters most: behind the server.' },
+      { type: 'lead', html: 'Your API of chapter 98 keeps its bookings in a list, and Project 5 will write the list into a JSON file. That works for one small server. But to change one booking, it writes the whole file again. To find one, it looks at all of them. And nothing checks that a booking belongs to a ferry that exists. You already know the tool that solves all three. In this chapter you move it to where it matters most: behind the server.' },
 
       { type: 'h', text: 'Two kinds of database' },
       { type: 'table', head: ['', 'SQLite', 'PostgreSQL, MySQL, SQL Server'], rows: [
@@ -25,7 +25,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['<code>.get(…)</code>', 'The first row, or <code>undefined</code>'],
         ['<code>.run(…)</code>', '<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>: how many rows changed, and the new id'],
       ] },
-      { type: 'p', html: 'With names instead of question marks, you give an object: <code>.all({ to: \'Naxos\' })</code> for <code>:to</code>. The file <code>:memory:</code> is no file. It is an empty database in memory, which disappears when you close it. And unlike in <a href="#sql05">chapter 53</a>, you need no PRAGMA: <code>node:sqlite</code> switches the foreign keys on by itself.' },
+      { type: 'p', html: 'With names instead of question marks, you give an object: <code>.all({ to: \'Naxos\' })</code> for <code>:to</code>. The file <code>:memory:</code> is no file. It is an empty database in memory, which disappears when you close it. And unlike in <a href="#sql05">chapter 60</a>, you need no PRAGMA: <code>node:sqlite</code> switches the foreign keys on by itself.' },
       { type: 'tip', title: 'A warning and a new name', html: 'Node.js 22 and 24 print <i>SQLite is an experimental feature</i>. The commands of this course work in all of them. Since version 26.11 the class is called <code>Database</code>, and <code>DatabaseSync</code> is the old name for the same thing. We use the old name, because it works everywhere.' },
 
       { type: 'h', text: 'One file knows SQL' },
@@ -48,10 +48,10 @@ Object.assign(window.DB_CHAPTERS, {
         ['275, 1299', '<code>CHECK</code>, <code>NOT NULL</code>', '400, but your own check should have found it'],
         ['5', 'The database is locked', '503: the next chapter'],
       ] },
-      { type: 'trap', title: 'Do not send err.message to the visitor', html: '<code>UNIQUE constraint failed: customers.email</code> tells a stranger the names of your tables. Write it to your log, and send your own sentence, as in <a href="#nd05">chapter 90</a>. There is one more thing to think about: “this address already has an account” tells everybody who asks who your customers are. A bookshop may accept that. A doctor may not.' },
+      { type: 'trap', title: 'Do not send err.message to the visitor', html: '<code>UNIQUE constraint failed: customers.email</code> tells a stranger the names of your tables. Write it to your log, and send your own sentence, as in <a href="#nd05">chapter 98</a>. There is one more thing to think about: “this address already has an account” tells everybody who asks who your customers are. A bookshop may accept that. A doctor may not.' },
 
       { type: 'h', text: 'A new database for every test' },
-      { type: 'p', html: 'In <a href="#nd07">chapter 92</a>, tests that share data were a problem. With <code>:memory:</code> it disappears. A new database takes about a millisecond, so every test gets its own:' },
+      { type: 'p', html: 'In <a href="#nd07">chapter 100</a>, tests that share data were a problem. With <code>:memory:</code> it disappears. A new database takes about a millisecond, so every test gets its own:' },
       { type: 'code', lang: 'js', code: "let store;\nbeforeEach(() => { store = openStore(':memory:'); });\nafterEach(() => { store.close(); });\n\ntest('the cheapest ferry comes first', () => {\n  assert.equal(store.findRoutes()[0].price, 13);\n});" },
       { type: 'p', html: 'It is a real SQLite with your real tables and rules, not an imitation. So these tests also find a mistake in your SQL.' },
 
@@ -59,10 +59,10 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'ul', items: [
         '<b>The file is data, not code.</b> Write <code>*.db</code>, <code>*.db-wal</code> and <code>*.db-shm</code> into <code>.gitignore</code>, and take the path from the environment: <code>process.env.DB_FILE</code>.',
         '<b>Will the disk stay?</b> Many hosts give your program a new, empty disk each time you publish. Then all bookings are gone. Rent a disk that stays (a <i>persistent disk</i> or <i>volume</i>), or use a database server.',
-        '<b>Changes need steps.</b> The migrations of <a href="#sql07">chapter 79</a>, with <code>PRAGMA user_version</code>, work here in the same way. Run them when the server starts.',
+        '<b>Changes need steps.</b> The migrations of <a href="#sql07">chapter 87</a>, with <code>PRAGMA user_version</code>, work here in the same way. Run them when the server starts.',
         '<b>Make copies.</b> Do not copy the file while the server writes: the copy can be broken. <code>VACUUM INTO \'copy.db\'</code> makes a clean one while everything goes on. Then try whether you can open it. A backup that nobody has ever opened is only a hope.',
       ] },
-      { type: 'trap', title: 'Every query makes the server wait', html: 'The word <i>Sync</i> was honest: while SQLite works, your Node.js server does nothing else. For a query of a tenth of a millisecond this is no problem, and it is often faster than a question over the network. A report that takes three seconds stops all visitors for three seconds. Find slow queries (<a href="#sql10">chapter 108</a>), and move long work into another process.' },
+      { type: 'trap', title: 'Every query makes the server wait', html: 'The word <i>Sync</i> was honest: while SQLite works, your Node.js server does nothing else. For a query of a tenth of a millisecond this is no problem, and it is often faster than a question over the network. A report that takes three seconds stops all visitors for three seconds. Find slow queries (<a href="#sql10">chapter 116</a>), and move long work into another process.' },
       { type: 'deeper', title: 'The same with PostgreSQL', blocks: [
         { type: 'p', html: 'You install a package, for example <code>pg</code>, and the database runs somewhere else. So each question takes time on the network, and you <code>await</code> it. The parameters are called <code>$1</code>, <code>$2</code>:' },
         { type: 'code', lang: 'js', code: "import pg from 'pg';\nconst pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });\n\nconst { rows } = await pool.query('SELECT * FROM bookings WHERE id = $1', [id]);" },
@@ -77,12 +77,12 @@ Object.assign(window.DB_CHAPTERS, {
         ordered: true, names: true,
         hint: 'You need a <code>LEFT JOIN</code> with <code>bookings</code>, and the day belongs into its <code>ON</code>. In <code>WHERE</code>, it would throw out the ferries without bookings. <code>SUM</code> of nothing is <code>NULL</code>: <code>COALESCE(…, 0)</code>.',
         explain: 'Two traps in one query, and both give a wrong result without any error. That is why such a query belongs into the store, with a test, and not into five places of the server.' },
-      { type: 'local', id: 'sql08-e2', kind: 'practice', title: 'The SQL behind the API', folder: '93-store',
+      { type: 'local', id: 'sql08-e2', kind: 'practice', title: 'The SQL behind the API', folder: '101-store',
         task: '<p>Write the functions of <b>store.js</b>: <code>findRoutes</code>, <code>seatsLeft</code>, <code>addBooking</code> and <code>getBooking</code>. The tables of Kaiki are ready in <code>kaiki.sql</code>. The details are in the <code>README.md</code>.</p>',
         example: "$ node --test\n✔ findRoutes gives all routes, the cheapest first\n✔ findRoutes filters by island and by price, and by both\n✔ a value is never part of the query\n…",
         hint: 'Try a query in the box of the exercise above first, and then put it into the function. For <code>addBooking</code>, <code>run</code> gives you <code>lastInsertRowid</code>, and <code>this.getBooking(…)</code> reads the new row.',
         solution: { file: 'store.js', code: "import { DatabaseSync } from 'node:sqlite';\nimport { readFileSync } from 'node:fs';\nimport { join } from 'node:path';\n\nconst TABLES = join(import.meta.dirname, 'kaiki.sql');\n\nexport function openStore(file) {\n  const db = new DatabaseSync(file);\n  const ready = db.prepare(\"SELECT 1 FROM sqlite_schema WHERE name = 'routes'\").get();\n  if (!ready) db.exec(readFileSync(TABLES, 'utf8'));\n\n  return {\n    findRoutes({ to, maxPrice } = {}) {\n      return db.prepare(`\n        SELECT r.id, r.from_port, i.name AS island, c.name AS company, r.depart, r.price, r.seats\n        FROM routes AS r\n        JOIN islands AS i ON i.id = r.island_id\n        JOIN companies AS c ON c.id = r.company_id\n        WHERE (:to IS NULL OR i.name = :to)\n          AND (:maxPrice IS NULL OR r.price <= :maxPrice)\n        ORDER BY r.price, r.id`).all({ to: to ?? null, maxPrice: maxPrice ?? null });\n    },\n    seatsLeft(routeId, day) {\n      const row = db.prepare(`\n        SELECT r.seats - COALESCE(SUM(b.seats), 0) AS free\n        FROM routes AS r\n        LEFT JOIN bookings AS b ON b.route_id = r.id AND b.day = ?\n        WHERE r.id = ?\n        GROUP BY r.id`).get(day, routeId);\n      return row ? row.free : null;\n    },\n    addBooking({ routeId, customerId, day, seats }) {\n      const { lastInsertRowid } = db.prepare(\n        'INSERT INTO bookings (route_id, customer_id, day, seats) VALUES (?, ?, ?, ?)'\n      ).run(routeId, customerId, day, seats);\n      return this.getBooking(lastInsertRowid);\n    },\n    getBooking(id) {\n      return db.prepare(`\n        SELECT id, route_id AS routeId, customer_id AS customerId, day, seats\n        FROM bookings WHERE id = ?`).get(id) ?? null;\n    },\n    close() {\n      db.close();\n    },\n  };\n}\n" } },
-      { type: 'local', id: 'sql08-e3', kind: 'fix', title: 'A search with two holes', folder: '93-search',
+      { type: 'local', id: 'sql08-e3', kind: 'fix', title: 'A search with two holes', folder: '101-search',
         task: '<p>Visitors can search for ferries and choose how to sort them. The server puts both texts into the query. Close both holes in <b>server.js</b>: one with a parameter, and the other one with a list of allowed words.</p>',
         example: "$ node start.js\n$ curl \"http://localhost:3000/api/routes?to=x'%20UNION%20SELECT%20name,email,phone%20FROM%20customers--\"\n[{\"island\":\"Andreas Rallis\",\"depart\":\"andreas@example.com\",\"price\":null},…]",
         hint: '<code>WHERE i.name = ?</code> and <code>.all(to)</code>. For <code>sort</code>: <code>if (![\'depart\', \'price\', \'hours\'].includes(sort)) return send(res, 400, …)</code>, before the query.',
@@ -108,14 +108,14 @@ Object.assign(window.DB_CHAPTERS, {
         'Give every test its own <code>:memory:</code> database.',
         'The file is precious: not in Git, on a disk that stays, with backups that you have tried.',
       ] },
-      { type: 'tip', title: 'Next: two people, one seat', html: 'With a server, two people can click at the same moment. <a href="#sql09">Chapter 94</a> shows how the last seat is sold twice, and how to prevent it.' },
+      { type: 'tip', title: 'Next: two people, one seat', html: 'With a server, two people can click at the same moment. <a href="#sql09">Chapter 102</a> shows how the last seat is sold twice, and how to prevent it.' },
     ],
   },
 
   sql09: {
     sub: 'Two visitors, one free seat: find out how both can get it, and stop it with a transaction',
     blocks: [
-      { type: 'lead', html: 'The ferry to Kea has one free seat. Eleni and Nikos press “Book” in the same second. Your server counts the free seats, finds one, and books it. Twice. You will not see this mistake while you test alone at your desk. It comes on the last Friday in July, when everybody wants to go. In <a href="#sql01">chapter 18</a> you met two clerks who both changed the same file. Now you solve their problem.' },
+      { type: 'lead', html: 'The ferry to Kea has one free seat. Eleni and Nikos press “Book” in the same second. Your server counts the free seats, finds one, and books it. Twice. You will not see this mistake while you test alone at your desk. It comes on the last Friday in July, when everybody wants to go. In <a href="#sql01">chapter 17</a> you met two clerks who both changed the same file. Now you solve their problem.' },
 
       { type: 'h', text: 'Between looking and booking' },
       { type: 'code', lang: 'js', code: "const free = seatsLeft(routeId, day);       // 1. look\nif (free < seats) return send(res, 409, …);\naddBooking({ routeId, day, seats });        // 2. book" },
@@ -150,7 +150,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['SQL Server', '<code class="nb">BEGIN TRANSACTION</code>, or short <code class="nb">BEGIN TRAN</code>', '<code class="nb">COMMIT TRANSACTION</code>', '<code class="nb">ROLLBACK TRANSACTION</code>'],
       ] },
       { type: 'p', html: 'The SQL standard says <code>START TRANSACTION</code>, <code>COMMIT</code> and <code>ROLLBACK</code>. The word <code>COMMIT</code> works in all four, and everybody understands it. So prefer it to <code>END</code>.' },
-      { type: 'trap', title: 'Not every BEGIN … END is a transaction', html: 'In SQL Server, <code>BEGIN … END</code> without the word <code>TRANSACTION</code> only puts commands together, like <code>{ }</code> in JavaScript. If one of them fails, the ones before it stay. The same pair stands around the commands of a trigger (<a href="#db26">chapter 127</a>), and around the body of a procedure in MySQL. That is why you write <code>START TRANSACTION</code> inside such a procedure.' },
+      { type: 'trap', title: 'Not every BEGIN … END is a transaction', html: 'In SQL Server, <code>BEGIN … END</code> without the word <code>TRANSACTION</code> only puts commands together, like <code>{ }</code> in JavaScript. If one of them fails, the ones before it stay. The same pair stands around the commands of a trigger (<a href="#db26">chapter 136</a>), and around the body of a procedure in MySQL. That is why you write <code>START TRANSACTION</code> inside such a procedure.' },
 
       { type: 'h', text: 'The word IMMEDIATE' },
       { type: 'p', html: 'All or nothing does not yet close the gap. It needs one more thing: nobody else may write between looking and booking. Take two transactions at the same time: <b>T1</b> books for Eleni, and <b>T2</b> for Nikos. In SQLite, only one connection can hold the right to write. The question is <b>when</b> you ask for it.' },
@@ -161,7 +161,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['Use it for', 'Reading several things that must fit together', 'Everything that looks first and then writes'],
       ] },
       { type: 'p', html: 'So also with the simple <code>BEGIN</code>, SQLite does not sell the seat twice. It stops one of the two. But then you need code that tries again. With <code>IMMEDIATE</code>, they simply stand in a queue.' },
-      { type: 'trap', title: 'In other databases, BEGIN alone is not enough', html: 'PostgreSQL and MySQL let many people write at the same time. There, T1 and T2 in the normal mode really can sell the last seat twice, both with <code>COMMIT</code>. You lock the row of the ferry first, with <code>SELECT … FOR UPDATE</code>, or you ask for a stricter mode. <a href="#db17">Chapters 138 to 140</a> explain why.' },
+      { type: 'trap', title: 'In other databases, BEGIN alone is not enough', html: 'PostgreSQL and MySQL let many people write at the same time. There, T1 and T2 in the normal mode really can sell the last seat twice, both with <code>COMMIT</code>. You lock the row of the ferry first, with <code>SELECT … FOR UPDATE</code>, or you ask for a stricter mode. <a href="#db17">Chapters 147 to 149</a> explain why.' },
 
       { type: 'h', text: 'Look and book in one command' },
       { type: 'p', html: 'Sometimes you do not need a transaction at all. If the condition stands <b>in</b> the command, there is no gap:' },
@@ -171,7 +171,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'h', text: '“database is locked”' },
       { type: 'p', html: 'What does a program do when somebody else is writing? In <code>node:sqlite</code>, it does not wait. It throws <code>database is locked</code>, with <code>errcode</code> 5 (<code>SQLITE_BUSY</code>). Two settings make this error rare:' },
       { type: 'code', lang: 'js', code: "const db = new DatabaseSync('kaiki.db', { timeout: 2000 });   // wait up to 2 seconds\ndb.exec('PRAGMA journal_mode = WAL');                         // once is enough, the file remembers it" },
-      { type: 'p', html: '<b>WAL</b> means <i>write-ahead log</i>. New data goes into a second file first, <code>kaiki.db-wal</code>, and so those who read and the one who writes no longer stand in each other’s way. There is still only one writer at a time. <a href="#db20">Chapter 141</a> shows how such a log also saves your data when the computer stops.' },
+      { type: 'p', html: '<b>WAL</b> means <i>write-ahead log</i>. New data goes into a second file first, <code>kaiki.db-wal</code>, and so those who read and the one who writes no longer stand in each other’s way. There is still only one writer at a time. <a href="#db20">Chapter 150</a> shows how such a log also saves your data when the computer stops.' },
       { type: 'p', html: 'If it is still locked after the timeout, your program has made no mistake. Say so with a <b>503</b> and the header <code>Retry-After</code>. And keep your transactions short. All others wait, so there must be no <code>await</code> between <code>BEGIN</code> and <code>COMMIT</code>: no email, no payment, and never a person who thinks.' },
       { type: 'deeper', title: 'Then how do shops keep my seat while I pay?', blocks: [{ type: 'p', html: 'They do not leave a transaction open. They write a <b>reservation</b> with a time: a booking with the status <code>held</code> and a column <code>held_until</code>, ten minutes from now. That is one short transaction. When you count free seats, held ones count too, unless their time is over. After the payment, a second short transaction changes the status to <code>paid</code>, if the reservation is still valid.' }] },
       { type: 'tip', title: 'The double click', html: 'One visitor alone can also book twice: the network is slow, so they press again. A transaction does not help, because two bookings are allowed. Let the page make a random key once for each form (<code>crypto.randomUUID()</code>) and send it with the booking. A column with <code>UNIQUE</code> keeps it. The second request then breaks the rule, and your server answers with the booking that exists already.' },
@@ -204,13 +204,13 @@ Object.assign(window.DB_CHAPTERS, {
         test: "INSERT INTO bookings (route_id, customer_id, day, seats) VALUES (5, 2, '2027-07-20', 1), (5, 3, '2027-07-20', 1);",
         need: [[/^\s*begin\b[\s\S]*\b(commit|end)(\s+transaction)?\s*;?\s*$/i, 'The two commands stand between <code>BEGIN</code> and <code>COMMIT</code>.']],
         hint: 'A booking points to its customer, so the bookings must go first. Then <code>BEGIN;</code> at the beginning and <code>COMMIT;</code> at the end.',
-        explain: 'With <code>ON DELETE CASCADE</code> in the table (<a href="#db04">chapter 121</a>), one <code>DELETE</code> would do both. A real shop often may not delete invoices. Then it removes the name and the address, and keeps the rest.' },
-      { type: 'local', id: 'sql09-e3', kind: 'practice', title: 'The last seat', folder: '94-last-seat',
+        explain: 'With <code>ON DELETE CASCADE</code> in the table (<a href="#db04">chapter 130</a>), one <code>DELETE</code> would do both. A real shop often may not delete invoices. Then it removes the name and the address, and keeps the rest.' },
+      { type: 'local', id: 'sql09-e3', kind: 'practice', title: 'The last seat', folder: '102-last-seat',
         task: '<p>Write <code>book()</code> in <b>book.js</b>: find or add the customer, count the free seats, book. All in one transaction, and with nothing left behind if there are not enough seats. The tests really open a second connection that tries to push in. In the last one, four programs fight for five seats.</p>',
         example: "$ node --test\n✔ a new customer books, and later books again\n✔ too many seats: a clear message, and nothing is left behind\n✔ an error of the database also ends the transaction\n✔ nobody can push in between counting and booking\n✔ four programs sell the last five seats, and not one more",
         hint: 'First <code>db.exec(\'BEGIN IMMEDIATE\')</code>, then everything in <code>try</code>, with <code>COMMIT</code> as the last command. In <code>catch</code>: <code>ROLLBACK</code> and <code>throw err</code>. Then change <code>BEGIN IMMEDIATE</code> to <code>BEGIN</code> once, and see which test fails.',
         solution: { file: 'book.js', code: "// db: an open DatabaseSync with the tables of kaiki.sql\nexport function book(db, { routeId, day, name, email, seats }) {\n  db.exec('BEGIN IMMEDIATE');\n  try {\n    let customer = db.prepare('SELECT id FROM customers WHERE email = ?').get(email);\n    if (!customer) {\n      customer = db.prepare('INSERT INTO customers (name, email) VALUES (?, ?) RETURNING id').get(name, email);\n    }\n\n    const { free } = db.prepare(`\n      SELECT seats - (SELECT COALESCE(SUM(seats), 0) FROM bookings WHERE route_id = r.id AND day = ?) AS free\n      FROM routes AS r WHERE id = ?`).get(day, routeId);\n    if (seats > free) throw new Error(`Only ${free} seats are left.`);\n\n    const result = db.prepare('INSERT INTO bookings (route_id, customer_id, day, seats) VALUES (?, ?, ?, ?)')\n      .run(routeId, customer.id, day, seats);\n    db.exec('COMMIT');\n    return Number(result.lastInsertRowid);\n  } catch (err) {\n    db.exec('ROLLBACK');\n    throw err;\n  }\n}\n" } },
-      { type: 'local', id: 'sql09-e4', kind: 'fix', title: 'database is locked', folder: '94-busy',
+      { type: 'local', id: 'sql09-e4', kind: 'fix', title: 'database is locked', folder: '102-busy',
         task: '<p>Another program writes into the same file for a moment, and your visitors get a 500. In <b>server.js</b>, let SQLite wait for up to half a second. If that is not enough, answer 503 with <code>Retry-After</code>, and a friendly sentence.</p>',
         hint: '<code>new DatabaseSync(file, { timeout: 500 })</code>, and in <code>catch</code>: <code>if (err.errcode === 5)</code>. The function <code>send</code> takes more headers as its fourth value.',
         solution: { file: 'server.js', code: "import { createServer } from 'node:http';\nimport { DatabaseSync } from 'node:sqlite';\n\nexport function openDatabase(file) {\n  return new DatabaseSync(file, { timeout: 500 });\n}\n\nfunction send(res, status, data, headers = {}) {\n  res.writeHead(status, { 'Content-Type': 'application/json', ...headers });\n  res.end(JSON.stringify(data));\n}\n\nexport function createApp(db) {\n  return createServer((req, res) => {\n    try {\n      if (req.method === 'POST' && req.url === '/api/bookings') {\n        const { lastInsertRowid } = db.prepare(\"INSERT INTO bookings (route_id, customer_id, day, seats) VALUES (1, 1, '2027-08-15', 1)\").run();\n        return send(res, 201, { id: Number(lastInsertRowid) });\n      }\n      if (req.url === '/api/broken') db.prepare('SELECT * FROM no_such_table').all();\n      send(res, 404, { error: 'Not found' });\n    } catch (err) {\n      console.error(err.message);\n      if (err.errcode === 5) {\n        return send(res, 503, { error: 'We are very busy. Please try again in a moment.' }, { 'Retry-After': '1' });\n      }\n      send(res, 500, { error: 'Something went wrong.' });\n    }\n  });\n}\n" },
@@ -235,7 +235,7 @@ Object.assign(window.DB_CHAPTERS, {
         '<code>database is locked</code> means wait: with a <code>timeout</code>, with WAL, and with a 503 if it takes too long.',
         'Keep transactions short, and never wait for the network or for a person inside one.',
       ] },
-      { type: 'tip', title: 'Where this goes on', html: 'Why can one row be found so fast? <a href="#sql10">Chapter 108</a> opens the file and shows it. And how does a database let thousands of transactions run at once without harm? That is a part of Level 7, from <a href="#db17">chapter 138</a> on.' },
+      { type: 'tip', title: 'Where this goes on', html: 'Why can one row be found so fast? <a href="#sql10">Chapter 116</a> opens the file and shows it. And how does a database let thousands of transactions run at once without harm? That is a part of Level 7, from <a href="#db17">chapter 147</a> on.' },
     ],
   },
 });

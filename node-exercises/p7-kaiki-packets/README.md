@@ -1,6 +1,6 @@
 # Project 7 · Follow Kaiki’s packets
 
-In this last project you follow one load of a real page down the layers of Part S, and write two small network programs yourself. Nothing to install: only Node.js.
+In this last project you follow one load of a real page down the layers of Part T, and write two small network programs yourself. Nothing to install: only Node.js.
 
 | Step | What | Check |
 |---|---|---|
@@ -14,7 +14,7 @@ Run all the tests with `npm test`. The details of every step are in Web School, 
 ## Try it for real
 
 - `npm run trace -- https://gregory82gr.github.io/CssSchool/` traces a real page, over the internet. Try your own Kaiki address from Project 6 too.
-- `npm run chat` starts the chat on port 7007. In two other terminals, run `node chat-client.js` and talk to yourself. Someone on the same Wi-Fi can join with `node chat-client.js <your IP address>` (chapter 101 shows how to find it).
+- `npm run chat` starts the chat on port 7007. In two other terminals, run `node chat-client.js` and talk to yourself. Someone on the same Wi-Fi can join with `node chat-client.js <your IP address>` (chapter 109 shows how to find it).
 
 ## About the test certificate
 

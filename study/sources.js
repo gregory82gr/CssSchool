@@ -100,6 +100,25 @@ window.SOURCES = {
     ["Pro Git: Undoing Things", "https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things"],
     ["Visual Studio Code: Source control", "https://code.visualstudio.com/docs/sourcecontrol/overview"],
   ],
+  git02: [
+    ["Pro Git: Viewing the Commit History", "https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History"],
+    ["Pro Git: Revision Selection", "https://git-scm.com/book/en/v2/Git-Tools-Revision-Selection"],
+    ["Git reference: git show", "https://git-scm.com/docs/git-show"],
+    ["Git reference: git diff", "https://git-scm.com/docs/git-diff"],
+  ],
+  git03: [
+    ["Pro Git: Undoing Things", "https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things"],
+    ["Git reference: git restore", "https://git-scm.com/docs/git-restore"],
+    ["Git reference: git commit, with --amend", "https://git-scm.com/docs/git-commit"],
+    ["Git reference: git revert", "https://git-scm.com/docs/git-revert"],
+  ],
+  git04: [
+    ["Git reference: gitignore", "https://git-scm.com/docs/gitignore"],
+    ["Git reference: git rm", "https://git-scm.com/docs/git-rm"],
+    ["GitHub: Removing sensitive data from a repository", "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"],
+    ["GitHub: About secret scanning", "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning"],
+    ["GitHub: About large files on GitHub", "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github"],
+  ],
   sql01: [
     ['SQLite: Appropriate uses for SQLite', 'https://www.sqlite.org/whentouse.html'],
     ['SQLite: SELECT', 'https://www.sqlite.org/lang_select.html'],

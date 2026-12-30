@@ -1,0 +1,22 @@
+/* The practice Git of git/panel.js */
+.gl-goal { padding: 0.7rem 0 0; } .gl-next { margin: 0 1rem 0.4rem; } .gl-steps { margin: 0.2rem 0 0; padding-left: 1.4rem; display: grid; gap: 0.35rem; } .gl-steps .ok { color: var(--good); }
+.gl-places { display: grid; gap: 0.6rem; padding: 0.2rem 1rem 0.8rem; } @media (min-width: 760px) { .gl-places { grid-template-columns: repeat(3, 1fr); } }
+.gl-places section { min-width: 0; padding: 0.5rem 0.7rem 0.6rem; border: 2px solid var(--line); border-radius: 12px; } .gl-places section:nth-child(2) { border-style: dashed; } .gl-places h3 { margin: 0 0 0.3rem; font-size: 0.9rem; }
+.gl-places ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; font-size: 0.92rem; } .gl-places li { overflow-wrap: anywhere; } .gl-places small, .gl-none { color: var(--muted); } .gl-places .hot small { color: var(--warn); font-weight: 700; }
+.gl-io { display: grid; gap: 0.8rem; padding: 0 1rem 0.6rem; } .gl-io > div { min-width: 0; } @media (min-width: 760px) { .gl-io { grid-template-columns: 1fr 1fr; } } .gl-io label, .gl-lab { display: block; margin: 0.3rem 0; font-weight: 600; font-size: 0.9rem; }
+.gl-files { display: flex; flex-wrap: wrap; gap: 0.4rem; } .gl-files [aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); } .gl-io .gl-edit { min-height: 9rem; } .gl-io .gl-out { height: 13rem; min-height: 0; overflow: auto; }
+.gl-form > div { display: flex; align-items: center; gap: 0.4rem; font-family: var(--mono); } .gl-cmd { flex: 1; min-width: 0; min-height: 44px; padding: 0 0.6rem; font: 1rem var(--mono); border: 1px solid var(--line); border-radius: 8px; background: var(--code-bg); color: var(--text); }
+.gl-body { border-top: 1px solid var(--line); padding-top: 0.7rem; } .gl-goal + .gl-body { border-top: 0; padding-top: 0; }
+.gl-places .bad small { color: #b3261e; } :root[data-theme="dark"] .gl-places .bad small { color: #ff8a80; } .gl-places .off { color: var(--muted); }
+.gl-places p.gl-none { margin: 0; font-size: 0.92rem; } .gl-files .gl-new { border-style: dashed; }
+/* The history as a picture: every row is as high as H in gitPicture() */
+.gl-hist { position: relative; padding-left: var(--w); max-height: 21rem; overflow: auto; } .gl-hist svg { position: absolute; left: 0; top: 0; }
+.gl-hist ul { display: block; } .gl-hist li { height: 46px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; line-height: 1.35; overflow-wrap: normal; }
+.gl-hist li > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gl-hist li.gone { color: var(--muted); }
+.gl-id { font: 600 0.85rem var(--mono); padding: 0.1rem 0.2rem; margin-right: 0.3rem; border: 0; border-radius: 5px; background: none; color: var(--accent); cursor: pointer; } .gl-id:hover { background: var(--accent-soft); }
+.gl-chip { display: inline-block; margin-right: 0.25rem; padding: 0 0.45rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.78rem; line-height: 1.35; background: var(--panel-2); } .gl-chip.head { border-color: var(--accent); background: var(--accent-soft); }
+.gl-hist path { fill: none; stroke-width: 2.5; } .gl-hist circle { stroke-width: 2.5; } .gl-hist circle.now { stroke: var(--text); }
+.gl-hist path.gl-l0 { stroke: var(--accent); } .gl-hist path.gl-l1 { stroke: var(--good); } .gl-hist path.gl-l2 { stroke: var(--warn); } .gl-hist path.gl-l3 { stroke: #a35bd6; }
+.gl-hist circle.gl-l0 { fill: var(--accent); } .gl-hist circle.gl-l1 { fill: var(--good); } .gl-hist circle.gl-l2 { fill: var(--warn); } .gl-hist circle.gl-l3 { fill: #a35bd6; }
+.gl-hist path.gone { stroke: var(--muted); stroke-dasharray: 3 4; } .gl-hist circle.gone { fill: var(--panel); stroke: var(--muted); }
+@media (min-width: 760px) { .gl-places { grid-template-columns: 1fr 1fr 1.7fr; } }

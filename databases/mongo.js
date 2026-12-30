@@ -1,6 +1,6 @@
 /* Documents in the way of MongoDB: a box to try commands, and exercises. The commands run in
    databases/mongo-worker.js with mingo, a JavaScript library with the query language of MongoDB.
-   It is not MongoDB: there is no server, no index and no transaction. Used by chapter 144.
+   It is not MongoDB: there is no server, no index and no transaction. Used by chapter 153.
 
    Blocks for the chapters:
      { type: 'mongolab', title, data, text, examples: [[name, text]] }

@@ -597,6 +597,93 @@ Object.assign(window.GUIDED, {
     ],
   },
 
+  git02: {
+    motion: {
+      title: 'A chain of snapshots', before: 'The id: a fingerprint',
+      html: `<div class="gc-row"><div class="gc-c gc-1"><b>3f2a</b><i class="gc-h">index</i><i class="gc-s">style</i><small>first page</small></div><div class="gc-c gc-2"><b>5d0e</b><i class="gc-h2">index</i><i class="gc-s gc-old">style</i><small>the hours</small></div><div class="gc-c gc-3"><b>8b41</b><i class="gc-h2 gc-old2">index</i><i class="gc-s2">style</i><small>green heads</small></div></div><div class="gc-names"><span class="mv-tag gc-main">HEAD → main</span></div><div class="mv-out gc-o">…</div>`,
+      css: `.gc-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; } .gc-c { position: relative; display: grid; gap: .25rem; padding: .5rem .4rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); text-align: center; opacity: 0; } .gc-c + .gc-c::before { content: '←'; position: absolute; left: -1.05rem; top: .35rem; font-weight: 700; } .gc-c b { font: 700 .9rem var(--mono); } .gc-c i { font: 600 .78rem var(--mono); padding: .1rem; border-radius: 6px; background: var(--accent-soft); } .gc-c small { font-size: .76rem; line-height: 1.2; } .gc-h2, .gc-s2 { background: var(--good-soft) !important; } .gc-names { position: relative; height: 2.2rem; margin-top: .5rem; } .gc-main { position: absolute; left: 0; opacity: 0; font-size: .78rem; white-space: nowrap; } .gc-o { text-align: center; }`,
+      steps: [
+        { say: 'The first commit. It holds **both** files of the project, and it has no parent.', set: { '.gc-1': 'opacity:1', '.gc-main': 'opacity:1' }, text: { '.gc-o': '2 files' }, on: ['.gc-1'] },
+        { say: 'You change only `index.html` and commit. The new snapshot has the new page, and `style.css` as well, although nobody touched it.', set: { '.gc-2': 'opacity:1', '.gc-main': 'left:34%;opacity:1' }, text: { '.gc-o': '2 files, 1 of them new' }, on: ['.gc-2'] },
+        { say: 'The file that did not change is not stored again. Both snapshots use the same copy.', set: { '.gc-old': 'opacity:.55' }, on: ['.gc-1 .gc-s', '.gc-old'] },
+        { say: 'Now `style.css` changes. A third snapshot, tied to the second one. `main` moves along.', set: { '.gc-3': 'opacity:1', '.gc-old2': 'opacity:.55', '.gc-main': 'left:calc(100% - 7rem);opacity:1' }, text: { '.gc-o': '2 files, 1 of them new' }, on: ['.gc-3', '.gc-main'] },
+        { say: '`git show` compares a commit with its parent. The difference is calculated now, it was never saved.', text: { '.gc-o': '- h1 { color: navy; }   + h1 { color: green; }' }, on: ['.gc-2', '.gc-3'] },
+        { say: 'And because every commit is complete, you can compare any two of them, also the first with the last.', text: { '.gc-o': 'git diff HEAD~2 HEAD' }, on: ['.gc-1', '.gc-3'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Which commit is it?', task: 'The history, from old to new: “first page”, “the hours”, “green heads”, “the phone”. HEAD is at the newest one.',
+        groups: [['0', 'the phone'], ['1', 'green heads'], ['2', 'the hours'], ['3', 'first page']],
+        items: [
+          ['`HEAD`', '0', 'HEAD is where you are: at the newest commit.'],
+          ['`HEAD~1`', '1', 'One step back is the parent of the newest one.'],
+          ['`main`', '0', 'main points to the newest commit of your work.'],
+          ['`HEAD~3`', '3', 'Three steps back, and there is no step before it.'],
+          ['The parent of `HEAD~1`', '2', 'One step back from HEAD~1 is HEAD~2.'],
+        ] },
+      { kind: 'gaps', title: 'Ask the past', task: 'Complete the three questions to the history.', lang: 'sh',
+        code: '# the newest commit with its changes\n$ git [[show]]\n\n# from two steps ago until today\n$ git diff [[HEAD~2]] HEAD\n\n# the old text of one file\n$ git show HEAD~3[[:]]style.css', extra: ['add', 'HEAD~0', '/'],
+        hints: ['It shows one commit.', 'The older version stands first.', 'This sign stands between the commit and the file.'] },
+    ],
+  },
+
+  git03: {
+    motion: {
+      title: 'Amend replaces, revert adds', before: 'An older commit: revert',
+      html: `<div class="gu-l"><small>git commit --amend</small><div class="gu-row"><b class="gu-c">A</b><b class="gu-c">B</b><b class="gu-c gu-x">C</b><b class="gu-c gu-y">C′</b></div></div><div class="gu-l"><small>git revert</small><div class="gu-row"><b class="gu-c">A</b><b class="gu-c gu-b">B</b><b class="gu-c">C</b><b class="gu-c gu-r">B⁻¹</b></div></div><div class="mv-out gu-o">…</div>`,
+      css: `.gu-l { margin-bottom: .9rem; } .gu-l small { font: 700 .85rem var(--mono); } .gu-row { display: flex; gap: 1.5rem; margin-top: .35rem; } .gu-c { position: relative; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 2px solid var(--accent); border-radius: 50%; background: var(--panel); } .gu-c + .gu-c::before { content: ''; position: absolute; right: 100%; width: 1.5rem; border-top: 2px solid var(--line); } .gu-y, .gu-r { opacity: 0; } .gu-o { text-align: center; }`,
+      steps: [
+        { say: 'Two copies of the same history: A, B and C. C is the newest.', text: { '.gu-o': 'main → C' } },
+        { say: 'The message of C has a mistake. `--amend` makes a new commit C′ with the same parent.', set: { '.gu-y': 'opacity:1' }, on: ['.gu-y'] },
+        { say: '`main` now points to C′. The old C belongs to no branch any more. If a friend still has it, you two have different histories.', set: { '.gu-x': 'opacity:.35;border-style:dashed' }, text: { '.gu-o': 'main → C′' }, on: ['.gu-x'] },
+        { say: 'In the second history, B was the mistake, and C is good. You type `git revert` and the id of B.', on: ['.gu-b'], text: { '.gu-o': 'git revert B' } },
+        { say: 'Git works out the opposite of B and adds it as a new commit. Nothing disappears, and C is untouched.', set: { '.gu-r': 'opacity:1;border-color:var(--good)' }, text: { '.gu-o': 'A, B, C are still there' }, on: ['.gu-r'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Which way back?', task: 'Something went wrong. Which command repairs it?',
+        groups: [['restore', 'git restore'], ['staged', 'git restore --staged'], ['amend', 'git commit --amend'], ['revert', 'git revert']],
+        items: [
+          ['I broke `style.css` and saved it. Nothing is staged.', 'restore', 'The mistake is only in the folder.'],
+          ['There is a spelling error in the last message. Nobody has seen the commit.', 'amend', 'It is the last one, and it is still only yours.'],
+          ['`notes.txt` waits for the commit, and it should not.', 'staged', 'Take it out of the staging area. The file stays.'],
+          ['The commit from Monday was wrong. The ones from Tuesday are good.', 'revert', 'An older commit: add its opposite.'],
+          ['The last commit is wrong, and my friend has already downloaded it.', 'revert', 'What others have is never replaced, even if it is the last one.'],
+          ['I forgot one file in the commit that I made a minute ago.', 'amend', 'Add the file, then make the last commit again.'],
+        ] },
+    ],
+  },
+
+  git04: {
+    motion: {
+      title: 'The rule at the door', before: 'How to write a .gitignore',
+      html: `<div class="gi-r"><div class="gi-d gi-from"><small>Your folder</small><b class="gi-f gi-a">index.html</b><b class="gi-f gi-p">passwords.txt</b><b class="gi-f gi-z">cake.psd</b></div><div class="gi-g"><small>.gitignore</small><b class="gi-t">(empty)</b></div><div class="gi-d gi-to"><small>Next commit</small><b class="gi-f gi-a2">index.html</b><b class="gi-f gi-p2">passwords.txt</b><b class="gi-f gi-z2">cake.psd</b></div></div><div class="mv-out gi-o">git add .</div>`,
+      css: `.gi-r { display: grid; grid-template-columns: 1fr auto 1fr; gap: .5rem; align-items: stretch; } .gi-d { display: grid; gap: .35rem; align-content: start; padding: .5rem; border: 2px solid var(--line); border-radius: 12px; min-width: 0; } .gi-to { border-style: dashed; } .gi-f { font: 600 .74rem var(--mono); padding: .3rem .2rem; border-radius: 7px; background: var(--accent-soft); text-align: center; overflow-wrap: anywhere; } .gi-to .gi-f { opacity: 0; } .gi-g { display: grid; align-content: center; justify-items: center; gap: .3rem; padding: 0 .3rem; border-inline: 4px double var(--line); } .gi-g b { font: 700 .74rem/1.5 var(--mono); white-space: pre-line; text-align: center; } .gi-g small { font-size: .72rem; } .gi-o { margin-top: .8rem; text-align: center; }`,
+      steps: [
+        { say: 'Three files are in the folder. One of them is a secret, and one has 38 MB.', on: ['.gi-p', '.gi-z'] },
+        { say: 'Without rules, `git add .` takes everything.', set: { '.gi-a2': 'opacity:1', '.gi-p2': 'opacity:1', '.gi-z2': 'opacity:1' }, on: ['.gi-to'] },
+        { say: 'So we start again. First the rules: one name, and one pattern for all `.psd` files.', set: { '.gi-a2': 'opacity:0', '.gi-p2': 'opacity:0', '.gi-z2': 'opacity:0' }, text: { '.gi-t': 'passwords.txt\n*.psd' }, on: ['.gi-g'] },
+        { say: 'Now the same `git add .` stops at the door for two of them.', set: { '.gi-a2': 'opacity:1', '.gi-p': 'opacity:.45', '.gi-z': 'opacity:.45' }, on: ['.gi-a2', '.gi-g'] },
+        { say: 'The files are still in your folder. Only Git does not see them.', text: { '.gi-o': 'git status: nothing about the two' }, on: ['.gi-from'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'In or out?', task: 'You make a web page and put it into Git. Where does each file belong?',
+        groups: [['in', 'Into Git'], ['out', 'Into .gitignore']],
+        items: [
+          ['`style.css`', 'in', 'You wrote it, and the page needs it.'],
+          ['`passwords.txt`', 'out', 'Everybody with a copy could read it.'],
+          ['The photo of the bakery that the page shows', 'in', 'Without it the page has a hole.'],
+          ['The original of that photo, 42 MB', 'out', 'Big, and no visitor needs it.'],
+          ['`.DS_Store`', 'out', 'Your Mac made it, for itself.'],
+          ['`.gitignore`', 'in', 'The rules belong to the project.'],
+        ] },
+      { kind: 'gaps', title: 'Write the rules', task: 'Leave out the file with the key, the folder with drafts, and all PDF files except the price list.', lang: 'txt',
+        code: '[[.env]]\n[[drafts/]]\n[[*.pdf]]\n[[!price-list.pdf]]', extra: ['drafts.txt', '#price-list.pdf', '.pdf*'],
+        hints: ['The file with the key.', 'A folder ends in a slash.', 'The star stands for any name.', 'An exception begins with this sign.'] },
+    ],
+  },
+
   sql01: {
     motion: {
       title: 'Two clerks and the last seat', before: 'Tables, rows and columns',

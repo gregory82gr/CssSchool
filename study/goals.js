@@ -97,6 +97,21 @@ window.GOALS = {
     'Say where a change is: in the folder, in the staging area or in the history',
     'See what you changed since the last commit, and bring a file back',
   ] },
+  git02: { needs: ['git01'], can: [
+    'Say what a commit holds, and why its id changes with its content',
+    'Name a commit with its id, with `HEAD` or with `HEAD~2`',
+    'Open an old commit, compare two versions, and find the commit that changed a line',
+  ] },
+  git03: { needs: ['git02'], can: [
+    'Say how far a mistake got, and choose the way back that fits',
+    'Repair the last commit, and explain why only you may have it',
+    'Take back an older commit and keep everything that came after it',
+  ] },
+  git04: { needs: ['git03'], can: [
+    'Decide which files belong in a repository and which do not',
+    'Write a `.gitignore` with names, folders, endings and exceptions',
+    'Make Git stop following a file, and act in the right order when a password was committed',
+  ] },
   sql01: { needs: ['ch02'], can: [
     'Say what goes wrong when two people share one text file, and what a DBMS does about it',
     'Name the table, the rows and the columns of a small database',

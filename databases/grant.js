@@ -1,6 +1,6 @@
 /* Rights in a database: a simulation of CREATE ROLE, GRANT and REVOKE as in PostgreSQL. SQLite has no users,
    so this is no database: it only reads the statements and works out who may do what.
-   Used by chapters 132 and 133 and Project 9.
+   Used by chapters 141 and 142 and Project 9.
 
    Blocks for the chapters:
      { type: 'grantlab', title, tables: { films: ['id', 'title'] }, text, examples: [[name, text]] }

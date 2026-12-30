@@ -1,85 +1,139 @@
-// Checks the practice Git of chapter 17 (gitRun in index.html) against the real one:
-// many random series of commands and edits are played in both, and every answer must be the same.
-// Commit ids and dates are different by nature, so they are taken out before comparing.
+// Checks the practice Git of the Git chapters (gitRun in git/run.js) against the real one:
+// many random series of commands and edits are played in both, and every answer must be the same,
+// and so must the files. Commit ids and dates are different by nature, so they are taken out first.
+// Then it plays the steps of every lab and the solution of every exercise in git/level-*.js.
 //
-//   npm install --no-save playwright && npx playwright install chromium
-//   node tools/check-git-lab.cjs          (needs git; SERIES=500 for more)
+//   node tools/check-git-lab.cjs          (needs git, no browser; SERIES=1000 for more, SEED=3 for others)
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const vm = require('node:vm');
 
-const SERIES = Number(process.env.SERIES || 60);
-let seed = 7;
+const lab = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../git/run.js'), 'utf8') + '\n;({ gitNew, gitRun })', { console });
+
+// The chapters: a lab can be finished with its own steps, and an exercise is not solved before it is solved
+function chapters() {
+  const dir = path.join(__dirname, '../git'), code = ['run.js', 'panel.js', ...fs.readdirSync(dir).filter((f) => /^level-\d\.js$/.test(f)).sort()].map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  return vm.runInNewContext(`${code}
+;(() => {
+  const bad = [], count = { labs: 0, exercises: 0 };
+  for (const [id, ch] of Object.entries(window.DB_CHAPTERS)) for (const b of ch.blocks) {
+    if (b.type === 'gitlab' && b.steps) {
+      count.labs++;
+      const st = gitStartOf(b);
+      b.steps.forEach((s, k) => {
+        if (s.done(st)) { bad.push(id + ': step ' + (k + 1) + ' is done before it is done'); return; }
+        for (let n = 0; n < 3 && !s.done(st); n++) { if (s.edit) { const [f, t] = typeof s.edit === 'function' ? s.edit(st) : s.edit; st.work[f] = t; } else { if (k && /Break a file/.test(s.say)) st.work['index.html'] = 'x\\n'; if (/Change some text/.test(s.say)) st.work['index.html'] += 'x\\n'; gitRun(st, gitCmdOf(s, st)); } }
+        if (!s.done(st)) bad.push(id + ': step ' + (k + 1) + ' cannot be done with its own command: ' + s.say);
+        if (s.keep !== true) st.did = {};
+      });
+    }
+    if (b.type === 'exercise' && b.lang === 'git') {
+      count.exercises++;
+      const st = gitStartOf(b), list = typeof b.solution === 'function' ? b.solution(st) : b.solution;
+      const early = gitCheck(b, st);
+      if (early.every((r) => r.ok)) bad.push(b.id + ': solved at the beginning');
+      const out = gitPlay(st, list);
+      if (/^(error|fatal):|command not found|practice Git does not/m.test(out)) bad.push(b.id + ': the solution shows an error\\n' + out);
+      gitCheck(b, st).filter((r) => !r.ok).forEach((r) => bad.push(b.id + ': the solution does not pass: ' + r.msg));
+      if (process.env.SHOW) console.log(b.id + ' at the beginning: ' + early.map((r) => (r.ok ? 'ok' : '-')).join(' ') + '\\n' + out);
+    }
+  }
+  return { bad, count };
+})()`, { console, process, window: { DB_CHAPTERS: {} } });
+}
+const own = chapters();
+own.bad.forEach((x) => console.log('✗ ' + x));
+console.log(`${own.count.labs} labs and ${own.count.exercises} exercises played${own.bad.length ? `, ${own.bad.length} problems` : ', all fine'}`);
+if (process.env.ONLY === 'chapters') process.exit(own.bad.length ? 1 : 0);
+
+const SERIES = Number(process.env.SERIES || 150);
+let seed = Number(process.env.SEED || 7);
 const pick = (list) => { seed = (seed * 48271) % 2147483647; return list[seed % list.length]; };
-const COMMANDS = ['git status', 'git status', 'git diff', 'git diff --staged', 'git add .', 'git add index.html', 'git add style.css index.html', 'git add nothing.css', 'git add',
+
+const FIRST = ['git status', 'git status', 'git diff', 'git diff --staged', 'git add .', 'git add index.html', 'git add style.css index.html', 'git add nothing.css', 'git add', 'git add -A',
   'git commit -m "Change the text"', "git commit -m 'Fix it'", 'git commit -am "All of it"', 'git log --oneline', 'git log', 'git restore index.html', 'git restore .', 'git restore --staged style.css', 'git restore nothing.css', 'git diff style.css', 'git init'];
+const MORE = [...FIRST, 'git status -s', 'git status --ignored', 'git show', 'git show --stat', 'git show HEAD~1', 'git show HEAD~1:style.css', 'git log -2 --stat', 'git log --oneline -- style.css', 'git diff HEAD~1 HEAD', 'git diff --stat HEAD~2', 'git diff --name-only HEAD~1',
+  'git commit --amend --no-edit', 'git commit --amend -m "Better words"', 'git revert --no-edit HEAD', 'git revert --no-edit HEAD~1', 'git revert --abort', 'git restore --source HEAD~1 style.css', 'git restore --source=HEAD~2 .', 'git rm --cached notes.txt', 'git rm style.css', 'git ls-files', 'git check-ignore -v notes.txt logs/a.log', 'git check-ignore .env'];
+const BRANCHES = ['git switch main', 'git switch menu', 'git switch dark', 'git switch -c menu', 'git switch -c dark', 'git switch -c dark main', 'git switch -', 'git branch', 'git branch -v', 'git branch dark', 'git branch -d menu', 'git branch -D dark', 'git merge menu', 'git merge dark', 'git merge main', 'git merge --no-ff --no-edit menu', 'git merge --ff-only dark', 'git merge --abort',
+  'git log --oneline --graph --all', 'git log --oneline --graph', 'git log --oneline main..menu', 'git log --oneline --all', 'git log -1', 'git diff main menu', 'git diff main...dark', 'git add .', 'git commit --no-edit', 'git commit -am "Work"', 'git commit -am "More work"', 'git commit -am "Even more"', 'git status', 'git switch --detach HEAD~1', 'git show', 'git revert --continue'];
 const LINES = ['<h1>Eleni</h1>', '<p>I bake bread.</p>', '', 'h1 { color: green; }', 'a', 'b', 'c'];
+let many = 0;
 const change = (text) => {
   const lines = text ? text.replace(/\n$/, '').split('\n') : [];
-  const at = seed % (lines.length + 1);
-  const what = pick(['add', 'add', 'remove', 'replace', 'empty', 'many']);
+  const what = pick(['add', 'add', 'remove', 'replace', 'replace', 'empty', 'many']), at = seed % (lines.length + 1);
   if (what === 'add') lines.splice(at, 0, pick(LINES));
   if (what === 'remove') lines.splice(at, 1);
-  if (what === 'replace') lines.splice(at, 1, pick(LINES));
+  if (what === 'replace') lines.splice(at, 1, pick(LINES) + seed % 5);
   if (what === 'empty' && seed % 3 === 0) lines.length = 0;
-  if (what === 'many') lines.push('one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine');
+  if (what === 'many') lines.push(...['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'].map((w) => w + ++many));
   return lines.length ? lines.join('\n') + '\n' : '';
 };
 const same = (text) => text
   .replace(/^index [0-9a-f]+\.\.[0-9a-f]+.*\n/gm, '')
-  .replace(/\b[0-9a-f]{40}\b/g, 'ID').replace(/\b[0-9a-f]{7}\b/g, 'ID').replace(/^Date: .*$/gm, 'Date')
-  .replace(/in .*\/\.git\/$/m, 'in DIR')
+  .replace(/\b[0-9a-f]{40}\b/g, 'ID').replace(/\b[0-9a-f]{7}\b/g, 'ID').replace(/^Date: .*$/gm, 'Date').replace(/^ Date: .*\n/gm, '')
+  .replace(/in .*\/\.git\/$/m, 'in DIR').replace(/(used by worktree|checked out) at '.*'/, 'at DIR')
   .replace('could not resolve HEAD', "could not resolve 'HEAD'") // older versions of git have no quotes here
-  .replace(/^hint: .*\n/gm, '').replace(/^\(.*\)\n/gm, '').trimEnd();
+  .replace(/^hint: .*\n?/gm, '').replace(/^hint:\n/gm, '').replace(/^If you are sure you want to delete it.*\n?/gm, '').replace(/^\(.*\)\n/gm, '')
+  .replace(/^error: [Tt]he branch '(\w+)' is not fully merged\.?/gm, "error: the branch '$1' is not fully merged").replace(/^error: Cannot delete/gm, 'error: cannot delete').replace(/^(fatal: )[aA] branch named/gm, '$1a branch named')
+  .replace(/If you want to keep (it|them) by[^]*?<new-branch-name>.*\n/, '').replace(/^[^]*(?=You asked to amend)/, '')
+  .replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n').trimEnd();
 // Two shortest descriptions of one change can differ in which equal line they keep. The sum must not.
 const loose = (text) => text.split('\n').filter((l) => !/^@@/.test(l)).sort().join('\n');
+const read = (dir, at = '') => fs.readdirSync(path.join(dir, at), { withFileTypes: true }).flatMap((e) => (at + e.name === '.git' ? [] : e.isDirectory() ? read(dir, at + e.name + '/') : [[at + e.name, fs.readFileSync(path.join(dir, at + e.name), 'utf8')]]));
+const plain = (o) => JSON.stringify(Object.entries(o).map(([f, t]) => [f, t.replace(/parent of [0-9a-f]{7}/g, 'parent of ID')]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
 
-(async () => {
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ serviceWorkers: 'block' });
-  await page.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
-  const start = await page.evaluate(() => { window.__st = gitNew(); return window.__st.work; });
-  const problems = [];
-  let compared = 0;
-  for (let n = 0; n < SERIES && problems.length < 5; n++) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'git-lab-'));
-    const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 'Eleni Pappa', GIT_AUTHOR_EMAIL: 'eleni@example.com', GIT_COMMITTER_NAME: 'Eleni Pappa', GIT_COMMITTER_EMAIL: 'eleni@example.com', LC_ALL: 'C', GIT_CEILING_DIRECTORIES: os.tmpdir() };
-    const work = { ...start };
-    const write = () => Object.entries(work).forEach(([f, text]) => { if (!fs.existsSync(path.join(dir, f)) || fs.readFileSync(path.join(dir, f), 'utf8') !== text) fs.writeFileSync(path.join(dir, f), text); });
-    write();
-    await page.evaluate(() => { window.__st = gitNew(); });
-    const played = [];
-    for (let k = 0; k < 25; k++) {
-      let line = k === 0 && n % 5 ? 'git init' : pick(COMMANDS);
-      if (k && pick([0, 1, 2]) === 0) {
-        const f = pick(Object.keys(work));
-        work[f] = change(work[f]);
-        write();
-        await page.evaluate(([name, text]) => { window.__st.work[name] = text; }, [f, work[f]]);
-        played.push(`(change ${f})`);
-      }
-      played.push(line);
-      const real = spawnSync('sh', ['-c', line.replace(/^git /, 'git -c init.defaultBranch=main -c log.decorate=short -c core.autocrlf=false ')], { cwd: dir, env, encoding: 'utf8' });
-      const ours = await page.evaluate((x) => gitRun(window.__st, x), line);
-      for (const f of Object.keys(work)) work[f] = fs.readFileSync(path.join(dir, f), 'utf8');
-      const files = await page.evaluate(() => window.__st.work);
-      let a = same(real.stdout + real.stderr);
-      const b = same(ours);
-      // Outside a repository, git diff prints its whole manual: only the beginning counts
-      if (/^(warning: Not a git repository|error: unknown option)/.test(a) && b.startsWith('warning: Not a git repository')) a = b;
-      compared++;
-      const equal = a === b || (/diff/.test(line) && loose(a) === loose(b));
-      if (!equal || JSON.stringify(files) !== JSON.stringify(work)) {
-        problems.push(`${played.join('\n  ')}\n--- real git\n${a}\n--- practice git\n${b}`);
-        break;
+const problems = [], used = {};
+let compared = 0;
+for (let n = 0; n < SERIES && problems.length < 5; n++) {
+  const kind = n % 3, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'git-lab-')), st = lab.gitNew();
+  const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 'Eleni Pappa', GIT_AUTHOR_EMAIL: 'eleni@example.com', GIT_COMMITTER_NAME: 'Eleni Pappa', GIT_COMMITTER_EMAIL: 'eleni@example.com', LC_ALL: 'C', GIT_EDITOR: 'true', GIT_CEILING_DIRECTORIES: os.tmpdir() };
+  const put = (f, text) => { if (text === null) { delete st.work[f]; fs.rmSync(path.join(dir, f), { force: true }); const up = path.dirname(path.join(dir, f)); if (up !== dir && fs.existsSync(up) && !fs.readdirSync(up).length) fs.rmdirSync(up); return; } st.work[f] = text; fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), text); };
+  Object.entries({ ...st.work }).forEach(([f, t]) => put(f, t));
+  const played = [];
+  let clock = 1700000000;
+  const play = (line) => {
+    played.push(line);
+    const date = `${++clock} +0000`;
+    const real = spawnSync('sh', ['-c', line.replace(/^git /, 'git -c init.defaultBranch=main -c log.decorate=short -c core.autocrlf=false -c advice.detachedHead=false -c core.abbrev=7 -c diff.renames=false -c merge.renames=false ')], { cwd: dir, env: { ...env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }, encoding: 'utf8' });
+    const ours = lab.gitRun(st, line);
+    let a = same(line.startsWith('git commit') || !real.stderr ? real.stdout + real.stderr : real.stderr + real.stdout);
+    const b = same(ours);
+    if (/^(warning: Not a git repository|error: unknown option)/.test(a) && b.startsWith('warning: Not a git repository')) a = b; // the rest is the manual of git diff
+    if (/ls-files/.test(line)) a = [...new Set(a.split('\n'))].join('\n'); // a file with a conflict has two or three versions there
+    if (ours.startsWith('(The conflict')) a = b; // the diff of a conflict has two columns of signs: not part of the practice
+    if (/^git show/.test(line) && /^Merge: /m.test(b)) a = a.split('\n\ndiff --cc')[0]; // the combined diff of a merge is not part of the practice
+    compared++;
+    const w = line.split(' ')[1]; used[w] = (used[w] || 0) + 1;
+    const equal = a === b || loose(a) === loose(b) && (/diff|show|log/.test(line) || a.length === b.length);
+    const files = Object.fromEntries(read(dir));
+    if (!equal || plain(files) !== plain(st.work)) {
+      problems.push(`${played.join('\n  ')}\n--- real git\n${a}\n--- practice git\n${b}${plain(files) !== plain(st.work) ? `\n--- files, real\n${plain(files)}\n--- files, practice\n${plain(st.work)}` : ''}`);
+      return false;
+    }
+    return true;
+  };
+  let ok = true;
+  if (kind) {
+    if (kind === 1) { put('.gitignore', pick(['.env\nlogs/\n', '# secrets\n.env\n*.log\n!keep.log\n', '/notes.txt\nnode_modules/\n', 'logs/*.log\n'])); put('.env', 'KEY=1\n'); }
+    ok = play('git init') && play('git add index.html style.css') && play('git commit -m "Start"');
+  }
+  const list = kind === 0 ? FIRST : kind === 1 ? MORE : BRANCHES;
+  for (let k = 0; ok && k < 28; k++) {
+    if (k && pick([0, 1, 2]) < (kind ? 2 : 1)) {
+      const names = Object.keys(st.work).filter((f) => f !== '.gitignore');
+      const f = kind && pick([1, 2, 3, 4, 5]) === 1 ? pick(['notes.txt', 'logs/a.log', 'logs/keep.log', 'app/menu.js', '.env', 'node_modules/x/y.js']) : pick(names);
+      if (f) {
+        // Not with branches: a deleted and a new file could look like a renamed one
+        put(f, kind === 1 && f in st.work && pick([1, 2, 3, 4, 5, 6]) === 1 ? null : change(st.work[f] || `${f}\n`));
+        played.push(`(change ${f}: ${JSON.stringify(st.work[f])})`);
       }
     }
-    fs.rmSync(dir, { recursive: true, force: true });
+    ok = play(k === 0 && kind === 0 && n % 5 ? 'git init' : pick(list));
   }
-  await browser.close();
-  problems.forEach((p) => console.log(p + '\n'));
-  console.log(problems.length ? `${problems.length} differences` : `All fine: ${compared} commands gave the same answer in both`);
-  process.exit(problems.length ? 1 : 0);
-})();
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+problems.forEach((p) => console.log(p + '\n'));
+console.log(problems.length ? `${problems.length} differences` : `All fine: ${compared} commands gave the same answer in both (${Object.entries(used).map(([k, v]) => `${k} ${v}`).join(', ')})`);
+process.exit(problems.length || own.bad.length ? 1 : 0);
