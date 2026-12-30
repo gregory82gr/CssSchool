@@ -684,6 +684,96 @@ Object.assign(window.GUIDED, {
     ],
   },
 
+  git05: {
+    motion: {
+      title: 'Two lines, and a merge', before: 'Merge: bring it home',
+      html: `<div class="gb-w"><svg viewBox="0 0 300 130" aria-hidden="true"><path class="gb-p gb-p0" d="M30 40H90"/><path class="gb-p gb-p1" d="M90 40C115 40 115 95 140 95"/><path class="gb-p gb-p2" d="M140 95H195"/><path class="gb-p gb-p3" d="M90 40H165"/><path class="gb-p gb-p4" d="M165 40H250"/><path class="gb-p gb-p5" d="M195 95C220 95 225 40 250 40"/><circle class="gb-c" cx="30" cy="40" r="9"/><circle class="gb-c" cx="90" cy="40" r="9"/><circle class="gb-c gb-d1" cx="140" cy="95" r="9"/><circle class="gb-c gb-d2" cx="195" cy="95" r="9"/><circle class="gb-c gb-m1" cx="165" cy="40" r="9"/><circle class="gb-c gb-mm" cx="250" cy="40" r="11"/></svg><span class="mv-tag gb-main">main</span><span class="mv-tag gb-dark">dark-mode</span></div><div class="mv-out gb-o">You are on: main</div>`,
+      css: `.gb-w { position: relative; width: 300px; max-width: 100%; margin: 0 auto; } .gb-w svg { display: block; width: 100%; } .gb-p { fill: none; stroke: var(--accent); stroke-width: 3; } .gb-p1, .gb-p2, .gb-p5 { stroke: var(--good); } .gb-c { fill: var(--accent); } .gb-d1, .gb-d2 { fill: var(--good); } .gb-p1, .gb-p2, .gb-p3, .gb-p4, .gb-p5, .gb-d1, .gb-d2, .gb-m1, .gb-mm, .gb-dark { opacity: 0; } .gb-w .mv-tag { position: absolute; transform: translateX(-50%); font-size: .8rem; white-space: nowrap; } .gb-main { left: 30%; top: 0; } .gb-dark { left: 30%; top: 46%; } .gb-o { margin-top: .6rem; text-align: center; }`,
+      steps: [
+        { say: 'Two commits, and one name: `main`.', on: ['.gb-main'] },
+        { say: '`git switch -c dark-mode` writes a second name on the same commit. Nothing is copied.', set: { '.gb-dark': 'opacity:1' }, text: { '.gb-o': 'You are on: dark-mode' }, on: ['.gb-dark'] },
+        { say: 'You commit twice. Only the name of the branch where you are moves along.', set: { '.gb-p1': 'opacity:1', '.gb-p2': 'opacity:1', '.gb-d1': 'opacity:1', '.gb-d2': 'opacity:1', '.gb-dark': 'opacity:1;left:65%;top:84%' }, on: ['.gb-dark'] },
+        { say: 'Back to `main`. Your folder shows the old files again, and here you correct the opening hours.', set: { '.gb-p3': 'opacity:1', '.gb-m1': 'opacity:1', '.gb-main': 'left:55%' }, text: { '.gb-o': 'You are on: main' }, on: ['.gb-main'] },
+        { say: '`git merge dark-mode` makes a commit with **two** parents. It holds the new hours and the dark colours.', set: { '.gb-p4': 'opacity:1', '.gb-p5': 'opacity:1', '.gb-mm': 'opacity:1', '.gb-main': 'left:83%' }, on: ['.gb-main'] },
+        { say: 'The second name has done its work: `git branch -d dark-mode`. Its commits stay in the history.', set: { '.gb-dark': 'opacity:0;left:65%;top:84%' }, text: { '.gb-o': 'main has everything' } },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Fast-forward or merge commit?', task: 'You are on `main` and merge a branch. What does Git do?',
+        groups: [['ff', 'Fast-forward'], ['merge', 'Merge commit'], ['none', 'Nothing to do']],
+        items: [
+          ['The branch has two new commits. `main` has none since it began.', 'ff', 'The label can simply move forward.'],
+          ['The branch has one new commit, and `main` has one too.', 'merge', 'Two lines have to be joined.'],
+          ['The branch has no commit of its own.', 'none', 'Git says “Already up to date”.'],
+          ['`main` has five new commits, and the branch has three.', 'merge', 'Both have moved, so a commit with two parents is needed.'],
+          ['You made the branch a minute ago and committed once.', 'ff', 'main has not moved in this minute.'],
+        ] },
+      { kind: 'gaps', title: 'From the idea to main', task: 'Complete the commands in the right order.', lang: 'sh',
+        code: '$ git switch [[-c]] gallery\n  … work …\n$ git commit -am "Add a gallery"\n$ git switch [[main]]\n$ git [[merge]] gallery\n$ git branch [[-d]] gallery', extra: ['-m', 'add', 'gallery', 'push'],
+        hints: ['This option creates the branch.', 'Go to the branch that receives.', 'Bring the other branch in.', 'Delete the name.'] },
+    ],
+  },
+
+  git06: {
+    motion: {
+      title: 'Three versions of one line', before: 'How to read the file',
+      html: `<div class="gm-b"><small>Base</small><code class="gm-base">White bread: €2</code></div><div class="gm-r"><div class="gm-b gm-l"><small>Yours</small><code class="gm-ours">White bread: €2</code></div><div class="gm-b gm-t"><small>Theirs</small><code class="gm-theirs">White bread: €2</code></div></div><div class="mv-out gm-o">…</div>`,
+      css: `.gm-b { display: grid; justify-items: center; gap: .25rem; padding: .6rem .4rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); text-align: center; } .gm-b code { font-size: .82rem; overflow-wrap: anywhere; } .gm-r { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: .7rem 0; } .gm-o { text-align: center; white-space: pre-line; min-height: 3.2rem; }`,
+      steps: [
+        { say: 'Two branches begin at the same commit. This is the line there: the **base**.', on: ['.gm-b'] },
+        { say: 'On their branch the price goes up. You did not touch the line. Git takes their change without asking.', text: { '.gm-theirs': 'White bread: €2.50', '.gm-o': 'White bread: €2.50' }, on: ['.gm-t', '.gm-o'] },
+        { say: 'Now you change the same line too: the bread is organic. Both sides are different from the base.', text: { '.gm-ours': 'Organic bread: €2', '.gm-o': '?' }, on: ['.gm-l', '.gm-t'] },
+        { say: 'Which one is right? Git cannot know. It stops and puts both into the file.', text: { '.gm-o': '<<<<<<<  Organic bread: €2\n=======\nWhite bread: €2.50  >>>>>>>' }, on: ['.gm-o'] },
+        { say: 'You know the bakery. The right line takes something from each side.', text: { '.gm-o': 'Organic bread: €2.50' }, on: ['.gm-o'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Does Git ask?', task: 'Two branches are merged. Is there a conflict?',
+        groups: [['no', 'Git joins it alone'], ['yes', 'Conflict']],
+        items: [
+          ['One changed `index.html`, the other `style.css`.', 'no', 'Different files are never a problem.'],
+          ['Both changed the main heading, in different ways.', 'yes', 'One line, two answers.'],
+          ['Both corrected the same spelling mistake in the same way.', 'no', 'Two equal answers are one answer.'],
+          ['One deleted `offers.html`, the other changed a price in it.', 'yes', 'Keep the file or not? Only you know.'],
+          ['One changed the first line of a long file, the other the last line.', 'no', 'The places are far apart.'],
+        ] },
+      { kind: 'gaps', title: 'Answer the question', task: 'A merge stopped. Complete the way to the end.', lang: 'sh',
+        code: '$ git [[status]]            # which files?\n  … write the right line, delete the markers …\n$ git [[add]] index.html    # this one is solved\n$ git [[commit]] --no-edit  # finish the merge\n\n# or: stop, everything as before\n$ git merge [[--abort]]', extra: ['restore', '--delete', 'switch'],
+        hints: ['This command always tells you where you are.', 'It puts your answer into the staging area.', 'A merge ends with this.', 'The word means “break off”.'] },
+    ],
+  },
+
+  git07: {
+    motion: {
+      title: 'What travels, and when', before: 'An account and an empty repository',
+      html: `<div class="gh-r"><div class="gh-b gh-gh"><small>GitHub</small><div class="gh-d"><i>A</i><i>B</i><i class="gh-c1">C</i><i class="gh-d1">D</i></div></div><div class="gh-b gh-me"><small>Your computer</small><div class="gh-d"><i>A</i><i>B</i><i class="gh-c2">C</i><i class="gh-d2">D</i></div><div class="gh-n"><span class="mv-tag gh-o1">origin/main → B</span> <span class="mv-tag gh-m1">main → B</span></div></div></div><div class="mv-out gh-o">…</div>`,
+      css: `.gh-r { display: grid; gap: .7rem; } .gh-b { padding: .6rem; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); text-align: center; } .gh-d { display: flex; justify-content: center; gap: .7rem; margin: .4rem 0; } .gh-d i { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 2px solid var(--accent); border-radius: 50%; font: 700 1rem var(--mono); } .gh-c1, .gh-d1, .gh-c2, .gh-d2 { opacity: 0; } .gh-n { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; } .gh-n .mv-tag { font-size: .8rem; } .gh-o { margin-top: .7rem; text-align: center; }`,
+      steps: [
+        { say: 'Two full copies of one history. Both end with commit B.', text: { '.gh-o': 'the same on both sides' } },
+        { say: 'You commit C. GitHub does not notice: `main` moves only on your computer.', set: { '.gh-c2': 'opacity:1' }, text: { '.gh-m1': 'main → C', '.gh-o': 'git commit' }, on: ['.gh-c2', '.gh-m1'] },
+        { say: '`git push` sends C up. Now your note about GitHub, `origin/main`, moves too.', set: { '.gh-c1': 'opacity:1' }, text: { '.gh-o1': 'origin/main → C', '.gh-o': 'git push' }, on: ['.gh-c1', '.gh-o1'] },
+        { say: 'At the bakery you commit D on the other computer and push it. Your computer at home knows nothing.', set: { '.gh-d1': 'opacity:1' }, text: { '.gh-o': 'a push from somewhere else' }, on: ['.gh-d1'] },
+        { say: '`git fetch` gets D and moves only the note. Your branch and your files are as before.', set: { '.gh-d2': 'opacity:.5' }, text: { '.gh-o1': 'origin/main → D', '.gh-o': 'git fetch' }, on: ['.gh-o1'] },
+        { say: '`git pull` also merges. Now `main` and your files have D. Both sides are the same again.', set: { '.gh-d2': 'opacity:1' }, text: { '.gh-m1': 'main → D', '.gh-o': 'git pull' }, on: ['.gh-m1', '.gh-d2'] },
+      ],
+    },
+    warmup: [
+      { kind: 'sort', title: 'Here or there?', task: 'Which side does each command change?',
+        groups: [['here', 'Only your computer'], ['there', 'GitHub too']],
+        items: [
+          ['`git commit`', 'here', 'A commit is made on your computer and stays there for now.'],
+          ['`git push`', 'there', 'This is the one that sends.'],
+          ['`git fetch`', 'here', 'It asks GitHub, and only you learn something new.'],
+          ['`git pull`', 'here', 'It gets commits and merges them here. Nothing is sent.'],
+          ['`git clone`', 'here', 'It makes a new copy on your computer.'],
+          ['`git switch -c idea`', 'here', 'The branch is only yours, until you push it.'],
+        ] },
+      { kind: 'gaps', title: 'Put it online', task: 'The repository on GitHub is empty. Connect it and send your work.', lang: 'sh',
+        code: '$ git [[remote]] add [[origin]] https://github.com/eleni/profile.git\n$ git [[push]] -u origin [[main]]\n\n# on the new laptop\n$ git [[clone]] https://github.com/eleni/profile.git', extra: ['pull', 'copy', 'github'],
+        hints: ['The word for a copy in another place.', 'The usual short name for it.', 'Send!', 'The name of your branch.', 'A full copy with its history.'] },
+    ],
+  },
+
   sql01: {
     motion: {
       title: 'Two clerks and the last seat', before: 'Tables, rows and columns',

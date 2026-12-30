@@ -108,11 +108,13 @@ for (let n = 0; n < SERIES && problems.length < 5; n++) {
     const ours = lab.gitRun(st, line);
     const out = [real.stdout, real.stderr].map((x) => x.replaceAll(hub, URL).replaceAll(hub.replace(/\.git$/, ''), URL.replace(/\.git$/, '')));
     let a = same(line.startsWith('git commit') || !out[1] ? out.join('') : out.reverse().join(''));
-    const b = same(ours);
+    let b = same(ours);
     if (/^(warning: Not a git repository|error: unknown option)/.test(a) && b.startsWith('warning: Not a git repository')) a = b; // the rest is the manual of git diff
     if (/ls-files/.test(line)) a = [...new Set(a.split('\n'))].join('\n'); // a file with a conflict has two or three versions there
     if (ours.startsWith('(The conflict')) a = b; // the diff of a conflict has two columns of signs: not part of the practice
     if (/^git show/.test(line) && /^Merge: /m.test(b)) a = a.split('\n\ndiff --cc')[0]; // the combined diff of a merge is not part of the practice
+    // Newer versions of git draw a history with two beginnings in another way: compare it without the picture
+    if (/--graph/.test(line) && Object.values(st.objs).filter((c) => !c.parents.length).length > 1) [a, b] = [a, b].map((x) => x.split('\n').map((l) => l.replace(/^[ *|\\/_]+/, '')).filter(Boolean).join('\n'));
     if (kind === 3 && /push|pull|fetch|switch|merge/.test(line) && a !== b && lineSort(a) === lineSort(b)) a = b; // two streams: their order is not fixed
     compared++;
     const w = line.split(' ')[1]; used[w] = (used[w] || 0) + 1;

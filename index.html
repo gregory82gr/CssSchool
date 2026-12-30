@@ -1391,9 +1391,9 @@ const COURSE = [
       { id: 'git02', n: 20, title: 'Commits: a chain of snapshots', min: 40, ready: true },
       { id: 'git03', n: 21, title: 'Undo: which way back?', min: 45, ready: true },
       { id: 'git04', n: 22, title: '.gitignore: what stays out', min: 35, ready: true },
-      { id: 'git05', n: 23, title: 'Branches: a safe place to try', min: 50, ready: false },
-      { id: 'git06', n: 24, title: 'Merge conflicts: two answers, one line', min: 45, ready: false },
-      { id: 'git07', n: 25, title: 'GitHub: your work online', min: 60, ready: false },
+      { id: 'git05', n: 23, title: 'Branches: a safe place to try', min: 50, ready: true },
+      { id: 'git06', n: 24, title: 'Merge conflicts: two answers, one line', min: 45, ready: true },
+      { id: 'git07', n: 25, title: 'GitHub: your work online', min: 60, ready: true },
     ]},
   ]},
   { id: 'L2', name: 'Level 2 · Intermediate', goal: 'Build a complete site that works on every screen.', parts: [
@@ -18680,7 +18680,7 @@ send(res, 500, { error: 'Something went wrong.' });   // for the client: nothing
       { type: 'p', html: 'Choose the simplest one that works. A page that only reads a JSON file needs no server at all; an app where people book seats does.' },
 
       { type: 'h', text: 'A static site on GitHub Pages' },
-      { type: 'p', html: 'You need your site in a GitHub repository (chapter 104), with <code>index.html</code> at the top of it. On the free plan, the repository must be <b>public</b>. Then:' },
+      { type: 'p', html: 'You need your site in a GitHub repository (<a href="#git07">chapter 25</a>), with <code>index.html</code> at the top of it. On the free plan, the repository must be <b>public</b>. Then:' },
       { type: 'flow', items: [
         'On GitHub, open the repository and go to <b>Settings → Pages</b>.',
         'Under <b>Build and deployment</b>, choose <b>Source: Deploy from a branch</b>, then the branch <code>main</code> and the folder <code>/ (root)</code>. Press <b>Save</b>.',
@@ -22642,7 +22642,7 @@ function renderNodeSetup() {
   <p>Install <a href="https://code.visualstudio.com" target="_blank" rel="noopener">Visual Studio Code</a> (free, for Windows, macOS and Linux). It has a terminal built in: <b>View → Terminal</b>, or <kbd>Ctrl</kbd>+<kbd>\`</kbd>. That terminal opens in the folder you are working on, which saves a lot of <code>cd</code>.</p>
 
   <h2 id="git">4. Install Git</h2>
-  <p><b>Git</b> keeps the history of your work, and puts it on GitHub (<a href="#sh02">chapter 104</a>). You need it when you want to use Git on your own work after <a href="#git01">chapter 19</a>, and for the exercises from chapter 104 on.</p>
+  <p><b>Git</b> keeps the history of your work, and puts it on GitHub (<a href="#git07">chapter 25</a>). You need it when you want to use Git on your own work after <a href="#git01">chapter 19</a>, and for the exercises from chapter 104 on.</p>
   <h3>Windows</h3>
   <p>Download <b>Git for Windows</b> from <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener">git-scm.com/downloads/win</a> and press <b>Next</b> on every screen: the default settings are good. Or, in a terminal:</p>
   <pre class="code"><code>${hl('$ winget install --id Git.Git -e', 'sh')}</code></pre>
@@ -25555,11 +25555,23 @@ const GLOSSARY = [
   ['grain', 'What exactly one row of a fact table stands for.', 'db23'],
   ['column store', 'A database that keeps each column in its own piece, so a question reads only the columns that it needs.', 'db23'],
   ['staging area', 'The changes that will go into the next commit, chosen with git add.', 'git01'],
-  ['branch (Git)', 'A named line of commits, so you can work on something without touching main.', 'sh02'],
-  ['merge', 'Bring the commits of one branch into another. Both changed the same lines? That is a merge conflict.', 'sh02'],
+  ['branch (Git)', 'A name that points to a commit and moves with every new one, so you can work on something without touching main.', 'git05'],
+  ['merge', 'Bring the commits of one branch into another.', 'git05'],
+  ['fast-forward', 'A merge in which nothing has to be joined: the name of the branch simply moves forward.', 'git05'],
+  ['merge commit', 'A commit with two parents, which joins two branches.', 'git05'],
+  ['detached HEAD', 'You are at a commit, not on a branch. New commits there belong to no branch. Way back: git switch main.', 'git05'],
+  ['merge conflict', 'Two branches changed the same lines in different ways, and Git asks you which text is right.', 'git06'],
+  ['conflict markers', 'The lines <<<<<<<, ======= and >>>>>>> that Git writes around the two versions in a conflict.', 'git06'],
+  ['GitHub', 'A website that keeps copies of Git repositories, so that you can share them and work on them with others.', 'git07'],
+  ['git clone', 'Gets a whole repository with its history from another place into a new folder.', 'git07'],
+  ['git fetch', 'Gets the new commits of the remote, and leaves your branch and your files as they are.', 'git07'],
+  ['origin/main', 'What your computer knows about main on the remote, from the last fetch, pull or push.', 'git07'],
+  ['upstream (Git)', 'The branch on the remote that belongs to yours. git push -u sets it.', 'git07'],
+  ['README', 'The file README.md that says what a project is. GitHub shows it on the first page.', 'git07'],
+  ['Markdown', 'A simple way to write text with headings, lists and links: # for a heading, - for a list.', 'git07'],
   ['.gitignore', 'A file that lists what Git must leave out, such as passwords and very big files.', 'git04'],
-  ['remote', 'A copy of a repository somewhere else, usually on GitHub, named origin.', 'sh02'],
-  ['push / pull', 'Send your commits to the remote / get the commits others sent.', 'sh02'],
+  ['remote', 'A copy of a repository somewhere else, usually on GitHub, named origin.', 'git07'],
+  ['push / pull', 'Send your commits to the remote / get the commits others sent and merge them.', 'git07'],
   ['pull request', 'A page on GitHub that proposes the changes of a branch, for review before they are merged.', 'sh02'],
   ['XSS', 'Cross-site scripting: text from a person is put into a page as HTML, so code in it runs for every visitor.', 'sh03'],
   ['escape', 'Turn the special characters of HTML (& < > " \') into entities, so they are shown and not read as code.', 'sh03'],

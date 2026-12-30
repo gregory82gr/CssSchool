@@ -112,6 +112,24 @@ window.GOALS = {
     'Write a `.gitignore` with names, folders, endings and exceptions',
     'Make Git stop following a file, and act in the right order when a password was committed',
   ] },
+  git05: { needs: ['git02'], can: [
+    'Say what a branch is, and why it costs almost nothing',
+    'Work on an idea next to a good `main`, and go from one to the other',
+    'Bring a branch into `main`, and tell a fast-forward from a merge commit',
+    'Get to another branch without losing work that is not committed',
+  ] },
+  git06: { needs: ['git05'], can: [
+    'Say which changes Git joins alone and when it asks you',
+    'Read the marker lines and write the line that is right',
+    'Finish a merge with a conflict, or stop it and go back',
+    'Explain why a merge without a conflict can still break a page',
+  ] },
+  git07: { needs: ['git04', 'git05'], can: [
+    'Connect a folder with GitHub, and send and get commits',
+    'Explain the difference between `main` and `origin/main`, and between fetch and pull',
+    'Answer a refused push without destroying the work of others',
+    'Publish a page with GitHub Pages, with a README that says what it is',
+  ] },
   sql01: { needs: ['ch02'], can: [
     'Say what goes wrong when two people share one text file, and what a DBMS does about it',
     'Name the table, the rows and the columns of a small database',

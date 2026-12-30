@@ -119,6 +119,26 @@ window.SOURCES = {
     ["GitHub: About secret scanning", "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning"],
     ["GitHub: About large files on GitHub", "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github"],
   ],
+  git05: [
+    ["Pro Git: Branches in a Nutshell", "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell"],
+    ["Pro Git: Basic Branching and Merging", "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"],
+    ["Git reference: git switch", "https://git-scm.com/docs/git-switch"],
+    ["Git reference: git branch", "https://git-scm.com/docs/git-branch"],
+  ],
+  git06: [
+    ["Git reference: git merge, with “How conflicts are presented”", "https://git-scm.com/docs/git-merge"],
+    ["Pro Git: Basic Branching and Merging", "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"],
+    ["GitHub: Resolving a merge conflict using the command line", "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line"],
+  ],
+  git07: [
+    ["Pro Git: Working with Remotes", "https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes"],
+    ["Git reference: git push, with “Note about fast-forwards”", "https://git-scm.com/docs/git-push"],
+    ["Git reference: git pull", "https://git-scm.com/docs/git-pull"],
+    ["GitHub: Configuring a publishing source for your GitHub Pages site", "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site"],
+    ["GitHub: Caching your GitHub credentials in Git", "https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git"],
+    ["GitHub: Setting your commit email address", "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address"],
+    ["GitHub: Terms of Service, with the minimum age", "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service"],
+  ],
   sql01: [
     ['SQLite: Appropriate uses for SQLite', 'https://www.sqlite.org/whentouse.html'],
     ['SQLite: SELECT', 'https://www.sqlite.org/lang_select.html'],
