@@ -604,7 +604,7 @@ const GIT_CMDS = {
     const known = { ...from, ...st.index, ...st.unmerged };
     for (const n of names) if (!gitPick(Object.keys(known), n).length) return `error: pathspec '${n}' did not match any file(s) known to git\n`;
     const files = new Set(names.flatMap((n) => gitPick(Object.keys(known), n)));
-    for (const f of files) if (st.unmerged[f] && !staged && !src) return `error: path '${f}' is unmerged\n`;
+    for (const f of files) if (st.unmerged[f] && !((src || staged) && f in from)) return `error: path '${f}' is unmerged\n`;
     for (const f of files) {
       if (staged) { if (f in from) st.index[f] = from[f]; else delete st.index[f]; delete st.unmerged[f]; }
       if (work) { if (gitHeadId(st) && st.work[f] !== from[f]) st.did.restore = true; if (f in from) st.work[f] = from[f]; else delete st.work[f]; }
@@ -641,7 +641,7 @@ const GIT_CMDS = {
     return o.names.map((n) => { const hit = !(n in st.index) && gitIgnored(st, gitPath(n)); return !hit ? '' : o['-v'] ? `.gitignore:${hit.rule.line}:${hit.rule.text}\t${n}\n` : `${n}\n`; }).join('');
   },
 
-  'ls-files': (st, args) => { gitArgs(args, 'ls-files'); return Object.keys(st.index).sort().map((f) => f + '\n').join(''); },
+  'ls-files': (st, args) => { gitArgs(args, 'ls-files'); return Object.keys({ ...st.index, ...st.unmerged }).sort().map((f) => f + '\n').join(''); },
 
   revert(st, args) {
     const o = gitArgs(args, 'revert', { '--no-edit': 0, '--abort': 0, '--continue': 0, '--skip': 0 });

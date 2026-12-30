@@ -44,7 +44,11 @@ The files `guided/level-1.js` to `guided/level-7.js` hold one animation and one 
 
 ## The practice Git
 
-Chapter 19 has a small terminal with a pretend Git (`gitRun()` in `index.html`), so that beginners can learn the commands before they install anything. `node tools/check-git-lab.cjs` plays the same commands there and in the real `git`, and compares every answer. GitHub Actions runs it too.
+Level 1 has a whole part about Git. Its chapters (`git/level-1.js`) have a terminal, an editor and a drawing of the history, so that beginners can learn the commands before they install anything.
+
+- `git/run.js` is the pretend Git: `gitRun(state, line)` answers one command. It needs no browser and changes only the state it is given.
+- `git/panel.js` draws the folder, the staging area and the history, and runs the guided labs (`type: 'gitlab'`) and the exercises (`lang: 'git'`). The formats are described at its top.
+- `node tools/check-git-lab.cjs` plays every lab and every solution, and then random series of commands, in `git/run.js` and in the real `git`, and compares every answer. It needs `git` on the PATH, but no browser. `SERIES=20` plays fewer series, `SEED=7` other ones, and `ONLY=chapters` only the labs and exercises. GitHub Actions runs it too.
 
 ## Learning goals
 

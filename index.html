@@ -22600,7 +22600,7 @@ function renderNodeSetup() {
   <h1>Set up your computer</h1>
   <p class="sub">Install Node.js and Git, get the exercises of Level 4 and run your first test. It takes about 20 minutes, once.</p>
 
-  <div class="callout tip" role="note"><span class="callout-title">💡 Coming from chapter 19?</span><p>For <a href="#git01">First steps with Git</a> you need only <b>step 3</b> (a code editor) and <b>step 4</b> (Git). Do the rest when you reach Level 4.</p></div>
+  <div class="callout tip" role="note"><span class="callout-title">💡 Coming from chapter 19?</span><p>For the part about Git in Level 1 you need only <b>step 3</b> (a code editor) and <b>step 4</b> (Git). Do the rest when you reach Level 4.</p></div>
 
   <div class="callout tip" role="note"><span class="callout-title">💡 What you need</span><p>A computer with <b>Windows 10 or 11</b>, <b>macOS</b> or <b>Linux</b>, and the internet for the downloads. After that, everything works offline. On a phone or tablet you can read Level 4 and do its quizzes and in-page exercises, but not the 💻 exercises.</p></div>
 
@@ -22642,7 +22642,7 @@ function renderNodeSetup() {
   <p>Install <a href="https://code.visualstudio.com" target="_blank" rel="noopener">Visual Studio Code</a> (free, for Windows, macOS and Linux). It has a terminal built in: <b>View → Terminal</b>, or <kbd>Ctrl</kbd>+<kbd>\`</kbd>. That terminal opens in the folder you are working on, which saves a lot of <code>cd</code>.</p>
 
   <h2 id="git">4. Install Git</h2>
-  <p><b>Git</b> keeps the history of your work, and puts it on GitHub (<a href="#sh02">chapter 104</a>). You need it for <a href="#git01">chapter 19</a>, and again from chapter 104 on.</p>
+  <p><b>Git</b> keeps the history of your work, and puts it on GitHub (<a href="#sh02">chapter 104</a>). You need it when you want to use Git on your own work after <a href="#git01">chapter 19</a>, and for the exercises from chapter 104 on.</p>
   <h3>Windows</h3>
   <p>Download <b>Git for Windows</b> from <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener">git-scm.com/downloads/win</a> and press <b>Next</b> on every screen: the default settings are good. Or, in a terminal:</p>
   <pre class="code"><code>${hl('$ winget install --id Git.Git -e', 'sh')}</code></pre>
@@ -25843,7 +25843,7 @@ function levelNeeds(lv) {
 /* The goals of some levels as plain text, for a syllabus */
 function goalsText(levels) {
   const name = (i) => (i.project ? i.title : `${i.n}. ${i.title}`);
-  return levels.map((lv) => [`${lv.name} (about ${levelHours(lv)} hours)`, lv.goal, '', ...levelItems(lv).map((i) => {
+  return levels.map((lv) => [`${lv.name} (about ${levelHours(lv)} hours)`, lv.goal, '', ...levelItems(lv).filter((i) => GOALS[i.id]).map((i) => {
     const g = GOALS[i.id];
     return [`${name(i)} (${i.min} min)`, 'After this the student can:', ...g.can.map((x) => '- ' + x.replace(/`/g, '')), ...(g.needs.length ? ['Know first: ' + g.needs.map((n) => name(findItem(n))).join('; ')] : []), ''].join('\n');
   })].join('\n')).join('\n');
@@ -25880,12 +25880,12 @@ function renderTeachers() {
   </ul>
 
   <h2>Learning goals</h2>
-  <p>${ITEMS.reduce((n, i) => n + GOALS[i.id].can.length, 0)} goals, by level. Each one starts with something that you can see or test.</p>
+  <p>${ITEMS.reduce((n, i) => n + (GOALS[i.id] ? GOALS[i.id].can.length : 0), 0)} goals, by level. Each one starts with something that you can see or test.</p>
   <div class="syl-bar no-print"><button type="button" class="btn" data-syl="all">Copy all goals as text</button><button type="button" class="btn ghost" id="sylPrint">Print or save as PDF</button><span role="status" class="syl-msg"></span></div>
   ${COURSE.map((lv, k) => `<details class="syl" ${k ? '' : 'open'}><summary>${esc(lv.name)}: about ${levelHours(lv)} hours</summary><div>
     <p>${esc(lv.goal)}</p>
     <div class="syl-bar no-print"><button type="button" class="small-btn" data-syl="${lv.id}">Copy the goals of Level ${lv.id.slice(1)}</button></div>
-    ${lv.parts.map((pt) => `<h3>${esc(pt.name)}</h3>${pt.items.map((i) => { const g = GOALS[i.id]; return `
+    ${lv.parts.map((pt) => `<h3>${esc(pt.name)}</h3>${pt.items.filter((i) => GOALS[i.id]).map((i) => { const g = GOALS[i.id]; return `
       <h4><a href="#${i.id}">${i.project ? '' : `${i.n}. `}${esc(i.title)}</a> <small>${i.min} min</small></h4>
       <ul>${g.can.map((x) => `<li>${mini(x)}</li>`).join('')}</ul>
       ${g.needs.length ? `<p><b>Know first:</b> ${g.needs.map(needLink).join(' · ')}</p>` : ''}`; }).join('')}`).join('')}
@@ -25992,7 +25992,7 @@ function renderHelp() {
     <li>The tests run on your computer, so the page cannot see them: it trusts your <b>Mark as done</b>. Hints and solutions are on the page, as for every exercise.</li>
     <li><b>Project 5</b> is one folder, <code>p5-ferry-api</code>, with a test file for each step: run one step with <code>node --test step1-routes.test.js</code>, or all of them with <code>npm test</code>. When it is done, <code>npm start</code> serves the finished app at <code>http://localhost:3000</code>.</li>
     <li><b>Project 6</b>, <code>p6-kaiki-live</code>, works the same way, with tests for steps 1 to 3. Its last step, putting the app online, happens on GitHub and Render with your own free accounts, so it has a checklist instead of tests.</li>
-    <li>For chapter 19, and from chapter 104 on, you also need <b>Git</b>; the same setup page shows how to install it. Chapter 19 has a practice terminal on the page, so you can learn the commands before you install anything.</li>
+    <li>To use Git on your own work, and for the exercises from chapter 104 on, you also need <b>Git</b>; the same setup page shows how to install it. The Git chapters of Level 1 have a practice terminal on the page, so you can learn the commands before you install anything.</li>
     <li>The network exercises of Level 5 (folders <code>110-…</code> to <code>115-…</code>) talk to small servers that the tests start on your own computer, so they need no internet. <b>Project 7</b>, <code>p7-kaiki-packets</code>, has tests for steps 2 and 3; step 1 is checked on the page, and step 4 is a trip report you write yourself.</li>
     <li><b>Project 10</b>, <code>p10-engine</code>, has a test file for each of its four steps, and two programs to play with at the end: <code>demo.js</code> and <code>crash.js</code>.</li>
     <li><b>Project 11</b> is done in two places. Its diagram, its tables and its page are made here, and the rest in the folder <code>p11-kaiki</code>, with tests for steps 3, 4 and 6. Its last step is a checklist, as in Project 6.</li>

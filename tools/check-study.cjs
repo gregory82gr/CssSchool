@@ -45,7 +45,7 @@ const problems = [];
     }
     ITEMS.forEach((it, k) => {
       const g = GOALS[it.id];
-      if (!g) { out.push(`${it.id}: no learning goals`); return; }
+      if (!g) { if (it.ready) out.push(`${it.id}: no learning goals`); return; }
       if (g.can.length < 3 || g.can.length > 4) out.push(`${it.id}: ${g.can.length} goals (3 or 4 are easy to read)`);
       g.can.forEach((t) => { if (/^(Know|Understand|Learn|Be )/.test(t) || !/^[A-Z]/.test(t) || /\.$/.test(t)) out.push(`${it.id}: start a goal with a verb that can be tested, without a full stop: ${t}`); });
       if (k && !g.needs.length) out.push(`${it.id}: does not say what to know first`);
@@ -71,7 +71,7 @@ const problems = [];
       while (walk.nextNode()) {
         const n = walk.currentNode;
         if (/RFC \d{3}/.test(n.data) && !n.parentElement.closest(RFC_SKIP)) out.push(`${to}: an RFC without a link: ${n.data.trim().slice(0, 60)}`);
-        if (CHAPTER_WORDS.test(n.data) && !n.parentElement.closest(CHAPTER_SKIP) && !(it && new RegExp(`\\b${it.n}\\b`).test(n.data))) out.push(`${to}: a chapter without a link: ${n.data.trim().slice(0, 60)}`);
+        if (CHAPTER_WORDS.test(n.data) && !n.parentElement.closest(CHAPTER_SKIP) && !(it && new RegExp(`\\b${it.n}\\b`).test(n.data)) && !ITEMS.some((i) => !i.ready && n.data.includes(`chapter ${i.n}`))) out.push(`${to}: a chapter without a link: ${n.data.trim().slice(0, 60)}`);
       }
       if (document.documentElement.scrollWidth > innerWidth) out.push(`${to}: the page scrolls sideways on a phone`);
       return out;
@@ -132,7 +132,7 @@ const problems = [];
   say('the result has no focus', await page.evaluate(() => document.activeElement.id === 'tstScore'));
   say('one wrong and two open answers must send back to their chapters', await page.locator('.tst-res h3 + ul li').count() > 0 && await page.locator('.tst-ans .wrong').count() === 1);
   await page.locator('#tstDone').click();
-  say('does not mark the chapters', await page.evaluate(() => levelItems(COURSE[0]).every((i) => !!state.done[i.id] === !i.project)));
+  say('does not mark the chapters', await page.evaluate(() => levelItems(COURSE[0]).filter((i) => i.ready).every((i) => !!state.done[i.id] === !i.project)));
   await page.locator('.tst-msg .link-btn').click();
   say('undo does not work', await page.evaluate(() => !Object.keys(state.done).length));
   await page.locator('#tstAgain').click();
