@@ -24,7 +24,7 @@ function chapters() {
       const st = gitStartOf(b);
       b.steps.forEach((s, k) => {
         if (s.done(st)) { bad.push(id + ': step ' + (k + 1) + ' is done before it is done'); return; }
-        for (let n = 0; n < 3 && !s.done(st); n++) { if (s.edit) { const [f, t] = typeof s.edit === 'function' ? s.edit(st) : s.edit; st.work[f] = t; } else { if (k && /Break a file/.test(s.say)) st.work['index.html'] = 'x\\n'; if (/Change some text/.test(s.say)) st.work['index.html'] += 'x\\n'; gitRun(st, gitCmdOf(s, st)); } }
+        for (let n = 0; n < 3 && !s.done(st); n++) { if (s.play) gitPlay(st, typeof s.play === 'function' ? s.play(st) : s.play); else if (s.edit) { const [f, t] = typeof s.edit === 'function' ? s.edit(st) : s.edit; st.work[f] = t; } else { if (k && /Break a file/.test(s.say)) st.work['index.html'] = 'x\\n'; if (/Change some text/.test(s.say)) st.work['index.html'] += 'x\\n'; gitRun(st, gitCmdOf(s, st)); } }
         if (!s.done(st)) bad.push(id + ': step ' + (k + 1) + ' cannot be done with its own command: ' + s.say);
         if (s.keep !== true) st.did = {};
       });
@@ -104,7 +104,7 @@ for (let n = 0; n < SERIES && problems.length < 5; n++) {
     played.push(line);
     const date = `${++clock} +0000`;
     if (line.startsWith('cd ')) { dir = path.join(dir, line.slice(3)); const said = lab.gitRun(st, line); if (said) problems.push(`${line}: ${said}`); return !said; }
-    const real = spawnSync('sh', ['-c', line.replace(/^git /, 'git -c init.defaultBranch=main -c log.decorate=short -c core.autocrlf=false -c advice.detachedHead=false -c core.abbrev=7 -c diff.renames=false -c merge.renames=false ' + (kind === 3 ? `-c url.${hub}.insteadOf=${URL} ` : ''))], { cwd: dir, env: { ...env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }, encoding: 'utf8' });
+    const real = spawnSync('sh', ['-c', line.replace(/^git /, 'git -c init.defaultBranch=main -c log.decorate=short -c core.autocrlf=false -c advice.detachedHead=false -c core.abbrev=7 -c diff.renames=false -c merge.renames=false -c remote.origin.followRemoteHEAD=never ' + (kind === 3 ? `-c url.${hub}.insteadOf=${URL} ` : ''))], { cwd: dir, env: { ...env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }, encoding: 'utf8' });
     const ours = lab.gitRun(st, line);
     const out = [real.stdout, real.stderr].map((x) => x.replaceAll(hub, URL).replaceAll(hub.replace(/\.git$/, ''), URL.replace(/\.git$/, '')));
     let a = same(line.startsWith('git commit') || !out[1] ? out.join('') : out.reverse().join(''));

@@ -550,7 +550,7 @@ const GIT_CMDS = {
       return gitSaid(st, gitCommit(st, message.trim(), old.parents, st.index, 'commit (amend)', old.who), true);
     }
     const op = st.op;
-    if (!op && !gitChanged(gitHead(st), st.index).length) return gitStatus(st, 'Initial commit');
+    if ((!op || op.kind !== 'merge') && !gitChanged(gitHead(st), st.index).length) return gitStatus(st, 'Initial commit');
     if (said === undefined && !op && o['--no-edit']) return 'Aborting commit due to empty commit message.\n';
     if (said === undefined && !op) return '(Now the real Git opens a text editor for the message. Here, write it in the command: git commit -m "Say what changed")\n';
     const message = said ?? op.message;
@@ -1110,6 +1110,7 @@ function gitPlay(st, list) {
 /* The state at the beginning of a lab or an exercise. Its commits were made on the days before today */
 function gitStartOf(b) {
   const st = gitNew(b.files);
+  if (b.dir) st.dir = b.dir;
   st.clock = Math.floor(Date.now() / 1000) - 86400 * 3;
   st.past = true;
   gitPlay(st, b.setup);

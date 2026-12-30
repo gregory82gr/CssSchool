@@ -8,9 +8,10 @@
    files      { path: text } at the beginning. Without it: Eleni's page, GIT_START
    setup      what has happened before, in the form of gitPlay(): 'a command', ['style.css', 'new text']…
    newFiles   names of files that the reader may add with a button, such as '.gitignore'
+   dir        the folder at the beginning, if it is not Eleni's profile page
    lost       true: also show commits that no branch holds any more, in grey
    steps      say: what to do; cmd: a command that does it, or a function (st) => command; edit: [path, text] instead of a
-              command; done: (st) => is it reached? A step stays done
+              command; or play: a list for gitPlay(), and label for its button: something that happens elsewhere, on GitHub; done: (st) => is it reached? A step stays done
    solution   a list as in setup. A third entry says in words what the edit does: ['style.css', text, 'make h1 green']
    tools/check-git-lab.cjs plays all steps and solutions. */
 
@@ -27,9 +28,9 @@ const GIT_FIRST = [
 
 /* The history as a picture: one line of dots for each line of work, newest on top */
 function gitPicture(st, lost) {
-  const held = gitHistory(st, [...Object.values(st.refs), gitHeadId(st)]), here = new Set(held.map((c) => c.id));
+  const held = gitHistory(st, [...gitNamed(st), gitHeadId(st)]), here = new Set(held.map((c) => c.id));
   const all = lost ? Object.values(st.objs).sort((a, b) => b.at - a.at) : held, row = new Map(all.map((c, k) => [c.id, k]));
-  const lanes = [st.refs.main || null], at = {};
+  const lanes = [st.refs.main && !(st.track && st.track['origin/main'] && gitIsIn(st, st.refs.main, st.track['origin/main'])) ? st.refs.main : (st.track && st.track['origin/main']) || st.refs.main || null], at = {};
   let wide = 1;
   for (const c of all) {
     let l = lanes.indexOf(c.id);
@@ -52,12 +53,14 @@ function gitPicture(st, lost) {
   const dots = all.map((c) => `<circle class="gl-l${at[c.id] % 4}${here.has(c.id) ? '' : ' gone'}${gitHeadId(st) === c.id ? ' now' : ''}" cx="${x(c.id)}" cy="${y(c.id)}" r="6"/>`);
   const chip = (c) => {
     const names = Object.keys(st.refs).filter((b) => st.refs[b] === c.id).sort((a, b) => (a === st.head.branch ? -1 : b === st.head.branch ? 1 : a < b ? -1 : 1));
-    return (!st.head.branch && st.head.id === c.id ? '<b class="gl-chip head">HEAD</b>' : '') + names.map((b) => `<b class="gl-chip${b === st.head.branch ? ' head' : ''}">${b === st.head.branch ? 'HEAD → ' : ''}${esc(b)}</b>`).join('');
+    const far = Object.keys(st.track || {}).filter((b) => st.track[b] === c.id).sort().map((b) => `<b class="gl-chip far">${esc(b)}</b>`).join('');
+    return (!st.head.branch && st.head.id === c.id ? '<b class="gl-chip head">HEAD</b>' : '') + names.map((b) => `<b class="gl-chip${b === st.head.branch ? ' head' : ''}">${b === st.head.branch ? 'HEAD → ' : ''}${esc(b)}</b>`).join('') + far;
   };
   return `<div class="gl-hist" style="--w:${wide * W + 10}px"><svg aria-hidden="true" width="${wide * W + 10}" height="${all.length * H}">${lines.join('')}${dots.join('')}</svg>
     <ul>${all.map((c) => `<li class="${here.has(c.id) ? '' : 'gone'}"><span><button type="button" class="gl-id" title="Put this id into the command">${gitShort(c.id)}</button>${chip(c)}${here.has(c.id) ? '' : '<small>no branch holds it</small>'}</span><span class="gl-msg" title="${esc(gitSubject(c))}">${esc(gitSubject(c))}</span></li>`).join('')}</ul></div>`;
 }
 
+const gitPlace = (st) => (st.dir === '/home/eleni' ? 'home folder' : `folder: ${st.dir.split('/').pop()}`);
 /* The panel, without the frame around it. o: the block, and changed(): called after every command and edit */
 function gitPanel(el, o) {
   const id = 'gl' + Math.random().toString(36).slice(2, 7);
@@ -66,6 +69,7 @@ function gitPanel(el, o) {
       <section><h3>1 · Your folder</h3><ul class="gl-work"></ul></section>
       <section><h3>2 · Staging area</h3><ul class="gl-index"></ul></section>
       <section><h3>3 · History</h3><div class="gl-commits"></div></section>
+      <section class="gl-hub" hidden><h3>4 · On GitHub</h3><div class="gl-far"></div></section>
     </div>
     <div class="gl-io">
       <div><div class="gl-files" role="group" aria-label="File in the editor"></div>
@@ -86,6 +90,9 @@ function gitPanel(el, o) {
     const staged = gitChanged(head, st.index).filter((f) => !st.unmerged[f]);
     $('.gl-index', el).innerHTML = staged.length ? staged.map((f) => li(f, !(f in head) ? 'new' : f in st.index ? 'changed' : 'deleted', 'hot')).join('') : `<li class="gl-none">${st.repo ? 'nothing waits for a commit' : 'not there yet'}</li>`;
     $('.gl-commits', el).innerHTML = Object.keys(st.objs).length ? gitPicture(st, o.lost) : `<p class="gl-none">${st.repo ? 'no commits yet' : 'not there yet'}</p>`;
+    const url = Object.values(st.remotes)[0] || Object.keys(st.net)[0], server = st.net[url];
+    $('.gl-hub', el).hidden = !server;
+    if (server) $('.gl-far', el).innerHTML = `<p class="gl-url">${esc(url.replace(/^https:\/\/|\.git$/g, ''))}</p>${Object.keys(server.refs).length ? gitPicture({ refs: server.refs, objs: server.objs, track: {}, head: { id: null } }) : '<p class="gl-none">an empty repository</p>'}`;
     $('.gl-files', el).innerHTML = names.map((f) => `<button type="button" class="small-btn" data-file="${esc(f)}" aria-pressed="${f === file}">${esc(f)}</button>`).join('') + (o.newFiles || []).filter((f) => !(f in st.work)).map((f) => `<button type="button" class="small-btn gl-new" data-new="${esc(f)}">+ ${esc(f)}</button>`).join('');
     edit.disabled = !file;
     const text = (st.work[file] || '').replace(/\n$/, '');
@@ -95,7 +102,7 @@ function gitPanel(el, o) {
   const say = (text) => { if (text.includes('\f')) out.textContent = ''; else out.append(text); out.scrollTop = out.scrollHeight; };
   const run = (line) => { say(`$ ${line}\n`); say(gitRun(st, line)); changed(); };
   const write = (f, text) => { if (text === null) delete st.work[f]; else { st.work[f] = text; file = f; } changed(); };
-  const reset = () => { st = gitStartOf(o); file = Object.keys(st.work).find((f) => !f.startsWith('.')) || ''; past = []; back = 0; cmd.value = ''; out.textContent = `Eleni’s folder: ${st.dir.split('/').pop()}\n`; changed(); };
+  const reset = () => { st = gitStartOf(o); file = Object.keys(st.work).find((f) => !f.startsWith('.')) || ''; past = []; back = 0; cmd.value = ''; out.textContent = `Eleni’s ${gitPlace(st)}\n`; changed(); };
   $('.gl-files', el).addEventListener('click', (e) => {
     const x = e.target.closest('button');
     if (!x) return;
@@ -122,7 +129,8 @@ function gitPanel(el, o) {
     back = Math.min(past.length, Math.max(0, back + (e.key === 'ArrowUp' ? -1 : 1)));
     cmd.value = past[back] || '';
   });
-  return { get st() { return st; }, run, write, reset, fill: (line) => { cmd.value = line; cmd.focus(); } };
+  const play = (list, label) => { gitPlay(st, list); say(`(${label})\n`); changed(); };
+  return { get st() { return st; }, run, write, reset, play, fill: (line) => { cmd.value = line; cmd.focus(); } };
 }
 
 const gitCmdOf = (s, st) => (typeof s.cmd === 'function' ? s.cmd(st) : s.cmd);
@@ -142,10 +150,10 @@ function mountGitLab(el, b) {
     const text = k < 0 ? '<b>✓ All steps done.</b> Go on and play, or start again.' : `<b>Step ${k + 1} of ${steps.length}:</b> ${mini(s.say)}${s.cmd ? ` <code>${esc(gitCmdOf(s, st))}</code>` : ''}`;
     if ($('.gl-next', el).innerHTML !== text) $('.gl-next', el).innerHTML = text;
     $('.gl-steps', el).innerHTML = steps.map((x, i) => `<li class="${done.has(i) ? 'ok' : ''}">${done.has(i) ? '✓ ' : ''}${mini(x.say)}${typeof x.cmd === 'string' ? ` <code>${esc(x.cmd)}</code>` : ''}</li>`).join('');
-    $('.gl-show', el).textContent = s && s.edit ? 'Make this change for me' : 'Write the command for me';
+    $('.gl-show', el).textContent = s && s.play ? s.label : s && s.edit ? 'Make this change for me' : 'Write the command for me';
   };
   panel = gitPanel($('.gl-body', el), { ...b, changed: progress });
-  if (steps.length) $('.gl-show', el).addEventListener('click', () => { const s = steps[next()]; if (s && s.edit) { const [f, text] = typeof s.edit === 'function' ? s.edit(panel.st) : s.edit; panel.write(f, text); } else panel.fill(s ? gitCmdOf(s, panel.st) : 'git status'); });
+  if (steps.length) $('.gl-show', el).addEventListener('click', () => { const s = steps[next()]; if (s && s.play) panel.play(typeof s.play === 'function' ? s.play(panel.st) : s.play, s.label); else if (s && s.edit) { const [f, text] = typeof s.edit === 'function' ? s.edit(panel.st) : s.edit; panel.write(f, text); } else panel.fill(s ? gitCmdOf(s, panel.st) : 'git status'); });
   const start = () => { done = new Set(); panel.reset(); };
   $('.gl-reset', el).addEventListener('click', start);
   start();

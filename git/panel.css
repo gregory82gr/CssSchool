@@ -20,3 +20,4 @@
 .gl-hist circle.gl-l0 { fill: var(--accent); } .gl-hist circle.gl-l1 { fill: var(--good); } .gl-hist circle.gl-l2 { fill: var(--warn); } .gl-hist circle.gl-l3 { fill: #a35bd6; }
 .gl-hist path.gone { stroke: var(--muted); stroke-dasharray: 3 4; } .gl-hist circle.gone { fill: var(--panel); stroke: var(--muted); }
 @media (min-width: 760px) { .gl-places { grid-template-columns: 1fr 1fr 1.7fr; } }
+.gl-chip.far { border-style: dashed; } .gl-places .gl-hub { grid-column: 1 / -1; border-color: var(--accent); } .gl-places .gl-url { margin: 0 0 0.2rem; font: 0.85rem var(--mono); overflow-wrap: anywhere; } .gl-hub .gl-hist { max-height: 14rem; }
