@@ -1,26 +1,26 @@
-/* Level 7, Databases. Part W is a first university course about databases, Part X a second one.
+/* Level 7, Databases. Part X is a first university course about databases, Part Y a second one.
    Project 11, which closes the course, is in project-11.js.
    Their animations and warm-ups are in guided/level-7.js. `sqllab`: see engine.js. `erlab`: see er.js.
    What goes beyond such a course stands in closed boxes: { type: 'deeper', tag: 'Under the hood', … }. */
 Object.assign(window.DB_CHAPTERS, {
-  /* ---------- Part W · Databases I ---------- */
+  /* ---------- Part X · Databases I ---------- */
   db01: {
     sub: 'What goes wrong when a program keeps its data in files, and how a database system is built to stop it',
     blocks: [
       { type: 'lead', html: 'Your computer already has a system that stores data: the file system. It keeps millions of files, it has names and folders, and it knows who may open what. So why did people write another system on top of it, a very large one? If you can answer this question well, you understand half of the chapters that follow. Each of them is one answer in detail.' },
 
       { type: 'h', text: 'Let us try it with files' },
-      { type: 'p', html: 'The ferry office begins as many projects begin: with a file and a small program. It is written in JavaScript for Node.js (<a href="#nd03">chapter 88</a>), but it would look the same in every language: read the file, add a line, write the file.' },
+      { type: 'p', html: 'The ferry office begins as many projects begin: with a file and a small program. It is written in JavaScript for Node.js (<a href="#nd03">chapter 96</a>), but it would look the same in every language: read the file, add a line, write the file.' },
       { type: 'code', lang: 'js', code: "import { readFile, writeFile } from 'node:fs/promises';\n\nconst bookings = JSON.parse(await readFile('bookings.json', 'utf8'));\nbookings.push({ customer: 'Eleni Pappa', email: 'eleni@example.com', island: 'Naxos', seats: 2 });\nawait writeFile('bookings.json', JSON.stringify(bookings));" },
       { type: 'p', html: 'It works on the first day. Then the office grows. Accounting writes its own program with its own file, and so does the harbour. After three years there are seven problems. They are in every textbook, because every company has met them:' },
       { type: 'table', head: ['The problem', 'What happens in the office', 'What a DBMS has against it'], rows: [
-        ['<b>1. Redundancy and inconsistency</b>', 'Eleni’s email stands in three files. She changes it, and one file keeps the old one.', 'Good design: every fact in one place (chapters 119 to 132)'],
-        ['<b>2. Difficult access</b>', '“Who went to Naxos twice?” Nobody has thought of this question, so somebody must write a new program.', 'A language for questions: SQL (chapters 123 to 127)'],
+        ['<b>1. Redundancy and inconsistency</b>', 'Eleni’s email stands in three files. She changes it, and one file keeps the old one.', 'Good design: every fact in one place (chapters 128 to 141)'],
+        ['<b>2. Difficult access</b>', '“Who went to Naxos twice?” Nobody has thought of this question, so somebody must write a new program.', 'A language for questions: SQL (chapters 132 to 136)'],
         ['<b>3. Isolated data</b>', 'Bookings in JSON, prices in CSV, islands in a spreadsheet. A date is written in three ways.', 'One schema, that is, one description of all data'],
         ['<b>4. Integrity</b>', 'A booking for a ferry that does not exist. The rule against it is in one of the programs, but not in the others.', 'Constraints that hold for every program'],
-        ['<b>5. Atomicity</b>', 'The power fails between “paid” and “booked”. Half of the work is done.', 'Transactions and recovery (chapters 138 and 141)'],
-        ['<b>6. Concurrent access</b>', 'Two clerks read the file in the same second. The one who writes last deletes the booking of the other.', 'Concurrency control (<a href="#db18">chapters 139 and 140</a>)'],
-        ['<b>7. Security</b>', 'The harbour may see the ferries, but not the customers. A file is open, or it is closed.', 'Users, rights and views (<a href="#db27">chapter 133</a>)'],
+        ['<b>5. Atomicity</b>', 'The power fails between “paid” and “booked”. Half of the work is done.', 'Transactions and recovery (chapters 147 and 150)'],
+        ['<b>6. Concurrent access</b>', 'Two clerks read the file in the same second. The one who writes last deletes the booking of the other.', 'Concurrency control (<a href="#db18">chapters 148 and 149</a>)'],
+        ['<b>7. Security</b>', 'The harbour may see the ferries, but not the customers. A file is open, or it is closed.', 'Users, rights and views (<a href="#db27">chapter 142</a>)'],
       ] },
 
       { type: 'h', text: 'But the operating system has locks and rights' },
@@ -40,12 +40,12 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'p', html: 'Two words are easy to mix up. The <b>database</b> is the data. The <b>database management system</b> (DBMS) is the program: SQLite, PostgreSQL, MySQL, Oracle, SQL Server. Inside it, a query goes through these parts:' },
       { type: 'flow', items: [
         'The <b>parser</b> reads the SQL, and looks into the <b>catalog</b>: are there such tables and columns? The catalog is data about the data, and is itself kept in tables. In SQLite it is <code>sqlite_schema</code>.',
-        'The <b>optimizer</b> thinks of several ways to the answer, and chooses one that looks cheap (<a href="#db16">chapter 137</a>).',
-        'The <b>executor</b> runs this plan (<a href="#db15">chapter 136</a>).',
-        'The <b>storage manager</b> brings pages from the disk into memory and back (chapters 134 and 135).',
-        'The <b>transaction manager</b> watches over all of it, so that people do not disturb each other and a crash destroys nothing (<a href="#db17">chapters 138 to 141</a>).',
+        'The <b>optimizer</b> thinks of several ways to the answer, and chooses one that looks cheap (<a href="#db16">chapter 146</a>).',
+        'The <b>executor</b> runs this plan (<a href="#db15">chapter 145</a>).',
+        'The <b>storage manager</b> brings pages from the disk into memory and back (chapters 143 and 144).',
+        'The <b>transaction manager</b> watches over all of it, so that people do not disturb each other and a crash destroys nothing (<a href="#db17">chapters 147 to 150</a>).',
       ] },
-      { type: 'p', html: 'SQLite is a library inside your program. The others are servers: your program sends them SQL over a connection, as in <a href="#nd06">chapter 91</a> a page talks to your API. The parts inside are the same.' },
+      { type: 'p', html: 'SQLite is a library inside your program. The others are servers: your program sends them SQL over a connection, as in <a href="#nd06">chapter 99</a> a page talks to your API. The parts inside are the same.' },
 
       { type: 'h', text: 'Three levels' },
       { type: 'p', html: 'The most important idea is about <b>change</b>. In 1975, a committee of the American standards body ANSI described a database on three levels:' },
@@ -65,7 +65,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['2 · Physical change', "-- A second way to the data, on the disk\nCREATE INDEX customers_name ON customers (name);\n\nSELECT name, email FROM customers WHERE name LIKE 'E%';"],
         ['3 · Logical change', "-- The office wants the name in two columns.\n-- The old name now belongs to a view.\nCREATE TABLE people (\n  id INTEGER PRIMARY KEY,\n  first TEXT NOT NULL,\n  last TEXT NOT NULL,\n  email TEXT NOT NULL UNIQUE,\n  phone TEXT\n) STRICT;\nINSERT INTO people\nSELECT id, substr(name, 1, instr(name, ' ') - 1), substr(name, instr(name, ' ') + 1), email, phone\nFROM customers;\n\nPRAGMA foreign_keys = OFF;\nDROP TABLE customers;\nCREATE VIEW customers AS\nSELECT id, first || ' ' || last AS name, email, phone FROM people;\n\nSELECT name, email FROM customers WHERE name LIKE 'E%';"],
       ] },
-      { type: 'p', html: 'A <b>view</b> is a query with a name. It stores no rows. Whoever asks the view gets the answer from the tables at that moment. Reading works in every system. Writing through a view is harder: how should the database cut a new name into two parts? In SQLite, views are only for reading, unless you add a trigger. <a href="#db26">Chapter 127</a> shows this.' },
+      { type: 'p', html: 'A <b>view</b> is a query with a name. It stores no rows. Whoever asks the view gets the answer from the tables at that moment. Reading works in every system. Writing through a view is harder: how should the database cut a new name into two parts? In SQLite, views are only for reading, unless you add a trigger. <a href="#db26">Chapter 136</a> shows this.' },
 
       { type: 'h', text: 'How we got here' },
       { type: 'table', head: ['When', 'The model', 'How you find something'], rows: [
@@ -74,12 +74,12 @@ Object.assign(window.DB_CHAPTERS, {
         ['1970', '<b>Relational</b>: Edgar F. Codd of IBM proposes tables, and a language in which you say only <b>what</b> you want', 'The DBMS finds the way'],
         ['1970s', 'System R at IBM and Ingres at Berkeley show that this can be fast. SQL is born, first with the name SEQUEL.', ''],
         ['1986', 'SQL becomes a standard', ''],
-        ['Since about 2005', '<b>NoSQL</b>: documents, keys and values, graphs (<a href="#db22">chapter 144</a>). Many of these systems learned SQL later.', 'Different in each system'],
+        ['Since about 2005', '<b>NoSQL</b>: documents, keys and values, graphs (<a href="#db22">chapter 153</a>). Many of these systems learned SQL later.', 'Different in each system'],
       ] },
       { type: 'p', html: 'Look at the last column. In the old systems, a program contained the way to the data. If somebody changed the way, the program was broken. Codd’s argument was exactly the data independence of the last section. It is the first sentence of his paper: users must be protected from having to know how the data is organised in the machine.' },
       { type: 'deeper', tag: 'Under the hood', title: 'Why a DBMS does not even trust the cache of the operating system', blocks: [
-        { type: 'p', html: 'When a program writes to a file, the operating system usually keeps the bytes in memory for a while and puts them on the disk later, in an order that it likes. This is fast, and for a DBMS it is a danger. To survive a crash, it must be sure that the note “I am going to change this” is on the disk <b>before</b> the change itself (<a href="#db20">chapter 141</a>). So it asks for <code>fsync</code> at the right moments, a call that waits until the bytes have really arrived.' },
-        { type: 'p', html: 'It also knows more about the future. When it reads a whole table, it knows which page comes next. The operating system has to guess. For this reason, large systems keep their own cache, the buffer pool (<a href="#db13">chapter 134</a>), and several of them go past the cache of the operating system. Michael Stonebraker described this in 1981, after he had built Ingres on Unix. The paper is in the sources, and it is still discussed.' },
+        { type: 'p', html: 'When a program writes to a file, the operating system usually keeps the bytes in memory for a while and puts them on the disk later, in an order that it likes. This is fast, and for a DBMS it is a danger. To survive a crash, it must be sure that the note “I am going to change this” is on the disk <b>before</b> the change itself (<a href="#db20">chapter 150</a>). So it asks for <code>fsync</code> at the right moments, a call that waits until the bytes have really arrived.' },
+        { type: 'p', html: 'It also knows more about the future. When it reads a whole table, it knows which page comes next. The operating system has to guess. For this reason, large systems keep their own cache, the buffer pool (<a href="#db13">chapter 143</a>), and several of them go past the cache of the operating system. Michael Stonebraker described this in 1981, after he had built Ingres on Unix. The paper is in the sources, and it is still discussed.' },
       ] },
 
       { type: 'h', text: 'Exercises' },
@@ -96,7 +96,7 @@ Object.assign(window.DB_CHAPTERS, {
         probe: 'SELECT from_port, depart, island, company FROM departures ORDER BY from_port, depart, island, company', probeMsg: 'The harbour gets the right rows from <code>departures</code>.',
         need: [[/create\s+view\s+departures/i, 'You create a view with the name <code>departures</code>.']],
         solution: 'CREATE VIEW departures AS\nSELECT r.from_port, r.depart, i.name AS island, c.name AS company\nFROM routes AS r\nJOIN islands AS i ON i.id = r.island_id\nJOIN companies AS c ON c.id = r.company_id;',
-        hint: 'Two joins, as in chapter 53. Two columns are called <code>name</code>, so give them names of their own: <code>i.name AS island</code>.',
+        hint: 'Two joins, as in chapter 60. Two columns are called <code>name</code>, so give them names of their own: <code>i.name AS island</code>.',
         explain: 'This is the external level: the harbour sees one simple table that does not exist. In PostgreSQL you would now give the harbour the right to read this view, and nothing else. SQLite has no users, so there it is only a comfortable query.' },
       { type: 'exercise', lang: 'sql', id: 'db01-e3', kind: 'fix', db: 'kaiki', title: 'The old program is broken',
         setup: 'ALTER TABLE customers RENAME TO people;\nALTER TABLE people RENAME COLUMN name TO full_name;\nALTER TABLE people RENAME COLUMN email TO mail;\nALTER TABLE people ADD COLUMN active INTEGER NOT NULL DEFAULT 1;\nUPDATE people SET active = 0 WHERE id = 6;\n',
@@ -123,7 +123,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Data independence: a change on one level does not break the level above it.',
         'In the relational model you say what you want. The DBMS finds the way.',
       ] },
-      { type: 'tip', title: 'Next: draw before you build', html: 'You know what a DBMS can do for you. It cannot know what your data <b>means</b>. That comes from talking and drawing, and <a href="#db02">chapter 119</a> begins with two boxes and a line.' },
+      { type: 'tip', title: 'Next: draw before you build', html: 'You know what a DBMS can do for you. It cannot know what your data <b>means</b>. That comes from talking and drawing, and <a href="#db02">chapter 128</a> begins with two boxes and a line.' },
     ],
   },
 
@@ -169,7 +169,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['Many to many', 'entity CUSTOMER\n  id key\n  name\nentity ISLAND\n  id key\n  name\n\nrelationship LIKES: CUSTOMER N, ISLAND M\n  since'],
         ['A boss', 'entity EMPLOYEE\n  id key\n  name\n\nrelationship LEADS: EMPLOYEE 1 as boss, EMPLOYEE N as worker'],
       ] },
-      { type: 'p', html: 'Press <b>In words</b>. There you read what your drawing says, from both sides. It is the best way to find a mistake: read each sentence aloud and ask whether the office would agree. The third button is for later. It shows the tables that follow, and <a href="#db24">chapter 122</a> explains how.' },
+      { type: 'p', html: 'Press <b>In words</b>. There you read what your drawing says, from both sides. It is the best way to find a mistake: read each sentence aloud and ask whether the office would agree. The third button is for later. It shows the tables that follow, and <a href="#db24">chapter 131</a> explains how.' },
       { type: 'ul', items: [
         'A relationship can have <b>attributes</b>. Since when has Eleni liked Naxos? This is not a property of Eleni, and not one of Naxos. It belongs to the pair.',
         'An entity can be connected with itself. An employee leads employees. Then each line needs a <b>role</b>: boss, worker.',
@@ -234,7 +234,7 @@ Object.assign(window.DB_CHAPTERS, {
         'A weak entity has no key of its own. It is found through its owner and a partial key.',
         'Before you trust a diagram, find out which notation it uses.',
       ] },
-      { type: 'tip', title: 'Next: a real client', html: 'Here, every sentence was already clean. Clients do not talk like that. In <a href="#db03">chapter 120</a> you listen to one, and find the diagram in the talk.' },
+      { type: 'tip', title: 'Next: a real client', html: 'Here, every sentence was already clean. Clients do not talk like that. In <a href="#db03">chapter 129</a> you listen to one, and find the diagram in the talk.' },
     ],
   },
 
@@ -311,7 +311,7 @@ Object.assign(window.DB_CHAPTERS, {
         { type: 'p', html: 'A guide shows a group an island. Can we draw three relationships of two instead: GUIDE–GROUP, GROUP–ISLAND, GUIDE–ISLAND? Take these facts:' },
         { type: 'table', head: ['guide', 'group', 'island'], rows: [['Anna', 'red', 'Naxos'], ['Anna', 'blue', 'Paros'], ['Dimitris', 'red', 'Paros']] },
         { type: 'p', html: 'The three relationships of two contain the pairs (Anna, red), (Anna, blue), (Dimitris, red); (red, Naxos), (blue, Paros), (red, Paros); (Anna, Naxos), (Anna, Paros), (Dimitris, Paros). Now ask the pairs whether Anna showed <b>Paros</b> to the <b>red</b> group. (Anna, red) is there, (red, Paros) is there, and (Anna, Paros) too. So the answer would be yes, and it is wrong: it was Dimitris.' },
-        { type: 'p', html: 'The pairs lose information. In general, a relation with three parts can be rebuilt from its pairs only under a special condition. This condition has a name, the <b>join dependency</b>, and it returns in <a href="#db11">chapter 131</a> with the fifth normal form. The way out in practice is always possible: make the fact an entity TOUR with its own key, and connect it with 1:N to all three.' },
+        { type: 'p', html: 'The pairs lose information. In general, a relation with three parts can be rebuilt from its pairs only under a special condition. This condition has a name, the <b>join dependency</b>, and it returns in <a href="#db11">chapter 140</a> with the fifth normal form. The way out in practice is always possible: make the fact an entity TOUR with its own key, and connect it with 1:N to all three.' },
       ] },
 
       { type: 'h', text: 'Exercises' },
@@ -346,7 +346,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Foreign keys do not belong in an ER diagram.',
         'Chen, crow’s foot and UML say the same with different signs.',
       ] },
-      { type: 'tip', title: 'Next: what is a table, exactly?', html: 'The drawing is good. Before it becomes tables, we must know what a table really is, and what makes one row different from all others: <a href="#db04">chapter 121</a>.' },
+      { type: 'tip', title: 'Next: what is a table, exactly?', html: 'The drawing is good. Before it becomes tables, we must know what a table really is, and what makes one row different from all others: <a href="#db04">chapter 130</a>.' },
     ],
   },
 
@@ -371,9 +371,9 @@ Object.assign(window.DB_CHAPTERS, {
         'There are <b>no two equal tuples</b>. An element is in a set, or it is not.',
         'The tuples have <b>no order</b>. This is why you must ask for one with <code>ORDER BY</code>.',
         'The attributes have no order either. You find them by name.',
-        'Every value is <b>atomic</b>: one value of the domain, and no list. <a href="#db09">Chapter 129</a> calls this the first normal form.',
+        'Every value is <b>atomic</b>: one value of the domain, and no list. <a href="#db09">Chapter 138</a> calls this the first normal form.',
       ] },
-      { type: 'trap', title: 'SQL is not completely relational', html: 'A table without a key can hold the same row twice. A query can also return equal rows: <code>SELECT from_port FROM routes</code> gives Piraeus eight times. Mathematicians call this a <b>bag</b> or multiset. SQL does it because removing duplicates costs time. If you want a set, you say <code>DISTINCT</code>. And <code>NULL</code>, the value that is none, has <a href="#db06">chapter 124</a> for itself.' },
+      { type: 'trap', title: 'SQL is not completely relational', html: 'A table without a key can hold the same row twice. A query can also return equal rows: <code>SELECT from_port FROM routes</code> gives Piraeus eight times. Mathematicians call this a <b>bag</b> or multiset. SQL does it because removing duplicates costs time. If you want a set, you say <code>DISTINCT</code>. And <code>NULL</code>, the value that is none, has <a href="#db06">chapter 133</a> for itself.' },
       { type: 'sqllab', db: 'kaiki', title: 'Set or bag?', sql: 'SELECT from_port FROM routes;', examples: [
         ['A bag', 'SELECT from_port FROM routes;'],
         ['A set', 'SELECT DISTINCT from_port FROM routes;'],
@@ -470,7 +470,7 @@ Object.assign(window.DB_CHAPTERS, {
         'A primary key is never <code>NULL</code>. A foreign key points to a row that exists, or to nothing.',
         '<code>ON DELETE</code> says what happens to the rows that point to a deleted one: refuse, delete too, or <code>NULL</code>.',
       ] },
-      { type: 'tip', title: 'Next: from the drawing to the tables', html: 'You can draw a model, and you know what a key is. In <a href="#db24">chapter 122</a> the two meet: eight steps turn every diagram into tables, and always give the same result.' },
+      { type: 'tip', title: 'Next: from the drawing to the tables', html: 'You can draw a model, and you know what a key is. In <a href="#db24">chapter 131</a> the two meet: eight steps turn every diagram into tables, and always give the same result.' },
     ],
   },
 
@@ -522,7 +522,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'trap', title: 'Two boxes, one line, and still a wrong place', html: 'The most frequent mistake is the foreign key on the wrong side: <code>ship_imo</code> in <code>company</code>. The tables look fine and the first test works, because the first company has one ship. The second ship then has no room, and somebody adds <code>ship2_imo</code>. If you see columns with numbers in their names, look for a 1:N relationship that was translated the wrong way round.' },
 
       { type: 'h', text: 'What gets lost on the way' },
-      { type: 'p', html: 'Look at the comments below the tables. Some things are in the diagram, and the tables <b>do not check</b> them: that every company has at least one ship, or that nobody is captain and clerk at once. With keys and <code>NOT NULL</code> this cannot be said. You need a trigger (<a href="#db26">chapter 127</a>), or your program must take care. Write it down, so that nobody forgets it.' },
+      { type: 'p', html: 'Look at the comments below the tables. Some things are in the diagram, and the tables <b>do not check</b> them: that every company has at least one ship, or that nobody is captain and clerk at once. With keys and <code>NOT NULL</code> this cannot be said. You need a trigger (<a href="#db26">chapter 136</a>), or your program must take care. Write it down, so that nobody forgets it.' },
       { type: 'tip', title: 'Three ways for kinds', html: 'Step 8 makes one table per kind. There are two more. <b>One table for all</b>, with a column <code>kind</code> and many empty cells: quick to query, but the rules must be written as <code>CHECK</code>. Or <b>only the tables of the kinds</b>, each with all columns: good if the kinds are disjoint and total, and you rarely ask for all employees. Nobody can then point to “an employee” with a foreign key, though.' },
 
       { type: 'h', text: 'And back: read tables like a diagram' },
@@ -557,7 +557,7 @@ Object.assign(window.DB_CHAPTERS, {
           ['INSERT INTO reviews (customer_id, route_id, stars) VALUES (1, 1, 0)', false, '0 stars are refused.'],
         ],
         hint: 'A key of two columns stands on its own line at the end: <code>PRIMARY KEY (customer_id, route_id)</code>.',
-        explain: 'In exercise 4 of chapter 53, a review had its own <code>id</code>, and a customer could review the same ferry again. Here the pair is the key. The difference is one line in the table, and it began with one word of the client.' },
+        explain: 'In exercise 4 of chapter 60, a review had its own <code>id</code>, and a customer could review the same ferry again. Here the pair is the key. The difference is one line in the table, and it began with one word of the client.' },
       { type: 'exercise', lang: 'sql', id: 'db04-e3', kind: 'fix', db: 'empty', title: 'The tables say something else',
         task: '<p>The model says:</p><ul><li><code>relationship COMMANDS: CAPTAIN 1, SHIP 1 total</code></li><li><code>identifying relationship HAS: SHIP 1, CABIN N total</code>, and the number of a cabin is only a partial key</li></ul><p>These tables do not fit. A captain could command two ships, a ship could have no captain, and cabin 1 could exist only once in the whole company. Also, the cabins must disappear together with their ship.</p>',
         sql: 'CREATE TABLE captains (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n) STRICT;\nCREATE TABLE ships (\n  imo INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  captain_id INTEGER REFERENCES captains (id)\n) STRICT;\nCREATE TABLE cabins (\n  number INTEGER PRIMARY KEY,\n  ship_imo INTEGER REFERENCES ships (imo),\n  beds INTEGER NOT NULL\n) STRICT;',
@@ -592,7 +592,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Write down what the diagram says and the tables do not check.',
         'Backwards, look at the primary key: how much of it is a foreign key?',
       ] },
-      { type: 'tip', title: 'Next: calculate with tables', html: 'You can now draw a model and turn it into tables. In <a href="#db05">chapter 123</a> you learn to calculate with them: first with an algebra, and then with everything that SQL has.' },
+      { type: 'tip', title: 'Next: calculate with tables', html: 'You can now draw a model and turn it into tables. In <a href="#db05">chapter 132</a> you learn to calculate with them: first with an algebra, and then with everything that SQL has.' },
     ],
   },
 
@@ -663,12 +663,12 @@ Object.assign(window.DB_CHAPTERS, {
         ['Join first', 'π name, price (σ price < 20 and island_id = islands.id (ρ r (routes) × islands))'],
         ['Select first', 'π name, price (σ price < 20 (ρ r (routes)) ⨝ island_id = islands.id islands)'],
       ] },
-      { type: 'p', html: 'The first tree makes 120 rows to find 2. In the second one, nothing is larger than the two relations at the bottom. With a million rows, this is the difference between a second and a day. “Select as early as possible” is one of the laws, and the query optimizer in <a href="#db16">chapter 137</a> does little else than use them.' },
+      { type: 'p', html: 'The first tree makes 120 rows to find 2. In the second one, nothing is larger than the two relations at the bottom. With a million rows, this is the difference between a second and a day. “Select as early as possible” is one of the laws, and the query optimizer in <a href="#db16">chapter 146</a> does little else than use them.' },
 
       { type: 'h', text: 'Under the hood: the theory' },
       { type: 'p', html: 'The four boxes hold what a course in theory adds: exact definitions, laws with proofs, the question which operators are necessary, and the second language of Codd, the calculus. The exercises and the test do not need them.' },
       { type: 'deeper', tag: 'Under the hood', title: '1 · The operators, exactly', blocks: [
-        { type: 'p', html: 'As in <a href="#db04">chapter 121</a>, a relation r over a schema R is a finite set of tuples, and a tuple is a function on the attributes of R. For X ⊆ R, t[X] is the tuple t restricted to X. Let r, r′ be relations over R, and s a relation over S.' },
+        { type: 'p', html: 'As in <a href="#db04">chapter 130</a>, a relation r over a schema R is a finite set of tuples, and a tuple is a function on the attributes of R. For X ⊆ R, t[X] is the tuple t restricted to X. Let r, r′ be relations over R, and s a relation over S.' },
         { type: 'ul', items: [
           '<b>σ<sub>c</sub>(r)</b> = { t ∈ r : c(t) is true }',
           '<b>π<sub>X</sub>(r)</b> = { t[X] : t ∈ r }, for X ⊆ R',
@@ -718,7 +718,7 @@ Object.assign(window.DB_CHAPTERS, {
         { type: 'p', html: 'SQL has no ∀. But logic has a law, ∀x F ≡ ¬∃x ¬F, and ¬(A → B) ≡ A ∧ ¬B. This turns the inner part into ¬∃r ∈ routes ( r.company_id = 2 ∧ ¬∃b ∈ bookings ( … ) ). These are the two <code>NOT EXISTS</code> of the next chapter.' },
         { type: 'p', html: '<b>Safety.</b> The formula { t : ¬(t ∈ customers) } asks for everything in the world that is not a customer. This answer is infinite. A query is called <b>safe</b> (or domain independent) if its result depends only on values that are in the database or in the query. Whether a formula is domain independent cannot be decided by any algorithm. So one uses rules about its form that are enough: every variable must be bound to a relation by a positive condition.' },
         { type: 'p', html: '<b>Codd’s theorem (1972).</b> The relational algebra and the safe calculus can express exactly the same queries. A language that can do at least as much is called <b>relationally complete</b>. SQL is. The proof goes in both directions by induction over the structure of the expression. From algebra to calculus, each operator becomes a formula: σ becomes ∧, π becomes ∃, ∪ becomes ∨, − becomes ∧ ¬. The other direction first builds, with π and ∪, the relation of all values that occur (the active domain). With this relation, a negation becomes a difference.' },
-        { type: 'p', html: '<b>The limits.</b> Some simple questions cannot be expressed in either language. “Which islands can I reach from Kea, with any number of changes?” needs a loop whose length depends on the data (the transitive closure; Aho and Ullman proved in 1979 that the algebra cannot do it). Counting is not possible either. SQL has added both: <code>GROUP BY</code>, and the recursive <code>WITH</code> of <a href="#db07">chapter 126</a>.' },
+        { type: 'p', html: '<b>The limits.</b> Some simple questions cannot be expressed in either language. “Which islands can I reach from Kea, with any number of changes?” needs a loop whose length depends on the data (the transitive closure; Aho and Ullman proved in 1979 that the algebra cannot do it). Counting is not possible either. SQL has added both: <code>GROUP BY</code>, and the recursive <code>WITH</code> of <a href="#db07">chapter 135</a>.' },
       ] },
 
       { type: 'h', text: 'Exercises' },
@@ -764,7 +764,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Different trees can be equivalent. Selecting early makes the relations in between small.',
         'SQL can be turned into algebra. This is what the database does with your query.',
       ] },
-      { type: 'tip', title: 'Next: where SQL differs', html: 'The algebra has no gaps: every tuple has a value for every attribute. Real tables have holes, and SQL has a strange third truth value for them: <a href="#db06">chapter 124</a>.' },
+      { type: 'tip', title: 'Next: where SQL differs', html: 'The algebra has no gaps: every tuple has a value for every attribute. Real tables have holes, and SQL has a strange third truth value for them: <a href="#db06">chapter 133</a>.' },
     ],
   },
 
@@ -812,7 +812,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'p', html: 'Be honest with <code>COALESCE</code>. The average of the marks 8, 6 and <code>NULL</code> is 7, because the third one is skipped. <code>AVG(COALESCE(mark, 0))</code> is 4.7: you have given a 0 to somebody who was ill. Both can be right, but they are answers to different questions.' },
 
       { type: 'h', text: 'The LEFT JOIN that is none' },
-      { type: 'p', html: 'A <code>LEFT JOIN</code> (<a href="#sql05">chapter 53</a>) keeps every row on the left and fills the gaps with <code>NULL</code>. So it produces unknown values, even if no table contains one. Now put together what you know: the join comes first, <code>WHERE</code> comes after it, and <code>WHERE</code> throws away what is unknown. Watch what happens to the customers who have not booked:' },
+      { type: 'p', html: 'A <code>LEFT JOIN</code> (<a href="#sql05">chapter 60</a>) keeps every row on the left and fills the gaps with <code>NULL</code>. So it produces unknown values, even if no table contains one. Now put together what you know: the join comes first, <code>WHERE</code> comes after it, and <code>WHERE</code> throws away what is unknown. Watch what happens to the customers who have not booked:' },
       { type: 'sqllab', db: 'kaiki', title: 'All customers, with their bookings from 6 July on', sql: "SELECT c.name, b.day\nFROM customers AS c\nLEFT JOIN bookings AS b ON b.customer_id = c.id\nWHERE b.day >= '2027-07-06';", examples: [
         ['Condition in WHERE', "SELECT c.name, b.day\nFROM customers AS c\nLEFT JOIN bookings AS b ON b.customer_id = c.id\nWHERE b.day >= '2027-07-06';"],
         ['Condition in ON', "SELECT c.name, b.day\nFROM customers AS c\nLEFT JOIN bookings AS b ON b.customer_id = c.id\n                       AND b.day >= '2027-07-06';"],
@@ -868,7 +868,7 @@ Object.assign(window.DB_CHAPTERS, {
         '<code>SUM</code>, <code>AVG</code> and <code>COUNT(column)</code> skip <code>NULL</code>. <code>COUNT(*)</code> does not.',
         'With a <code>LEFT JOIN</code>, a condition on the right table belongs into <code>ON</code>.',
       ] },
-      { type: 'tip', title: 'Next: a query inside a query', html: 'One more trap of <code>NULL</code> is waiting, the worst of them, and it needs a second query. In <a href="#db25">chapter 125</a>, a single hat without an owner makes a whole report empty.' },
+      { type: 'tip', title: 'Next: a query inside a query', html: 'One more trap of <code>NULL</code> is waiting, the worst of them, and it needs a second query. In <a href="#db25">chapter 134</a>, a single hat without an owner makes a whole report empty.' },
     ],
   },
 
@@ -918,7 +918,7 @@ Object.assign(window.DB_CHAPTERS, {
       ] },
       { type: 'p', html: 'The way with counting is shorter, but take care: without <code>DISTINCT</code>, somebody who took the same ferry twice looks like somebody who took both. And the two ways differ if the company has <b>no</b> ferries. With <code>NOT EXISTS</code>, everybody is in the result, because nobody has a gap. With counting, nobody is. Ask the client which one is meant.' },
       { type: 'deeper', tag: 'Under the hood', title: 'Semijoin, antijoin, and the COUNT bug', blocks: [
-        { type: 'p', html: '<code>EXISTS</code> has a name in the algebra. The <b>semijoin</b> r ⋉ s holds the tuples of r that have a partner in s, each of them once, and without the columns of s. The <b>antijoin</b> r ▷ s = r − (r ⋉ s) holds the others, and that is <code>NOT EXISTS</code>. A database that recognises this need not run the inner query again for each row. It can use a hash table, as you will see in <a href="#db15">chapter 136</a>, and stop at the first partner.' },
+        { type: 'p', html: '<code>EXISTS</code> has a name in the algebra. The <b>semijoin</b> r ⋉ s holds the tuples of r that have a partner in s, each of them once, and without the columns of s. The <b>antijoin</b> r ▷ s = r − (r ⋉ s) holds the others, and that is <code>NOT EXISTS</code>. A database that recognises this need not run the inner query again for each row. It can use a hash table, as you will see in <a href="#db15">chapter 145</a>, and stop at the first partner.' },
         { type: 'p', html: '<b>Why NOT IN is different.</b> x NOT IN (a, b, c) is defined as NOT (x = a OR x = b OR x = c), and by De Morgan this is x &lt;&gt; a AND x &lt;&gt; b AND x &lt;&gt; c. With c = NULL, the last part is unknown (½), so the minimum of the three is never 1. The optimizer must respect this. It may turn <code>NOT EXISTS</code> into an antijoin at once, but <code>NOT IN</code> only if it can prove that no <code>NULL</code> can occur.' },
         { type: 'p', html: '<b>Decorrelation.</b> A correlated subquery with an aggregate can often be written as a join with a grouped table. “More expensive than the average of its company”:' },
         { type: 'code', lang: 'sql', code: 'WITH averages AS (\n  SELECT company_id, AVG(price) AS average FROM routes GROUP BY company_id\n)\nSELECT r.id, r.price\nFROM routes AS r\nJOIN averages AS a ON a.company_id = r.company_id\nWHERE r.price > a.average;' },
@@ -948,7 +948,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'exercise', lang: 'sql', id: 'db06-e4', kind: 'practice', db: 'kaiki', title: 'Every ferry from Rafina, in SQL',
         setup: "INSERT INTO bookings (id, route_id, customer_id, day, seats) VALUES (21, 11, 1, '2027-07-11', 1), (22, 10, 1, '2027-07-11', 1), (23, 11, 2, '2027-07-12', 1), (24, 10, 2, '2027-07-13', 1);\n",
         test: "INSERT INTO routes VALUES (13, 'Rafina', 1, 5, '10:00', 4, 40, 700);\nINSERT INTO bookings (id, route_id, customer_id, day, seats) VALUES (31, 13, 1, '2027-07-13', 1), (32, 9, 5, '2027-07-13', 1), (33, 11, 5, '2027-07-13', 1), (34, 13, 5, '2027-07-14', 1), (35, 9, 2, '2027-07-14', 1);",
-        task: '<p>You solved this in <a href="#db05">chapter 123</a> with ÷. Now in SQL: the <code>name</code> of the customers who have travelled on <b>every</b> ferry that starts in Rafina. Nikos has taken one of them twice. He must not get through by that.</p>',
+        task: '<p>You solved this in <a href="#db05">chapter 132</a> with ÷. Now in SQL: the <code>name</code> of the customers who have travelled on <b>every</b> ferry that starts in Rafina. Nikos has taken one of them twice. He must not get through by that.</p>',
         sql: 'SELECT c.name\nFROM customers AS c\nWHERE NOT EXISTS (\n  -- a ferry from Rafina …\n);',
         solution: "SELECT c.name\nFROM customers AS c\nWHERE NOT EXISTS (\n  SELECT * FROM routes AS r\n  WHERE r.from_port = 'Rafina'\n    AND NOT EXISTS (\n      SELECT * FROM bookings AS b\n      WHERE b.customer_id = c.id AND b.route_id = r.id\n    )\n);",
         hint: 'There is no ferry from Rafina for which there is no booking of this customer. The inner query uses both <code>c.id</code> and <code>r.id</code>.' },
@@ -967,7 +967,7 @@ Object.assign(window.DB_CHAPTERS, {
         '<code>UNION</code> removes duplicates, <code>UNION ALL</code> keeps them.',
         '“For all” is “there is no gap”: two <code>NOT EXISTS</code>, one inside the other.',
       ] },
-      { type: 'tip', title: 'Next: without a loop', html: 'You can now ask questions about answers. In <a href="#db07">chapter 126</a>, a query asks its <b>own</b> answer again and again, and another one looks at its neighbours.' },
+      { type: 'tip', title: 'Next: without a loop', html: 'You can now ask questions about answers. In <a href="#db07">chapter 135</a>, a query asks its <b>own</b> answer again and again, and another one looks at its neighbours.' },
     ],
   },
 
@@ -977,7 +977,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'lead', html: 'Some questions seem to need a program. Who works under Anna, at any level? Which place has each ferry in the list of its port? How many seats are sold up to each day? For a long time, people fetched all rows and wrote loops. Modern SQL can do it alone, usually in fewer lines and much faster, because the data does not have to travel.' },
 
       { type: 'h', text: 'A query that uses its own result' },
-      { type: 'p', html: 'In <a href="#db05">chapter 123</a> you read that the algebra cannot follow a chain of unknown length. SQL can, with <code>WITH RECURSIVE</code>. It has two parts, with <code>UNION ALL</code> between them: a <b>start</b>, and a <b>step</b> that uses the rows found last. The step is repeated until it finds nothing new.' },
+      { type: 'p', html: 'In <a href="#db05">chapter 132</a> you read that the algebra cannot follow a chain of unknown length. SQL can, with <code>WITH RECURSIVE</code>. It has two parts, with <code>UNION ALL</code> between them: a <b>start</b>, and a <b>step</b> that uses the rows found last. The step is repeated until it finds nothing new.' },
       { type: 'code', lang: 'sql', code: "WITH RECURSIVE under (id, name, level) AS (\n  SELECT id, name, 0 FROM staff WHERE name = 'Anna'      -- the start\n  UNION ALL\n  SELECT s.id, s.name, under.level + 1                   -- the step\n  FROM staff AS s\n  JOIN under ON s.boss_id = under.id\n)\nSELECT * FROM under;" },
       { type: 'p', html: 'First round: Anna. Second round: everybody whose boss is Anna. Third round: everybody whose boss is one of those. When nobody is found, it ends.' },
       { type: 'table', head: ['Round', 'The step looks at', 'It finds', 'The result so far'], rows: [
@@ -1071,7 +1071,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Windows come after <code>WHERE</code>. To filter by them, put the query into a <code>WITH</code>.',
         '<code>ROW_NUMBER</code> is always different, <code>RANK</code> leaves gaps, <code>DENSE_RANK</code> does not.',
       ] },
-      { type: 'tip', title: 'Next: SQL that waits', html: 'Until now, SQL did something when you asked. In <a href="#db26">chapter 127</a> you give the database queries and commands that it keeps, and uses by itself.' },
+      { type: 'tip', title: 'Next: SQL that waits', html: 'Until now, SQL did something when you asked. In <a href="#db26">chapter 136</a> you give the database queries and commands that it keeps, and uses by itself.' },
     ],
   },
 
@@ -1081,13 +1081,13 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'lead', html: 'Three programs of the ferry office calculate the free seats. Two of them forget the bookings of the same day, and all three are sure that they are right. Another colleague changes prices, and nobody can say afterwards who had which price. Both problems have the same answer: put the knowledge into the database, once, where every program finds it. For questions this is a <b>view</b>, and for actions a <b>trigger</b>.' },
 
       { type: 'h', text: 'Views: a question with a name' },
-      { type: 'p', html: 'You know views from <a href="#db01">chapter 118</a>: a query with a name. It stores no rows. When somebody asks the view, the database puts the text of the view into the question and asks the tables. So a view is never old.' },
+      { type: 'p', html: 'You know views from <a href="#db01">chapter 127</a>: a query with a name. It stores no rows. When somebody asks the view, the database puts the text of the view into the question and asks the tables. So a view is never old.' },
       { type: 'code', lang: 'sql', code: "CREATE VIEW free_seats AS\nSELECT r.id AS route_id, b.day, r.seats - SUM(b.seats) AS free\nFROM routes AS r\nJOIN bookings AS b ON b.route_id = r.id\nGROUP BY r.id, b.day;\n\nSELECT * FROM free_seats WHERE free < 500;" },
       { type: 'ul', items: [
         '<b>One definition.</b> Everybody who asks <code>free_seats</code> calculates in the same way. If the rule changes, you change one place.',
         '<b>Short questions.</b> The join and the group are written once.',
         '<b>Old programs live on.</b> You split a table, and a view with the old name puts it together again: logical data independence.',
-        '<b>A window.</b> Somebody may see the view, and not the tables behind it. <a href="#db27">Chapter 133</a> uses this for rights.',
+        '<b>A window.</b> Somebody may see the view, and not the tables behind it. <a href="#db27">Chapter 142</a> uses this for rights.',
       ] },
       { type: 'sqllab', db: 'kaiki', title: 'Ask a view', setup: "CREATE VIEW free_seats AS\nSELECT r.id AS route_id, b.day, r.seats - SUM(b.seats) AS free\nFROM routes AS r\nJOIN bookings AS b ON b.route_id = r.id\nGROUP BY r.id, b.day;\nCREATE VIEW timetable AS\nSELECT r.id, r.depart, r.from_port, i.name AS island, r.price\nFROM routes AS r\nJOIN islands AS i ON i.id = r.island_id;\nCREATE TRIGGER timetable_price INSTEAD OF UPDATE OF price ON timetable\nBEGIN\n  UPDATE routes SET price = NEW.price WHERE id = OLD.id;\nEND;\n", sql: 'SELECT * FROM free_seats\nWHERE free < 500;', examples: [
         ['Like a table', 'SELECT * FROM free_seats\nWHERE free < 500;'],
@@ -1113,7 +1113,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['Stores', 'The text of the question', 'The answer'],
         ['Reading', 'As slow as the question', 'As fast as a table'],
         ['Fresh?', 'Always', 'As of the last refresh'],
-        ['Good for', 'Daily work', 'Reports, where “as of last night” is good enough (<a href="#db23">chapter 145</a>)'],
+        ['Good for', 'Daily work', 'Reports, where “as of last night” is good enough (<a href="#db23">chapter 154</a>)'],
       ] },
 
       { type: 'h', text: 'Triggers: when this happens, do that' },
@@ -1134,7 +1134,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['Show the triggers', "SELECT name, tbl_name, sql FROM sqlite_schema WHERE type = 'trigger';"],
       ] },
       { type: 'p', html: 'Now one rule has one place. But count the doors: a booking can also become larger with an <code>UPDATE</code>, or move to another day. A trigger for <code>INSERT</code> does not see this. For each rule, ask three times: what about <code>INSERT</code>, what about <code>UPDATE</code>, what about <code>DELETE</code>?' },
-      { type: 'p', html: 'Compare this with <a href="#sql09">chapter 94</a>, where your server counted the seats in a transaction. The trigger does it for <b>every</b> program, also for the one that a colleague writes next year. In SQLite this is safe, because only one connection writes at a time. In PostgreSQL or MySQL, two inserts can run at once, and neither sees the row of the other. There you need a lock in addition, or a stricter isolation level (<a href="#db19">chapter 140</a>).' },
+      { type: 'p', html: 'Compare this with <a href="#sql09">chapter 102</a>, where your server counted the seats in a transaction. The trigger does it for <b>every</b> program, also for the one that a colleague writes next year. In SQLite this is safe, because only one connection writes at a time. In PostgreSQL or MySQL, two inserts can run at once, and neither sees the row of the other. There you need a lock in addition, or a stricter isolation level (<a href="#db19">chapter 149</a>).' },
       { type: 'trap', title: 'Rules that nobody sees', html: 'A trigger works in secret. Somebody writes one <code>INSERT</code>, and three tables change. If triggers call other triggers, soon nobody can say why a number is what it is. So use this order: first a good design, then constraints, and only then a trigger. Good reasons are a rule over several rows, a log, and a sum that is stored on purpose. The names and languages also differ from system to system.' },
       { type: 'deeper', tag: 'Under the hood', title: 'How a view is answered, and when it can be written', blocks: [
         { type: 'p', html: '<b>Reading: query modification.</b> A view v is an expression E<sub>v</sub> over the tables. A query Q(v) is answered as Q(E<sub>v</sub>): the name is replaced by its definition, before the optimizer begins. So σ<sub>price &lt; 40</sub>(v) with v = π(routes ⨝ islands) becomes one expression, and the selection can move down to the table, as if the view was never there. That is why a simple view costs nothing. With a <code>GROUP BY</code> inside, a condition on the grouping column can still move down. A condition on the sum cannot, and all groups must be calculated.' },
@@ -1200,7 +1200,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Each rule has three doors: <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>.',
         'Triggers are for rules that no constraint can express. Use few, and write down which ones there are.',
       ] },
-      { type: 'tip', title: 'Next: are these the right tables?', html: 'You can ask everything now. But some tables make every question hard and every change dangerous. The next four chapters show how to recognise them, and how to repair them without a guess, beginning with <a href="#db08">chapter 128</a>.' },
+      { type: 'tip', title: 'Next: are these the right tables?', html: 'You can ask everything now. But some tables make every question hard and every change dangerous. The next four chapters show how to recognise them, and how to repair them without a guess, beginning with <a href="#db08">chapter 137</a>.' },
     ],
   },
 
@@ -1219,7 +1219,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['An island lies in one region.', '<code>island → region</code>'],
       ] },
       { type: 'p', html: 'The direction matters. <code>route → island</code> is true, <code>island → route</code> is not: two ferries go to Naxos. If Y is part of X, as in <code>day, route → day</code>, the dependency is <b>trivial</b>. It is always true and says nothing.' },
-      { type: 'trap', title: 'Data can say no, but never yes', html: 'As with keys (<a href="#db04">chapter 121</a>), a table can only <b>disprove</b> a dependency. If two rows have the same customer and different emails, <code>customer → email</code> is false, or the data is dirty. If you find no such rows, you know nothing yet. The rule comes from the people who know the work.' },
+      { type: 'trap', title: 'Data can say no, but never yes', html: 'As with keys (<a href="#db04">chapter 130</a>), a table can only <b>disprove</b> a dependency. If two rows have the same customer and different emails, <code>customer → email</code> is false, or the data is dirty. If you find no such rows, you know nothing yet. The rule comes from the people who know the work.' },
       { type: 'p', html: 'You can let SQL look for contradictions. Group by the left side, and count the different values on the right:' },
       { type: 'sqllab', db: 'empty', title: 'Looking for contradictions', setup: "CREATE TABLE trips (ticket INTEGER PRIMARY KEY, day TEXT NOT NULL, customer TEXT NOT NULL, email TEXT NOT NULL, route INTEGER NOT NULL, island TEXT NOT NULL, region TEXT NOT NULL) STRICT;\nINSERT INTO trips VALUES\n (1, '2027-07-02', 'Eleni', 'eleni@example.com', 1, 'Naxos', 'Cyclades'),\n (2, '2027-07-02', 'Nikos', 'nikos@example.com', 10, 'Tinos', 'Cyclades'),\n (3, '2027-07-03', 'Eleni', 'eleni@example.com', 7, 'Crete', 'Crete'),\n (4, '2027-07-03', 'Maria', 'maria@example.com', 2, 'Naxos', 'Cyclades'),\n (5, '2027-07-04', 'Eleni', 'eleni.p@example.com', 1, 'Naxos', 'Cyclades'),\n (6, '2027-07-05', 'Nikos', 'nikos@example.com', 1, 'Naxos', 'Cyclades');\n", sql: '-- Does customer determine email?\nSELECT customer, COUNT(DISTINCT email) AS emails\nFROM trips\nGROUP BY customer\nHAVING COUNT(DISTINCT email) > 1;', examples: [
         ['customer → email', '-- Does customer determine email?\nSELECT customer, COUNT(DISTINCT email) AS emails\nFROM trips\nGROUP BY customer\nHAVING COUNT(DISTINCT email) > 1;'],
@@ -1227,7 +1227,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['island → route', 'SELECT island, COUNT(DISTINCT route) AS routes\nFROM trips\nGROUP BY island\nHAVING COUNT(DISTINCT route) > 1;'],
         ['Look at the rows', "SELECT * FROM trips WHERE customer = 'Eleni';"],
       ] },
-      { type: 'p', html: 'Eleni has two addresses. Either the rule is wrong, or somebody changed the address in one row and forgot the others. The second one is the typical damage in a table like this, and <a href="#db09">chapter 129</a> is about it.' },
+      { type: 'p', html: 'Eleni has two addresses. Either the rule is wrong, or somebody changed the address in one row and forgot the others. The second one is the typical damage in a table like this, and <a href="#db09">chapter 138</a> is about it.' },
 
       { type: 'h', text: 'From old rules to new ones' },
       { type: 'p', html: 'If <code>ticket → route</code> and <code>route → island</code>, then also <code>ticket → island</code>. Nobody wrote it down, but it follows. In 1974, William Armstrong gave three rules with which you can derive everything that follows:' },
@@ -1283,7 +1283,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['With letters', 'R(A, B, C, D)\nA -> BC\nB -> C\nA -> B\nAB -> C\nAC -> D'],
         ['The harbour list', 'trips(ticket, day, customer, email, route, island, region)\nticket -> day, customer, route, island\nticket, customer -> email\ncustomer -> email\nroute -> island, region\nisland -> region'],
       ] },
-      { type: 'p', html: 'There can be more than one minimal cover, because the result can depend on the order. All of them are equivalent. <a href="#db10">Chapter 130</a> makes the tables directly from it: a dependency too many would be a table too many.' },
+      { type: 'p', html: 'There can be more than one minimal cover, because the result can depend on the order. All of them are equivalent. <a href="#db10">Chapter 139</a> makes the tables directly from it: a dependency too many would be a table too many.' },
 
       { type: 'deeper', tag: 'Under the hood', title: 'Why three rules are enough', blocks: [
         { type: 'p', html: 'Let F be a set of dependencies over R. Two things must not be mixed up. F <b>implies</b> X → Y (written F ⊨ X → Y) if X → Y is true in every relation in which F is true. X → Y is <b>derivable</b> (F ⊢ X → Y) if you get it with Armstrong’s rules. The theorem says that both are the same.' },
@@ -1332,7 +1332,7 @@ Object.assign(window.DB_CHAPTERS, {
         { q: 'Which conclusion is <b>wrong</b>?', options: ['From A → BC follows A → B', 'From AB → C follows A → C', 'From A → B follows AC → B'], a: 1, why: 'A left side cannot be split: you may need both parts. More knowledge on the left, as in the third one, never hurts.' },
         { q: 'R(A, B, C, D) with A → B and C → D. What is the key?', options: ['{A}', '{A, B, C, D}', '{A, C}'], a: 2, why: 'A and C are on no right side, so they are in every key. Their closure is everything.' },
         { q: 'You find no two rows with the same phone and different names. What do you know?', options: ['phone → name is a rule', 'The data does not contradict phone → name', 'phone is a candidate key'], a: 1, why: 'The next row could disprove it. A rule comes from the people, not from the data.' },
-        { q: 'What is a minimal cover good for?', options: ['It has the smallest number of attributes', 'It lists all dependencies that follow', 'It says the same as all rules, without repetition'], a: 2, why: 'From it, chapter 130 makes one table per left side.' },
+        { q: 'What is a minimal cover good for?', options: ['It has the smallest number of attributes', 'It lists all dependencies that follow', 'It says the same as all rules, without repetition'], a: 2, why: 'From it, chapter 139 makes one table per left side.' },
       ] },
       { type: 'takeaways', items: [
         'X → Y: rows with equal X have equal Y. It is a rule of the world, and data can only disprove it.',
@@ -1342,7 +1342,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Attributes on no right side are in every key.',
         'Minimal cover: split the right sides, shorten the left sides, remove what follows.',
       ] },
-      { type: 'tip', title: 'Next: what to do with the arrows', html: 'You can find the arrows, and calculate what follows from them. <a href="#db09">Chapter 129</a> uses them as a measuring tape: is this table good, or does it hide two tables in one?' },
+      { type: 'tip', title: 'Next: what to do with the arrows', html: 'You can find the arrows, and calculate what follows from them. <a href="#db09">Chapter 138</a> uses them as a measuring tape: is this table good, or does it hide two tables in one?' },
     ],
   },
 
@@ -1373,7 +1373,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['How many guides per island?', '-- With the list in a cell, you could not even ask\nSELECT island, COUNT(*) AS guides FROM works_on GROUP BY island;'],
       ] },
       { type: 'p', html: '<code>LIKE</code> works here, because it ignores the difference between P and p, and so “Antiparos” fits as well: Christina is a wrong answer. The database also cannot check that the islands exist, count them, or use an index. The columns <code>island1</code>, <code>island2</code>, <code>island3</code> are the same mistake in another form.' },
-      { type: 'p', html: 'What is “one value”? That depends on your questions. A date has three parts, and still it is one value, because the database can calculate with it. JSON in a cell (<a href="#db22">chapter 144</a> shows where it is at home) breaks 1NF in the strict sense. It can be right for data that you only store and give back as a whole. As soon as you search inside it every day, make columns.' },
+      { type: 'p', html: 'What is “one value”? That depends on your questions. A date has three parts, and still it is one value, because the database can calculate with it. JSON in a cell (<a href="#db22">chapter 153</a> shows where it is at home) breaks 1NF in the strict sense. It can be right for data that you only store and give back as a whole. As soon as you search inside it every day, make columns.' },
 
       { type: 'h', text: 'Second normal form: the whole key' },
       { type: 'p', html: 'Now the arrows of the last chapter begin to work. Bookings of cabins, where the key is {ship, cabin, day}:' },
@@ -1400,7 +1400,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['Dirty data', "UPDATE trips SET email = 'eleni.new@example.com' WHERE ticket = 5;\nDROP TABLE IF EXISTS people;\nCREATE TABLE people (customer TEXT PRIMARY KEY, email TEXT NOT NULL) STRICT;\nINSERT INTO people SELECT DISTINCT customer, email FROM trips;"],
       ] },
       { type: 'p', html: 'Now a new address is one <code>UPDATE</code> in one row. Ferry 13 can exist without a booking, and Maria can cancel without taking Kea away. The price is joins. That is a good trade: a join is quick to calculate, and a contradiction is not quick to repair.' },
-      { type: 'tip', title: 'A good diagram is already normalised', html: 'If you draw an ER diagram with care and translate it as in <a href="#db24">chapter 122</a>, the tables are usually in 3NF at once: each entity speaks about one thing. Dependencies are the check afterwards. They are also the way to clean up old tables that nobody ever drew.' },
+      { type: 'tip', title: 'A good diagram is already normalised', html: 'If you draw an ER diagram with care and translate it as in <a href="#db24">chapter 131</a>, the tables are usually in 3NF at once: each entity speaks about one thing. Dependencies are the check afterwards. They are also the way to clean up old tables that nobody ever drew.' },
 
       { type: 'h', text: 'Exercises' },
       { type: 'exercise', lang: 'sql', id: 'db09-e1', kind: 'practice', db: 'empty', title: 'Contradictions in the list',
@@ -1446,7 +1446,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Repair: X and Y get their own table with X as the key, and X stays behind as a foreign key.',
         'Dependencies come from the rules of the client, so the normal form does, too.',
       ] },
-      { type: 'tip', title: 'Next: one gap is left', html: '3NF leaves a small door open, and some redundancy can still come through it. <a href="#db10">Chapter 130</a> closes it, and proves that splitting loses nothing.' },
+      { type: 'tip', title: 'Next: one gap is left', html: '3NF leaves a small door open, and some redundancy can still come through it. <a href="#db10">Chapter 139</a> closes it, and proves that splitting loses nothing.' },
     ],
   },
 
@@ -1502,7 +1502,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'h', text: 'Building instead of splitting' },
       { type: 'p', html: 'For 3NF there is a way that goes in the other direction. It does not split, it <b>builds</b> the tables from the arrows (Bernstein, 1976). This is the <b>synthesis algorithm</b>:' },
       { type: 'flow', items: [
-        'Calculate a minimal cover (<a href="#db08">chapter 128</a>).',
+        'Calculate a minimal cover (<a href="#db08">chapter 137</a>).',
         'For each left side X, make one relation with X and everything that X determines in the cover. X is its key.',
         'If no relation contains a candidate key of the whole, add one relation with such a key.',
         'Remove relations that lie completely inside another one.',
@@ -1517,7 +1517,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'deeper', tag: 'Under the hood', title: '1 · The proofs', blocks: [
         { type: 'p', html: '<b>Heath’s theorem.</b> Let R = X ∪ Y ∪ Z be a relation schema with X → Y, with X, Y, Z disjoint. For every r with X → Y: r = π<sub>XY</sub>(r) ⨝ π<sub>XZ</sub>(r).' },
         { type: 'p', html: '<i>⊆</i> is true for any split: a tuple t ∈ r leaves t[XY] and t[XZ] in the two parts, and they join to t. <i>⊇</i>: let t be in the join. Then there are u, v ∈ r with u[XY] = t[XY] and v[XZ] = t[XZ]. So u[X] = v[X], and by X → Y also u[Y] = v[Y]. Therefore v[Y] = t[Y], and v agrees with t on X, Y and Z. So t = v ∈ r. ∎ The proof also shows that a lossy join can only have too many tuples, never too few.' },
-        { type: 'p', html: '<b>The converse.</b> If only functional dependencies are given, and neither R1 ∩ R2 → R1 nor R1 ∩ R2 → R2 follows, the split is not lossless. Take the two-tuple relation from <a href="#db08">chapter 128</a> that agrees exactly on (R1 ∩ R2)<sup>+</sup>. The tuples t and u differ somewhere in R1 and somewhere in R2, and agree on R1 ∩ R2. So the join contains the mixture t[R1], u[R2], which is neither t nor u. ∎' },
+        { type: 'p', html: '<b>The converse.</b> If only functional dependencies are given, and neither R1 ∩ R2 → R1 nor R1 ∩ R2 → R2 follows, the split is not lossless. Take the two-tuple relation from <a href="#db08">chapter 137</a> that agrees exactly on (R1 ∩ R2)<sup>+</sup>. The tuples t and u differ somewhere in R1 and somewhere in R2, and agree on R1 ∩ R2. So the join contains the mixture t[R1], u[R2], which is neither t nor u. ∎' },
         { type: 'p', html: '<b>More than two parts</b> need the <b>chase</b> (Aho, Beeri, Ullman, 1979). You can open it above under “The proof”. Make a table with one row per part. In row i, write <i>a</i> in the columns of part i, and a different symbol b<sub>i</sub> in the others. These are the pieces of an unknown tuple of the join. Now use the dependencies: if two rows agree on X, make them equal on Y, and prefer <i>a</i>. If a row becomes all <i>a</i>, the unknown tuple must be in r, so the split is lossless. If nothing changes any more and there is no such row, the table itself is a relation that satisfies all dependencies, and is not given back.' },
         { type: 'p', html: '<b>Synthesis gives 3NF.</b> Let S = X ∪ {A<sub>1</sub>, …, A<sub>k</sub>} be made from the cover G with X → A<sub>i</sub>. X is a key of S: no part of it determines X, because otherwise a left side in G could be shortened. Suppose that a non-trivial Y → B in S breaks 3NF: Y is not a superkey of S, and B is not prime. Then B ∉ X, so B = A<sub>i</sub> for some i. Consider how G derives Y → B.' },
         { type: 'p', html: '<i>If the derivation does not use X → B:</i> we have X → Y. This holds even without X → B in G. Why? Y does not contain B, and each attribute of Y is in X or another A<sub>j</sub>, with its own X → A<sub>j</sub> in G. So X → Y → B holds without X → B, and X → B was superfluous. Contradiction to step 3 of the cover. <i>If it uses X → B:</i> then X is inside the closure of Y, so Y is a superkey of S. Contradiction. ∎' },
@@ -1572,7 +1572,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Synthesis: minimal cover, one table per left side, a key if it is missing.',
         'Try BCNF first. If a rule gets lost, decide on purpose, and write down why.',
       ] },
-      { type: 'tip', title: 'Next: when there is no arrow at all', html: 'A table can be in BCNF and still say everything three times. <a href="#db11">Chapter 131</a> shows how, and also when it is wise to repeat something on purpose.' },
+      { type: 'tip', title: 'Next: when there is no arrow at all', html: 'A table can be in BCNF and still say everything three times. <a href="#db11">Chapter 140</a> shows how, and also when it is wise to repeat something on purpose.' },
     ],
   },
 
@@ -1605,7 +1605,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['Not independent', '-- Which guide gives which tour in which language\ntours(guide, language, island)'],
       ] },
       { type: 'trap', title: 'Three columns can also belong together', html: 'Perhaps the table means: “Anna gives the tour on Naxos in Greek and in English, but on Paros only in Greek.” Then language and island are <b>not</b> independent. A row is one fact, and splitting it would invent the English tour on Paros. The columns look the same. Only the meaning of a row decides. So ask the client: “If she learns French, does she offer it on all her islands?”' },
-      { type: 'p', html: 'Such tables come from one typical mistake in a design: two N:M relationships, or two attributes with several values, were put into one table. If you follow the recipe of <a href="#db24">chapter 122</a>, where each of them gets a table of its own, 4NF comes by itself.' },
+      { type: 'p', html: 'Such tables come from one typical mistake in a design: two N:M relationships, or two attributes with several values, were put into one table. If you follow the recipe of <a href="#db24">chapter 131</a>, where each of them gets a table of its own, 4NF comes by itself.' },
 
       { type: 'h', text: 'All forms at a glance' },
       { type: 'table', head: ['Form', 'It forbids'], rows: [
@@ -1643,11 +1643,11 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'flow', items: [
         'Design in 3NF or BCNF.',
         '<b>Measure.</b> Which query is really too slow, with real amounts of data?',
-        'Try an <b>index</b> (<a href="#db14">chapter 135</a>) and a better query. This is often enough, and it cannot contradict anything.',
+        'Try an <b>index</b> (<a href="#db14">chapter 144</a>) and a better query. This is often enough, and it cannot contradict anything.',
         'Try a materialised view, if your system has one. The system then keeps the copy.',
         'Only now store a copy yourself. Write down where the original is, who keeps the copy right, and the query that compares the two.',
       ] },
-      { type: 'p', html: 'There is one field where repetition is normal: databases for analysis, which are filled once a night and then only read. <a href="#db23">Chapter 145</a> is about them.' },
+      { type: 'p', html: 'There is one field where repetition is normal: databases for analysis, which are filled once a night and then only read. <a href="#db23">Chapter 154</a> is about them.' },
 
       { type: 'h', text: 'Exercises' },
       { type: 'exercise', lang: 'fd', id: 'db11-e1', kind: 'practice', title: 'A cook with two lists', ask: 'design', nf: '4NF', keep: true,
@@ -1686,7 +1686,7 @@ Object.assign(window.DB_CHAPTERS, {
         'A copy of a moment, such as a price on an invoice, is not redundancy.',
         'Denormalise late, after measuring, with a plan for keeping the copy right.',
       ] },
-      { type: 'tip', title: 'Next: all of it, in order', html: 'You have every tool of a designer now. <a href="#db12">Chapter 132</a> uses them one after the other, for one client, from the first talk to the finished tables.' },
+      { type: 'tip', title: 'Next: all of it, in order', html: 'You have every tool of a designer now. <a href="#db12">Chapter 141</a> uses them one after the other, for one client, from the first talk to the finished tables.' },
     ],
   },
 
@@ -1723,7 +1723,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'p', html: 'Two decisions are worth a note. A showing is found by its start, because there is only one screen. And a ticket could also be a relationship between SHOWING and SEAT. As an entity with a number, it can be printed, returned and searched.' },
 
       { type: 'h', text: '3 · Tables, and a check' },
-      { type: 'p', html: 'The recipe of <a href="#db24">chapter 122</a> gives five tables. Showings and members also get a number, so that other tables stay slim, and their real keys become <code>UNIQUE</code>. Now check them with the arrows. For the biggest one, with everything that a ticket knows:' },
+      { type: 'p', html: 'The recipe of <a href="#db24">chapter 131</a> gives five tables. Showings and members also get a number, so that other tables stay slim, and their real keys become <code>UNIQUE</code>. Now check them with the arrows. For the biggest one, with everything that a ticket knows:' },
       { type: 'fdlab', title: 'Is it in order?', show: ['nf', 'synthesis'], text: 'tickets(id, starts_at, row_no, seat_no, paid, email)\nid -> starts_at, row_no, seat_no, paid, email\nstarts_at, row_no, seat_no -> id', examples: [
         ['The tickets', 'tickets(id, starts_at, row_no, seat_no, paid, email)\nid -> starts_at, row_no, seat_no, paid, email\nstarts_at, row_no, seat_no -> id'],
         ['If everything was in one table', 'tickets(id, starts_at, row_no, seat_no, paid, email, name, film, title, price)\nid -> starts_at, row_no, seat_no, paid, email\nstarts_at, row_no, seat_no -> id\nemail -> name\nstarts_at -> film, price\nfilm -> title'],
@@ -1750,7 +1750,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['All showings of a film', '<code>CREATE INDEX showings_film ON showings (film_id)</code>'],
         ['Money per film, once a month', 'None. 24,000 rows are read in a few milliseconds.'],
       ] },
-      { type: 'p', html: 'The order of the columns in a <code>UNIQUE</code> is free for the rule, but not for the speed. With <code>(row_no, seat_no, showing_id)</code> the rule would be the same, and the most frequent question would be slow. <a href="#db14">Chapter 135</a> explains why.' },
+      { type: 'p', html: 'The order of the columns in a <code>UNIQUE</code> is free for the rule, but not for the speed. With <code>(row_no, seat_no, showing_id)</code> the rule would be the same, and the most frequent question would be slow. <a href="#db14">Chapter 144</a> explains why.' },
 
       { type: 'h', text: '6 · Who may do what' },
       { type: 'p', html: 'The last step asks for each table: who may read it, and who may change it? Write it down as a small plan, before there is any SQL. Every empty cell is a decision, too:' },
@@ -1760,10 +1760,10 @@ Object.assign(window.DB_CHAPTERS, {
         ['Tickets', '', 'reads, sells', 'reads'],
         ['Members', '', 'number and name', 'reads, changes'],
       ] },
-      { type: 'p', html: 'The columns are <b>jobs</b>, and not people. How such a plan becomes SQL, and what it protects against, is a chapter of its own: <a href="#db27">chapter 133</a>.' },
+      { type: 'p', html: 'The columns are <b>jobs</b>, and not people. How such a plan becomes SQL, and what it protects against, is a chapter of its own: <a href="#db27">chapter 142</a>.' },
 
       { type: 'h', text: 'When it is finished' },
-      { type: 'p', html: 'A design is more than a file with <code>CREATE TABLE</code>. Hand over four things: the diagram, the tables, the list of rules that the database does not check, and the reasons for your decisions. And it will change. Each later change is a small SQL file with a number, a <b>migration</b>, that runs once on each database. You know this from <a href="#sql07">chapter 79</a>.' },
+      { type: 'p', html: 'A design is more than a file with <code>CREATE TABLE</code>. Hand over four things: the diagram, the tables, the list of rules that the database does not check, and the reasons for your decisions. And it will change. Each later change is a small SQL file with a number, a <b>migration</b>, that runs once on each database. You know this from <a href="#sql07">chapter 87</a>.' },
 
       { type: 'h', text: 'Exercises' },
       { type: 'exercise', lang: 'sql', id: 'db12-e1', kind: 'practice', db: 'empty', title: 'One film after the other',
@@ -1807,7 +1807,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Index questions, not columns. Look at foreign keys first.',
         'Rights go to roles for a job, and the job goes to people. Give as little as possible.',
       ] },
-      { type: 'tip', title: 'Next: who may touch it?', html: 'The design is finished, and the tables are good. But the web site can still delete the members. <a href="#db27">Chapter 133</a> closes this door. Then you do all of it alone, in <a href="#p9">Project 9</a>.' },
+      { type: 'tip', title: 'Next: who may touch it?', html: 'The design is finished, and the tables are good. But the web site can still delete the members. <a href="#db27">Chapter 142</a> closes this door. Then you do all of it alone, in <a href="#p9">Project 9</a>.' },
     ],
   },
 
@@ -1862,9 +1862,9 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'p', html: 'Most web sites have one role for all visitors: the server logs in, and asks for everybody. The database does not know Anna or Nikos. It only knows <code>website</code>. So there are <b>two</b> locks, and you need both:' },
       { type: 'ul', items: [
         '<b>Your program</b> decides what Anna may see. Every request must check it: is this <b>her</b> booking? If you forget this, somebody changes a number in the address, and reads the booking of somebody else.',
-        '<b>The database</b> decides what the whole program can do. If there is a hole in the program, for example an SQL injection (<a href="#sql06">chapter 78</a>), this lock is the last one.',
+        '<b>The database</b> decides what the whole program can do. If there is a hole in the program, for example an SQL injection (<a href="#sql06">chapter 86</a>), this lock is the last one.',
       ] },
-      { type: 'p', html: 'So take two roles for one web site. <code>kaiki_owner</code> makes the tables and runs the migrations (<a href="#sql07">chapter 79</a>), a few times a year. <code>kaiki_web</code> reads and writes rows, every second, and cannot <code>DROP</code> anything. Its password does not stand in the code: it comes from the environment of the server (<a href="#sh04">chapter 98</a>).' },
+      { type: 'p', html: 'So take two roles for one web site. <code>kaiki_owner</code> makes the tables and runs the migrations (<a href="#sql07">chapter 87</a>), a few times a year. <code>kaiki_web</code> reads and writes rows, every second, and cannot <code>DROP</code> anything. Its password does not stand in the code: it comes from the environment of the server (<a href="#sh04">chapter 106</a>).' },
       { type: 'p', html: 'And some doors are not made of SQL. Who can copy the file of the database, or a <b>backup</b> of it, needs no role at all. Backups need the same care as the original.' },
 
       { type: 'h', text: 'Passing a right on' },
@@ -1950,7 +1950,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Your server is not the owner of the tables. The program checks the person, and the database checks the program.',
         'A copy of the file or a backup needs no rights at all. Protect it.',
       ] },
-      { type: 'tip', title: 'Next: a client is waiting', html: 'Part W is complete: draw, translate, ask, repair, protect. In <a href="#p9">Project 9</a> you do it once from the beginning to the end, alone. Afterwards, <a href="#db13">chapter 134</a> opens the database itself.' },
+      { type: 'tip', title: 'Next: a client is waiting', html: 'Part X is complete: draw, translate, ask, repair, protect. In <a href="#p9">Project 9</a> you do it once from the beginning to the end, alone. Afterwards, <a href="#db13">chapter 143</a> opens the database itself.' },
     ],
   },
 
@@ -1969,13 +1969,13 @@ Object.assign(window.DB_CHAPTERS, {
         '“When a boat is <b>repaired</b>, we write down the day and what was done. We number the repairs of each boat: 1, 2, 3. If we sell a boat, nobody needs its repairs any more.”',
       ] },
       { type: 'table', head: ['Step', 'You deliver', 'Chapters'], rows: [
-        ['1', 'The ER diagram', '119, 120'],
-        ['2', 'The tables with all constraints', '121, 122'],
-        ['3', 'The old list, analysed: dependencies and a design in BCNF', '128 to 130'],
-        ['4', 'The old data in the new tables', '129'],
-        ['5', 'A rule over several rows, as a trigger', '127'],
-        ['6', 'The answers to two questions', '125, 126'],
-        ['7', 'Optional: rights', '133'],
+        ['1', 'The ER diagram', '128, 129'],
+        ['2', 'The tables with all constraints', '130, 131'],
+        ['3', 'The old list, analysed: dependencies and a design in BCNF', '137 to 139'],
+        ['4', 'The old data in the new tables', '138'],
+        ['5', 'A rule over several rows, as a trigger', '136'],
+        ['6', 'The answers to two questions', '134, 135'],
+        ['7', 'Optional: rights', '142'],
       ] },
       { type: 'tip', title: 'Work like a designer', html: 'Take a sheet of paper and draw first, before you scroll to step 1. Write down each question that you would ask the client. At the end you will compare.' },
 
@@ -2047,7 +2047,7 @@ Object.assign(window.DB_CHAPTERS, {
           ["INSERT INTO students (id, name, email) VALUES (4, 'Petros', 'petros@example.com'); INSERT INTO takes (lesson_id, student_id) VALUES (2, 4)", true, 'A yacht has four places. In lesson 2, the fourth one is free.'],
           ["INSERT INTO students (id, name, email) VALUES (4, 'Petros', 'petros@example.com'), (5, 'Ioanna', 'ioanna@example.com'); INSERT INTO takes (lesson_id, student_id) VALUES (2, 4), (2, 5)", false, 'Two more are one too many.', /boat is full/i],
         ],
-        hint: 'You know this trigger from <a href="#db26">chapter 127</a>. Here the number of places is two joins away: lesson, boat, type.' },
+        hint: 'You know this trigger from <a href="#db26">chapter 136</a>. Here the number of places is two joins away: lesson, boat, type.' },
 
       { type: 'h', text: 'Step 6 · The questions of the school' },
       { type: 'exercise', lang: 'sql', id: 'p9-s6', kind: 'project', db: 'empty', ordered: true, title: 'Step 6a · Where is there still room?',
@@ -2102,7 +2102,7 @@ Object.assign(window.DB_CHAPTERS, {
     ],
   },
 
-  /* ---------- Part X · Databases II ---------- */
+  /* ---------- Part Y · Databases II ---------- */
   db13: {
     sub: 'Where a row really lies, why a database never reads just one, and how a little memory saves most of the trips to the disk',
     blocks: [
@@ -2142,7 +2142,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['<b>Sorted by a key</b>, as a B+ tree', 'Rows with neighbouring keys lie on the same page.', 'Searching by the key, and ranges. SQLite and MySQL (InnoDB) store tables like this, sorted by the primary key.'],
         ['<b>Hash</b>', 'The key is turned into a page number.', 'Searching for exactly one key'],
       ] },
-      { type: 'p', html: 'In a heap, a search without an index reads all pages. That is why <a href="#db14">chapter 135</a> is about the second line. This is the physical level of <a href="#db01">chapter 118</a>: you can change from one to the other, and no query notices anything except the time.' },
+      { type: 'p', html: 'In a heap, a search without an index reads all pages. That is why <a href="#db14">chapter 144</a> is about the second line. This is the physical level of <a href="#db01">chapter 127</a>: you can change from one to the other, and no query notices anything except the time.' },
 
       { type: 'h', text: 'The buffer pool' },
       { type: 'p', html: 'Reading a page twice from the disk would be silly. So the database keeps pages in memory, in its <b>buffer pool</b>. Each place in it is a <b>frame</b>. A query that wants a page asks the pool. If the page is there, this is a <b>hit</b>. If not, the pool fetches it, and when it is full, another page must go. A page that was changed in memory is <b>dirty</b>, and must be written to the disk before it is thrown out. A page that somebody is using at this moment is <b>pinned</b>, and may not go.' },
@@ -2158,7 +2158,7 @@ Object.assign(window.DB_CHAPTERS, {
         '<b>CLOCK</b> needs only one bit per frame and no list, and is almost as good. PostgreSQL uses a version of it.',
         '<b>The third example</b>: try FIFO with 3 frames and then with 4. With <b>more</b> memory it has <b>fewer</b> hits. This is Belady’s anomaly. It cannot happen with LRU.',
       ] },
-      { type: 'trap', title: 'The operating system has a cache, too', html: 'Why does a database not leave all this to the operating system? Because it knows more: which pages a query will need next, and that a scan is a scan. Above all, it must decide <b>in which order</b> pages reach the disk. <a href="#db20">Chapter 141</a> shows that your data depends on this order after a crash. The operating system promises nothing about it, unless you ask with <code>fsync</code>.' },
+      { type: 'trap', title: 'The operating system has a cache, too', html: 'Why does a database not leave all this to the operating system? Because it knows more: which pages a query will need next, and that a scan is a scan. Above all, it must decide <b>in which order</b> pages reach the disk. <a href="#db20">Chapter 150</a> shows that your data depends on this order after a crash. The operating system promises nothing about it, unless you ask with <code>fsync</code>.' },
       { type: 'deeper', tag: 'Under the hood', title: 'Why LRU has no anomaly, and how good it can be', blocks: [
         { type: 'p', html: 'Let S<sub>k</sub>(t) be the set of pages in memory after t reads, with k frames. A policy is a <b>stack algorithm</b> if S<sub>k</sub>(t) ⊆ S<sub>k+1</sub>(t) for all k, t and every list of reads. Then each hit with k frames is also a hit with k + 1, so more memory never hurts.' },
         { type: 'p', html: '<b>LRU is one.</b> After t reads, LRU with k frames holds exactly the k different pages that were read last (or all pages, if there were fewer). The k last ones are among the k + 1 last ones. ∎ FIFO is not one, as the example shows: 1 2 3 4 1 2 5 1 2 3 4 5 gives 9 misses with 3 frames and 10 with 4.' },
@@ -2213,14 +2213,14 @@ Object.assign(window.DB_CHAPTERS, {
         'The buffer pool keeps pages in memory. LRU and CLOCK decide who must go.',
         'Deleting makes room inside the file, and does not make the file smaller.',
       ] },
-      { type: 'tip', title: 'Next: find the right page', html: 'Reading a page is expensive, so do not read the wrong ones. <a href="#db14">Chapter 135</a> builds the tree that leads to one row in a billion with four steps.' },
+      { type: 'tip', title: 'Next: find the right page', html: 'Reading a page is expensive, so do not read the wrong ones. <a href="#db14">Chapter 144</a> builds the tree that leads to one row in a billion with four steps.' },
     ],
   },
 
   db14: {
     sub: 'Build the tree that finds one row among a billion in four steps, and learn when it cannot help',
     blocks: [
-      { type: 'lead', html: 'A table with a billion rows, and you want one of them. Reading everything takes minutes. With an index, the database reads four pages. In <a href="#sql10">chapter 108</a> you saw what an index does. Now you will see how it is built, why it always stays balanced, and what it costs at each <code>INSERT</code>.' },
+      { type: 'lead', html: 'A table with a billion rows, and you want one of them. Reading everything takes minutes. With an index, the database reads four pages. In <a href="#sql10">chapter 116</a> you saw what an index does. Now you will see how it is built, why it always stays balanced, and what it costs at each <code>INSERT</code>.' },
 
       { type: 'h', text: 'From a sorted list to a tree' },
       { type: 'p', html: 'In a sorted list, you can halve again and again. For a billion entries that takes 30 steps, and each step could be a trip to the disk. The idea of the tree: do not halve, but divide by <b>hundreds</b>. A page has room for hundreds of keys, and we pay for the whole page anyway. So one page tells us which of several hundred pages comes next. The number of children of a node is its <b>fan-out</b>.' },
@@ -2283,7 +2283,7 @@ Object.assign(window.DB_CHAPTERS, {
         { type: 'p', html: '<b>Theorem.</b> A B+ tree of order m ≥ 3 with N ≥ 2 keys and more than one level has at most 2 + log<sub>⌈m/2⌉</sub>(N / 2) levels.' },
         { type: 'p', html: '<i>Proof.</i> Let d = ⌈m/2⌉ and let h ≥ 2 be the number of levels. The root has at least 2 children, and every other inner node at least d. So there are at least 2 · d<sup>h−2</sup> leaves. Every leaf has at least ⌈(m−1)/2⌉ ≥ 1 keys. So N ≥ 2 · d<sup>h−2</sup>, and h ≤ 2 + log<sub>d</sub>(N/2). ∎ With m = 200 and N = 10<sup>9</sup>, this very careful estimate gives at most 6 levels. If you also count that each leaf holds at least 100 keys, it is at most 5. With completely full nodes, it would be 4.' },
         { type: 'p', html: '<b>Work per change.</b> Insert and delete go down once and up once, so they touch O(log<sub>d</sub> N) pages. Splits are rare: each split of a leaf creates one leaf, and each leaf holds at least ⌈(m−1)/2⌉ keys. So N insertions cause fewer than N / ⌈(m−1)/2⌉ splits of leaves, for m = 200 fewer than one in 100. Most insertions change a single page.' },
-        { type: 'p', html: '<b>Building an index on a full table</b> does not insert row by row. The database sorts all keys (<a href="#db15">chapter 136</a>), fills the leaves from left to right, and then builds the levels above. It is called <b>bulk loading</b>. That is why it is faster to load the data first and to make the index afterwards.' },
+        { type: 'p', html: '<b>Building an index on a full table</b> does not insert row by row. The database sorts all keys (<a href="#db15">chapter 145</a>), fills the leaves from left to right, and then builds the levels above. It is called <b>bulk loading</b>. That is why it is faster to load the data first and to make the index afterwards.' },
         { type: 'p', html: '<b>Extendible hashing</b> (Fagin and others, 1979). With h(key) mod n, a larger n would move almost all keys. Instead, take the last g bits of the hash (the <b>global depth</b>) as the place in a directory of 2<sup>g</sup> pointers to buckets. Several pointers may lead to the same bucket. Each bucket knows on how many bits its keys agree, its <b>local depth</b> l ≤ g. If a bucket overflows and l &lt; g, split only this bucket by bit l + 1, and correct the pointers. If l = g, double the directory first. That means copying pointers, not rows. A search costs two pages at most: directory and bucket. The weak point: keys with equal hashes cannot be separated by any number of bits, so overflow pages are still needed for them.' },
       ] },
 
@@ -2342,7 +2342,7 @@ Object.assign(window.DB_CHAPTERS, {
         'A secondary index costs one more trip per row, and work at every change.',
         'Hashing is fast for exactly one key, and useless for ranges.',
       ] },
-      { type: 'tip', title: 'Next: who uses the index?', html: 'An index is a tool, and somebody must pick it up. <a href="#db15">Chapter 136</a> shows the methods that a database has for finding, joining and sorting.' },
+      { type: 'tip', title: 'Next: who uses the index?', html: 'An index is a tool, and somebody must pick it up. <a href="#db15">Chapter 145</a> shows the methods that a database has for finding, joining and sorting.' },
     ],
   },
 
@@ -2352,7 +2352,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'lead', html: 'You write what you want, and the database finds out how. The “how” is a small machine made of operators, plugged into each other like water pipes. In this chapter you look into the pipes. You will calculate that two ways to do the same join can take a second or almost two hours.' },
 
       { type: 'h', text: 'A plan is a tree that works' },
-      { type: 'p', html: 'From <a href="#db05">chapter 123</a> you know the tree of an expression. The database now chooses for each operator of the algebra a concrete <b>method</b>. A join is an idea. A hash join is a method. The result is the <b>physical plan</b>.' },
+      { type: 'p', html: 'From <a href="#db05">chapter 132</a> you know the tree of an expression. The database now chooses for each operator of the algebra a concrete <b>method</b>. A join is an idea. A hash join is a method. The result is the <b>physical plan</b>.' },
       { type: 'p', html: 'Most systems run it with a surprisingly simple idea, the <b>iterator</b>, also called the Volcano model. Every operator has a function <code>next()</code> that returns one row. The top asks its child for the next row, the child asks its own child, down to the table:' },
       { type: 'code', lang: 'js', code: "function* scan(table) {\n  for (const row of table) yield row;\n}\nfunction* select(input, condition) {\n  for (const row of input) if (condition(row)) yield row;\n}\nfunction* project(input, names) {\n  for (const row of input) yield names.map((n) => row[n]);\n}\n\n// π depart (σ price < 40 (routes))\nproject(select(scan(routes), (r) => r.price < 40), ['depart'])" },
       { type: 'p', html: '<code>function*</code> may be new to you: it is a function that gives its results one by one with <code>yield</code>, and waits in between. So a row runs through the whole pipe before the next one is read. This is <b>pipelining</b>. It needs almost no memory, and <code>LIMIT 3</code> can stop the whole machine after three rows. But some operators must see <b>all</b> rows before they can give the first one: sorting, and grouping without an index. They are called <b>blocking</b>.' },
@@ -2460,7 +2460,7 @@ Object.assign(window.DB_CHAPTERS, {
         'An external sort makes sorted runs and merges them. Two passes sort about M² pages.',
         'SQLite has only nested loops. In a plan, the first line is the outer loop.',
       ] },
-      { type: 'tip', title: 'Next: who decides?', html: 'Three join methods, several indexes, many orders of the tables: somebody has to choose, before the query runs. That is the optimizer, in <a href="#db16">chapter 137</a>.' },
+      { type: 'tip', title: 'Next: who decides?', html: 'Three join methods, several indexes, many orders of the tables: somebody has to choose, before the query runs. That is the optimizer, in <a href="#db16">chapter 146</a>.' },
     ],
   },
 
@@ -2477,7 +2477,7 @@ Object.assign(window.DB_CHAPTERS, {
       ] },
 
       { type: 'h', text: 'Rewriting with laws' },
-      { type: 'p', html: 'You know the laws from <a href="#db05">chapter 123</a>. The optimizer uses above all these:' },
+      { type: 'p', html: 'You know the laws from <a href="#db05">chapter 132</a>. The optimizer uses above all these:' },
       { type: 'ul', items: [
         '<b>Selections down.</b> Throw rows away as early as possible.',
         '<b>Projections down.</b> Carry only the columns that somebody above still needs. Narrow rows mean fewer pages.',
@@ -2592,20 +2592,20 @@ Object.assign(window.DB_CHAPTERS, {
         'Leave the column alone on one side of the condition.',
         'The order of joins matters most, and finding the best one is hard.',
       ] },
-      { type: 'tip', title: 'Next: you are not alone', html: 'Until now, one query ran at a time. In <a href="#db17">chapter 138</a>, many run at once, and the question is no longer “how fast?” but “is it still right?”.' },
+      { type: 'tip', title: 'Next: you are not alone', html: 'Until now, one query ran at a time. In <a href="#db17">chapter 147</a>, many run at once, and the question is no longer “how fast?” but “is it still right?”.' },
     ],
   },
 
   db17: {
     sub: 'Four promises for a group of commands, and a simple drawing that shows whether people who work at the same time have disturbed each other',
     blocks: [
-      { type: 'lead', html: 'A bank moves 50 euros from one account to another. That is two changes. If the computer stops between them, the money is gone. If somebody else does the same thing at that moment, it may be there twice. In <a href="#sql09">chapter 94</a> you put such commands into a transaction. Now you will learn what exactly this word promises, and how to <b>prove</b> that a mixture of transactions is harmless.' },
+      { type: 'lead', html: 'A bank moves 50 euros from one account to another. That is two changes. If the computer stops between them, the money is gone. If somebody else does the same thing at that moment, it may be there twice. In <a href="#sql09">chapter 102</a> you put such commands into a transaction. Now you will learn what exactly this word promises, and how to <b>prove</b> that a mixture of transactions is harmless.' },
 
       { type: 'h', text: 'Four letters' },
       { type: 'table', head: ['', 'It promises', 'Who takes care of it'], rows: [
-        ['<b>A</b>tomicity', 'All commands of the transaction, or none', 'The log (<a href="#db20">chapter 141</a>)'],
+        ['<b>A</b>tomicity', 'All commands of the transaction, or none', 'The log (<a href="#db20">chapter 150</a>)'],
         ['<b>C</b>onsistency', 'From a correct state to a correct state', 'Your constraints, and <b>you</b>: the commands must make sense'],
-        ['<b>I</b>solation', 'Nobody notices that others are working at the same time', 'Locks and versions (<a href="#db18">chapters 139 and 140</a>)'],
+        ['<b>I</b>solation', 'Nobody notices that others are working at the same time', 'Locks and versions (<a href="#db18">chapters 148 and 149</a>)'],
         ['<b>D</b>urability', 'What was committed survives a crash', 'The log again'],
       ] },
       { type: 'p', html: 'You can watch the A live. In the second example, Ben has 50 euros more for a moment, and after <code>ROLLBACK</code> it never happened. A <code>SAVEPOINT</code> is a mark in the middle, to which you can go back without losing the rest:' },
@@ -2706,7 +2706,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Conflicts give arrows. No circle in the precedence graph means conflict serialisable.',
         'Recoverable, no cascading aborts, strict: three steps of safety for the case that somebody is rolled back.',
       ] },
-      { type: 'tip', title: 'Next: how to forbid the bad ones', html: 'You can recognise a harmful mixture afterwards. A database must prevent it while it happens. The oldest way is a lock: <a href="#db18">chapter 139</a>.' },
+      { type: 'tip', title: 'Next: how to forbid the bad ones', html: 'You can recognise a harmful mixture afterwards. A database must prevent it while it happens. The oldest way is a lock: <a href="#db18">chapter 148</a>.' },
     ],
   },
 
@@ -2828,7 +2828,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Lock in the same order, and keep transactions short.',
         'Rows that do not exist yet cannot be locked. Against phantoms, one locks gaps or conditions.',
       ] },
-      { type: 'tip', title: 'Next: without waiting', html: 'Locks are safe, but readers and writers stand in each other’s way. <a href="#db19">Chapter 140</a> gives every reader a picture of the past, and nobody waits.' },
+      { type: 'tip', title: 'Next: without waiting', html: 'Locks are safe, but readers and writers stand in each other’s way. <a href="#db19">Chapter 149</a> gives every reader a picture of the past, and nobody waits.' },
     ],
   },
 
@@ -2839,7 +2839,7 @@ Object.assign(window.DB_CHAPTERS, {
 
       { type: 'h', text: 'Versions instead of waiting' },
       { type: 'p', html: 'If a transaction changes a row, the database writes a <b>new version</b>, and the old one stays for a while. Each version remembers who made it. Each transaction gets a <b>snapshot</b>: a note of what was committed at that moment. It then reads, of each row, the newest version that belongs to its snapshot. This is <b>MVCC</b>, multiversion concurrency control. Its great advantage: <b>readers do not wait for writers, and writers do not wait for readers.</b>' },
-      { type: 'p', html: 'Two who want to <b>write</b> the same row still have to wait for each other. And somebody must clean up the versions that nobody needs any more. In PostgreSQL this is the work of <code>VACUUM</code>. A transaction that stays open for hours stops it, and the table grows and grows. SQLite in WAL mode (<a href="#sql09">chapter 94</a>) also has snapshots: a reader sees the database as it was when it began.' },
+      { type: 'p', html: 'Two who want to <b>write</b> the same row still have to wait for each other. And somebody must clean up the versions that nobody needs any more. In PostgreSQL this is the work of <code>VACUUM</code>. A transaction that stays open for hours stops it, and the table grows and grows. SQLite in WAL mode (<a href="#sql09">chapter 102</a>) also has snapshots: a reader sees the database as it was when it began.' },
       { type: 'mvcclab', title: 'Who sees which version?', level: 'rc', text: 'x = 100\n1 a = read x\n2 write x 50\n2 commit\n1 b = read x\n1 commit', examples: [
         ['Read twice', 'x = 100\n1 a = read x\n2 write x 50\n2 commit\n1 b = read x\n1 commit', 'rc'],
         ['Dirty read', 'x = 100\n1 write x 0\n2 a = read x\n1 abort\n2 commit', 'ru'],
@@ -2954,7 +2954,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Write skew: read several rows, decide, write only one. A snapshot does not see it.',
         '<code>SERIALIZABLE</code> prevents every anomaly, and your code must try again after an error.',
       ] },
-      { type: 'tip', title: 'Next: when the power fails', html: 'Now many can work at once. One danger is left, and it does not come from other people: <a href="#db20">chapter 141</a> pulls the plug.' },
+      { type: 'tip', title: 'Next: when the power fails', html: 'Now many can work at once. One danger is left, and it does not come from other people: <a href="#db20">chapter 150</a> pulls the plug.' },
     ],
   },
 
@@ -2964,7 +2964,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'lead', html: 'Pull the plug while a database is working. Some pages are on the disk, others were only in memory. Some changes on the disk belong to transactions that never finished. It looks hopeless. But at the next start, everything that was committed is there, and nothing else. This chapter shows how, and you will repair a crashed database yourself.' },
 
       { type: 'h', text: 'Two problems' },
-      { type: 'p', html: 'Remember the buffer pool of <a href="#db13">chapter 134</a>. A changed page stays in memory for a while, and is written when its place is needed. This is good for speed, and brings two problems:' },
+      { type: 'p', html: 'Remember the buffer pool of <a href="#db13">chapter 143</a>. A changed page stays in memory for a while, and is written when its place is needed. This is good for speed, and brings two problems:' },
       { type: 'ul', items: [
         'A transaction has <b>committed</b>, but its page was only in memory. After the crash, the change is missing. It must be done <b>again</b>: <b>redo</b>.',
         'A transaction has <b>not</b> committed, but its page was already written, because the pool needed the place. After the crash, half of it is on the disk. It must be taken <b>back</b>: <b>undo</b>.',
@@ -3007,9 +3007,9 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'h', text: 'Two ways of SQLite' },
       { type: 'table', head: ['Mode', 'What it writes', 'After a crash'], rows: [
         ['<b>Rollback journal</b> (the default)', 'First the <b>old</b> pages into a second file, then the new ones into the database', 'Copy the old pages back. That is pure undo.'],
-        ['<b>WAL</b> (<a href="#sql09">chapter 94</a>)', 'The <b>new</b> pages into a second file. The database file stays as it is until a checkpoint.', 'Take the committed pages from the WAL, and ignore the rest. That is pure redo.'],
+        ['<b>WAL</b> (<a href="#sql09">chapter 102</a>)', 'The <b>new</b> pages into a second file. The database file stays as it is until a checkpoint.', 'Take the committed pages from the WAL, and ignore the rest. That is pure redo.'],
       ] },
-      { type: 'p', html: 'Both keep whole pages and not single changes. That is simple and good enough for one writer. In PostgreSQL, undo is not needed, because the old versions of the rows are still in the table (<a href="#db19">chapter 140</a>): the versions of a transaction that never committed are simply invisible.' },
+      { type: 'p', html: 'Both keep whole pages and not single changes. That is simple and good enough for one writer. In PostgreSQL, undo is not needed, because the old versions of the rows are still in the table (<a href="#db19">chapter 149</a>): the versions of a transaction that never committed are simply invisible.' },
       { type: 'trap', title: 'A log is no backup', html: 'Recovery helps after a crash, if the disk is still fine. It does not help if the disk breaks, or if you delete the wrong table and commit: that was committed, and will be there faithfully. You need a <b>backup</b> in another place. With a backup <b>and</b> the log since then, a database can go to any moment in the past, for example to one minute before the mistake (<b>point-in-time recovery</b>). And a backup that nobody has ever restored is only a hope.' },
       { type: 'deeper', tag: 'Under the hood', title: 'ARIES, more exactly', blocks: [
         { type: 'p', html: '<b>What it keeps.</b> Each log record has its LSN, the transaction, the page, redo and undo information, and <b>prevLSN</b>, the last record of the same transaction. Each page has a <b>pageLSN</b>. In memory there are two tables: the <b>transaction table</b> (open transactions with their lastLSN) and the <b>dirty page table</b> (each dirty page with its <b>recLSN</b>, the first record that may be missing on the disk). A fuzzy checkpoint writes only these two tables into the log, and stops nobody.' },
@@ -3121,7 +3121,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Shadow paging writes changed pages to new places. One pointer decides, so there is nothing to repair. It costs more writing and is difficult with many writers.',
         'The log is no backup. Test your backups.',
       ] },
-      { type: 'tip', title: 'Next: more than one computer', html: 'A log saves your data when the computer stops. But what if it never starts again? Then you need another one, with a copy: <a href="#db21">chapter 142</a>.' },
+      { type: 'tip', title: 'Next: more than one computer', html: 'A log saves your data when the computer stops. But what if it never starts again? Then you need another one, with a copy: <a href="#db21">chapter 151</a>.' },
     ],
   },
   db21: {
@@ -3138,7 +3138,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'p', html: 'There are two basic ideas, and most large systems use both. <b>Replication</b> keeps the <b>same</b> data on several computers. <b>Partitioning</b> (also called <b>sharding</b>) puts <b>different</b> data on each of them. Each computer is called a <b>node</b>.' },
 
       { type: 'h', text: 'Copies' },
-      { type: 'p', html: 'In the simplest form, one node is the <b>leader</b> (or primary). All writes go to it. It sends its log (<a href="#db20">chapter 141</a>) to the <b>followers</b> (or replicas), and they do the same changes in the same order. Everybody can answer reads. So copies help with many <b>reads</b>, but not with many writes: each node must do every write.' },
+      { type: 'p', html: 'In the simplest form, one node is the <b>leader</b> (or primary). All writes go to it. It sends its log (<a href="#db20">chapter 150</a>) to the <b>followers</b> (or replicas), and they do the same changes in the same order. Everybody can answer reads. So copies help with many <b>reads</b>, but not with many writes: each node must do every write.' },
       { type: 'table', head: ['When does the leader say “committed”?', 'Good', 'Bad'], rows: [
         ['<b>Asynchronous</b>: at once, the followers get it later', 'Fast. A dead follower disturbs nobody.', 'If the leader dies now, the last commits can be lost. Followers can be behind.'],
         ['<b>Synchronous</b>: when a follower has it, too', 'A commit survives the death of the leader.', 'Each commit waits for the network. If this follower is dead, writing stops, or somebody must change the rule.'],
@@ -3166,15 +3166,15 @@ Object.assign(window.DB_CHAPTERS, {
         ['<code>COUNT(*)</code>, <code>SUM</code>', 'All, but each one sends only one number. An average needs two: the sum and the count.'],
         ['A join with <code>customers</code>', 'If the customers are divided by the same key, each node joins its own part. If not, rows must travel.'],
         ['<code>UNIQUE (email)</code>', 'The node of customer 7 cannot see the email addresses on the other nodes. You need another table, divided by email.'],
-        ['A transaction with customers 7 and 8', 'Perhaps two nodes. They must <b>agree</b>, and that is so hard that it has its own chapter: <a href="#db28">chapter 143</a>.'],
+        ['A transaction with customers 7 and 8', 'Perhaps two nodes. They must <b>agree</b>, and that is so hard that it has its own chapter: <a href="#db28">chapter 152</a>.'],
       ] },
-      { type: 'p', html: 'For a join, the network is the slow part. A small trick saves a lot. Node A has the customers, and node B has today’s bookings. B does not ask for all customers. It sends only the <b>numbers</b> that it needs, and A sends back only those rows. This is called a <b>semijoin</b>, like the ⋉ of <a href="#db05">chapter 123</a>.' },
+      { type: 'p', html: 'For a join, the network is the slow part. A small trick saves a lot. Node A has the customers, and node B has today’s bookings. B does not ask for all customers. It sends only the <b>numbers</b> that it needs, and A sends back only those rows. This is called a <b>semijoin</b>, like the ⋉ of <a href="#db05">chapter 132</a>.' },
       { type: 'deeper', tag: 'Under the hood', title: 'How much must move when a node comes?', blocks: [
         { type: 'p', html: '<b>With the remainder.</b> A key with the hash h lies on node h mod n. Now there are n + 1 nodes. A key stays if h mod n = h mod (n + 1). The two numbers n and n + 1 have no common divisor, so the pair of remainders repeats only after n(n + 1) numbers, and in between every pair appears exactly once (the Chinese remainder theorem). In n of these pairs both remainders are equal. So n / (n(n + 1)) = <b>1/(n + 1)</b> of the keys stay, and n/(n + 1) move. From 4 to 5 nodes, 80% of the data travels through the network.' },
         { type: 'p', html: '<b>What would be the best?</b> Afterwards, each of the n + 1 nodes should have the same share, and the new node had nothing before. So at least 1/(n + 1) of the keys <b>must</b> move, whatever the method is. From 4 to 5 nodes, that is 20%.' },
         { type: 'p', html: '<b>With the ring.</b> Put n + 1 points on a circle, independently and evenly at random. By symmetry, the expected length of each arc is 1/(n + 1). Only the arc that ends in the new point changes its owner. So on average, consistent hashing moves exactly the smallest possible amount. But this is an average. With one point per node, some arcs are much longer than others: the longest one is about ln n times the average. So each node gets many points (<b>virtual nodes</b>), for example 100, and its share is the sum of 100 small arcs. It is then close to the average. There is a second advantage: if a node dies, its 100 arcs fall to many different neighbours, and not all to one.' },
       ] },
-      { type: 'tip', title: 'What should you do first?', html: 'One good computer, good indexes (<a href="#db14">chapter 135</a>), one follower and a backup are enough for nearly every web site. Then more followers for reading. Cutting the data into pieces comes last, because each question becomes harder. SQLite and Kaiki are very far from this problem.' },
+      { type: 'tip', title: 'What should you do first?', html: 'One good computer, good indexes (<a href="#db14">chapter 144</a>), one follower and a backup are enough for nearly every web site. Then more followers for reading. Cutting the data into pieces comes last, because each question becomes harder. SQLite and Kaiki are very far from this problem.' },
 
       { type: 'h', text: 'Exercises' },
       { type: 'exercise', lang: 'calc', id: 'db21-e5', kind: 'practice', title: 'How many nodes must work?',
@@ -3228,7 +3228,7 @@ Object.assign(window.DB_CHAPTERS, {
         'A majority can exist only once, so it can elect one leader. 3 nodes survive 1 death, 5 survive 2.',
         'Use one computer as long as you can.',
       ] },
-      { type: 'tip', title: 'Next: when they must agree', html: 'Copies and pieces are the easy half. The hard half begins when two computers must do the same thing, and the cable between them is cut: <a href="#db28">chapter 143</a>.' },
+      { type: 'tip', title: 'Next: when they must agree', html: 'Copies and pieces are the easy half. The hard half begins when two computers must do the same thing, and the cable between them is cut: <a href="#db28">chapter 152</a>.' },
     ],
   },
 
@@ -3244,7 +3244,7 @@ Object.assign(window.DB_CHAPTERS, {
         '<b>Commit.</b> If all say yes, the coordinator writes “commit” into its own log. This line is the decision. Then it tells everybody. If one says no, or does not answer in time, it decides “abort”.',
       ] },
       { type: 'twopclab', title: 'Two-phase commit, step by step' },
-      { type: 'p', html: 'Look at the last story. After its yes, a node cannot decide alone. If the coordinator is dead, it waits, with its locks, and others wait for these locks. So 2PC is correct, but it is not good at availability. (Two-phase <b>commit</b> has nothing to do with two-phase <b>locking</b> of <a href="#db18">chapter 139</a>. Only the names are similar.)' },
+      { type: 'p', html: 'Look at the last story. After its yes, a node cannot decide alone. If the coordinator is dead, it waits, with its locks, and others wait for these locks. So 2PC is correct, but it is not good at availability. (Two-phase <b>commit</b> has nothing to do with two-phase <b>locking</b> of <a href="#db18">chapter 148</a>. Only the names are similar.)' },
       { type: 'p', html: 'Many programs avoid it. They use a <b>saga</b>: several normal transactions, one after the other, and for each one a second one that <b>makes good</b> for it. “Take a seat on B” works, “give back the seat on A” fails? Then “give back the seat on B”. In between, other people can see the half-finished state. A saga is no isolated transaction.' },
 
       { type: 'h', text: 'A small parliament' },
@@ -3347,7 +3347,7 @@ Object.assign(window.DB_CHAPTERS, {
         'CAP: while the network is cut, choose between consistency and availability. It is not “two of three”.',
         'All of this costs time. Do it only for data that needs it.',
       ] },
-      { type: 'tip', title: 'Next: other shapes', html: 'So much trouble, only to join tables over a network. Some databases have drawn another conclusion: put everything that belongs together into <b>one</b> document, on one node. That is <a href="#db22">chapter 144</a>.' },
+      { type: 'tip', title: 'Next: other shapes', html: 'So much trouble, only to join tables over a network. Some databases have drawn another conclusion: put everything that belongs together into <b>one</b> document, on one node. That is <a href="#db22">chapter 153</a>.' },
     ],
   },
 
@@ -3357,14 +3357,14 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'lead', html: 'For 26 chapters, everything was a table. That is a good habit, but not a law. Some data is one deep thing with lists inside. Some questions are only “give me the value of this key”, a million times per second. This chapter shows the databases that were built for such cases, and you will write real queries in the language of MongoDB.' },
 
       { type: 'h', text: 'What does NoSQL mean?' },
-      { type: 'p', html: 'Around 2009, <b>NoSQL</b> became a name for many new databases that are not relational. It is read as “<b>not only SQL</b>”. Large web sites such as Google and Amazon had more data than one computer could hold, and built their own systems for it: less freedom in the questions, but easy to divide over many computers (<a href="#db21">chapter 142</a>). It is not one kind of database. There are four large families, and they have little in common:' },
+      { type: 'p', html: 'Around 2009, <b>NoSQL</b> became a name for many new databases that are not relational. It is read as “<b>not only SQL</b>”. Large web sites such as Google and Amazon had more data than one computer could hold, and built their own systems for it: less freedom in the questions, but easy to divide over many computers (<a href="#db21">chapter 151</a>). It is not one kind of database. There are four large families, and they have little in common:' },
       { type: 'table', head: ['Family', 'What it stores', 'Good for', 'Weak at'], rows: [
         ['<b>Key-value</b><br>Redis, Valkey', 'A value under a key, like a giant <code>Map</code>. Often in memory.', 'Sessions, caches, counters: you always know the key', 'Every question that does not begin with the key'],
         ['<b>Document</b><br>MongoDB, CouchDB', 'Whole objects with fields, lists and other objects inside', 'Things that are read and written as one piece, and differ from each other: products, articles, forms', 'Questions over many kinds of documents. Facts that many documents share.'],
         ['<b>Wide column</b><br>Cassandra, HBase', 'Rows under a partition key, sorted by a second key. Each row can have its own columns.', 'Very many writes on many computers: measurements, messages, events', 'New questions. You design one table for each question.'],
         ['<b>Graph</b><br>Neo4j', 'Nodes and the connections between them, and both have properties', 'Questions about paths: who knows whom, which route, which fraud', 'Large sums and lists over everything'],
       ] },
-      { type: 'p', html: 'Do not mix up the wide column family with the column stores of <a href="#db23">chapter 145</a>. The names are similar, but it is another idea. And the limits are not sharp: Redis has lists and sets, PostgreSQL has JSON and can search a graph with <code>WITH RECURSIVE</code>, and MongoDB has something like joins.' },
+      { type: 'p', html: 'Do not mix up the wide column family with the column stores of <a href="#db23">chapter 154</a>. The names are similar, but it is another idea. And the limits are not sharp: Redis has lists and sets, PostgreSQL has JSON and can search a graph with <code>WITH RECURSIVE</code>, and MongoDB has something like joins.' },
 
       { type: 'h', text: 'A document' },
       { type: 'p', html: '<b>MongoDB</b> is the best known document database. It has other words for things that you know:' },
@@ -3377,7 +3377,7 @@ Object.assign(window.DB_CHAPTERS, {
       ] },
       { type: 'p', html: 'This is one record of the collection <code>customers</code>:' },
       { type: 'code', lang: 'js', code: "{\n  _id: 'chloe',                                // the key, unique in the collection\n  name: 'Chloe',\n  phones: ['210 555 0101', '694 555 0102'],    // a list of values\n  address: { city: 'Athens' },                 // a document inside the document\n  bookings: [                                  // a list of documents\n    { trip: 1, day: '2027-07-04', seats: 4 }\n  ]\n}" },
-      { type: 'p', html: 'In the relational model, this would be three tables: customers, phones and bookings (<a href="#db24">chapter 122</a>). In first normal form, a list in a field is forbidden (<a href="#db09">chapter 129</a>). Here it is the main idea. Some facts about documents:' },
+      { type: 'p', html: 'In the relational model, this would be three tables: customers, phones and bookings (<a href="#db24">chapter 131</a>). In first normal form, a list in a field is forbidden (<a href="#db09">chapter 138</a>). Here it is the main idea. Some facts about documents:' },
       { type: 'ul', items: [
         'You write it like a JavaScript object. MongoDB stores it as <b>BSON</b>, a binary form with more types than JSON: whole numbers of 32 and 64 bits, exact decimal numbers, dates, bytes, and <code>ObjectId</code>.',
         'An <b><code>ObjectId</code></b> has 12 bytes: 4 for the time in seconds, 5 random ones for the program that made it, and 3 for a counter. So many computers can make keys without asking each other, and newer ones are nearly always larger.',
@@ -3452,17 +3452,17 @@ Object.assign(window.DB_CHAPTERS, {
         ['it belongs to one parent and dies with it', 'many documents share it, and it changes (the address of a company)'],
         ['it is a copy that should <b>stay</b> as it was (the price at the moment of the booking)', 'a copy would become wrong'],
       ] },
-      { type: 'p', html: 'If you embed a shared thing, you have the anomalies of <a href="#db09">chapter 129</a> again: the company moves, and 500 documents must change. Sometimes this is a good trade, for example the name of the company, which is read a million times and changes never. But it should be a decision and not an accident.' },
+      { type: 'p', html: 'If you embed a shared thing, you have the anomalies of <a href="#db09">chapter 138</a> again: the company moves, and 500 documents must change. Sometimes this is a good trade, for example the name of the company, which is read a million times and changes never. But it should be a decision and not an accident.' },
       { type: 'p', html: 'MongoDB does not check a reference. If trip 1 is deleted, Anna’s booking points to nothing, and no foreign key says no. Your program is responsible.' },
       { type: 'trap', title: 'No schema? There is always a schema', html: 'If the database does not describe the form of the data, your <b>code</b> does, in all the places where it reads it. After two years there are documents with <code>phone</code>, with <code>phones</code>, and with a number instead of a text. MongoDB can check documents with rules (<b>schema validation</b>, with <code>$jsonSchema</code>). Use them as soon as the form is clear.' },
-      { type: 'trap', title: 'Injection without SQL', html: 'A server does <code>db.users.findOne({ name: req.body.name, token: req.body.token })</code>. The attacker sends the JSON <code>{ "name": "anna", "token": { "$ne": "" } }</code>. The token is now an <b>operator</b>: “not equal to nothing”. It fits, and the attacker is in. So check at the border that each value has the right <b>type</b> (<a href="#nd05">chapter 90</a>): <code>typeof token === \'string\'</code>.' },
+      { type: 'trap', title: 'Injection without SQL', html: 'A server does <code>db.users.findOne({ name: req.body.name, token: req.body.token })</code>. The attacker sends the JSON <code>{ "name": "anna", "token": { "$ne": "" } }</code>. The token is now an <b>operator</b>: “not equal to nothing”. It fits, and the attacker is in. So check at the border that each value has the right <b>type</b> (<a href="#nd05">chapter 98</a>): <code>typeof token === \'string\'</code>.' },
 
       { type: 'h', text: 'What the real MongoDB can do as well' },
       { type: 'ul', items: [
-        '<b>Indexes.</b> B-trees as in <a href="#db14">chapter 135</a>: <code>db.trips.createIndex({ from: 1, depart: 1 })</code>. For a field with a list, each element gets its own entry. <code>explain()</code> shows whether an index was used.',
+        '<b>Indexes.</b> B-trees as in <a href="#db14">chapter 144</a>: <code>db.trips.createIndex({ from: 1, depart: 1 })</code>. For a field with a list, each element gets its own entry. <code>explain()</code> shows whether an index was used.',
         '<b>Transactions</b> over several documents, since version 4.0 (2018), and over several shards since 4.2. They cost more than the change of one document. If you need them everywhere, the design probably wants to be relational.',
         '<b>Replica sets.</b> A leader and its followers, usually three nodes, with a vote when the leader is dead. By default, a write normally waits for a majority.',
-        '<b>Sharding.</b> Collections are divided by a <b>shard key</b>. Everything about hot nodes in <a href="#db21">chapter 142</a> is true here.',
+        '<b>Sharding.</b> Collections are divided by a <b>shard key</b>. Everything about hot nodes in <a href="#db21">chapter 151</a> is true here.',
       ] },
 
       { type: 'h', text: 'Or both: JSON in a table' },
@@ -3476,11 +3476,11 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'p', html: 'PostgreSQL has the type <code>jsonb</code>, with its own operators and an index for all keys inside (GIN). MySQL has the type <code>JSON</code>. The paths look a little different in each system.' },
 
       { type: 'h', text: 'So which one?' },
-      { type: 'p', html: 'Begin with a relational database, if you have no strong reason for another one. It can answer questions that you have not thought of yet, and it protects your data with rules. Choose a document database if your data really is a set of separate, deep things that are read as a whole. Choose a key-value store <b>next to</b> your database, for sessions or as a cache. Choose the others when you have their problem. And “it must scale” is not yet a reason: count first, and read again what the pieces cost (<a href="#db21">chapter 142</a>).' },
+      { type: 'p', html: 'Begin with a relational database, if you have no strong reason for another one. It can answer questions that you have not thought of yet, and it protects your data with rules. Choose a document database if your data really is a set of separate, deep things that are read as a whole. Choose a key-value store <b>next to</b> your database, for sessions or as a cache. Choose the others when you have their problem. And “it must scale” is not yet a reason: count first, and read again what the pieces cost (<a href="#db21">chapter 151</a>).' },
       { type: 'deeper', tag: 'Under the hood', title: 'Documents as nested relations, and how a cluster stores them', blocks: [
         { type: 'p', html: '<b>Nested relations.</b> Allow a value of a relation to be a relation again, and give up first normal form. This model (NF², around 1980) needs two more operators. <b>Unnest</b> μ<sub>A</sub>(R) makes one tuple for each tuple in A, like <code>$unwind</code>. <b>Nest</b> ν<sub>A=(…)</sub>(R) collects tuples with the same rest into one set, like <code>$group</code> with <code>$push</code>.' },
         { type: 'p', html: 'μ after ν always gives R back. But ν after μ does not: a tuple with an <b>empty</b> set has no partner, and disappears in μ. That is the reason why ferries without a stop are missing after <code>$unwind</code>, exactly like rows without a partner in an inner join. MongoDB has the option <code>preserveNullAndEmptyArrays</code>, which makes it an outer unnest.' },
-        { type: 'p', html: '<b>Why embedding is fast.</b> A document lies in one piece on the disk, so a customer with 20 bookings needs one read of the <code>_id</code> index and one of the document. As tables, it is one row and perhaps 20 rows on other pages, unless they are clustered by customer. On the other hand, the names of the fields are stored in <b>every</b> document, and a question about one field must read the whole documents. WiredTiger, the storage engine of MongoDB, compresses its pages, uses B-trees, a write-ahead log and versions (MVCC): the chapters <a href="#db13">134</a> to <a href="#db20">141</a> are true for it, too.' },
+        { type: 'p', html: '<b>Why embedding is fast.</b> A document lies in one piece on the disk, so a customer with 20 bookings needs one read of the <code>_id</code> index and one of the document. As tables, it is one row and perhaps 20 rows on other pages, unless they are clustered by customer. On the other hand, the names of the fields are stored in <b>every</b> document, and a question about one field must read the whole documents. WiredTiger, the storage engine of MongoDB, compresses its pages, uses B-trees, a write-ahead log and versions (MVCC): the chapters <a href="#db13">143</a> to <a href="#db20">150</a> are true for it, too.' },
         { type: 'p', html: '<b>LSM trees.</b> Cassandra and HBase write differently. A new value goes into the log and into a sorted table in memory. When this is full, it goes to the disk as one sorted file, which never changes. So writing is only sequential. A read may have to look into several files (<b>Bloom filters</b> say quickly “certainly not in this one”), and in the background, files are merged. In short: B+ trees are kinder to reading, and LSM trees to writing.' },
       ] },
 
@@ -3541,7 +3541,7 @@ Object.assign(window.DB_CHAPTERS, {
         'Embed what is read together, is small and belongs to one parent. Otherwise use a reference.',
         'Relational databases can store JSON as well. Begin with one of them, if you have no strong reason against it.',
       ] },
-      { type: 'tip', title: 'Next: questions about years', html: 'All these databases serve the daily work: one customer, one booking. <a href="#db23">Chapter 145</a> is about the other kind of question: how did ten years go?' },
+      { type: 'tip', title: 'Next: questions about years', html: 'All these databases serve the daily work: one customer, one booking. <a href="#db23">Chapter 154</a> is about the other kind of question: how did ten years go?' },
     ],
   },
   db23: {
@@ -3572,7 +3572,7 @@ Object.assign(window.DB_CHAPTERS, {
         '<b>Choose the dimensions</b>: day, route, channel.',
         '<b>Choose the measures</b>: numbers that make sense for this grain.',
       ] },
-      { type: 'p', html: 'Look at <code>dim_route</code>. “Naxos” and “Cyclades” are there several times, and <code>island → island_group</code> breaks third normal form (<a href="#db09">chapter 129</a>). Here it is no accident. The dimensions are small, they are written by one program, and each join that you save makes the questions simpler. If you do divide them, <code>island_group</code> gets its own table, and the star becomes a <b>snowflake</b>.' },
+      { type: 'p', html: 'Look at <code>dim_route</code>. “Naxos” and “Cyclades” are there several times, and <code>island → island_group</code> breaks third normal form (<a href="#db09">chapter 138</a>). Here it is no accident. The dimensions are small, they are written by one program, and each join that you save makes the questions simpler. If you do divide them, <code>island_group</code> gets its own table, and the star becomes a <b>snowflake</b>.' },
       { type: 'sqllab', title: '6,000 bookings of two summers', db: 'star', sql: 'SELECT d.month, r.island_group, SUM(f.seats) AS seats, SUM(f.amount) AS amount\nFROM fact_bookings AS f\nJOIN dim_day AS d USING (day_id)\nJOIN dim_route AS r USING (route_id)\nGROUP BY d.month, r.island_group\nORDER BY d.month, r.island_group;', examples: [
         ['Month and group', 'SELECT d.month, r.island_group, SUM(f.seats) AS seats, SUM(f.amount) AS amount\nFROM fact_bookings AS f\nJOIN dim_day AS d USING (day_id)\nJOIN dim_route AS r USING (route_id)\nGROUP BY d.month, r.island_group\nORDER BY d.month, r.island_group;'],
         ['Roll up: year', 'SELECT d.year, r.island_group, SUM(f.amount) AS amount\nFROM fact_bookings AS f\nJOIN dim_day AS d USING (day_id)\nJOIN dim_route AS r USING (route_id)\nGROUP BY d.year, r.island_group\nORDER BY d.year, r.island_group;'],
@@ -3612,7 +3612,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'p', html: 'That is why the keys of a dimension are numbers without a meaning, made by the warehouse (<b>surrogate keys</b>). The same real route can then have several rows.' },
 
       { type: 'h', text: 'Store by column' },
-      { type: 'p', html: 'A normal database keeps a row together on a page (<a href="#db13">chapter 134</a>). That is right for “show me booking 17”. But the question of the boss needs 3 columns of 20, from every row. A <b>row store</b> must still read all 20. A <b>column store</b> keeps each column in its own piece, and reads only 3.' },
+      { type: 'p', html: 'A normal database keeps a row together on a page (<a href="#db13">chapter 143</a>). That is right for “show me booking 17”. But the question of the boss needs 3 columns of 20, from every row. A <b>row store</b> must still read all 20. A <b>column store</b> keeps each column in its own piece, and reads only 3.' },
       { type: 'columnlab', title: 'The same 24 rows, stored by column' },
       { type: 'p', html: 'There is a second gain. The values in a column are of the same kind, and often the same, so they become very small. Look what happens when the rows are sorted: the first column of the order nearly disappears, and the later ones profit less. So the order of the rows is a design decision, as an index was before.' },
       { type: 'p', html: 'The price: to insert or change <b>one</b> row, you must touch every column, and the packed pieces do not like changes. So column stores take new rows in large portions, and row stores do the daily work. Column stores are for example <b>DuckDB</b> (a library like SQLite, but for analysis), ClickHouse, BigQuery, Snowflake and Redshift. <b>Parquet</b> is a file format with the same idea, and many of them can read it. SQLite is a row store.' },
@@ -3622,7 +3622,7 @@ Object.assign(window.DB_CHAPTERS, {
         { type: 'p', html: '<b>Frame of reference and delta.</b> Numbers that lie close together are stored as the distance from the smallest one, or from the one before. Days as 20270601, 20270601, 20270602 become 0, 0, 1. The small numbers are then packed with only as many bits as they need (<b>bit packing</b>).' },
         { type: 'p', html: '<b>Calculate without unpacking.</b> <code>SUM</code> over a run is value × n. A filter is asked once for each run or each word of the dictionary. So the packing saves not only reading, but also work.' },
         { type: 'p', html: '<b>Zone maps.</b> For each block of some thousand rows, the smallest and the largest value of each column are kept. If the question asks for July 2027 and a block has only 2026, it is not read at all. This is a very small index, and it works well only if the rows are sorted by something useful.' },
-        { type: 'p', html: '<b>Vectorised execution.</b> The iterators of <a href="#db15">chapter 136</a> give one row at a time, and each <code>next()</code> costs a call of a function. Analytical engines hand on a <b>vector</b> of, for example, 1,000 or 2,000 values of one column. The inner loop is then very simple, works in the cache of the processor, and can use instructions that handle several values at once (SIMD). MonetDB/X100 showed around 2005 that this can be 10 to 100 times faster than one row at a time.' },
+        { type: 'p', html: '<b>Vectorised execution.</b> The iterators of <a href="#db15">chapter 145</a> give one row at a time, and each <code>next()</code> costs a call of a function. Analytical engines hand on a <b>vector</b> of, for example, 1,000 or 2,000 values of one column. The inner loop is then very simple, works in the cache of the processor, and can use instructions that handle several values at once (SIMD). MonetDB/X100 showed around 2005 that this can be 10 to 100 times faster than one row at a time.' },
         { type: 'p', html: '<b>How many views has a cube?</b> With n dimensions, there are 2ⁿ ways to choose which of them stay in <code>GROUP BY</code>. They form a <b>lattice</b>: from (month, island) you can calculate (month), (island) and (), but not the other way round, if the measure is additive. So a warehouse stores a few well chosen sums (<b>materialised views</b>), and calculates the coarser ones from them. Which ones to choose is a hard problem (NP-hard), and a greedy algorithm gives at least 63% of the best possible gain (Harinarayan, Rajaraman, Ullman, 1996).' },
       ] },
 
@@ -3696,10 +3696,10 @@ Object.assign(window.DB_CHAPTERS, {
 
       { type: 'h', text: 'The plan' },
       { type: 'table', head: ['Step', 'You write', 'Chapters'], rows: [
-        ['1', '<code>page.js</code>: rows of different lengths in a page of 4,096 bytes', '134'],
-        ['2', '<code>btree.js</code>: a B+ tree that splits', '135'],
-        ['3', '<code>log.js</code>: a write-ahead log with checksums, and recovery', '141'],
-        ['4', '<code>engine.js</code>: all together, with transactions', '138, 141'],
+        ['1', '<code>page.js</code>: rows of different lengths in a page of 4,096 bytes', '143'],
+        ['2', '<code>btree.js</code>: a B+ tree that splits', '144'],
+        ['3', '<code>log.js</code>: a write-ahead log with checksums, and recovery', '150'],
+        ['4', '<code>engine.js</code>: all together, with transactions', '147, 150'],
       ] },
       { type: 'p', html: 'Everything is in the folder <code>p10-engine</code> of the exercises download (<a href="#node-setup">Set up your computer</a>). Start with its <code>README.md</code>. Some files are finished: <code>disk.js</code> reads and writes bytes, <code>changes.js</code> keeps the pages of one transaction in memory, <code>nodes.js</code> puts a node of the tree into a page, and <code>testkit.js</code> is a disk that can lose its power. Read them first. They are short.' },
       { type: 'code', lang: 'js', code: "const db = new Database(new Disk('ferries.db'), new Disk('ferries.log'));\n\ndb.transaction((table) => {\n  table.put({ id: 1, to: 'Naxos', price: 39 });\n  table.put({ id: 2, to: 'Kea', price: 13 });\n});\n\ndb.transaction((table) => table.range(1, 100));   // both ferries, in order" },
@@ -3714,7 +3714,7 @@ Object.assign(window.DB_CHAPTERS, {
       ] },
 
       { type: 'h', text: 'Step 1 · A page' },
-      { type: 'p', html: 'The slotted page of <a href="#db13">chapter 134</a>, byte by byte. The slots grow from the front, the rows grow from the back, and in the middle is the free space.' },
+      { type: 'p', html: 'The slotted page of <a href="#db13">chapter 143</a>, byte by byte. The slots grow from the front, the rows grow from the back, and in the middle is the free space.' },
       { type: 'code', lang: 'text', code: ' 0      2      4          8                          4088   4093   4096\n +------+------+----------+----------+---- … ----+-----+------+------+\n | 2    | 4088 | 4093, 3  | 4088, 5  |   free    | Paros      | Kea  |\n +------+------+----------+----------+---- … ----+-----+------+------+\n  slots  rows   slot 0     slot 1                   slot 1     slot 0\n         begin' },
       { type: 'local', id: 'p10-s1', kind: 'project', title: 'Step 1 · page.js', folder: 'p10-engine',
         task: '<p>Write <code>newPage</code>, <code>freeSpace</code>, <code>insertRow</code>, <code>readRow</code> and <code>deleteRow</code>. The comments in the file say where each number stands. Check with <code>node --test step1-page.test.js</code>.</p>',
@@ -3731,7 +3731,7 @@ Object.assign(window.DB_CHAPTERS, {
         explain: 'In a leaf, a <b>copy</b> of the key goes up, because the leaf must keep all its rows. In an inner node, the key itself moves up, because it was only a signpost. Most mistakes in this step come from this difference.' },
 
       { type: 'h', text: 'Step 3 · The log' },
-      { type: 'p', html: 'In <a href="#db20">chapter 141</a>, the log had small records with old and new values, for redo and for undo. Your engine does something simpler, similar to the WAL mode of SQLite. A transaction keeps its pages in memory until its commit. So nothing unfinished ever reaches the data file, and <b>undo is not needed</b>. The log holds whole new pages, for <b>redo</b>.' },
+      { type: 'p', html: 'In <a href="#db20">chapter 150</a>, the log had small records with old and new values, for redo and for undo. Your engine does something simpler, similar to the WAL mode of SQLite. A transaction keeps its pages in memory until its commit. So nothing unfinished ever reaches the data file, and <b>undo is not needed</b>. The log holds whole new pages, for <b>redo</b>.' },
       { type: 'p', html: 'What if the power fails while the log is being written? Then its end is missing, or it is nonsense. A <b>checksum</b> finds this out. It is a number that is calculated from all bytes of the record. If only one byte is different, the number does not fit any more.' },
       { type: 'local', id: 'p10-s3', kind: 'project', title: 'Step 3 · log.js', folder: 'p10-engine',
         task: '<p>Write <code>encodeCommit</code>, <code>readLog</code> and <code>recover</code>. The form of a record is described in the file. Check with <code>node --test step3-log.test.js</code>.</p>',
@@ -3750,15 +3750,15 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'h', text: 'What you have, and what is missing' },
       { type: 'p', html: 'Run <code>node demo.js</code>. To find one of 20,000 rows, your engine reads 4 pages. For all ferries to Kea, it reads more than 20,000, because it goes back to a page for each row. You know why, and you know two cures. Here are ideas for going on, from easy to hard:' },
       { type: 'ul', items: [
-        '<b>A second index</b> on the island: a tree with the key <code>[island, id]</code>. You need your own comparison instead of <code>&lt;=</code>. (<a href="#db14">Chapter 135</a>)',
-        '<b>A buffer pool</b>: keep the last 100 pages in memory, and throw out the one that was not used for the longest time. (<a href="#db13">Chapter 134</a>)',
+        '<b>A second index</b> on the island: a tree with the key <code>[island, id]</code>. You need your own comparison instead of <code>&lt;=</code>. (<a href="#db14">Chapter 144</a>)',
+        '<b>A buffer pool</b>: keep the last 100 pages in memory, and throw out the one that was not used for the longest time. (<a href="#db13">Chapter 143</a>)',
         '<b>Tidy up</b>: use the space of deleted rows again.',
         '<b>A checkpoint</b>: do not empty the log at each commit, but after 1,000 pages. Now reading must look into the log as well.',
         '<b>A little SQL</b>: <code>SELECT * FROM ferries WHERE id BETWEEN 5 AND 9</code> can be read with one regular expression. For more, you need a parser.',
       ] },
-      { type: 'p', html: 'And there is one large thing that your engine does not try: two programs at the same time. For this, it would need the locks or the versions of chapters <a href="#db18">139</a> and <a href="#db19">140</a>. Do not use it for real data. For that there is SQLite, with more than 25 years of work and many millions of tests.' },
+      { type: 'p', html: 'And there is one large thing that your engine does not try: two programs at the same time. For this, it would need the locks or the versions of chapters <a href="#db18">148</a> and <a href="#db19">149</a>. Do not use it for real data. For that there is SQLite, with more than 25 years of work and many millions of tests.' },
 
-      { type: 'h', text: 'Part X is complete' },
+      { type: 'h', text: 'Part Y is complete' },
       { type: 'p', html: 'You know now what lies below nearly every program: how a row is found among millions, how thousands of transactions run at once without harm, and why the data is still there after the light went out. If you want more of it, watch the free lectures of Carnegie Mellon University (CMU 15-445), and read <i>Designing Data-Intensive Applications</i> by Martin Kleppmann.' },
       { type: 'tip', title: 'Next: everything together', html: 'One project is left, and it is about all seven levels at once. In <a href="#p11">Project 11</a>, a client talks, and you build the whole of Kaiki from an empty folder: database, API and page.' },
       { type: 'takeaways', items: [

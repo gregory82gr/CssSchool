@@ -97,6 +97,39 @@ window.GOALS = {
     'Say where a change is: in the folder, in the staging area or in the history',
     'See what you changed since the last commit, and bring a file back',
   ] },
+  git02: { needs: ['git01'], can: [
+    'Say what a commit holds, and why its id changes with its content',
+    'Name a commit with its id, with `HEAD` or with `HEAD~2`',
+    'Open an old commit, compare two versions, and find the commit that changed a line',
+  ] },
+  git03: { needs: ['git02'], can: [
+    'Say how far a mistake got, and choose the way back that fits',
+    'Repair the last commit, and explain why only you may have it',
+    'Take back an older commit and keep everything that came after it',
+  ] },
+  git04: { needs: ['git03'], can: [
+    'Decide which files belong in a repository and which do not',
+    'Write a `.gitignore` with names, folders, endings and exceptions',
+    'Make Git stop following a file, and act in the right order when a password was committed',
+  ] },
+  git05: { needs: ['git02'], can: [
+    'Say what a branch is, and why it costs almost nothing',
+    'Work on an idea next to a good `main`, and go from one to the other',
+    'Bring a branch into `main`, and tell a fast-forward from a merge commit',
+    'Get to another branch without losing work that is not committed',
+  ] },
+  git06: { needs: ['git05'], can: [
+    'Say which changes Git joins alone and when it asks you',
+    'Read the marker lines and write the line that is right',
+    'Finish a merge with a conflict, or stop it and go back',
+    'Explain why a merge without a conflict can still break a page',
+  ] },
+  git07: { needs: ['git04', 'git05'], can: [
+    'Connect a folder with GitHub, and send and get commits',
+    'Explain the difference between `main` and `origin/main`, and between fetch and pull',
+    'Answer a refused push without destroying the work of others',
+    'Publish a page with GitHub Pages, with a README that says what it is',
+  ] },
   sql01: { needs: ['ch02'], can: [
     'Say what goes wrong when two people share one text file, and what a DBMS does about it',
     'Name the table, the rows and the columns of a small database',

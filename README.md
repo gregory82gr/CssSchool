@@ -28,7 +28,7 @@ Levels 4 to 6 and Projects 10 and 11 have exercises that run on the learner's co
 - `node-exercises-solutions/`: the solution files, laid over the starter files.
 - Project 11 (`databases/project-11.js`) shows the same solutions in the page. After a change in `node-exercises-solutions/p11-kaiki/`, run `node tools/build-project-11.mjs`: it writes `databases/project-11-code.js`, and GitHub Actions checks that it is up to date. `server.step4.js` there is the server as it is after step 4.
 - `downloads/web-school-node-exercises.zip`: the download, built with `python3 tools/build-node-zip.py`.
-- `node tools/check-node-exercises.mjs` checks that every starter fails its tests and every solution passes. For the Git exercises of chapter 96, the solution is a `solve.mjs` script that types the learner's git commands; they need `git` on the PATH. The Level 5 folders (`102-…` to `107-…` and `p7-kaiki-packets/`) speak DNS and ping over UDP, raw TCP/HTTP, TLS and HTTP caching against small servers that the tests start on 127.0.0.1, so they need no internet. `test-cert.pem` and `test-key.pem` in `106-tls-check/` and `p7-kaiki-packets/` are a self-signed certificate for `localhost` made only for those tests: the key is public on purpose and protects nothing. GitHub Actions runs it with Node 22 and 26, and checks that the zip is up to date.
+- `node tools/check-node-exercises.mjs` checks that every starter fails its tests and every solution passes. For the Git exercises of chapter 104, the solution is a `solve.mjs` script that types the learner's git commands; they need `git` on the PATH. The Level 5 folders (`110-…` to `115-…` and `p7-kaiki-packets/`) speak DNS and ping over UDP, raw TCP/HTTP, TLS and HTTP caching against small servers that the tests start on 127.0.0.1, so they need no internet. `test-cert.pem` and `test-key.pem` in `114-tls-check/` and `p7-kaiki-packets/` are a self-signed certificate for `localhost` made only for those tests: the key is public on purpose and protects nothing. GitHub Actions runs it with Node 22 and 26, and checks that the zip is up to date.
 
 ## Checking the in-page exercises
 
@@ -44,7 +44,11 @@ The files `guided/level-1.js` to `guided/level-7.js` hold one animation and one 
 
 ## The practice Git
 
-Chapter 17 has a small terminal with a pretend Git (`gitRun()` in `index.html`), so that beginners can learn the commands before they install anything. `node tools/check-git-lab.cjs` plays the same commands there and in the real `git`, and compares every answer. GitHub Actions runs it too.
+Level 1 has a whole part about Git. Its chapters (`git/level-1.js`) have a terminal, an editor and a drawing of the history, so that beginners can learn the commands before they install anything.
+
+- `git/run.js` is the pretend Git: `gitRun(state, line)` answers one command. It needs no browser and changes only the state it is given.
+- `git/panel.js` draws the folder, the staging area and the history, and runs the guided labs (`type: 'gitlab'`) and the exercises (`lang: 'git'`). The formats are described at its top.
+- `node tools/check-git-lab.cjs` plays every lab and every solution, and then random series of commands, in `git/run.js` and in the real `git`, and compares every answer. It needs `git` on the PATH, but no browser. `SERIES=20` plays fewer series, `SEED=7` other ones, and `ONLY=chapters` only the labs and exercises. GitHub Actions runs it too.
 
 ## Learning goals
 
@@ -56,7 +60,7 @@ Chapter 17 has a small terminal with a pretend Git (`gitRun()` in `index.html`),
 
 ## Sources
 
-`study/sources.js` lists the official pages behind every chapter (MDN, WHATWG, W3C, ECMAScript, Node.js, SQLite, PostgreSQL, RFCs…), shown at its end by `renderSources()`. A new chapter needs an entry there; the chapters of Level 6 keep their sources in their own `aifacts` block. `linkRFCs()` turns every “RFC 9293” in a text into a link, and `linkChapters()` does the same for every “chapter 24”, so write the plain words. `node tools/check-study.cjs` checks in Chromium that no chapter is without sources and that no RFC is left without a link. GitHub Actions runs it too.
+`study/sources.js` lists the official pages behind every chapter (MDN, WHATWG, W3C, ECMAScript, Node.js, SQLite, PostgreSQL, RFCs…), shown at its end by `renderSources()`. A new chapter needs an entry there; the chapters of Level 6 keep their sources in their own `aifacts` block. `linkRFCs()` turns every “RFC 9293” in a text into a link, and `linkChapters()` does the same for every “chapter 30”, so write the plain words. `node tools/check-study.cjs` checks in Chromium that no chapter is without sources and that no RFC is left without a link. GitHub Actions runs it too.
 
 ## Search
 
@@ -64,7 +68,7 @@ Chapter 17 has a small terminal with a pretend Git (`gitRun()` in `index.html`),
 
 ## Facts about AI products
 
-Models, sizes and prices change often. The ones that Level 6 mentions are in `AI_FACTS` in `index.html`, with the date on which they were checked against the official documentation. The answers in the labs (`PROMPT_LABS`, `PAGE_LAB`) are saved text: the site never calls an AI service. The exercises `115-ask` and `p8-ask-kaiki` bring a pretend Claude API (`mock-claude.js`), so all tests run offline.
+Models, sizes and prices change often. The ones that Level 6 mentions are in `AI_FACTS` in `index.html`, with the date on which they were checked against the official documentation. The answers in the labs (`PROMPT_LABS`, `PAGE_LAB`) are saved text: the site never calls an AI service. The exercises `124-ask` and `p8-ask-kaiki` bring a pretend Claude API (`mock-claude.js`), so all tests run offline.
 
 ## Third-party code
 

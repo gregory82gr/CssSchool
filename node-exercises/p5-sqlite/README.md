@@ -16,6 +16,6 @@ Your ferry booking API keeps its bookings in a JSON file. It works, but every ch
 - `create({ routeId, name, email, seats })`: the new booking, or an error with `code: 'FULL'` and `left`, the number of free seats
 - `remove(id)`: `true` if there was one
 
-`create` counts and inserts in one transaction (`BEGIN IMMEDIATE`, chapter 94).
+`create` counts and inserts in one transaction (`BEGIN IMMEDIATE`, chapter 102).
 
 Check with `node --test`. Then, if you like, use it in your own `p5-ferry-api`: call `openStore` in `createApp`, replace each line that works on the list `bookings`, and answer `409` for the code `FULL`. The routes of `kaiki.sql` have more seats than `routes.json`, so some tests of the project will then count differently.

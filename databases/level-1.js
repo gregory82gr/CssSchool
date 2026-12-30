@@ -19,7 +19,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['The computer stops while the file is being written. Half of it is gone.', 'A change is saved completely or not at all.'],
         ['<code>two</code> stands where a number should be.', 'Every column has rules, and a value that breaks them is refused.'],
         ['For every new question, somebody must write a new program that reads the whole file.', 'You write the question in <b>SQL</b>. The DBMS finds out how to answer it.'],
-        ['The same email stands in ten lines, and one of them is wrong.', 'Every fact can have one place of its own. This you must plan yourself: <a href="#sql05">chapter 53</a> shows how.'],
+        ['The same email stands in ten lines, and one of them is wrong.', 'Every fact can have one place of its own. This you must plan yourself: <a href="#sql05">chapter 60</a> shows how.'],
       ] },
       { type: 'tip', title: 'Are files bad, then?', html: 'No. Photos, texts and the pages you build are files, and that is right. So are settings that one program reads and writes. You need a database when there are many things of the same kind, when you ask many different questions about them, or when several people change them. By the way: a database also keeps its data in files. Only the DBMS touches them, and that is the point.' },
 
@@ -101,7 +101,7 @@ Object.assign(window.DB_CHAPTERS, {
         'In SQL you say what you want. The DBMS decides how to find it.',
         'Rows come back in no promised order, and a missing comma renames a column instead of giving an error.',
       ] },
-      { type: 'tip', title: 'Next: better questions', html: 'Twelve ferries are easy to look through. With twelve thousand you want only the ones to Naxos, the cheapest first. That is <a href="#sql02">chapter 19</a>, and there you also get a database of your own that you can change.' },
+      { type: 'tip', title: 'Next: better questions', html: 'Twelve ferries are easy to look through. With twelve thousand you want only the ones to Naxos, the cheapest first. That is <a href="#sql02">chapter 18</a>, and there you also get a database of your own that you can change.' },
     ],
   },
 
@@ -201,7 +201,7 @@ Object.assign(window.DB_CHAPTERS, {
         'An <code>UPDATE</code> or <code>DELETE</code> without <code>WHERE</code> hits every row. Look with <code>SELECT</code> first.',
         'Your own database is saved in this browser. Download it when it becomes important to you.',
       ] },
-      { type: 'tip', title: 'Next: Level 2', html: 'Level 2 adds forms, tables and media, explains exactly which CSS rule wins when two disagree, and then spends ten chapters on layout and responsive design: Flexbox, Grid, media queries, fluid sizes and more. Near its end you meet SQL again: you create your own tables and connect them.' },
+      { type: 'tip', title: 'Next: keep your own work safe', html: 'You have seen how a database looks after data. Who looks after your files? The rest of this level is about <b>Git</b>. It keeps every version of your project, and it begins with <a href="#git01">First steps with Git</a>. In Level 2 you meet SQL again: you create your own tables and connect them.' },
     ],
   },
 });

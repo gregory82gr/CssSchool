@@ -1,6 +1,6 @@
 /* Transactions, to touch: schedules and their graph, locks, versions, and the log with recovery.
    Everything here is a simulation in JavaScript: SQLite lets only one transaction write at a time, so it
-   cannot show most of this. Used by chapters 138 to 141 of Level 7.
+   cannot show most of this. Used by chapters 147 to 150 of Level 7.
 
    The texts:
      schedlab   r1(A) w2(A) c1 a2                       read, write, commit, abort

@@ -15,17 +15,17 @@
     sql10: {
       sub: 'Read the first bytes of a database file, follow a search down the tree of an index, and see what SQLite plans to do with your query',
       blocks: [
-        { type: 'lead', html: 'You ask for one row out of a million, and the answer is there in less than a thousandth of a second. SQLite has not read a million rows. It has read four small pieces of a file. In this chapter you open that file, byte by byte, as you opened a TCP segment in <a href="#net04">chapter 103</a>. Then you see the clever part: how the pieces are arranged, so that four are enough.' },
+        { type: 'lead', html: 'You ask for one row out of a million, and the answer is there in less than a thousandth of a second. SQLite has not read a million rows. It has read four small pieces of a file. In this chapter you open that file, byte by byte, as you opened a TCP segment in <a href="#net04">chapter 111</a>. Then you see the clever part: how the pieces are arranged, so that four are enough.' },
 
         { type: 'h', text: 'A file made of pages' },
         { type: 'p', html: 'A disk does not read single bytes. It reads blocks. So SQLite divides its file into <b>pages</b> of the same size, normally 4096 bytes, and reads and writes only whole pages. Page 1 begins with a header of 100 bytes, which describes the whole file:' },
         { type: 'table', head: ['Byte', 'What stands there', 'In our file'], rows: [
           ['0 to 15', 'The words <code>SQLite format 3</code> and a zero byte. Programs recognise the file by them.', '53 51 4c 69 …'],
           ['16 and 17', 'The size of a page. The number 1 means 65 536, which does not fit into two bytes.', '10 00 = 4096'],
-          ['18 and 19', '1 for a normal journal, 2 for the WAL of <a href="#sql09">chapter 94</a>', '01 01'],
+          ['18 and 19', '1 for a normal journal, 2 for the WAL of <a href="#sql09">chapter 102</a>', '01 01'],
           ['28 to 31', 'The number of pages', '00 00 00 09 = 9'],
           ['56 to 59', 'How text is written: 1 means UTF-8', '1'],
-          ['60 to 63', '<code>PRAGMA user_version</code>, your own number from <a href="#sql07">chapter 79</a>', '0'],
+          ['60 to 63', '<code>PRAGMA user_version</code>, your own number from <a href="#sql07">chapter 87</a>', '0'],
         ] },
         { type: 'p', html: 'The first byte of a number is the big one, as in the headers of the network. So <code>10 00</code> is 16 × 256 = 4096. In JavaScript, a <code>DataView</code> reads such numbers for you: <code>getUint16(16)</code> takes two bytes from place 16.' },
         { type: 'playground', title: 'the first bytes of Kaiki', tab: 'js', height: 330,
@@ -77,7 +77,7 @@
           ['<code>seats &gt; 0</code>', 'It fits almost every row, so the way through the index is longer than reading everything', 'No index'],
         ] },
         { type: 'trap', title: 'Not an index for every column', html: 'Every index is another tree that must be changed with every <code>INSERT</code> and <code>DELETE</code>, and it takes room in the file. Make one for the questions that your app really asks often: the columns in <code>WHERE</code>, in <code>JOIN … ON</code> and in <code>ORDER BY</code>. Good candidates are <b>foreign keys</b>. SQLite and PostgreSQL do not make an index for them, although every join and every <code>DELETE</code> of a customer needs one. MySQL does.' },
-        { type: 'p', html: 'How do you find out what is slow? Measure with a table of a realistic size. With twelve ferries, every plan is fast. Level 7 goes on from here: <a href="#db14">chapter 135</a> builds such a tree itself, and <a href="#db16">chapter 137</a> shows how a database chooses between plans.' },
+        { type: 'p', html: 'How do you find out what is slow? Measure with a table of a realistic size. With twelve ferries, every plan is fast. Level 7 goes on from here: <a href="#db14">chapter 144</a> builds such a tree itself, and <a href="#db16">chapter 146</a> shows how a database chooses between plans.' },
 
         { type: 'h', text: 'Exercises' },
         { type: 'exercise', id: 'sql10-e1', kind: 'practice', tab: 'js', title: 'Read the header', height: 200,
@@ -142,7 +142,7 @@
           '<code>EXPLAIN QUERY PLAN</code> shows SCAN or SEARCH before you wonder why something is slow.',
           'Let the column stand alone in the condition, and make indexes for the questions that you really ask.',
         ] },
-        { type: 'tip', title: 'Where this goes on', html: 'You have seen the pages from outside. Level 7 goes in: <a href="#db13">chapter 134</a> shows how a page holds its rows, and <a href="#db14">chapter 135</a> how the tree grows.' },
+        { type: 'tip', title: 'Where this goes on', html: 'You have seen the pages from outside. Level 7 goes in: <a href="#db13">chapter 143</a> shows how a page holds its rows, and <a href="#db14">chapter 144</a> how the tree grows.' },
       ],
     },
   });

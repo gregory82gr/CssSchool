@@ -3,7 +3,7 @@ Object.assign(window.DB_CHAPTERS, {
   sql03: {
     sub: 'Plan a table, choose types, and give it rules that keep wrong data out',
     blocks: [
-      { type: 'lead', html: 'In <a href="#sql01">chapter 18</a> the table was already there. Now the ferry office wants to keep its customers, and you build the table yourself. That takes five lines. The work is in the questions before them: What is one row? Which values must be there? Which values can never be right? Every rule that you write into the table today is a mistake that nobody can make tomorrow.' },
+      { type: 'lead', html: 'In <a href="#sql01">chapter 17</a> the table was already there. Now the ferry office wants to keep its customers, and you build the table yourself. That takes five lines. The work is in the questions before them: What is one row? Which values must be there? Which values can never be right? Every rule that you write into the table today is a mistake that nobody can make tomorrow.' },
 
       { type: 'h', text: 'First a sentence, then the table' },
       { type: 'p', html: 'Say what one row is, in one sentence: “One row is one customer.” If you need the word <b>and</b> (“one customer and what they booked”), you need two tables. Then list what the office must know about a customer:' },
@@ -28,7 +28,7 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'trap', title: 'Without STRICT, SQLite is very polite', html: '<p>Normally SQLite accepts the text <code>\'two\'</code> in an <code>INTEGER</code> column and stores it as text. Almost every other system refuses it. The word <code>STRICT</code> at the end makes SQLite refuse it too. Use it for every new table.</p><p>In PostgreSQL and MySQL you leave the word out: there the types are checked anyway (in MySQL with its normal settings). A few names are different as well, for example <code>VARCHAR(100)</code> for a text of at most 100 characters.</p>' },
 
       { type: 'h', text: 'Rules' },
-      { type: 'p', html: 'A rule in a table is called a <b>constraint</b>. The database checks it at every <code>INSERT</code> and every <code>UPDATE</code>, no matter which program or person sends the command. The checks in your form (<a href="#ch14">chapter 22</a>) are there to help visitors. These rules protect the data.' },
+      { type: 'p', html: 'A rule in a table is called a <b>constraint</b>. The database checks it at every <code>INSERT</code> and every <code>UPDATE</code>, no matter which program or person sends the command. The checks in your form (<a href="#ch14">chapter 28</a>) are there to help visitors. These rules protect the data.' },
       { type: 'table', head: ['Rule', 'Meaning', 'Example'], rows: [
         ['<code>NOT NULL</code>', 'There must be a value', '<code>name TEXT NOT NULL</code>'],
         ['<code>UNIQUE</code>', 'No two rows have the same value', '<code>email TEXT NOT NULL UNIQUE</code>'],
@@ -43,10 +43,10 @@ Object.assign(window.DB_CHAPTERS, {
         ['4. No email', "INSERT INTO customers (name)\nVALUES ('Andreas Rallis');"],
         ['A table without STRICT', "CREATE TABLE test (seats INTEGER);\nINSERT INTO test VALUES (2), ('two');\nSELECT seats, typeof(seats) FROM test;\nDROP TABLE test;"],
       ] },
-      { type: 'p', html: 'This is the database that you started in <a href="#sql02">chapter 19</a>, with your own ferries still in it. Press the first two buttons in order. Then watch how the table defends itself against the next two.' },
+      { type: 'p', html: 'This is the database that you started in <a href="#sql02">chapter 18</a>, with your own ferries still in it. Press the first two buttons in order. Then watch how the table defends itself against the next two.' },
 
       { type: 'h', text: 'The primary key' },
-      { type: 'p', html: 'Two customers can have the same name. An email is different for everybody, but people change it. So every row gets a number that has no other meaning and never changes: the <b>primary key</b>. When another table wants to say “this customer”, it uses this number, as you will see in <a href="#sql05">chapter 53</a>.' },
+      { type: 'p', html: 'Two customers can have the same name. An email is different for everybody, but people change it. So every row gets a number that has no other meaning and never changes: the <b>primary key</b>. When another table wants to say “this customer”, it uses this number, as you will see in <a href="#sql05">chapter 60</a>.' },
       { type: 'p', html: 'With <code>INTEGER PRIMARY KEY</code>, SQLite fills in the next number when you leave it out. Other systems need a few more words for that: PostgreSQL has <code>GENERATED ALWAYS AS IDENTITY</code>, MySQL has <code>AUTO_INCREMENT</code>.' },
 
       { type: 'h', text: 'NULL: nobody knows' },
@@ -123,7 +123,7 @@ Object.assign(window.DB_CHAPTERS, {
         '<code>NULL</code> means that there is no value. Ask for it with <code>IS NULL</code>, never with <code>=</code>.',
         'Dates are text in the form <code>2027-07-04</code>, and money is whole cents.',
       ] },
-      { type: 'tip', title: 'Next: from many rows to one number', html: 'Your table is full of good rows. “How many?” and “how much?” are the next questions, and <a href="#sql04">chapter 52</a> answers them with one word each.' },
+      { type: 'tip', title: 'Next: from many rows to one number', html: 'Your table is full of good rows. “How many?” and “how much?” are the next questions, and <a href="#sql04">chapter 59</a> answers them with one word each.' },
     ],
   },
 
@@ -151,7 +151,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['Every island once', 'SELECT DISTINCT island\nFROM sales\nORDER BY island;'],
         ['How many islands?', 'SELECT COUNT(DISTINCT island) AS islands\nFROM sales;'],
       ] },
-      { type: 'p', html: '<code>DISTINCT</code> removes repeated rows from the result. In <a href="#sql01">chapter 18</a>, every company came up several times; <code>SELECT DISTINCT company</code> shows each one once.' },
+      { type: 'p', html: '<code>DISTINCT</code> removes repeated rows from the result. In <a href="#sql01">chapter 17</a>, every company came up several times; <code>SELECT DISTINCT company</code> shows each one once.' },
 
       { type: 'h', text: 'One number per group' },
       { type: 'p', html: 'You know the seats for Naxos now. For eight islands you could write eight queries. Or you say <b>per island</b>, and in SQL that is <code>GROUP BY island</code>:' },
@@ -218,7 +218,7 @@ Object.assign(window.DB_CHAPTERS, {
         '<code>WHERE</code> chooses rows before grouping, <code>HAVING</code> chooses groups after it.',
         'Whole number divided by whole number drops the rest.',
       ] },
-      { type: 'tip', title: 'Next: more than one table', html: 'All of this worked on a single table. Real data lies in several, and <a href="#sql05">chapter 53</a> puts them together again. Do you remember <code>filter</code> and <code>sort</code> from <a href="#js08">chapter 46</a>? <code>WHERE</code> and <code>ORDER BY</code> are the same ideas, but the data stays where it is.' },
+      { type: 'tip', title: 'Next: more than one table', html: 'All of this worked on a single table. Real data lies in several, and <a href="#sql05">chapter 60</a> puts them together again. Do you remember <code>filter</code> and <code>sort</code> from <a href="#js08">chapter 52</a>? <code>WHERE</code> and <code>ORDER BY</code> are the same ideas, but the data stays where it is.' },
     ],
   },
 
@@ -235,7 +235,7 @@ Object.assign(window.DB_CHAPTERS, {
         ['<b>Add</b> a customer who has not booked yet', 'There is no row to put them in, because a row is a booking.'],
         ['<b>Delete</b> the only booking of a customer', 'The customer’s name and email are gone as well.'],
       ] },
-      { type: 'p', html: 'Remember the sentence from <a href="#sql03">chapter 51</a>: what is one row? Here it is “a booking <b>and</b> a customer <b>and</b> a ferry”. Three things, so three tables.' },
+      { type: 'p', html: 'Remember the sentence from <a href="#sql03">chapter 58</a>: what is one row? Here it is “a booking <b>and</b> a customer <b>and</b> a ferry”. Three things, so three tables.' },
 
       { type: 'h', text: 'Split it, and connect the parts' },
       { type: 'code', lang: 'sql', code: 'CREATE TABLE customers (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  email TEXT NOT NULL UNIQUE\n) STRICT;\n\nCREATE TABLE bookings (\n  id INTEGER PRIMARY KEY,\n  route_id INTEGER NOT NULL REFERENCES routes (id),\n  customer_id INTEGER NOT NULL REFERENCES customers (id),\n  day TEXT NOT NULL,\n  seats INTEGER NOT NULL CHECK (seats > 0)\n) STRICT;' },
@@ -272,14 +272,14 @@ Object.assign(window.DB_CHAPTERS, {
       { type: 'trap', title: 'One booking for somebody who has none', html: 'With <code>COUNT(*)</code>, Andreas gets a <b>1</b>, because his line in the joined result is a row too, with <code>NULL</code> on the right side. <code>COUNT(b.id)</code> counts only real bookings and gives 0. (Grouping by <code>c.id</code> and showing <code>c.name</code> is fine: an id has exactly one name.)' },
 
       { type: 'h', text: 'In your own database' },
-      { type: 'p', html: 'Your database has the ferries from Level 1 and perhaps the customers of <a href="#sql03">chapter 51</a>. Now it gets bookings that connect the two. <code>IF NOT EXISTS</code> creates a table only if it is not there yet.' },
+      { type: 'p', html: 'Your database has the ferries from Level 1 and perhaps the customers of <a href="#sql03">chapter 58</a>. Now it gets bookings that connect the two. <code>IF NOT EXISTS</code> creates a table only if it is not there yet.' },
       { type: 'sqllab', keep: true, db: 'routes', title: 'Your own database: bookings', sql: "CREATE TABLE IF NOT EXISTS customers (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  email TEXT NOT NULL UNIQUE,\n  phone TEXT\n) STRICT;\n\nCREATE TABLE IF NOT EXISTS bookings (\n  id INTEGER PRIMARY KEY,\n  route_id INTEGER NOT NULL REFERENCES routes (id),\n  customer_id INTEGER NOT NULL REFERENCES customers (id),\n  day TEXT NOT NULL,\n  seats INTEGER NOT NULL CHECK (seats > 0)\n) STRICT;", examples: [
         ['1. The tables', "CREATE TABLE IF NOT EXISTS customers (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  email TEXT NOT NULL UNIQUE,\n  phone TEXT\n) STRICT;\n\nCREATE TABLE IF NOT EXISTS bookings (\n  id INTEGER PRIMARY KEY,\n  route_id INTEGER NOT NULL REFERENCES routes (id),\n  customer_id INTEGER NOT NULL REFERENCES customers (id),\n  day TEXT NOT NULL,\n  seats INTEGER NOT NULL CHECK (seats > 0)\n) STRICT;"],
         ['2. A customer and a booking', "INSERT INTO customers (name, email)\nVALUES ('Ioanna Fotiou', 'ioanna@example.com');\n\nINSERT INTO bookings (route_id, customer_id, day, seats)\nVALUES (1, (SELECT id FROM customers WHERE email = 'ioanna@example.com'), '2027-07-10', 2);"],
         ['3. Read them together', 'SELECT c.name, b.day, r.to_island, b.seats * r.price AS total\nFROM bookings AS b\nJOIN customers AS c ON c.id = b.customer_id\nJOIN routes AS r ON r.id = b.route_id;'],
         ['Delete a customer', "DELETE FROM customers\nWHERE email = 'ioanna@example.com';"],
       ] },
-      { type: 'p', html: 'In the second example, a small query in brackets finds the number of the customer, so you do not have to look it up. Such a query inside another one is a <b>subquery</b>. <a href="#db25">Chapter 125</a> has more of them.' },
+      { type: 'p', html: 'In the second example, a small query in brackets finds the number of the customer, so you do not have to look it up. Such a query inside another one is a <b>subquery</b>. <a href="#db25">Chapter 134</a> has more of them.' },
       { type: 'tip', title: 'Should everything be split?', html: 'No. Ask: is this the same fact, or only the same value? If the price of a ferry changes next year, what Eleni paid last summer must not change with it. So a real shop also writes the price that was paid into the booking. It looks like a repetition, but it is a different fact: the price today, and the price then.' },
 
       { type: 'h', text: 'Exercises' },
@@ -336,7 +336,7 @@ Object.assign(window.DB_CHAPTERS, {
         '<code>LEFT JOIN</code> also keeps rows without a partner. Count with <code>COUNT(b.id)</code>, not with <code>COUNT(*)</code>.',
         'In SQLite, switch the check on yourself: <code>PRAGMA foreign_keys = ON;</code>',
       ] },
-      { type: 'tip', title: 'Next: Level 3', html: 'You can now build a complete, responsive site and store its data properly. Level 3 makes your code modern and accessible. In <a href="#sql06">chapter 78</a> the two meet: JavaScript on your own page asks the database. The rules behind a good split have names, the <b>normal forms</b>. They have chapters of their own in Level 7.' },
+      { type: 'tip', title: 'Next: Level 3', html: 'You can now build a complete, responsive site and store its data properly. Level 3 makes your code modern and accessible. In <a href="#sql06">chapter 86</a> the two meet: JavaScript on your own page asks the database. The rules behind a good split have names, the <b>normal forms</b>. They have chapters of their own in Level 7.' },
     ],
   },
 });
