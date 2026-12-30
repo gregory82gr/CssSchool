@@ -11,6 +11,11 @@
      head     { branch } or { id }                 where you are; { id } is a detached HEAD
      op       null or { kind, … }                  a merge, revert… that waits for the solution of a conflict
      unmerged { path: 'both modified' }            files with a conflict
+     remotes  { origin: url }                      the names of other copies
+     track    { 'origin/main': id }                where their branches were when this folder last asked
+     up       { main: 'origin/main' }              the upstream of each branch
+     net      { url: { refs, objs } }              the repositories on GitHub, shared by all folders
+     folders  { dir: … }                           other folders on this computer, while you are not in them (cd)
      did      { diff: true }                       what was already used, for the steps of a lab */
 
 const GIT_START = {
@@ -18,7 +23,7 @@ const GIT_START = {
   'style.css': 'body { font-family: sans-serif; }\nh1 { color: navy; }\n',
 };
 const GIT_ELENI = { name: 'Eleni Pappa', email: 'eleni@example.com' };
-const gitNew = (files = GIT_START) => ({ repo: false, dir: '/home/eleni/profile', me: GIT_ELENI, work: { ...files }, index: {}, objs: {}, refs: {}, head: { branch: 'main' }, before: null, op: null, unmerged: {}, reflog: [], clock: 0, did: {} });
+const gitNew = (files = GIT_START) => ({ repo: false, dir: '/home/eleni/profile', me: GIT_ELENI, work: { ...files }, index: {}, objs: {}, refs: {}, head: { branch: 'main' }, before: null, op: null, unmerged: {}, reflog: [], remotes: {}, track: {}, up: {}, conf: {}, net: {}, folders: {}, clock: 0, did: {} });
 
 /* ---------- small helpers ---------- */
 const gitHeadId = (st) => (st.head.branch ? st.refs[st.head.branch] : st.head.id) || null;
@@ -34,6 +39,8 @@ function gitHistory(st, from) {
   while (todo.length) { const id = todo.pop(); if (seen.has(id)) continue; seen.add(id); todo.push(...st.objs[id].parents); }
   return [...seen].map((id) => st.objs[id]).sort((a, b) => b.at - a.at);
 }
+/* Every commit that has a name: branches, and the branches of other copies */
+const gitNamed = (st) => [...Object.values(st.refs), ...Object.values(st.track)];
 const gitIsIn = (st, id, of) => gitHistory(st, of).some((c) => c.id === id);
 /* The newest commit that both have */
 function gitBase(st, a, b) {
@@ -62,6 +69,7 @@ function gitFind(st, rev) {
   const name = m[1] || 'HEAD';
   if (name === 'HEAD' || name === '@') id = gitHeadId(st);
   else if (st.refs[name]) id = st.refs[name];
+  else if (st.track[name]) id = st.track[name];
   else if (/^[0-9a-f]{4,40}$/.test(name)) { const hit = Object.keys(st.objs).filter((x) => x.startsWith(name)); if (hit.length === 1) id = hit[0]; }
   for (const step of m[2].match(/[~^]\d*/g) || []) {
     if (!id) return null;
@@ -265,7 +273,7 @@ function gitGiveUp(st) {
 /* A commit is never older than its parent; in the setup of an exercise, an hour lies between two */
 function gitNow(st) { const at = st.past ? st.clock + 3600 : Math.max(Math.floor(Date.now() / 1000), st.clock + 1); st.clock = at; return at; }
 function gitMove(st, id, why) {
-  if (st.head.branch) st.refs[st.head.branch] = id; else st.head = { id, from: st.head.from };
+  if (st.head.branch) st.refs[st.head.branch] = id; else st.head = { ...st.head, id };
   st.reflog.unshift({ id, why });
 }
 function gitCommit(st, message, parents, files, why, who = st.me) {
@@ -287,7 +295,23 @@ function gitDate(at) {
 }
 
 /* ---------- status ---------- */
-const gitDetached = (st) => `HEAD detached ${st.head.id === st.head.from ? 'at' : 'from'} ${gitShort(st.head.from)}`;
+const gitDetached = (st) => `HEAD detached ${st.head.id === st.head.from ? 'at' : 'from'} ${st.head.label && st.track[st.head.label] === st.head.from ? st.head.label : gitShort(st.head.from)}`;
+/* How far a branch and its upstream are apart: { up, gone } or { up, ahead, behind } */
+function gitApart(st, branch) {
+  const up = st.up[branch], theirs = up && st.track[up], ours = st.refs[branch];
+  if (!up || !theirs || !ours) return up ? { up, gone: true } : null;
+  const a = new Set(gitHistory(st, ours).map((c) => c.id)), b = new Set(gitHistory(st, theirs).map((c) => c.id));
+  return { up, ahead: [...a].filter((x) => !b.has(x)).length, behind: [...b].filter((x) => !a.has(x)).length };
+}
+function gitApartText(st, advice = true) {
+  const d = st.head.branch && gitHeadId(st) && gitApart(st, st.head.branch);
+  if (!d) return '';
+  if (d.gone) return `Your branch is based on '${d.up}', but the upstream is gone.\n  (use "git branch --unset-upstream" to fixup)\n`;
+  if (d.ahead && d.behind) return `Your branch and '${d.up}' have diverged,\nand have ${d.ahead} and ${d.behind} different commits each, respectively.\n${advice ? '  (use "git pull" if you want to integrate the remote branch with yours)\n' : ''}`;
+  if (d.ahead) return `Your branch is ahead of '${d.up}' by ${gitN(d.ahead, 'commit')}.\n  (use "git push" to publish your local commits)\n`;
+  if (d.behind) return `Your branch is behind '${d.up}' by ${gitN(d.behind, 'commit')}, and can be fast-forwarded.\n  (use "git pull" to update your local branch)\n`;
+  return `Your branch is up to date with '${d.up}'.\n`;
+}
 const GIT_OP_STATUS = {
   merge: (st, open) => (open ? 'You have unmerged paths.\n  (fix conflicts and run "git commit")\n  (use "git merge --abort" to abort the merge)\n\n' : 'All conflicts fixed but you are still merging.\n  (use "git commit" to conclude merge)\n\n'),
   revert: (st, open) => `You are currently reverting commit ${gitShort(st.op.id)}.\n  (${open ? 'fix conflicts and run "git revert --continue"' : 'all conflicts fixed: run "git revert --continue"'})\n  (use "git revert --skip" to skip this patch)\n  (use "git revert --abort" to cancel the revert operation)\n\n`,
@@ -297,6 +321,7 @@ function gitStatus(st, none = 'No commits yet', withIgnored = false) {
   const staged = gitChanged(head, st.index).filter((f) => !open.includes(f)), changed = Object.keys(st.index).sort().filter((f) => !open.includes(f) && st.index[f] !== st.work[f]), { fresh, ignored } = gitFresh(st);
   const word = (from, to, f) => (!(f in from) ? 'new file:   ' : !(f in to) ? 'deleted:    ' : 'modified:   ');
   let out = (st.head.branch ? `On branch ${st.head.branch}\n` : `${gitDetached(st)}\n`) + (first ? `\n${none}\n\n` : '');
+  const apart = gitApartText(st, none !== 'Initial commit'); if (apart) out += apart + '\n';
   if (st.op) out += GIT_OP_STATUS[st.op.kind](st, open.length > 0);
   if (staged.length) out += `Changes to be committed:\n${st.op && st.op.kind === 'merge' ? '' : `  (use "${first ? 'git rm --cached <file>...' : 'git restore --staged <file>...'}" to unstage)\n`}${staged.map((f) => `\t${word(head, st.index, f)}${f}\n`).join('')}\n`;
   if (open.length) {
@@ -327,7 +352,9 @@ function gitStatusShort(st) {
 /* The names that point to a commit, in the order in which Git writes them */
 function gitNames(st, id) {
   const here = gitHeadId(st) === id, own = Object.keys(st.refs).filter((b) => st.refs[b] === id && b !== (here && st.head.branch)).sort().reverse();
-  const names = [...(here ? [st.head.branch ? `HEAD -> ${st.head.branch}` : 'HEAD'] : []), ...own];
+  const far = Object.keys(st.track).filter((b) => st.track[b] === id);
+  if (st.farHead && st.track[st.farHead] === id) far.push('origin/HEAD');
+  const names = [...(here ? [st.head.branch ? `HEAD -> ${st.head.branch}` : 'HEAD'] : []), ...far.sort().reverse(), ...own];
   return names.length ? ` (${names.join(', ')})` : '';
 }
 /* Children before parents, and one line of work after the other: the order of git log --graph */
@@ -452,9 +479,10 @@ function gitGuard(st, to, what, advice) {
   const head = gitHead(st), touched = gitChanged(head, to);
   // First what is staged, then what is only in the folder
   const staged = touched.filter((f) => st.index[f] !== to[f] && st.index[f] !== head[f]), open = touched.filter((f) => !staged.includes(f) && f in st.index && f in st.work && st.work[f] !== st.index[f]);
-  if (staged.length + open.length) gitStop([staged, open].filter((x) => x.length).map((x) => `error: Your local changes to the following files would be overwritten by ${what}:\n${x.map((f) => `\t${f}\n`).join('')}Please commit your changes or stash them before you ${advice}.\n`).join('') + 'Aborting\n');
   const lost = touched.filter((f) => f in to && !(f in head) && !(f in st.index) && f in st.work && st.work[f] !== to[f]);
-  if (lost.length) gitStop(`error: The following untracked working tree files would be overwritten by ${what}:\n${lost.map((f) => `\t${f}\n`).join('')}Please move or remove them before you ${advice}.\nAborting\n`);
+  const say = [staged, open].filter((x) => x.length).map((x) => `error: Your local changes to the following files would be overwritten by ${what}:\n${x.map((f) => `\t${f}\n`).join('')}Please commit your changes or stash them before you ${advice}.\n`).join('')
+    + (lost.length ? `error: The following untracked working tree files would be overwritten by ${what}:\n${lost.map((f) => `\t${f}\n`).join('')}Please move or remove them before you ${advice}.\n` : '');
+  if (say) gitStop(say + 'Aborting\n');
 }
 const gitInTheWay = (dirty, lost) => (dirty.length ? `error: Your local changes to the following files would be overwritten by merge:\n${dirty.map((f) => `\t${f}\n`).join('')}Please commit your changes or stash them before you merge.\n` : '') + (lost.length ? `error: The following untracked working tree files would be overwritten by merge:\n${lost.map((f) => `\t${f}\n`).join('')}Please move or remove them before you merge.\n` : '');
 /* Takes the files of another commit, and carries local changes in other files along */
@@ -471,7 +499,7 @@ function gitKept(st, to) {
 
 /* Leaving a detached HEAD: commits that no branch holds are easy to lose, so Git says so */
 function gitLeave(st, from, to) {
-  const held = new Set(gitHistory(st, [...Object.values(st.refs), to]).map((c) => c.id)), lost = gitHistory(st, from).filter((c) => !held.has(c.id)), one = lost.length === 1;
+  const held = new Set(gitHistory(st, [...gitNamed(st), to]).map((c) => c.id)), lost = gitHistory(st, from).filter((c) => !held.has(c.id)), one = lost.length === 1;
   if (!lost.length) return `Previous HEAD position was ${gitShort(from)} ${gitSubject(st.objs[from])}\n`;
   return `Warning: you are leaving ${gitN(lost.length, 'commit')} behind, not connected to\nany of your branches:\n\n${lost.slice(0, 4).map((c) => `  ${gitShort(c.id)} ${gitSubject(c)}\n`).join('')}${lost.length > 4 ? ` ... and ${lost.length - 4} more.\n` : ''}\nIf you want to keep ${one ? 'it' : 'them'} by creating a new branch, this may be a good time\nto do so with:\n\n git branch <new-branch-name> ${gitShort(from)}\n\n`;
 }
@@ -504,7 +532,14 @@ const GIT_CMDS = {
     if (o.names.length) return `error: pathspec '${o.names[0]}' did not match any file(s) known to git\n(Put the whole message between two quotation marks.)\n`;
     if (o['--amend'] && !head) return 'fatal: You have nothing to amend.\n';
     if (o['--amend'] && st.op && st.op.kind !== 'revert') return `fatal: You are in the middle of a ${st.op.kind} -- cannot amend.\n`;
-    if (o['-a']) for (const f of Object.keys(st.index)) { if (f in st.work) st.index[f] = st.work[f]; else delete st.index[f]; delete st.unmerged[f]; }
+    if (o['-a']) {
+      // Without a commit, the staging area stays as it was
+      const kept = { index: { ...st.index }, unmerged: { ...st.unmerged } };
+      for (const f of Object.keys(st.index)) { if (f in st.work) st.index[f] = st.work[f]; else delete st.index[f]; delete st.unmerged[f]; }
+      const said2 = GIT_CMDS.commit(st, args.map((x) => (x === '-am' ? '-m' : x)).filter((x) => x !== '-a'));
+      if (gitHeadId(st) === head) Object.assign(st, kept);
+      return said2;
+    }
     if (Object.keys(st.unmerged).length) return `error: Committing is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.\n${Object.keys(st.unmerged).sort().map((f) => `U\t${f}\n`).join('')}`;
     if (o['--amend']) {
       const old = st.objs[head], message = said ?? old.message;
@@ -534,7 +569,7 @@ const GIT_CMDS = {
       const r = /^(.*?)\.\.(.*)$/.exec(n);
       if (r) { const [a, b] = [gitFind(st, r[1] || 'HEAD'), gitFind(st, r[2] || 'HEAD')]; if (!a || !b) gitUnknown(n); not.push(a); from.push(b); } else if (gitFind(st, n)) from.push(gitFind(st, n)); else if (!paths && n in { ...st.work, ...st.index }) paths = [gitPath(n)]; else gitUnknown(n);
     }
-    if (o['--all']) from.push(...Object.values(st.refs), gitHeadId(st));
+    if (o['--all']) from.push(...gitNamed(st), gitHeadId(st));
     if (!from.length) from = [gitHeadId(st)];
     const out = new Set(gitHistory(st, not).map((c) => c.id));
     let list = gitHistory(st, from).filter((c) => !out.has(c.id));
@@ -674,13 +709,22 @@ const GIT_CMDS = {
   },
 
   branch(st, args) {
-    const o = gitArgs(args, 'branch', { '-d': 0, '-D': 0, '--delete': 0, '-v': 0, '-a': 0, '--all': 0, '-m': 0, '--show-current': 0, '--list': 0, '--merged': 0 }), [name, from] = o.names;
+    const o = gitArgs(args, 'branch', { '-d': 0, '-D': 0, '--delete': 0, '-v': 0, '-a': 0, '--all': 0, '-m': 0, '--show-current': 0, '--list': 0, '--merged': 0, '-r': 0, '-vv': 0, '-u': 1, '--set-upstream-to': 1, '--unset-upstream': 0 }), [name, from] = o.names;
+    const wanted = o['-u'] ?? o['--set-upstream-to'], which = name || st.head.branch;
+    if (wanted !== undefined) {
+      if (!which) return `fatal: could not set upstream of HEAD to ${wanted} when it does not point to any branch\n`;
+      if (!st.track[wanted]) return `fatal: the requested upstream branch '${wanted}' does not exist\nhint: (Fetch it first with git fetch, or push your branch with git push -u.)\n`;
+      if (!st.refs[which]) return `fatal: branch '${which}' does not exist\n`;
+      st.up[which] = wanted;
+      return `branch '${which}' set up to track '${wanted}'.\n`;
+    }
+    if (o['--unset-upstream']) { if (!which) return 'fatal: could not unset upstream of HEAD when it does not point to any branch\n'; if (!st.up[which]) return `fatal: branch '${which}' has no upstream information\n`; delete st.up[which]; return ''; }
     if (o['--show-current']) return st.head.branch ? st.head.branch + '\n' : '';
     if (o['-m']) {
       const [a, b] = o.names.length > 1 ? o.names : [st.head.branch, name];
       if (!st.refs[a]) return `fatal: no branch named '${a}'\n`;
       if (st.refs[b] && a !== b) return `fatal: a branch named '${b}' already exists\n`;
-      const id = st.refs[a]; delete st.refs[a]; st.refs[b] = id; if (st.head.branch === a) st.head = { branch: b };
+      const id = st.refs[a]; delete st.refs[a]; st.refs[b] = id; if (st.up[a]) { st.up[b] = st.up[a]; delete st.up[a]; } if (st.head.branch === a) st.head = { branch: b };
       return '';
     }
     if (o['-d'] || o['-D'] || o['--delete']) {
@@ -688,9 +732,13 @@ const GIT_CMDS = {
       return o.names.map((b) => {
         if (!st.refs[b]) return `error: branch '${b}' not found\n`;
         if (st.head.branch === b) return `error: cannot delete branch '${b}' used by worktree at '${st.dir}'\n`;
-        if (!o['-D'] && !gitIsIn(st, st.refs[b], gitHeadId(st))) return `error: the branch '${b}' is not fully merged\nhint: If you are sure you want to delete it, run 'git branch -D ${b}'\n`;
-        const id = st.refs[b]; delete st.refs[b]; st.did.deleted = true;
-        return `Deleted branch ${b} (was ${gitShort(id)}).\n`;
+        const far = st.track[st.up[b]], here = gitIsIn(st, st.refs[b], gitHeadId(st)), safe = far ? gitIsIn(st, st.refs[b], far) : here;
+        let note = '';
+        if (!o['-D'] && safe && !here) note = `warning: deleting branch '${b}' that has been merged to\n         'refs/remotes/${st.up[b]}', but not yet merged to HEAD\n`;
+        if (!o['-D'] && !safe && here) note = `warning: not deleting branch '${b}' that is not yet merged to\n         'refs/remotes/${st.up[b]}', even though it is merged to HEAD\n`;
+        if (!o['-D'] && !safe) return `${note}error: the branch '${b}' is not fully merged\nhint: If you are sure you want to delete it, run 'git branch -D ${b}'\n`;
+        const id = st.refs[b]; delete st.refs[b]; delete st.up[b]; st.did.deleted = true;
+        return `${note}Deleted branch ${b} (was ${gitShort(id)}).\n`;
       }).join('');
     }
     if (name) {
@@ -700,11 +748,23 @@ const GIT_CMDS = {
       const id = gitFind(st, from || 'HEAD');
       if (!id) return `fatal: not a valid object name: '${from}'\n`;
       st.refs[name] = id;
+      if (st.track[from]) { st.up[name] = from; return `branch '${name}' set up to track '${from}'.\n`; }
       return '';
     }
-    const list = Object.keys(st.refs).sort().filter((b) => !o['--merged'] || gitIsIn(st, st.refs[b], gitHeadId(st))), wide = Math.max(0, ...list.map((b) => b.length), st.head.branch ? 0 : gitDetached(st).length + 2);
-    const tail = (id) => (o['-v'] ? ` ${gitShort(id)} ${gitSubject(st.objs[id])}` : '');
-    return (st.head.branch ? '' : `* ${`(${gitDetached(st)})`.padEnd(o['-v'] ? wide : 0)}${tail(st.head.id)}\n`) + list.map((b) => `${b === st.head.branch ? '*' : ' '} ${o['-v'] ? b.padEnd(wide) : b}${tail(st.refs[b])}\n`).join('');
+    const own = o['-r'] ? [] : Object.keys(st.refs).sort().filter((b) => !o['--merged'] || gitIsIn(st, st.refs[b], gitHeadId(st)));
+    const far = o['-r'] || o['-a'] || o['--all'] ? [...(st.farHead ? ['origin/HEAD'] : []), ...Object.keys(st.track)].sort().map((b) => [(o['-r'] ? '' : 'remotes/') + b, b]) : [];
+    const v = o['-v'] || o['-vv'], lost = !st.head.branch && !o['-r'];
+    const wide = Math.max(0, ...own.map((b) => b.length), ...far.map((b) => b[0].length), lost ? gitDetached(st).length + 2 : 0);
+    const apart = (b) => {
+      const d = gitApart(st, b);
+      if (!d) return '';
+      const far2 = [d.ahead && `ahead ${d.ahead}`, d.behind && `behind ${d.behind}`].filter(Boolean).join(', '), more = d.gone ? 'gone' : far2;
+      return o['-vv'] ? `[${d.up}${more ? `: ${more}` : ''}] ` : more ? `[${more}] ` : '';
+    };
+    const tail = (id, b) => (v ? ` ${gitShort(id)} ${b ? apart(b) : ''}${gitSubject(st.objs[id])}` : '');
+    st.did.branches = true;
+    return (lost ? `* ${`(${gitDetached(st)})`.padEnd(v ? wide : 0)}${tail(st.head.id)}\n` : '') + own.map((b) => `${b === st.head.branch ? '*' : ' '} ${v ? b.padEnd(wide) : b}${tail(st.refs[b], b)}\n`).join('')
+      + far.map(([shown, b]) => (b === 'origin/HEAD' ? `  ${v ? shown.padEnd(wide) : shown} -> ${st.farHead}\n` : `  ${v ? shown.padEnd(wide) : shown}${tail(st.track[b])}\n`)).join('');
   },
 
   switch(st, args) {
@@ -722,30 +782,33 @@ const GIT_CMDS = {
       const kept = name ? gitKept(st, st.objs[id].files) : '';
       gitGo(st, st.objs[id].files);
       st.before = st.head; st.refs[fresh] = id; st.head = { branch: fresh }; st.did.create = true;
+      const follow = st.track[name] ? `branch '${fresh}' set up to track '${name}'.\n` : ''; if (follow) st.up[fresh] = name;
       st.reflog.unshift({ id, why: `checkout: moving from ${st.before.branch || st.before.id} to ${fresh}` });
-      return `${kept}${st.before.branch || st.before.id === id ? '' : gitLeave(st, st.before.id, id).replace(/^Previous.*\n/, name ? '$&' : '')}Switched to a new branch '${fresh}'\n`;
+      return `${kept}${st.before.branch || st.before.id === id ? '' : gitLeave(st, st.before.id, id).replace(/^Previous.*\n/, name ? '$&' : '')}Switched to a new branch '${fresh}'\n${follow}`;
     }
     if (name === '-') { if (!st.before || (st.before.branch && !st.refs[st.before.branch])) return 'fatal: invalid reference: @{-1}\n'; if (!st.before.branch) return `fatal: a branch is expected, got commit '${st.before.id}'\nhint: If you want to detach HEAD at the commit, try again with the --detach option.\n`; name = st.before.branch; }
+    // A branch that only the other copy has: make it here too, and let it follow
+    if (!st.refs[name] && !detach && st.track[`origin/${name}`]) return GIT_CMDS.switch(st, ['-c', name, `origin/${name}`]);
     const id = gitFind(st, name);
     if (name === st.head.branch && !id) return `fatal: invalid reference: ${name}\n`;
     if (!id) return `fatal: invalid reference: ${name}\n`;
-    if (!st.refs[name] && !detach) return `fatal: a branch is expected, got commit '${name}'\nhint: If you want to detach HEAD at the commit, try again with the --detach option.\n`;
+    if (!st.refs[name] && !detach) return `fatal: a branch is expected, got ${st.track[name] ? 'remote branch' : 'commit'} '${name}'\nhint: If you want to detach HEAD at the commit, try again with the --detach option.\n`;
     const old = st.head, oldId = gitHeadId(st), to = st.objs[id].files;
     gitGuard(st, to, 'checkout', 'switch branches');
     const kept = gitKept(st, to);
     if (name === old.branch && !detach) st.before = old;
-    if (name === old.branch && !detach) return `${kept}Already on '${name}'\n`;
+    if (name === old.branch && !detach) return `${kept}Already on '${name}'\n${gitApartText(st)}`;
     gitGo(st, to);
     st.before = old;
-    st.head = st.refs[name] && !detach ? { branch: name } : { id, from: id };
+    st.head = st.refs[name] && !detach ? { branch: name } : { id, from: id, label: st.track[name] ? name : undefined };
     st.reflog.unshift({ id, why: `checkout: moving from ${old.branch || old.id} to ${name}` });
     st.did.switch = true;
-    return `${kept}${old.branch || oldId === id ? '' : gitLeave(st, oldId, id)}${st.head.branch ? `Switched to branch '${name}'\n` : `HEAD is now at ${gitShort(id)} ${gitSubject(st.objs[id])}\n`}`;
+    return `${kept}${old.branch || oldId === id ? '' : gitLeave(st, oldId, id)}${st.head.branch ? `Switched to branch '${name}'\n${gitApartText(st)}` : `HEAD is now at ${gitShort(id)} ${gitSubject(st.objs[id])}\n`}`;
   },
 
   checkout(st, args) {
     if (args[0] === '-b') return GIT_CMDS.switch(st, ['-c', ...args.slice(1)]);
-    if (args.length === 1 && (st.refs[args[0]] || args[0] === '-')) return GIT_CMDS.switch(st, args);
+    if (args.length === 1 && (st.refs[args[0]] || st.track[`origin/${args[0]}`] || args[0] === '-')) return GIT_CMDS.switch(st, args);
     return '(git checkout is an older command with two jobs. In this course: git switch for branches, git restore for files.)\n';
   },
 
@@ -759,49 +822,208 @@ const GIT_CMDS = {
     if (o['--continue']) return st.op && st.op.kind === 'merge' ? GIT_CMDS.commit(st, ['--no-edit']) : 'fatal: There is no merge in progress (MERGE_HEAD missing).\n';
     if (Object.keys(st.unmerged).length) return `error: Merging is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.\n`;
     if (st.op) return 'fatal: You have not concluded your merge (MERGE_HEAD exists).\nPlease, commit your changes before you merge.\n';
-    const name = o.names[0];
+    const name = o.names[0] || st.up[st.head.branch];
+    if (!name && !st.head.branch) return 'fatal: No current branch.\n';
     if (!name) return 'fatal: No remote for the current branch.\n(Name the branch: git merge dark-mode)\n';
-    const theirs = gitFind(st, name), ours = gitHeadId(st);
-    if (!theirs) return `merge: ${name} - not something we can merge\n`;
+    const theirs = gitFind(st, name);
+    if (!theirs) return `merge: ${o.names[0] || `refs/remotes/${name}`} - not something we can merge\n`;
+    const label = o.names[0] ? name : `refs/remotes/${name}`;
+    return gitJoin(st, theirs, label, st.refs[name] ? `branch '${name}'` : st.track[name] ? `remote-tracking branch '${label}'` : `commit '${name}'`, o, `merge ${name}`);
+  },
+
+  config(st, args) {
+    const [key, value] = args.filter((a) => !/^--(global|local|get)$/.test(a));
+    if (key === 'pull.rebase') { if (value === undefined) return st.conf.pull ? st.conf.pull + '\n' : ''; st.conf.pull = value; return ''; }
+    if ((key === 'user.name' || key === 'user.email') && value === undefined) return st.me[key.slice(5)] + '\n';
+    return `(Here Git already knows who you are: ${st.me.name}. On your own computer, set your name as in “Set up your computer”.)\n`;
+  },
+};
+/* Brings another line of work into this one: what git merge and git pull share.
+   what: "branch 'dark'", for the message; why: for the reflog; label: the name of the other side in a conflict */
+function gitJoin(st, theirs, label, what, o, why) {
+  const ours = gitHeadId(st);
+  {
     if (gitIsIn(st, theirs, ours)) return 'Already up to date.\n';
     const to = st.objs[theirs].files, base = gitBase(st, ours, theirs);
     if (base === ours && !o['--no-ff']) {
       const from = gitHead(st), start = `Updating ${gitShort(ours)}..${gitShort(theirs)}\n`;
       try { gitGuard(st, to, 'merge', 'merge'); } catch (e) { if (e.say) e.say = start + e.say; throw e; }
-      gitGo(st, to); gitMove(st, theirs, `merge ${name}: Fast-forward`); st.did.ff = true;
+      gitGo(st, to); gitMove(st, theirs, `${why}: Fast-forward`); st.did.ff = true;
       return `${start}Fast-forward\n${gitStat(from, to)}${gitModes(from, to)}`;
     }
     if (o['--ff-only']) return 'hint: Diverging branches can\'t be fast-forwarded, you need to either:\nhint:\nhint: \tgit merge --no-ff\nhint:\nhint: or:\nhint:\nhint: \tgit rebase\nfatal: Not possible to fast-forward, aborting.\n';
     if (!base) return 'fatal: refusing to merge unrelated histories\n';
     const staged = gitChanged(gitHead(st), st.index);
-    if (staged.length) return `error: Your local changes to the following files would be overwritten by merge:\n${staged.map((f) => `  ${f}\n`).join('')}Merge with strategy ort failed.\n`;
-    const from = gitHead(st), m = gitMergeFiles(st, st.objs[base].files, from, to, 'HEAD', name);
-    const message = o['-m'] || `Merge branch '${name}'${st.head.branch === 'main' || st.head.branch === 'master' ? '' : ` into ${st.head.branch || 'HEAD'}`}`;
+    if (staged.length) return `error: Your local changes to the following files would be overwritten by merge:\n  ${staged.join(' ')}\nMerge with strategy ort failed.\n`;
+    const from = gitHead(st), m = gitMergeFiles(st, st.objs[base].files, from, to, 'HEAD', label);
+    const message = o['-m'] || `Merge ${what}${st.head.branch === 'main' || st.head.branch === 'master' ? '' : ` into ${st.head.branch || 'HEAD'}`}`;
     const touched = gitChanged(from, m.work), dirty = touched.filter((f) => f in st.index && f in st.work && st.work[f] !== st.index[f]), lost = touched.filter((f) => !(f in st.index) && f in st.work);
     if (dirty.length || lost.length) return `${gitInTheWay(dirty, lost)}Aborting\nMerge with strategy ort failed.\n`;
     if (m.bad) {
-      gitStopAt(st, m, { kind: 'merge', id: theirs, name, message }); st.did.conflict = true;
+      gitStopAt(st, m, { kind: 'merge', id: theirs, name: label, message }); st.did.conflict = true;
       return `${m.say}Automatic merge failed; fix conflicts and then commit the result.\n`;
     }
     gitGo(st, m.work);
-    gitCommit(st, message, [ours, theirs], st.index, `merge ${name}`);
-    st.reflog[0].why = `merge ${name}: Merge made by the 'ort' strategy.`; st.did.merged = true;
+    gitCommit(st, message, [ours, theirs], st.index, why);
+    st.reflog[0].why = `${why}: Merge made by the 'ort' strategy.`; st.did.merged = true;
     return `${m.say}Merge made by the 'ort' strategy.\n${gitStat(from, st.index)}${gitModes(from, st.index)}`;
-  },
-
-  config: () => '(Here Git already knows the name, Eleni Pappa. On your own computer, set yours as in “Set up your computer”.)\n',
-};
+  }
+}
 function gitBranchName(name) {
   if (/^[-.]|\.\.|[ ~^:?*[\\]|\/$|\.lock$|^@$|\/\//.test(name)) gitStop(`fatal: '${name}' is not a valid branch name\nhint: See \`man git check-ref-format\`\n`);
 }
 
+/* ---------- other copies: GitHub ---------- */
+const gitNoRemote = (name) => gitStop(`fatal: '${name}' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n`);
+function gitServer(st, remote) {
+  const url = st.remotes[remote];
+  if (!url) gitNoRemote(remote);
+  if (!st.net[url]) gitStop(`remote: Repository not found.\nfatal: repository '${url.replace(/\/?$/, '/')}' not found\n`);
+  return { url, ...st.net[url] };
+}
+const gitRow = (flag, what, from, to, note = '') => ` ${flag} ${what.padEnd(17)} ${from} -> ${to}${note}\n`;
+/* Copies the commits that one side has and the other has not */
+function gitCopy(from, id, to) {
+  const todo = [id];
+  while (todo.length) { const x = todo.pop(); if (!to[x]) { to[x] = from[x]; todo.push(...from[x].parents); } }
+}
+function gitFetch(st, remote, prune, only) {
+  const far = gitServer(st, remote), rows = [];
+  if (prune) for (const t of Object.keys(st.track).filter((x) => x.startsWith(remote + '/')).sort()) if (!far.refs[t.slice(remote.length + 1)]) { delete st.track[t]; rows.push(['-', '[deleted]', '(none)', t]); }
+  const news = Object.keys(far.refs).sort().filter((b) => (!only || b === only) && st.track[`${remote}/${b}`] !== far.refs[b]), wide = Math.max(10, ...news.map((b) => b.length));
+  const lines = [];
+  for (const b of news) {
+    const t = `${remote}/${b}`, old = st.track[t], id = far.refs[b];
+    gitCopy(far.objs, id, st.objs); st.track[t] = id;
+    if (!old) lines.push(['*', '[new branch]', b, t]);
+    else if (gitIsIn(st, old, id)) lines.push([' ', `${gitShort(old)}..${gitShort(id)}`, b, t]);
+    else lines.push(['+', `${gitShort(old)}...${gitShort(id)}`, b, t, '  (forced update)']);
+  }
+  // Git lists the branches it knows already first
+  lines.sort((a, b) => (a[0] === '*') - (b[0] === '*'));
+  st.did.fetch = true;
+  const all = [...rows, ...lines];
+  return all.length ? `From ${far.url.replace(/\.git$/, '')}\n${all.map(([f, w, b, t, n]) => gitRow(f, w, b.padEnd(wide), t, n)).join('')}` : '';
+}
+function gitClone(st, args) {
+  const o = gitArgs(args, 'clone'), [url, as] = o.names;
+  if (!url) return 'fatal: You must specify a repository to clone.\n';
+  if (st.repo) return '(You are inside a repository now. A clone makes a new folder, so go up first: cd ..)\n';
+  const name = as || url.replace(/\/$/, '').split('/').pop().replace(/\.git$/, ''), dir = `${st.dir}/${name}`, say = `Cloning into '${name}'...\n`;
+  if (st.folders[dir] || gitPick(Object.keys(st.work), name).length) return `fatal: destination path '${name}' already exists and is not an empty directory.\n`;
+  const far = st.net[url] || st.net[url + '.git'];
+  if (!far) return `${say}remote: Repository not found.\nfatal: repository '${url.replace(/\/?$/, '/')}' not found\n`;
+  const f = { ...GIT_OWN(), dir, repo: true, remotes: { origin: url } }, id = far.refs.main;
+  for (const b of Object.keys(far.refs)) { gitCopy(far.objs, far.refs[b], f.objs); f.track[`origin/${b}`] = far.refs[b]; }
+  f.up.main = 'origin/main'; st.did.clone = true; st.folders[dir] = f;
+  if (!id) return `${say}warning: You appear to have cloned an empty repository.\ndone.\n`;
+  f.refs.main = id; f.farHead = 'origin/main'; f.work = { ...far.objs[id].files }; f.index = { ...f.work };
+  f.reflog.unshift({ id, why: `clone: from ${url}` });
+  return `${say}done.\n`;
+}
+const gitDefaultRemote = (st) => (st.up[st.head.branch] || '').split('/')[0] || (Object.keys(st.remotes).length === 1 ? Object.keys(st.remotes)[0] : 'origin');
+Object.assign(GIT_CMDS, {
+  remote(st, args) {
+    const o = gitArgs(args, 'remote', { '-v': 0, '--verbose': 0 }), [what, name, url] = o.names, all = Object.keys(st.remotes).sort();
+    if (!what) return all.map((n) => (o['-v'] || o['--verbose'] ? `${n}\t${st.remotes[n]} (fetch)\n${n}\t${st.remotes[n]} (push)\n` : n + '\n')).join('');
+    if (what === 'add') {
+      if (!name || !url) return 'usage: git remote add <name> <url>\n';
+      if (st.remotes[name]) return `error: remote ${name} already exists.\n`;
+      st.remotes[name] = url; return '';
+    }
+    if (!['remove', 'rm', 'set-url', 'get-url'].includes(what)) return '(In this practice Git: git remote, git remote -v, git remote add, git remote set-url, git remote remove.)\n';
+    if (!st.remotes[name]) return `error: No such remote${what.endsWith('url') ? '' : ':'} '${name}'\n`;
+    if (what === 'get-url') return st.remotes[name] + '\n';
+    if (what === 'set-url') { if (url) st.remotes[name] = url; return url ? '' : 'usage: git remote set-url <name> <newurl>\n'; }
+    delete st.remotes[name];
+    for (const x of ['track', 'up']) for (const k of Object.keys(st[x])) if ((x === 'track' ? k : st.up[k]).startsWith(name + '/')) delete st[x][k];
+    if (name === 'origin') st.farHead = null;
+    return '';
+  },
+
+  fetch(st, args) {
+    const o = gitArgs(args, 'fetch', { '--prune': 0, '-p': 0, '--all': 0 });
+    if (!o.names.length && !Object.keys(st.remotes).length) return '';
+    if (o.names.length > 1) return '(In this practice Git: git fetch, or git fetch and the name of the remote.)\n';
+    return gitFetch(st, o.names[0] || gitDefaultRemote(st), o['--prune'] || o['-p']);
+  },
+
+  pull(st, args) {
+    const o = gitArgs(args, 'pull', { '--rebase': 0, '--no-rebase': 0, '--ff-only': 0, '--ff': 0, '--no-edit': 0 }), here = st.head.branch;
+    if (Object.keys(st.unmerged).length) return "error: Pulling is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.\n";
+    if (st.op && st.op.kind === 'merge') return 'error: You have not concluded your merge (MERGE_HEAD exists).\nhint: Please, commit your changes before merging.\nfatal: Exiting because of unfinished merge.\n';
+    const remote = o.names[0] || gitDefaultRemote(st), up = o.names[1] ? `${remote}/${o.names[1]}` : (st.up[here] || '').startsWith(remote + '/') ? st.up[here] : null;
+    let say = o.names[0] || Object.keys(st.remotes).length ? gitFetch(st, remote, false, o.names[1]) : '';
+    st.did.pull = true;
+    if (!here && !up) return `${say}You are not currently on a branch.\nPlease specify which branch you want to merge with.\nSee git-pull(1) for details.\n\n    git pull <remote> <branch>\n\n`;
+    if (!up) return `${say}There is no tracking information for the current branch.\nPlease specify which branch you want to merge with.\nSee git-pull(1) for details.\n\n    git pull <remote> <branch>\n\nIf you wish to set tracking information for this branch you can do so with:\n\n    git branch --set-upstream-to=${Object.keys(st.remotes).length === 1 ? remote : '<remote>'}/<branch> ${here}\n\n`;
+    const branch = up.slice(remote.length + 1), far = gitServer(st, remote), theirs = far.refs[branch], ours = gitHeadId(st);
+    if (!theirs) return o.names[1] ? `fatal: couldn't find remote ref ${branch}\n` : `${say}Your configuration specifies to merge with the ref 'refs/heads/${branch}'\nfrom the remote, but no such ref was fetched.\n`;
+    if (o.names[1]) { const [head, ...rows] = say ? say.split('\n').slice(0, -1) : [`From ${far.url.replace(/\.git$/, '')}`]; say = [head, gitRow('*', 'branch', branch.padEnd(10), 'FETCH_HEAD').slice(0, -1), ...rows.filter((x) => x.includes(` ${branch} `))].join('\n') + '\n'; }
+    if (!ours) { gitGuard(st, st.objs[theirs].files, 'merge', 'merge'); gitGo(st, st.objs[theirs].files); gitMove(st, theirs, 'initial pull'); return say; }
+    const apart = !gitIsIn(st, theirs, ours) && !gitIsIn(st, ours, theirs), way = o['--rebase'] ? 'true' : o['--no-rebase'] ? 'false' : o['--ff-only'] ? 'only' : st.conf.pull;
+    if (apart && way === undefined) return `${say}hint: You have divergent branches and need to specify how to reconcile them.\nhint: You can do so by running one of the following commands sometime before\nhint: your next pull:\nhint:\nhint:   git config pull.rebase false  # merge\nhint:   git config pull.rebase true   # rebase\nhint:   git config pull.ff only       # fast-forward only\nhint:\nhint: You can replace "git config" with "git config --global" to set a default\nhint: preference for all repositories. You can also pass --rebase, --no-rebase,\nhint: or --ff-only on the command line to override the configured default per\nhint: invocation.\nfatal: Need to specify how to reconcile divergent branches.\n`;
+    if (way === 'true' && GIT_CMDS.rebase) return say + GIT_CMDS.rebase(st, [up]);
+    try { return say + gitJoin(st, theirs, theirs, `branch '${branch}' of ${far.url.replace(/\.git$/, '')}`, way === 'only' ? { '--ff-only': true } : {}, 'pull'); } catch (e) { if (e.say) e.say = say + e.say; throw e; }
+  },
+
+  push(st, args) {
+    const o = gitArgs(args, 'push', { '-u': 0, '--set-upstream': 0, '-f': 0, '--force': 0, '--force-with-lease': 0, '--delete': 0, '-d': 0 });
+    const here = st.head.branch, remote = o.names[0] || gitDefaultRemote(st), force = o['-f'] || o['--force'];
+    if (!o.names.length && !Object.keys(st.remotes).length) return 'fatal: No configured push destination.\nEither specify the URL from the command-line or configure a remote repository using\n\n    git remote add <name> <url>\n\nand then push using the remote name\n\n    git push <name>\n\n';
+    if (!st.remotes[remote]) gitNoRemote(remote);
+    let specs = o.names.slice(1);
+    if (!specs.length) {
+      if (o['--delete'] || o['-d']) return "fatal: --delete doesn't make sense without any refs\n";
+      if (!here) return 'fatal: You are not currently on a branch.\nTo push the history leading to the current (detached HEAD)\nstate now, use\n\n    git push origin HEAD:<name-of-remote-branch>\n\n'.replace('origin', remote);
+      if (!st.up[here]) return `fatal: The current branch ${here} has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream ${remote} ${here}\n\nTo have this happen automatically for branches without a tracking\nupstream, see 'push.autoSetupRemote' in 'git help config'.\n\n`;
+      if (st.up[here] !== `${remote}/${here}`) { const b = st.up[here].slice(remote.length + 1); return `fatal: The upstream branch of your current branch does not match\nthe name of your current branch.  To push to the upstream branch\non the remote, use\n\n    git push ${remote} HEAD:${b}\n\nTo push to the branch of the same name on the remote, use\n\n    git push ${remote} HEAD\n\nTo choose either option permanently, see push.default in 'git help config'.\n\nTo avoid automatically configuring an upstream branch when its name\nwon't match the local branch, see option 'simple' of branch.autoSetupMerge\nin 'git help config'.\n`; }
+      specs = [here];
+    }
+    const far = gitServer(st, remote), failed = `error: failed to push some refs to '${far.url}'\n`, rows = [], follow = [];
+    let bad = '', hint = '';
+    for (const x of specs) {
+      if (o['--delete'] || o['-d'] || x.startsWith(':')) {
+        const b = x.replace(/^:/, '');
+        if (!far.refs[b]) return `error: unable to delete '${b}': remote ref does not exist\n${failed}`;
+        if (b === 'main') { bad = failed; rows.push(['!', '[remote rejected]', 'main', '', ' (refusing to delete the current branch: refs/heads/main)']); continue; }
+        delete far.refs[b]; delete st.track[`${remote}/${b}`]; rows.push(['-', '[deleted]', b]); st.did.gone = true; continue;
+      }
+      let [from, b] = x.split(':');
+      const id = gitFind(st, from), shown = from;
+      if (!b && from === 'HEAD' && !here) return `error: The destination you provided is not a full refname (i.e.,\nstarting with "refs/"). We tried to guess what you meant by:\n\n- Looking for a ref that matches 'HEAD' on the remote side.\n- Checking if the <src> being pushed ('HEAD')\n  is a ref in "refs/{heads,tags}/". If so we add a corresponding\n  refs/{heads,tags}/ prefix on the remote side.\n\nNeither worked, so we gave up. You must fully qualify the ref.\n${failed}`;
+      if (!b && from === 'HEAD') b = here;
+      b = b || from;
+      if (!id || (!st.refs[from] && from !== 'HEAD' && !x.includes(':'))) return `error: src refspec ${from} does not match any\n${failed}`;
+      const old = far.refs[b], t = `${remote}/${b}`;
+      if (old !== id) {
+        const known = !old || st.objs[old], ok = !old || (known && gitIsIn(st, old, id));
+        if (o['--force-with-lease'] && !force && old !== st.track[t] && !ok) { rows.push(['!', '[rejected]', shown, b, ' (stale info)']); bad = failed; continue; }
+        if (!ok && !force && !o['--force-with-lease']) {
+          rows.push(['!', '[rejected]', shown, b, known ? ' (non-fast-forward)' : ' (fetch first)']); bad = failed; st.did.rejected = true;
+          hint = !known ? 'hint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: \'git pull\' before pushing again.\n' : b === here ? 'hint: Updates were rejected because the tip of your current branch is behind\nhint: its remote counterpart. If you want to integrate the remote changes,\nhint: use \'git pull\' before pushing again.\n' : 'hint: Updates were rejected because a pushed branch tip is behind its remote\nhint: counterpart. If you want to integrate the remote changes, use \'git pull\'\nhint: before pushing again.\n';
+          hint += "hint: See the 'Note about fast-forwards' in 'git push --help' for details.\n";
+          continue;
+        }
+        gitCopy(st.objs, id, far.objs); far.refs[b] = id; st.did.push = true;
+        rows.push(!old ? ['*', '[new branch]', shown, b] : ok ? [' ', `${gitShort(old)}..${gitShort(id)}`, shown, b] : ['+', `${gitShort(old)}...${gitShort(id)}`, shown, b, ' (forced update)']);
+      }
+      st.track[t] = id;
+      if ((o['-u'] || o['--set-upstream']) && st.refs[from === 'HEAD' ? here : from]) follow.push([from === 'HEAD' ? here : from, t]);
+    }
+    const said = rows.length ? `To ${far.url}\n${rows.map(([f, w, a, b, n]) => (b ? gitRow(f, w, a, b, n) : ` ${f} ${w.padEnd(17)} ${a}${n || ''}\n`)).join('')}` : 'Everything up-to-date\n';
+    return said + bad + hint + follow.map(([b, t]) => { st.up[b] = t; return `branch '${b}' set up to track '${t}'.\n`; }).join('');
+  },
+});
+
 /* ---------- the terminal around it ---------- */
-const GIT_REAL = ['push', 'pull', 'clone', 'remote', 'reset', 'stash', 'tag', 'fetch', 'rebase', 'cherry-pick', 'bisect', 'blame', 'reflog', 'mv', 'clean', 'worktree', 'help', 'gc', 'cat-file', 'grep', 'describe'];
-const gitKnows = () => ['init', ...Object.keys(GIT_CMDS)].filter((c) => c !== 'config' && c !== 'checkout').join(', ');
+const GIT_REAL = ['reset', 'stash', 'tag', 'rebase', 'cherry-pick', 'bisect', 'blame', 'reflog', 'mv', 'clean', 'worktree', 'help', 'gc', 'cat-file', 'grep', 'describe'];
+const gitKnows = () => ['init', 'clone', ...Object.keys(GIT_CMDS)].filter((c) => c !== 'config' && c !== 'checkout').join(', ');
 const GIT_SHELL = {
   ls: (st, args) => {
     const all = args.some((a) => /^-\w*a/.test(a)), dir = args.find((a) => !a.startsWith('-')), names = new Set(st.repo && all && !dir ? ['.git'] : []);
     for (const f of Object.keys(st.work)) { const rest = !dir || dir === '.' ? f : f.startsWith(dir.replace(/\/?$/, '/')) ? f.slice(dir.replace(/\/?$/, '/').length) : null; if (rest) names.add(rest.split('/')[0]); }
+    if (!dir) Object.keys(st.folders).filter((d) => d.replace(/\/[^/]*$/, '') === st.dir).forEach((d) => names.add(d.split('/').pop()));
     const list = [...names].filter((n) => all || !n.startsWith('.')).sort();
     return list.length ? list.join('  ') + '\n' : dir ? `ls: cannot access '${dir}': No such file or directory\n` : '';
   },
@@ -825,10 +1047,22 @@ const GIT_SHELL = {
     st.work[f] = (to[0] === '>>' ? st.work[f] || '' : '') + text;
     return '';
   },
+  cd: (st, args) => {
+    const to = (args[0] || '~').replace(/^~/, '/home/eleni'), path = [];
+    for (const x of (to.startsWith('/') ? to : `${st.dir}/${to}`).split('/')) { if (x === '..') path.pop(); else if (x && x !== '.') path.push(x); }
+    const dir = `/${path.join('/')}`;
+    if (dir === st.dir) return '';
+    if (!st.folders[dir]) return Object.keys(st.work).some((f) => `${st.dir}/${f}`.startsWith(dir + '/')) && dir.startsWith(st.dir) ? '(Stay in the main folder here. The commands work from there.)\n' : Object.keys(st.folders).some((d) => d.startsWith(dir + '/')) || st.dir.startsWith(dir + '/') ? '(There is nothing for us in that folder.)\n' : `cd: ${args[0]}: No such file or directory\n`;
+    gitLeaveFolder(st); Object.assign(st, st.folders[dir]); delete st.folders[dir];
+    return '';
+  },
   clear: () => '\f',
   pwd: (st) => st.dir + '\n',
 };
 GIT_SHELL.dir = GIT_SHELL.ls;
+/* What belongs to one folder. The rest of the state (the people, GitHub, the clock) is shared */
+const GIT_OWN = () => ({ repo: false, work: {}, index: {}, objs: {}, refs: {}, head: { branch: 'main' }, before: null, op: null, unmerged: {}, reflog: [], remotes: {}, track: {}, up: {}, farHead: null });
+function gitLeaveFolder(st) { st.folders[st.dir] = Object.fromEntries(['dir', ...Object.keys(GIT_OWN())].map((k) => [k, st[k]])); }
 
 function gitRun(st, line) {
   let words = (line.trim().replace(/[“”]/g, '"').replace(/[‘’]/g, "'").match(/(?:"[^"]*"|'[^']*'|[^\s"'])+/g) || []), to = null;
@@ -839,7 +1073,7 @@ function gitRun(st, line) {
   if (!words.length) return '';
   if (words[0] === '$') return '(The $ stands at the beginning of every line in the terminal. Type only what comes after it.)\n';
   if (Object.hasOwn(GIT_SHELL, words[0])) return to && words[0] !== 'echo' ? '(In this practice terminal, only echo can write into a file.)\n' : GIT_SHELL[words[0]](st, words.slice(1), to);
-  if (words[0] !== 'git') return `${words[0]}: command not found\n(This practice terminal knows git, ls, cat, echo, touch and rm. Every command of Git starts with the word git.)\n`;
+  if (words[0] !== 'git') return `${words[0]}: command not found\n(This practice terminal knows git, ls, cat, echo, touch, rm and cd. Every command of Git starts with the word git.)\n`;
   const [, cmd, ...args] = words;
   if (!cmd || cmd === 'help' || cmd === '--help') return `(This practice Git knows: ${gitKnows()}.)\n`;
   if (cmd === '--version') return 'git version 2.43.0\n(More or less: this is a practice Git.)\n';
@@ -850,18 +1084,26 @@ function gitRun(st, line) {
     st.repo = true;
     return `${again ? 'Reinitialized existing' : 'Initialized empty'} Git repository in ${st.dir}/.git/\n`;
   }
+  if (cmd === 'clone') { try { return gitClone(st, args); } catch (e) { if (e instanceof GitStop) return e.say; throw e; } }
   if (!Object.hasOwn(GIT_CMDS, cmd)) return `${GIT_REAL.includes(cmd) ? `(git ${cmd} is a real command, but it is not part of this practice.)\n` : `git: '${cmd}' is not a git command. See 'git --help'.\n`}(This practice Git knows: ${gitKnows()}.)\n`;
   if (!st.repo) return cmd === 'diff' ? 'warning: Not a git repository. Use --no-index to compare two paths outside a working tree\n(Start with git init.)\n' : 'fatal: not a git repository (or any of the parent directories): .git\n';
   try { return GIT_CMDS[cmd](st, args); } catch (e) { if (e instanceof GitStop) return e.say; throw e; }
 }
 
 /* Plays a list on a state: 'a command', ['style.css', 'a new text'], ['style.css', null] to delete the file,
-   or { as: { name, email }, run: [list] } for the work of somebody else */
+   { hub: url } for a new, empty repository on GitHub,
+   { as: { name, email }, run: [list] } for the work of somebody else in this folder,
+   or { as, at: url, run: [list] } for somebody who clones the repository, works on another computer and pushes */
 function gitPlay(st, list) {
   let out = '';
   for (const x of list || []) {
     if (typeof x === 'string') out += `$ ${x}\n${gitRun(st, x)}`;
-    else if (Array.isArray(x)) { if (x[1] === null) delete st.work[x[0]]; else st.work[x[0]] = x[1]; } else { const me = st.me; st.me = x.as; out += gitPlay(st, x.run); st.me = me; }
+    else if (Array.isArray(x)) { if (x[1] === null) delete st.work[x[0]]; else st.work[x[0]] = x[1]; } else if (x.hub) st.net[x.hub] = { refs: {}, objs: {} };
+    else if (x.at) {
+      const far = { ...gitNew({}), dir: '/home/far', net: st.net, clock: st.clock, past: st.past, me: x.as, conf: { pull: 'false' } };
+      gitRun(far, `git clone ${x.at} work`); gitRun(far, 'cd work');
+      gitPlay(far, x.run); st.clock = far.clock;
+    } else { const me = st.me; st.me = x.as; out += gitPlay(st, x.run); st.me = me; }
   }
   return out;
 }

@@ -58,6 +58,10 @@ const MORE = [...FIRST, 'git status -s', 'git status --ignored', 'git show', 'gi
   'git commit --amend --no-edit', 'git commit --amend -m "Better words"', 'git revert --no-edit HEAD', 'git revert --no-edit HEAD~1', 'git revert --abort', 'git restore --source HEAD~1 style.css', 'git restore --source=HEAD~2 .', 'git rm --cached notes.txt', 'git rm style.css', 'git ls-files', 'git check-ignore -v notes.txt logs/a.log', 'git check-ignore .env'];
 const BRANCHES = ['git switch main', 'git switch menu', 'git switch dark', 'git switch -c menu', 'git switch -c dark', 'git switch -c dark main', 'git switch -', 'git branch', 'git branch -v', 'git branch dark', 'git branch -d menu', 'git branch -D dark', 'git merge menu', 'git merge dark', 'git merge main', 'git merge --no-ff --no-edit menu', 'git merge --ff-only dark', 'git merge --abort',
   'git log --oneline --graph --all', 'git log --oneline --graph', 'git log --oneline main..menu', 'git log --oneline --all', 'git log -1', 'git diff main menu', 'git diff main...dark', 'git add .', 'git commit --no-edit', 'git commit -am "Work"', 'git commit -am "More work"', 'git commit -am "Even more"', 'git status', 'git switch --detach HEAD~1', 'git show', 'git revert --continue'];
+const URL = 'https://github.com/eleni/profile.git';
+const REMOTES = ['git push', 'git push', 'git push -u origin main', 'git push -u origin dark', 'git push origin dark', 'git push origin HEAD', 'git push origin --delete dark', 'git push --force-with-lease', 'git push --force', 'git push origin main', 'git fetch', 'git fetch', 'git fetch --prune', 'git pull', 'git pull --no-rebase', 'git pull --no-rebase', 'git pull --ff-only', 'git pull origin main', 'git pull --no-rebase origin dark',
+  'cd ../a', 'cd ../b', 'cd ../a', 'cd ../b', 'cd ../a', 'cd ../b', 'git switch main', 'git switch dark', 'git switch -c dark', 'git switch -c dark origin/main', 'git branch', 'git branch -a', 'git branch -r', 'git branch -vv', 'git branch -v', 'git branch -d dark', 'git branch -D dark', 'git branch -u origin/main', 'git branch --unset-upstream', 'git merge origin/main', 'git merge', 'git merge origin/dark', 'git merge --abort', 'git switch --detach origin/main',
+  'git log --oneline --graph --all', 'git log --oneline origin/main..main', 'git log --oneline -3', 'git diff main origin/main', 'git remote -v', 'git remote', 'git add .', 'git commit -am "Work"', 'git commit -am "More work"', 'git commit -am "Even more"', 'git commit --no-edit', 'git commit --amend -m "Better"', 'git status', 'git status'];
 const LINES = ['<h1>Eleni</h1>', '<p>I bake bread.</p>', '', 'h1 { color: green; }', 'a', 'b', 'c'];
 let many = 0;
 const change = (text) => {
@@ -79,15 +83,18 @@ const same = (text) => text
   .replace(/^error: [Tt]he branch '(\w+)' is not fully merged\.?/gm, "error: the branch '$1' is not fully merged").replace(/^error: Cannot delete/gm, 'error: cannot delete').replace(/^(fatal: )[aA] branch named/gm, '$1a branch named')
   .replace(/If you want to keep (it|them) by[^]*?<new-branch-name>.*\n/, '').replace(/^[^]*(?=You asked to amend)/, '')
   .replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n').trimEnd();
-// Two shortest descriptions of one change can differ in which equal line they keep. The sum must not.
-const loose = (text) => text.split('\n').filter((l) => !/^@@/.test(l)).sort().join('\n');
-const read = (dir, at = '') => fs.readdirSync(path.join(dir, at), { withFileTypes: true }).flatMap((e) => (at + e.name === '.git' ? [] : e.isDirectory() ? read(dir, at + e.name + '/') : [[at + e.name, fs.readFileSync(path.join(dir, at + e.name), 'utf8')]]));
-const plain = (o) => JSON.stringify(Object.entries(o).map(([f, t]) => [f, t.replace(/parent of [0-9a-f]{7}/g, 'parent of ID')]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+// Two shortest descriptions of one change can differ in which equal line they keep, and so in the lines around it. The sum must not.
+const loose = (text) => text.split('\n').filter((l) => !/^@@|^ (?! )/.test(l)).sort().join('\n');
+const lineSort = (text) => text.split('\n').sort().join('\n');
+const read = (dir, at = '') => fs.readdirSync(path.join(dir, at), { withFileTypes: true }).flatMap((e) => (at + e.name === '.git' || at + e.name === '.hub' ? [] : e.isDirectory() ? read(dir, at + e.name + '/') : [[at + e.name, fs.readFileSync(path.join(dir, at + e.name), 'utf8')]]));
+const plain = (o) => JSON.stringify(Object.entries(o).map(([f, t]) => [f, t.replace(/parent of [0-9a-f]{7}/g, 'parent of ID').replace(/^>>>>>>> [0-9a-f]{40}$/gm, '>>>>>>> ID')]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
 
 const problems = [], used = {};
 let compared = 0;
 for (let n = 0; n < SERIES && problems.length < 5; n++) {
-  const kind = n % 3, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'git-lab-')), st = lab.gitNew();
+  const kind = process.env.KIND ? +process.env.KIND : n % 4, root = fs.mkdtempSync(path.join(os.tmpdir(), 'git-lab-')), st = lab.gitNew(kind === 3 ? {} : undefined), hub = path.join(root, '.hub', 'profile.git');
+  let dir = root;
+  if (kind === 3) { st.dir = '/home/eleni'; st.net[URL] = { refs: {}, objs: {} }; spawnSync('git', ['init', '-q', '--bare', '-b', 'main', hub]); }
   const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 'Eleni Pappa', GIT_AUTHOR_EMAIL: 'eleni@example.com', GIT_COMMITTER_NAME: 'Eleni Pappa', GIT_COMMITTER_EMAIL: 'eleni@example.com', LC_ALL: 'C', GIT_EDITOR: 'true', GIT_CEILING_DIRECTORIES: os.tmpdir() };
   const put = (f, text) => { if (text === null) { delete st.work[f]; fs.rmSync(path.join(dir, f), { force: true }); const up = path.dirname(path.join(dir, f)); if (up !== dir && fs.existsSync(up) && !fs.readdirSync(up).length) fs.rmdirSync(up); return; } st.work[f] = text; fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), text); };
   Object.entries({ ...st.work }).forEach(([f, t]) => put(f, t));
@@ -96,18 +103,21 @@ for (let n = 0; n < SERIES && problems.length < 5; n++) {
   const play = (line) => {
     played.push(line);
     const date = `${++clock} +0000`;
-    const real = spawnSync('sh', ['-c', line.replace(/^git /, 'git -c init.defaultBranch=main -c log.decorate=short -c core.autocrlf=false -c advice.detachedHead=false -c core.abbrev=7 -c diff.renames=false -c merge.renames=false ')], { cwd: dir, env: { ...env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }, encoding: 'utf8' });
+    if (line.startsWith('cd ')) { dir = path.join(dir, line.slice(3)); const said = lab.gitRun(st, line); if (said) problems.push(`${line}: ${said}`); return !said; }
+    const real = spawnSync('sh', ['-c', line.replace(/^git /, 'git -c init.defaultBranch=main -c log.decorate=short -c core.autocrlf=false -c advice.detachedHead=false -c core.abbrev=7 -c diff.renames=false -c merge.renames=false ' + (kind === 3 ? `-c url.${hub}.insteadOf=${URL} ` : ''))], { cwd: dir, env: { ...env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }, encoding: 'utf8' });
     const ours = lab.gitRun(st, line);
-    let a = same(line.startsWith('git commit') || !real.stderr ? real.stdout + real.stderr : real.stderr + real.stdout);
+    const out = [real.stdout, real.stderr].map((x) => x.replaceAll(hub, URL).replaceAll(hub.replace(/\.git$/, ''), URL.replace(/\.git$/, '')));
+    let a = same(line.startsWith('git commit') || !out[1] ? out.join('') : out.reverse().join(''));
     const b = same(ours);
     if (/^(warning: Not a git repository|error: unknown option)/.test(a) && b.startsWith('warning: Not a git repository')) a = b; // the rest is the manual of git diff
     if (/ls-files/.test(line)) a = [...new Set(a.split('\n'))].join('\n'); // a file with a conflict has two or three versions there
     if (ours.startsWith('(The conflict')) a = b; // the diff of a conflict has two columns of signs: not part of the practice
     if (/^git show/.test(line) && /^Merge: /m.test(b)) a = a.split('\n\ndiff --cc')[0]; // the combined diff of a merge is not part of the practice
+    if (kind === 3 && /push|pull|fetch|switch|merge/.test(line) && a !== b && lineSort(a) === lineSort(b)) a = b; // two streams: their order is not fixed
     compared++;
     const w = line.split(' ')[1]; used[w] = (used[w] || 0) + 1;
     const equal = a === b || loose(a) === loose(b) && (/diff|show|log/.test(line) || a.length === b.length);
-    const files = Object.fromEntries(read(dir));
+    const files = Object.fromEntries(kind === 3 && dir === root ? [] : read(dir));
     if (!equal || plain(files) !== plain(st.work)) {
       problems.push(`${played.join('\n  ')}\n--- real git\n${a}\n--- practice git\n${b}${plain(files) !== plain(st.work) ? `\n--- files, real\n${plain(files)}\n--- files, practice\n${plain(st.work)}` : ''}`);
       return false;
@@ -115,11 +125,12 @@ for (let n = 0; n < SERIES && problems.length < 5; n++) {
     return true;
   };
   let ok = true;
-  if (kind) {
+  if (kind && kind < 3) {
     if (kind === 1) { put('.gitignore', pick(['.env\nlogs/\n', '# secrets\n.env\n*.log\n!keep.log\n', '/notes.txt\nnode_modules/\n', 'logs/*.log\n'])); put('.env', 'KEY=1\n'); }
     ok = play('git init') && play('git add index.html style.css') && play('git commit -m "Start"');
   }
-  const list = kind === 0 ? FIRST : kind === 1 ? MORE : BRANCHES;
+  if (kind === 3) ok = [`git clone ${URL} a`, 'cd a', 'git status'].every(play) && (put('index.html', '<h1>Eleni</h1>\n'), put('style.css', 'a\nb\nc\n'), true) && ['git add .', 'git commit -m "Start"', 'git push', 'cd ..', `git clone ${URL} b`, 'cd b'].every(play);
+  const list = kind === 3 ? REMOTES : kind === 0 ? FIRST : kind === 1 ? MORE : BRANCHES;
   for (let k = 0; ok && k < 28; k++) {
     if (k && pick([0, 1, 2]) < (kind ? 2 : 1)) {
       const names = Object.keys(st.work).filter((f) => f !== '.gitignore');
@@ -132,7 +143,7 @@ for (let n = 0; n < SERIES && problems.length < 5; n++) {
     }
     ok = play(k === 0 && kind === 0 && n % 5 ? 'git init' : pick(list));
   }
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(root, { recursive: true, force: true });
 }
 problems.forEach((p) => console.log(p + '\n'));
 console.log(problems.length ? `${problems.length} differences` : `All fine: ${compared} commands gave the same answer in both (${Object.entries(used).map(([k, v]) => `${k} ${v}`).join(', ')})`);
